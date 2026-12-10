@@ -22,7 +22,6 @@ DialogGraphicsParams.h
 DialogLoadGRIB.h
 DialogProxy.h
 DialogSelectMetar.h
-DialogServerStatus.h
 DialogUnits.h
 FileLoader.h
 FileLoaderGRIB.h
@@ -76,7 +75,6 @@ DialogGraphicsParams.cpp
 DialogLoadGRIB.cpp
 DialogProxy.cpp
 DialogSelectMetar.cpp
-DialogServerStatus.cpp
 DialogUnits.cpp
 FileLoaderGRIB.cpp
 NoaaNomadsProvider.cpp

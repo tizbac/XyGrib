@@ -18,12 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <cmath>
 #include <cassert>
+#include <climits>
 
 #include <QMessageBox>
 #include <QTabWidget>
 
 #include "DialogLoadGRIB.h"
-#include "DialogServerStatus.h"
 #include "DialogProxy.h"
 #include "Util.h"
 
@@ -98,7 +98,6 @@ DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *pare
 
     connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
     connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
-    connect(btServerStatus, SIGNAL(clicked()), this, SLOT(slotBtServerStatus()));
     connect(btProxy, SIGNAL(clicked()), this, SLOT(slotBtProxy()));
 
     //------------------------------------------------------
@@ -256,7 +255,7 @@ void DialogLoadGRIB::slotGribDataReceived (QByteArray *content, QString fileName
         loadInProgress = false;
         btCancel->setText(tr("Cancel"));
         btOK->setEnabled(true);
-        slotGribReadProgress(1,0,100);
+        resetProgressBars();
     }
 }
 
@@ -275,6 +274,7 @@ void DialogLoadGRIB::slotGribLoadError (const QString& error)
     btCancel->setText(tr("Cancel"));
     btOK->setEnabled(true);
     labelMsg->setText("");
+    resetProgressBars();
 }
 
 //----------------------------------------------------
@@ -284,30 +284,47 @@ void DialogLoadGRIB::slotGribStartLoadData()
 }
 
 //----------------------------------------------------
-void DialogLoadGRIB::slotGribReadProgress(int step, int done, int total)
+void DialogLoadGRIB::resetProgressBars ()
 {
-    if (step < 2) {
-        progressBar->setRange(0,1000);
-        progressBar->setValue(step);
+    progressBar->setRange (0, 100);
+    progressBar->setValue (0);
+    progressBarOverall->setRange (0, 100);
+    progressBarOverall->setValue (0);
+}
+
+//----------------------------------------------------
+void DialogLoadGRIB::slotGribDownloadProgress (int fileDone, int fileTotal,
+        qint64 fileBytesDone, qint64 fileBytesTotal, qint64 allBytesDone)
+{
+    // Overall bar: files fetched out of files total. The denominator is known
+    // up front, so this bar only ever moves forward.
+    progressBarOverall->setRange (0, qMax (fileTotal, 1));
+    progressBarOverall->setValue (fileDone);
+
+    // Per-file bar: bytes of the file currently in flight. While its size is
+    // still unknown the bar sits at zero.
+    if (fileBytesTotal > 0) {
+        progressBar->setRange (0, (int) qMin (fileBytesTotal, (qint64) INT_MAX));
+        progressBar->setValue ((int) qMin (fileBytesDone, fileBytesTotal));
     }
     else {
-        progressBar->setRange(0,total);
-        progressBar->setValue(done);
-
-        QString speedunit = tr("kb/s");
-		double speed = done/1024/(timeLoad.elapsed()/1000.0);
-		if (speed > 1024) {
-			speed = speed/1024;
-            speedunit = tr("Mb/s");
-		}
-
-        slotGribMessage(tr("Size: %1 kb      Done: %2 ko at %3 %4")
-                .arg( total/1024, 5)
-                .arg( done/1024, 5)
-				.arg(speed,0,'f',1)
-				.arg(speedunit)
-			);
+        progressBar->setRange (0, 100);
+        progressBar->setValue (0);
     }
+
+    QString speedunit = tr("kb/s");
+    double elapsed = timeLoad.elapsed () / 1000.0;
+    double speed = elapsed > 0.0 ? allBytesDone / 1024.0 / elapsed : 0.0;
+    if (speed > 1024) {
+        speed = speed / 1024;
+        speedunit = tr("Mb/s");
+    }
+
+    slotGribMessage (tr("File %1 of %2      Done: %3 ko at %4 %5")
+            .arg (fileDone).arg (fileTotal)
+            .arg (allBytesDone / 1024)
+            .arg (speed, 0, 'f', 1)
+            .arg (speedunit));
 }
 //-------------------------------------------------------------------------------
 void DialogLoadGRIB::saveParametersSettings ()
@@ -1356,8 +1373,8 @@ void DialogLoadGRIB::slotBtOK()
     loadgrib = new FileLoaderGRIB (networkManager, this);
     connect(loadgrib, SIGNAL(signalGribDataReceived(QByteArray *, QString)),
             this,  SLOT(slotGribDataReceived(QByteArray *, QString)));
-    connect(loadgrib, SIGNAL(signalGribReadProgress(int, int, int)),
-            this,  SLOT(slotGribReadProgress(int, int, int)));
+    connect(loadgrib, SIGNAL(signalGribDownloadProgress(int, int, qint64, qint64, qint64)),
+            this,  SLOT(slotGribDownloadProgress(int, int, qint64, qint64, qint64)));
     connect(loadgrib, SIGNAL(signalGribLoadError(QString)),
             this,  SLOT(slotGribLoadError(QString)));
     connect(loadgrib, SIGNAL(signalGribSendMessage(QString)),
@@ -1389,12 +1406,6 @@ void DialogLoadGRIB::slotBtOK()
 }
 
 //-------------------------------------------------------------------------------
-void DialogLoadGRIB::slotBtServerStatus ()
-{
-    DialogServerStatus dial (networkManager, this);
-    dial.exec ();
-}
-//-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotBtProxy ()
 {
     DialogProxy dial (this);
@@ -1408,8 +1419,7 @@ void DialogLoadGRIB::slotBtCancel()
     {
         loadInProgress = false;
         btCancel->setText(tr("Cancel"));
-        progressBar->setRange(0,100);
-        progressBar->setValue(0);
+        resetProgressBars();
         slotParameterUpdated();
         if (loadgrib) {
         	loadgrib->abort();
@@ -1435,8 +1445,7 @@ void DialogLoadGRIB::setZone (double x0, double y0, double x1, double y1)
     sbWest->setValue  ( x0 );
     sbEast->setValue  ( x1 );
 
-    progressBar->setRange (0,100);
-    progressBar->setValue (0);
+    resetProgressBars ();
     slotParameterUpdated ();
 }
 //-------------------------------------------------------------------------------
@@ -1665,15 +1674,18 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 	//----------------------------------------------------------------
     btOK     = new QPushButton(tr("Download"), this);
     assert(btOK);
-    btServerStatus = new QPushButton(tr("Server status"), this);
-    assert(btServerStatus);
     btProxy = new QPushButton(tr("Connection"), this);
     assert(btProxy);
     btCancel = new QPushButton(tr("Cancel"), this);
     assert(btCancel);
 
+    // Two bars: overall progress counts files, the lower one tracks the bytes
+    // of the file currently in flight.
     progressBar = new QProgressBar();
     assert(progressBar);
+    progressBarOverall = new QProgressBar();
+    assert(progressBarOverall);
+    resetProgressBars ();
 
     QLayout  *tlay, *vlay;
     QGridLayout  *tgrid;
@@ -1849,21 +1861,28 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     tabWidget->addTab (tabbox, tr("Wave Data"));
 	
     //-------------------------
-    addSeparator (lay, 'H'); 
+    addSeparator (lay, 'H');
     //-------------------------
-    lay->addWidget( progressBar );
+    {
+        QGridLayout *pgrid = new QGridLayout();
+        pgrid->setContentsMargins (0, 0, 0, 0);
+        pgrid->addWidget (new QLabel (tr("Overall :")),  0, 0, Qt::AlignRight);
+        pgrid->addWidget (progressBarOverall,            0, 1);
+        pgrid->addWidget (new QLabel (tr("This file :")), 1, 0, Qt::AlignRight);
+        pgrid->addWidget (progressBar,                   1, 1);
+        lay->addLayout (pgrid);
+    }
     //-------------------------
     labelMsg = new QLabel();
     lay->addWidget( labelMsg );
     //-------------------------
-    addSeparator (lay, 'H'); 
+    addSeparator (lay, 'H');
     //-------------------------
 	ftmp = new QFrame(this);
     tlay = new QHBoxLayout(ftmp);
     assert(tlay);
 	tlay->setContentsMargins (0,0,0,0);
 		tlay->addWidget (btOK);
-		tlay->addWidget (btServerStatus);
 		tlay->addWidget (btProxy);
 		tlay->addWidget (btCancel);
     lay->addWidget( ftmp);

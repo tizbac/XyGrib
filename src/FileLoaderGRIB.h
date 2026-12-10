@@ -20,11 +20,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 Download GRIB File.
 
-Two backends:
-  - local (enabled by the XYGRIB_LOCAL_DOWNLOAD environment variable): fetch
-    straight from upstream providers that crop server-side. No broker.
-  - broker: the legacy two-step protocol against a PHP endpoint, kept so
-    existing installations and any future self-hosted server still work.
+Data is always fetched directly from upstream providers (NOAA NOMADS,
+DWD open data, ...): a GribProvider turns the request into a list of
+URLs and the responses are concatenated into one multi-message GRIB2
+buffer. The legacy OpenGribs broker has been removed; the server it
+talked to no longer exists.
 
 *************************/
 
@@ -33,8 +33,6 @@ Two backends:
 
 #include <QObject>
 #include <QtNetwork>
-#include <QBuffer>
-#include <QJsonDocument>
 #include <QList>
 
 #include "FileLoader.h"
@@ -74,39 +72,27 @@ class FileLoaderGRIB : public QObject, FileLoader
         void stop();
         void abort();
 
-        // True when this build/run is configured to fetch directly from
-        // upstream providers instead of via the OpenGribs broker. Controlled
-        // by the XYGRIB_LOCAL_DOWNLOAD environment variable, so a locally
-        // built copy can enable it without touching saved settings and shipped
-        // binaries keep the broker default.
-        static bool useLocalDownload ();
-
     private:
-		QString scriptpath;
-		QString scriptname;
-        QByteArray arrayContent;
+		QByteArray arrayContent;
         QWidget *parent;
 
-        QString fileName;
-        QString checkSumSHA1;
-        int     step;
-        int     fileSize;
-
-		QNetworkReply *reply_step1;
-		QNetworkReply *reply_step2;
-		bool downloadError;
+        bool downloadError;
 
         //--- direct-provider download state ---
-        bool                    localMode;
-        QStringList             localUrls;      // remaining URLs to fetch
-        int                     localIndex;     // number in flight
-        int                     localTotal;     // for progress
+        QStringList             localUrls;      // URLs still to fetch
+        int                     localIndex;     // number of files done / in flight
+        int                     localTotal;     // total URL count
         qint64                  localDone;      // bytes accumulated
         int                     localFetched;   // GRIB bodies accepted
         int                     localSkipped;   // optional fields not published
         int                     localCoordCount;// leading CLAT/CLON URLs
         QString                 localSuggested; // suggested save name
         QList<QNetworkReply *>  localReplies;   // everything outstanding
+
+        // Progress of the file in flight. Overall progress is the file count
+        // (localIndex / localTotal); the per-file bar is these byte counts.
+        qint64                  localCurDone;
+        qint64                  localCurTotal;
 
         void startLocalDownload (const GribRequestParams& p);
         void fetchNextLocalUrl ();
@@ -115,9 +101,11 @@ class FileLoaderGRIB : public QObject, FileLoader
                                float resolution, int interval, int days,
                                const QString& cycle,
                                bool wind, bool pressure, bool rain,
-                               bool cloud, bool temp, bool humid, bool isotherm0,
-                               bool snowDepth, bool snowCateg, bool frzRainCateg,
-                               bool CAPEsfc, bool CINsfc, bool reflectivity,
+                               bool cloud, bool temp, bool humid,
+                               bool isotherm0, bool snowDepth,
+                               bool snowCateg, bool frzRainCateg,
+                               bool CAPEsfc, bool CINsfc,
+                               bool reflectivity,
                                bool altitudeData200, bool altitudeData300,
                                bool altitudeData400, bool altitudeData500,
                                bool altitudeData600, bool altitudeData700,
@@ -126,18 +114,21 @@ class FileLoaderGRIB : public QObject, FileLoader
                                const QString& wvModel,
                                bool sgwh, bool swell, bool wwav);
         static bool looksLikeGrib (const QByteArray& data);
+        void emitDownloadProgress ();
 
     public slots:
-        void downloadProgress (qint64 done, qint64 total);
-		void slotNetworkError (QNetworkReply::NetworkError);
-		void slotFinished_step1 ();
-		void slotFinished_step2 ();
+        void slotNetworkError (QNetworkReply::NetworkError);
         void slotLocalStepFinished ();
         void slotLocalStepProgress (qint64 done, qint64 total);
 
     signals:
         void signalGribDataReceived (QByteArray *content, QString);
-        void signalGribReadProgress (int step, int done, int total);
+        // Two-bar download progress:
+        //   fileDone/fileTotal   overall completion, counted in files
+        //   fileBytesDone/Total  current file, in bytes (total <= 0 while unknown)
+        //   allBytesDone         bytes received over the whole download, for the speed display
+        void signalGribDownloadProgress (int fileDone, int fileTotal,
+                qint64 fileBytesDone, qint64 fileBytesTotal, qint64 allBytesDone);
         void signalGribSendMessage (QString msg);
         void signalGribStartLoadData ();
         void signalGribLoadError (QString msg);

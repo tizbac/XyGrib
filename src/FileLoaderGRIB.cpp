@@ -16,73 +16,41 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
-#include <QApplication>
-#include <QTextStream>
-#include <QDomDocument>
-#include <QNetworkProxy>
-#include <QMessageBox>
-
-#include <cassert>
 #include <climits>
-#include <cmath>
-#include <cstdlib>
 
 #include "FileLoaderGRIB.h"
 #include "NoaaNomadsProvider.h"
 #include "IconProvider.h"
 #include "Util.h"
-#include "Version.h"
 
-//========================================================================
-// Direct-download mode.
+//===============================================================================
+// Direct download only.
 //
-// Reading the environment variable at call time (rather than caching at
-// startup) means a test harness or a wrapper script can flip it per run, and
-// nothing needs to be written into the user's settings file. An explicit
-// setting is also honoured, so users who prefer the INI can set
-// downloadLocal=true instead.
-//========================================================================
-bool FileLoaderGRIB::useLocalDownload ()
-{
-    const QByteArray env = qgetenv ("XYGRIB_LOCAL_DOWNLOAD");
-    if (! env.isEmpty()) {
-        const QByteArray v = env.trimmed().toLower();
-        if (v == "0" || v == "false" || v == "no" || v == "off")
-            return false;
-        return true;
-    }
-    return Util::getSetting ("downloadLocal", true).toBool();
-}
+// The legacy two-step broker protocol (getmygribs2.php on grbsrv.opengribs.org)
+// has been removed entirely: that server is gone and will not come back. Every
+// request goes straight to the upstream providers, which crop server-side; the
+// per-step responses are concatenated into a single multi-message GRIB2 buffer
+// that the reader already knows how to load.
+//===============================================================================
 
-//========================================================================
+//-------------------------------------------------------------------------------
 FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
 			: FileLoader (manager)
 {
 	this->parent = parent;
-    step = 0;
 	downloadError = false;
-    reply_step1 = nullptr;
-    reply_step2 = nullptr;
-    scriptpath = "/";
-    localMode = false;
     localIndex = 0;
     localTotal = 0;
     localDone = 0;
     localFetched = 0;
     localSkipped = 0;
     localCoordCount = 0;
+    localCurDone = 0;
+    localCurTotal = 0;
 }
 //-------------------------------------------------------------------------------
-FileLoaderGRIB::~FileLoaderGRIB () 
+FileLoaderGRIB::~FileLoaderGRIB ()
 {
-	if (reply_step1) {
-		reply_step1->deleteLater ();
-        reply_step1 = nullptr;
-	}
-	if (reply_step2) {
-		reply_step2->deleteLater ();
-        reply_step2 = nullptr;
-	}
     for (int i = 0; i < localReplies.size(); i++) {
         localReplies[i]->deleteLater ();
     }
@@ -90,16 +58,8 @@ FileLoaderGRIB::~FileLoaderGRIB ()
 }
 
 //-------------------------------------------------------------------------------
-void FileLoaderGRIB::stop () 
+void FileLoaderGRIB::stop ()
 {
-	if (reply_step1) {
-		reply_step1->close ();
-		downloadError = true;
-	}
-	if (reply_step2) {
-		reply_step2->close ();
-		downloadError = true;
-	}
     for (int i = 0; i < localReplies.size(); i++) {
         localReplies[i]->close ();
     }
@@ -110,14 +70,6 @@ void FileLoaderGRIB::stop ()
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::abort ()
 {
-	if (reply_step1) {
-		reply_step1->abort ();
-		downloadError = true;
-	}
-	if (reply_step2) {
-		reply_step2->abort ();
-		downloadError = true;
-	}
     for (int i = 0; i < localReplies.size(); i++) {
         localReplies[i]->abort ();
     }
@@ -152,321 +104,48 @@ void FileLoaderGRIB::getGribFile(
         bool wwav
 	)
 {
-    QString page;
-	step = 0;
-    //----------------------------------------------------------------
-    // Step 1: Request the creation of the Grib file (status, name, size & checksum in return)
-    //----------------------------------------------------------------
-    // build the parameter string
-    QString parameters = "";
-    if (wind) {
-        parameters += "W;";
-    }
-    if (pressure && (atmModel != "ECMWF" && atmModel != "Arpege-EU" && atmModel != "Arome 0.025°")) {
-        parameters += "P;";
-    }
-    if (pressure && (atmModel == "ECMWF" || atmModel == "Arpege-EU" || atmModel == "Arome 0.025°")){
-        parameters += "p;";
-    }
-    if (rain) {
-        parameters += "R;";
-    }
-    if (cloud) {
-        parameters += "C;";
-    }
-    if (temp) {
-        parameters += "T;";
-    }
-    if (humid) {
-        parameters += "H;";
-    }
-	if (isotherm0) {
-		parameters += "I;";
-    }    
-//    if (tempMin) {
-//        parameters += "m;";
-//    }
-//    if (tempMax) {
-//        parameters += "M;";
-//    }
-    if (snowDepth) {
-        parameters += "S;";
-    }
-    if (snowCateg) {
-        parameters += "s;";
-    }
-    if (frzRainCateg) {
-        parameters += "Z;";
-    }
-    if (CAPEsfc) {
-        parameters += "c;";
-    }
-    if (CINsfc) {
-        parameters += "i;";
-    }
-    if (reflectivity) {
-        parameters += "r;";
-    }
-    if (GUSTsfc) {
-        parameters += "G;";
-    }
-//    if (SUNSDsfc) { // not currently used
-//        parameters += "D;";
-//    }
-	
-    if (altitudeData200) parameters += "2;";
-    if (altitudeData300) parameters += "3;";
-    if (altitudeData400) parameters += "4;";
-    if (altitudeData500) parameters += "5;";
-    if (altitudeData600) parameters += "6;";
-    if (altitudeData700) parameters += "7;";
-    if (altitudeData850) parameters += "8;";
-    if (altitudeData925) parameters += "9;";
-//    if (cloudLayers) parameters += "L;";
-	if (skewTData)  parameters += "skewt;";
-	
-
-    // wave parameters have their own string
-    QString waveParams = "";
-    if (sgwh) {
-        waveParams += "s;";
-    }
-    if (swell) {
-        waveParams += "H;D;P;";
-    }
-    if (wwav) {
-        waveParams += "h;d;p;";
-    }
-
-    // model identifier (combines resolution)
-    QString amod = "";
-    if (atmModel == "GFS" && resolution == 0.25 ){
-        amod = "gfs_p25_";
-    } else if (atmModel == "GFS" && resolution == 0.50 ){
-        amod = "gfs_p50_";
-    } else if (atmModel == "GFS" && resolution == 1.0 ){
-        amod = "gfs_1p0_";
-    } else if (atmModel == "ICON"){
-        amod = "icon_p25_";
-    } else if (atmModel == "Arpege"){
-        amod = "arpege_p50_";
-    } else if (atmModel == "ECMWF"){
-        amod = "ecmwf_p50_";
-    } else if (atmModel == "NAM CONUS"){
-        amod = "nam_conus_12km_";
-    } else if (atmModel == "NAM CACBN"){
-        amod = "nam_cacbn_12km_";
-    } else if (atmModel == "NAM PACIFIC"){
-        amod = "nam_pacific_12km_";
-    } else if (atmModel == "ICON-EU"){
-        amod = "icon_eu_p06_";
-    } else if (atmModel == "Arpege-EU"){
-        amod = "arpege_eu_p10_";
-    } else if (atmModel == "Arome 0.025°"){
-        amod = "arome_p025_";
-    } else if (atmModel == "None"){
-        amod = "none";
-    }
-
-    // wave model identifier
-    QString wmod = "";
-    if (wvModel == "WW3"){
-        wmod = "ww3_p50_";
-    } else if (wvModel == "GWAM" ){
-        wmod = "gwam_p25_";
-    } else if (wvModel == "EWAM"){
-        wmod = "ewam_p05_";
-    } else if (wvModel == "None"){
-        wmod = "none";
-    }
-
-    //----------------------------------------------------------------
-    // Direct download: no broker. The provider does the cropping and we
-    // concatenate one response per forecast step. The parameter strings
-    // built above are the dialog's own alphabet and are re-mapped by the
-    // provider, so nothing above this point is broker-specific.
-    //----------------------------------------------------------------
-    if (useLocalDownload ()
-        && (NoaaNomadsProvider::supports (atmModel, wvModel)
-            || IconProvider::supports (atmModel, wvModel)))
+    // Nothing selected -> nothing to do. The dialog disables its Download
+    // button in that case; this is the safety net.
+    const bool anyAtm = wind || pressure || rain || cloud || temp || humid ||
+            isotherm0 || snowDepth || snowCateg || frzRainCateg ||
+            CAPEsfc || CINsfc || reflectivity || GUSTsfc || skewTData ||
+            altitudeData200 || altitudeData300 || altitudeData400 ||
+            altitudeData500 || altitudeData600 || altitudeData700 ||
+            altitudeData850 || altitudeData925;
+    const bool anyWave = sgwh || swell || wwav;
+    if (! anyAtm && ! anyWave)
     {
-        if (parameters == "" && waveParams == "")
-        {
-            emit signalGribLoadError (tr("No atmospheric or wave parameters were selected"));
-            downloadError = true;
-            return;
-        }
-        GribRequestParams p;
-        p = buildLocalParams (atmModel, x0, y0, x1, y1, resolution, interval, days,
-                          cycle,
-                          wind, pressure, rain, cloud, temp, humid, isotherm0,
-                          snowDepth, snowCateg, frzRainCateg, CAPEsfc, CINsfc,
-                          reflectivity,
-                          altitudeData200, altitudeData300, altitudeData400,
-                          altitudeData500, altitudeData600, altitudeData700,
-                          altitudeData850, altitudeData925,
-                          skewTData, GUSTsfc,
-                          wvModel, sgwh, swell, wwav);
-        startLocalDownload (p);
+        emit signalGribLoadError (tr("No atmospheric or wave parameters were selected"));
+        downloadError = true;
         return;
     }
 
-    if (useLocalDownload ()) {
-        emit signalGribSendMessage (
-                tr("Direct download is not available for %1; using the server.")
-                    .arg (atmModel));
-    }
-
-//    QString runCycle = Util::getSetting("downloadRunCycle", "last").toString().toLower();
-    //strbuf.clear();
-    if (!(parameters == "" && waveParams == ""))
-    {
-        step = 1;
-        emit signalGribSendMessage(
-                tr("Preparing file on server... Please wait..."));
-        emit signalGribReadProgress(step, 0, 0);
-
-
-        QString phpfilename = scriptpath+ "getmygribs2.php?";
-        QString appVer = Version::getVersion();
-        QString ptype = "Unknown";
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 6, 0))
-        ptype = QSysInfo::productType();
-#endif
-        QTextStream(&page) << phpfilename
-                           << "osys=" << ptype
-                           << "&ver=" << appVer
-                           << "&model=" << amod
-                           << "&la1=" << y0
-                           << "&la2=" << y1
-                           << "&lo1=" << x0
-                           << "&lo2=" << x1
-                           << "&intv=" << interval
-                           << "&days=" << days
-                           << "&cyc=" << cycle
-                           << "&par=" << parameters
-                           << "&wmdl=" << wmod
-                           << "&wpar=" << waveParams
-                           ;
-//                            << "&client=" << Version::getCompleteName()
-
-        QNetworkRequest request = Util::makeNetworkRequest ("http://"+Util::getServerName()+page);
-		reply_step1 = networkManager->get (request);
-		connect (reply_step1, SIGNAL(downloadProgress (qint64,qint64)), 
-				 this, SLOT(downloadProgress (qint64,qint64)));
-		connect (reply_step1, SIGNAL(errorOccurred(QNetworkReply::NetworkError)),
-				 this, SLOT(slotNetworkError (QNetworkReply::NetworkError)));
-		connect (reply_step1, SIGNAL(finished()),
-				 this, SLOT(slotFinished_step1 ()));
-    }
-    else
-    {
-        QMessageBox::warning(parent, tr("Bad Request"), tr("No atmospheric or wave parameters were selected"));
-    }
+    GribRequestParams p = buildLocalParams (atmModel, x0, y0, x1, y1, resolution,
+                      interval, days, cycle,
+                      wind, pressure, rain, cloud, temp, humid, isotherm0,
+                      snowDepth, snowCateg, frzRainCateg, CAPEsfc, CINsfc,
+                      reflectivity,
+                      altitudeData200, altitudeData300, altitudeData400,
+                      altitudeData500, altitudeData600, altitudeData700,
+                      altitudeData850, altitudeData925,
+                      skewTData, GUSTsfc,
+                      wvModel, sgwh, swell, wwav);
+    startLocalDownload (p);
 }
+
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::slotNetworkError (QNetworkReply::NetworkError /*err*/)
 {
-	if (! downloadError) {
-		if (sender() == reply_step1) {
-			emit signalGribLoadError (reply_step1->errorString());
-			downloadError = true;
-		}
-		else if (sender() == reply_step2) {
-			emit signalGribLoadError (reply_step2->errorString());
-			downloadError = true;
-		}
-	}
-}
-//-------------------------------------------------------------------------------
-void FileLoaderGRIB::downloadProgress (qint64 done, qint64 total)
-{
-	if (downloadError) {
-		step = 1000;
-		return;
-	}
-	if (sender() == reply_step2) {
-		emit signalGribReadProgress (step, done, total);
-	}
-}
-//-------------------------------------------------------------------------------
-void FileLoaderGRIB::slotFinished_step1 ()
-{
-DBG("slotFinished_step1");
-	if (!downloadError) {
-		//-------------------------------------------
-        // Back from step 1: preparing the file
-		//-------------------------------------------
-        //xserv=reply_step1->rawHeader("XServer");
-        //strbuf.append(xserv);
-		QByteArray data = reply_step1->readAll ();
-        QJsonDocument jsondoc = QJsonDocument::fromJson(data);
-        QJsonObject jsondata = jsondoc.object();
-
-        bool status = jsondata["status"].toBool();
-        // if the result is valid the status is true and the message contains object
-        // with name, size and checksum
-        if (status) {
-            QJsonObject msg = jsondata["message"].toObject();
-            fileName = msg["url"].toString();
-            fileSize = msg["size"].toInt();
-            checkSumSHA1 = msg["sha1"].toString();
-
-        }else{ // message contains only the error message
-            QString m = jsondata["message"].toString();
-//            QMessageBox::warning(parent, tr("Information"), m);
-            emit signalGribLoadError(m);
-            downloadError = true;
-            reply_step1->close();
-        }
-
-		//-------------------------------------------------------------
-        // Start Step 2: Request the contents of the Grib file
-		//-------------------------------------------------------------
-        if (status) {
-            step = 2;
-            QString s;
-            s = tr("Total size : ") + QString("%1 kb").arg(fileSize/1024, 0);
-            emit signalGribSendMessage(s);
-            emit signalGribStartLoadData();            
-			QNetworkRequest request;
-            request.setUrl (QUrl(fileName));
-            reply_step2 = networkManager->get (request);
-			connect (reply_step2, SIGNAL(downloadProgress (qint64,qint64)), 
-					 this, SLOT(downloadProgress (qint64,qint64)));
-			connect (reply_step2, SIGNAL(errorOccurred(QNetworkReply::NetworkError)),
-					 this, SLOT(slotNetworkError (QNetworkReply::NetworkError)));
-			connect (reply_step2, SIGNAL(finished()),
-					this, SLOT(slotFinished_step2 ()));
-		}
-		else {
-			downloadError = true;
-		}
-	}
-}
-//-------------------------------------------------------------------------------
-void FileLoaderGRIB::slotFinished_step2 ()
-{
-// DBG("slotFinished_step2");		
-	if (!downloadError) {
-		step = 1000;
-		arrayContent = reply_step2->readAll ();
-		if (arrayContent.size() < 80) {
-			emit signalGribLoadError (tr("Empty file."));
-			return;
-		}
-		emit signalGribSendMessage(tr("CheckSum control"));
-		if (Util::sha1 (arrayContent) == checkSumSHA1)
-		{
-			emit signalGribSendMessage(tr("Finish")
-                            + QString(" %1 kb").arg(arrayContent.size()/1024.0,0,'f',1));
-            // TODO not sure about the .grb thing here
-			emit signalGribDataReceived(&arrayContent, fileName.replace("%20",".grb"));
-		}
-		else {
-			emit signalGribLoadError (tr("Bad checksum."));
-		}
-	}
+    if (downloadError)
+        return;
+    QNetworkReply *reply = qobject_cast<QNetworkReply *> (sender ());
+    if (! reply)
+        return;
+    // Transport-level failure (DNS, TLS, timeout, ...): fatal for the whole
+    // download. HTTP-level failures (404 & friends) arrive through finished()
+    // with a body and are handled per file in slotLocalStepFinished().
+    emit signalGribLoadError (tr("Network error: %1").arg (reply->errorString ()));
+    downloadError = true;
 }
 
 //===============================================================================
@@ -553,7 +232,6 @@ bool FileLoaderGRIB::looksLikeGrib (const QByteArray& data)
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
 {
-    localMode    = true;
     arrayContent.clear ();
     localReplies.clear ();
     localDone    = 0;
@@ -562,6 +240,8 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
     localFetched = 0;
     localSkipped = 0;
     localCoordCount = 0;
+    localCurDone = 0;
+    localCurTotal = 0;
 
     QStringList urls;
     QString sourceName;
@@ -604,16 +284,19 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
     }
 
     if (localUrls.isEmpty()) {
-        emit signalGribLoadError (tr("Nothing to download for this selection."));
+        emit signalGribLoadError (
+                tr("No direct download source is available for model %1 with "
+                   "waves %2. The old broker backend has been removed; this "
+                   "combination is not served by any provider yet.")
+                    .arg (p.model, p.waveModel));
         downloadError = true;
         return;
     }
 
-    step = 1;
     emit signalGribSendMessage (
             tr("Downloading %1 files directly from %2...")
                 .arg (localTotal).arg (sourceName));
-    emit signalGribReadProgress (1, 0, 0);
+    emitDownloadProgress ();
     emit signalGribStartLoadData ();
 
     fetchNextLocalUrl ();
@@ -632,7 +315,9 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
     if (localIndex >= localUrls.size ()) {
         // All steps landed. A GRIB2 file is a concatenation of self-contained
         // messages, so the accumulated buffer is already a valid file.
-        step = 1000;
+        localCurDone = 0;
+        localCurTotal = 0;
+        emitDownloadProgress ();   // park both bars in their end state
         if (! looksLikeGrib (arrayContent)) {
             emit signalGribLoadError (
                     tr("Upstream did not return GRIB data. The forecast cycle may "
@@ -659,7 +344,6 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
         emit signalGribSendMessage (tr("Finish")
                 + QString (" %1 kb").arg (arrayContent.size () / 1024.0, 0, 'f', 1));
         emit signalGribDataReceived (&arrayContent, localSuggested);
-        localMode = false;
         return;
     }
 
@@ -667,8 +351,7 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
     emit signalGribSendMessage (
             tr("Step %1 of %2...").arg (localIndex + 1).arg (localTotal));
 
-    QNetworkRequest request;
-    request.setUrl (QUrl (url));
+    QNetworkRequest request = Util::makeNetworkRequest (url);
     // NOMADS currently returns raw GRIB rather than a content-encoded body,
     // but asking for identity keeps it that way and guarantees Content-Length
     // stays meaningful for the progress display.
@@ -687,18 +370,24 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::slotLocalStepProgress (qint64 done, qint64 total)
 {
-    // Per-step bytes are not additive across replies the way the legacy
-    // single-file progress was. Estimate the whole download from this
-    // reply's Content-Length and the number of remaining files, which keeps
-    // the existing byte-based progress bar meaningful.
-    if (downloadError || total <= 0)
+    if (downloadError)
         return;
-    const qint64 remaining = qMax (0, localTotal - localIndex);
-    const qint64 expected = localDone + total * remaining;
-    const qint64 received = localDone + done;
-    emit signalGribReadProgress (2, (int) qMin (received, (qint64) INT_MAX),
-                                 (int) qMin (qMax (expected, received),
-                                             (qint64) INT_MAX));
+    localCurDone  = done;
+    localCurTotal = total;
+    emitDownloadProgress ();
+}
+
+//-------------------------------------------------------------------------------
+// Pushes the two-bar progress state to the dialog. The overall bar counts
+// files (a stable denominator that can never run backwards); the per-file bar
+// is the byte progress of the file in flight. allBytesDone feeds the speed
+// display in the dialog.
+//-------------------------------------------------------------------------------
+void FileLoaderGRIB::emitDownloadProgress ()
+{
+    emit signalGribDownloadProgress (localIndex, localTotal,
+            localCurDone, localCurTotal,
+            localDone + localCurDone);
 }
 
 //-------------------------------------------------------------------------------
@@ -728,6 +417,9 @@ void FileLoaderGRIB::slotLocalStepFinished ()
         if (httpStatus == 404 && localIndex >= localCoordCount) {
             localSkipped++;
             localIndex++;
+            localCurDone = 0;
+            localCurTotal = 0;
+            emitDownloadProgress ();
             emit signalGribSendMessage (
                     tr("Skipped unavailable field %1 of %2...")
                         .arg (localIndex).arg (localTotal));
@@ -748,10 +440,8 @@ void FileLoaderGRIB::slotLocalStepFinished ()
     localDone += body.size ();
     localFetched++;
     localIndex++;
-
-    emit signalGribReadProgress (2, (int) qMin (localDone, (qint64) INT_MAX),
-                                 (int) qMin (qMax (localDone, (qint64) 1),
-                                             (qint64) INT_MAX));
+    localCurDone = 0;
+    localCurTotal = 0;
+    emitDownloadProgress ();
     fetchNextLocalUrl ();
 }
-

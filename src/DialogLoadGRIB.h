@@ -50,10 +50,10 @@ class DialogLoadGRIB : public DialogBoxBase
     public slots:
         void slotBtOK();
         void slotBtCancel();
-        void slotBtServerStatus();
         void slotBtProxy();
         void slotGribDataReceived(QByteArray *content, QString fileName);
-        void slotGribReadProgress(int step, int done, int total);
+        void slotGribDownloadProgress(int fileDone, int fileTotal,
+                qint64 fileBytesDone, qint64 fileBytesTotal, qint64 allBytesDone);
         void slotGribLoadError(const QString& error);
         void slotGribMessage(const QString& msg);
         void slotGribStartLoadData();
@@ -125,13 +125,14 @@ class DialogLoadGRIB : public DialogBoxBase
         
         QPushButton *btOK;
         QPushButton *btCancel;
-        QPushButton *btServerStatus;
         QPushButton *btProxy;
 
-        QProgressBar *progressBar;
+        QProgressBar *progressBar;          // bytes of the file in flight
+        QProgressBar *progressBarOverall;  // files done out of files total
         QLabel       *labelMsg;
         
         QFrame *createFrameButtonsZone(QWidget *parent);
+        void resetProgressBars ();
         
         QString atmosphericModel;
         QString waveModel;

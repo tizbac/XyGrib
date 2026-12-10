@@ -104,13 +104,6 @@ QString Util::getOpenFileName (QWidget *parent, const QString &caption,
 	return QFileDialog::getOpenFileName (parent, caption, dir, filter);
 }
 //------------------------------------------------------------
-QString Util::getServerName ()
-{
-    //return "www.zygrib.org";
-    //return "localhost:8081";/// ofer local tests
-    return "grbsrv.opengribs.org"; //https://grbsrv.opengribs.org
-}
-//------------------------------------------------------------
 void Util::setApplicationProxy ()
 {
 	QNetworkProxy proxy;
@@ -126,7 +119,9 @@ void Util::setApplicationProxy ()
 		
 		if (proxy.type() == QNetworkProxy::DefaultProxy)
 		{
-			QNetworkProxyQuery proxq = QNetworkProxyQuery (QUrl("http://"+getServerName()+"/index.php"));
+			// The URL only selects the proxy the OS would use for this scheme;
+			// it is never contacted. Point it at a host the app really talks to.
+			QNetworkProxyQuery proxq = QNetworkProxyQuery (QUrl("https://api.github.com/"));
 			QList<QNetworkProxy> list = QNetworkProxyFactory::systemProxyForQuery (proxq);
 			if (!list.empty()) {
 				QNetworkProxy pr2 = list [0];

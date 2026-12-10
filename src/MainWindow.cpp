@@ -253,7 +253,6 @@ void MainWindow::connectSignals()
     connect(mb->acFile_NewInstance, SIGNAL(triggered()), this, SLOT(slotGenericAction()));
     connect(mb->acFile_Load_GRIB, SIGNAL(triggered()), this, SLOT(slotFile_Load_GRIB()));
 
-    connect(mb->acFile_GribServerStatus, SIGNAL(triggered()), this, SLOT(slotFile_GribServerStatus()));
     connect(mb->acFile_Info_GRIB, SIGNAL(triggered()), this, SLOT(slotFile_Info_GRIB()));
 
 	connect(mb->acFile_Quit, SIGNAL(triggered()), this, SLOT(slotFile_Quit()));
@@ -611,7 +610,6 @@ void MainWindow::createToolBar ()
     toolBar->addSeparator();
     toolBar->addWidget(menuBar->cbModelRect);
     toolBar->addAction(menuBar->acFile_Load_GRIB);
-    toolBar->addAction(menuBar->acFile_GribServerStatus);
     toolBar->addAction(menuBar->acFile_Info_GRIB);
     toolBar->addSeparator();
     toolBar->addAction(menuBar->ac_CreateAnimation);
@@ -1710,13 +1708,6 @@ void MainWindow::slotModelRectChanged(int sel)
     }
 }
 //-----------------------------------------------
-void MainWindow::slotFile_GribServerStatus()
-{
-    DialogServerStatus dial (networkManager);
-    dial.exec();
-}
-
-//-----------------------------------------------
 QString MainWindow::dataPresentInGrib (GribReader* grib,
 				int dataType,int levelType,int levelValue,
 				bool *ok)
@@ -2583,9 +2574,10 @@ void MainWindow::checkUpdates()
 //-----------------------------------------------------
 void MainWindow::slotCheckForUpdates()
 {
-    QObject::sender();
-    QString page = "/getversion.php";
-    QNetworkRequest request = Util::makeNetworkRequest("http://"+Util::getServerName()+page);
+    // Releases are published on GitHub; the old OpenGribs broker is gone.
+    QNetworkRequest request = Util::makeNetworkRequest (
+            "https://api.github.com/repos/tizbac/XyGrib/releases/latest");
+    request.setRawHeader ("Accept", "application/vnd.github+json");
     reply = networkManager->get(request);
     connect (reply, SIGNAL(errorOccurred(QNetworkReply::NetworkError)),
                     this, SLOT(slotNetworkError (QNetworkReply::NetworkError)));
@@ -2664,8 +2656,22 @@ void MainWindow::slotFinished()
     QByteArray data = reply->readAll ();
     QJsonDocument jsondoc = QJsonDocument::fromJson(data);
     QJsonObject jsondata = jsondoc.object();
-    QString newVer = jsondata["version"].toString();
+    // GitHub "latest release" JSON: the version rides on the tag, usually
+    // "v"-prefixed. Pre-release suffixes ("1.2.0-rc1") are ignored so an rc
+    // compares as its final version number.
+    QString newVer = jsondata["tag_name"].toString();
+    if (newVer.startsWith ('v'))
+        newVer.remove (0, 1);
+    const int dash = newVer.indexOf ('-');
+    if (dash >= 0)
+        newVer = newVer.left (dash);
     QString thisVer = Version::getVersion();
+
+    if (newVer.isEmpty())
+    {   // No release published yet, or the query failed: stay quiet.
+        startCheckUpdateFlag = false;
+        return;
+    }
 
     int result = versionCompare(newVer, thisVer);
 
@@ -2675,16 +2681,11 @@ void MainWindow::slotFinished()
         mbox.setIcon(QMessageBox::Information);
         mbox.setWindowTitle(tr("An updated version is available"));
         mbox.setTextFormat(Qt::RichText);
-//        mbox.setStyleSheet("background:lightgrey;color:black;");
-//#ifdef Q_OS_WIN
         mbox.setText(tr("A new version")+": "+newVer+" "
-                     +tr("is available for update.")+"<br>"
-                     +tr("Please use the XyGrib Maintenance Tool to upgrade. It can be activated from the Help Menu"));
-//#else
-//        mbox.setText(tr("A new version")+": "+newVer+" "
-//                     +tr("is available for update."));
-
-//#endif
+                     +tr("is available for download.")+"<br>"
+                     +tr("Get it from the project releases page: "
+                         "<a href=\"https://github.com/tizbac/XyGrib/releases\">"
+                         "github.com/tizbac/XyGrib/releases</a>"));
         mbox.exec();
 
     }

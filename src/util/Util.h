@@ -88,7 +88,6 @@ class Util : public QObject
 	
 	static QString pathImg (const char *fname) {return pathData()+"data/img/"+fname;}
     static QString pathTr  (QString lang)   {return pathData()+"data/tr/xyGrib_"+lang;}
-	static QString getServerName ();
 
     static void     setSettings (const QHash <QString, QVariant> &h);
     static void     setSetting (const QString &key, const QVariant &value, bool sync = true);

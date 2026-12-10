@@ -1,10 +1,9 @@
 # Building XyGrib with direct GRIB download
 
-XyGrib normally fetched GRIB data through the OpenGribs broker
+XyGrib used to fetch GRIB data through the OpenGribs broker
 (`grbsrv.opengribs.org`). That broker lost its dataset backend in September 2026 and
-downloads through it have not worked since. This branch adds a second path that fetches
-straight from upstream providers, so no broker is involved, and makes that path the
-default for the models it can serve.
+has been removed from the code entirely: XyGrib now fetches straight from upstream
+providers, with no broker and no server of its own in the loop.
 
 ## Quick start
 
@@ -27,20 +26,16 @@ cmake --build build -j"$(nproc)"
 That is all. The configure step needs no extra flags once the packages above are present.
 `libaec` is required because DWD ICON uses CCSDS (GRIB2 data template 5.42) compression.
 
-## Which download path runs
+## How a download runs
 
-| Setting | Path taken |
-|---|---|
-| unset | direct for GFS / NAM / WW3 / GWAM / ICON / ICON-EU; broker for other models |
-| `XYGRIB_LOCAL_DOWNLOAD=1` (or `true` / `yes`) | same as unset; direct is already the default |
-| `XYGRIB_LOCAL_DOWNLOAD=0` (or `false` / `no` / `off`) | broker only, as in older builds |
-| `downloadLocal=false` in the settings file | broker only, unless the environment variable overrides it |
+Every request goes to the upstream provider(s) that serve the selected model. A provider
+turns the request into a list of per-step URLs; XyGrib fetches them one at a time and
+concatenates the GRIB2 messages into a single file. There is no broker and no toggle —
+the old `XYGRIB_LOCAL_DOWNLOAD` environment variable and `downloadLocal` setting are gone.
 
-The environment variable is read on each download, so a wrapper script can select per
-run. Settings live in `~/.config/xygrib.ini`.
-
-Models the direct path cannot serve (ECMWF, Arpege, Arpege-EU, Arome, EWAM) fall back
-to the legacy broker rather than failing outright.
+The download dialog shows two progress bars: an **Overall** bar that counts files
+(a stable denominator that only moves forward) and a **This file** bar that tracks the
+bytes of the file currently in flight.
 
 ## Models
 
@@ -52,13 +47,14 @@ to the legacy broker rather than failing outright.
 | ICON (global) | yes | DWD open data, hourly; +180 h on 00/12Z runs, +120 h on 06/18Z runs |
 | ICON-EU | yes | DWD open data, hourly to +120 h |
 | ICON-D2 | reader support | not offered in the download dialog |
-| ECMWF | no | falls back to the broker |
-| Arpege, Arpege-EU, Arome | no | falls back to the broker |
-| EWAM | no | falls back to the broker |
+| ECMWF | in progress | ECMWF open data |
+| Arpege, Arpege-EU, Arome | planned | Météo-France API (needs an account token) |
+| EWAM | planned | source under investigation |
 
-The requested forecast horizon is not artificially capped. ICON steps beyond a
-run's published range simply return 404 and are skipped, so the rest of the
-download still completes.
+A model with no provider yet reports "No direct download source is available" rather
+than silently failing. The requested forecast horizon is not artificially capped: ICON
+steps beyond a run's published range simply return 404 and are skipped, so the rest of
+the download still completes.
 
 ## Why this works without a broker
 
