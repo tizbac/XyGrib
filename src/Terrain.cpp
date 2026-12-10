@@ -301,6 +301,13 @@ void Terrain::setProjection(Projection *proj)
             if (qFabs (glShiftX) <= kGLMargin && qFabs (glShiftY) <= kGLMargin) {
                 glCanvas->setShift (glShiftX, glShiftY);
                 glCanvas->update ();
+                pleaseWait = false;   // the pan needs no render: nothing to wait for
+                // The selection/route overlay is drawn in screen space: it
+                // must be refreshed when the projection moves. (Never from
+                // paintEvent: the translucent overlay would repaint the
+                // parent and loop forever.)
+                if (selOverlay)
+                    selOverlay->update ();
                 return;
             }
             glShiftX = glShiftY = 0.0;   // out of margin: re-render recenters
@@ -312,6 +319,8 @@ void Terrain::setProjection(Projection *proj)
     }
     mustRedraw = true;
     update();
+    if (selOverlay)
+        selOverlay->update ();
 }
 
 //=========================================================
@@ -1564,8 +1573,6 @@ void Terrain::paintEvent(QPaintEvent *)
                 glWatchdog->start (2500);
             }
         }
-        if (selOverlay)
-            selOverlay->update ();
         return;
     }
 
