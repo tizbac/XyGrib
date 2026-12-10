@@ -37,10 +37,10 @@ void  TextDisplayLabel::mouseReleaseEvent(QMouseEvent *)
 {
 	bool ok;
 	QFont font = QFontDialog::getFont(
-                 &ok, this->font(), this);
+				 &ok, this->font(), this);
 	if (ok) {
 		changeFont(font);
- 	}
+	}
 }
 
 
@@ -74,15 +74,15 @@ void TextColorWidget::paintEvent(QPaintEvent *)
 TextStyleEditorWidget::TextStyleEditorWidget (
 					QWidget *parent,
 					const QFont&  fonte,
-                    const QFont&  defaultFont,
+					const QFont&  defaultFont,
 					const QColor& textColor,
 					const QColor& bgColor,
-                    const QColor& defaultTextColor,
-                    const QColor& defaultBgColor
+					const QColor& defaultTextColor,
+					const QColor& defaultBgColor
 		)
 	: QWidget(parent)
 {
-    setupUi(this);
+	setupUi(this);
 	this->defaultFont = defaultFont;
 	this->defaultTextColor = defaultTextColor;
 	this->defaultBgColor   = defaultBgColor;

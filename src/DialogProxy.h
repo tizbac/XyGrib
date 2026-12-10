@@ -34,32 +34,32 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class DialogProxy : public DialogBoxBase
 { Q_OBJECT
-    public:
-        DialogProxy (QWidget *parent=NULL);
-    
-    public slots:
-        void slotBtOK();
-        void slotBtCancel();
+	public:
+		DialogProxy (QWidget *parent=NULL);
+	
+	public slots:
+		void slotBtOK();
+		void slotBtCancel();
 
-    private slots:
-        void slotUseProxyChanged();
+	private slots:
+		void slotUseProxyChanged();
 //        void slotTrueHttpDownloadChanged();
 		
-    private:
-        QFrame *frameGui;
-        QGridLayout *layout;
-        
-        QPushButton *btOK;
-        QPushButton *btCancel;
-        
-        QRadioButton *btUseProxy;
-        QRadioButton *btDontUseProxy;
+	private:
+		QFrame *frameGui;
+		QGridLayout *layout;
+		
+		QPushButton *btOK;
+		QPushButton *btCancel;
+		
+		QRadioButton *btUseProxy;
+		QRadioButton *btDontUseProxy;
 		
 		QComboBox    *cbProxyType;
-        QLineEdit    *lineProxyHostname;
-        QLineEdit    *lineProxyPort;
-        QLineEdit    *lineProxyUserName;
-        QLineEdit    *lineProxyUserPassword;
+		QLineEdit    *lineProxyHostname;
+		QLineEdit    *lineProxyPort;
+		QLineEdit    *lineProxyUserName;
+		QLineEdit    *lineProxyUserPassword;
 		
 //        QRadioButton *btStandardDownload;
 //        QRadioButton *btStrictHttpDownload;
@@ -69,7 +69,7 @@ class DialogProxy : public DialogBoxBase
 		QList <QLabel*> listProxyLabels;
 //		QList <QLabel*> listDownloadLabels;
 
-        QFrame * createFrameGui(QWidget *parent);
+		QFrame * createFrameGui(QWidget *parent);
 };
 
 

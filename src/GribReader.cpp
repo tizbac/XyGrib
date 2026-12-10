@@ -29,7 +29,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------------------------------------------
 GribReader::GribReader()
 {
-    ok = false;
+	ok = false;
 	hasAltitude = false;
 	ambiguousHeader = false;
 	dewpointDataStatus = NO_DATA_IN_FILE;
@@ -46,25 +46,25 @@ void GribReader::openFile (const QString &fname, int nbrecs)
 	setAllDates.clear ();
 	setAllDataCode.clear ();
 	
-    if (!fname.isEmpty()) {
-        openFilePriv (fname, nbrecs);
+	if (!fname.isEmpty()) {
+		openFilePriv (fname, nbrecs);
 		createListDates ();
 		ok = getNumberOfDates() > 0;
 		if (ok) {
-            computeAccumulationRecords ();
+			computeAccumulationRecords ();
 			analyseRecords ();
 			computeMissingData ();   // RH DewPoint ThetaE
 		}
-    }
-    else {
-        clean_all_vectors();
-    }
+	}
+	else {
+		clean_all_vectors();
+	}
 }
 //-------------------------------------------------------------------------------
 GribReader::~GribReader()
 {
 // 	DBGS("Destroy GribReader");
-    clean_all_vectors();
+	clean_all_vectors();
 }
 //-------------------------------------------------------------------------------
 void GribReader::clean_all_vectors ()
@@ -79,16 +79,16 @@ void GribReader::clean_all_vectors ()
 //-------------------------------------------------------------------------------
 void GribReader::clean_vector (std::vector<GribRecord *> &ls)
 {
-    for (auto & l : ls) {
-        delete l;
-        l = NULL;
-    }
-    ls.clear();
+	for (auto & l : ls) {
+		delete l;
+		l = NULL;
+	}
+	ls.clear();
 }
 //---------------------------------------------------------------------------------
 bool GribReader::storeRecordInMap (GribRecord *rec)
 {
-    if (rec==nullptr || !rec->isOk())
+	if (rec==nullptr || !rec->isOk())
 		return false;
 	auto it = mapGribRecords.find(rec->getKey());
 	if (it == mapGribRecords.end())
@@ -128,7 +128,7 @@ bool GribReader::storeRecordInMap (GribRecord *rec)
 //---------------------------------------------------------------------------------
 bool GribReader::checkAndStoreRecordInMap (GribRecord *rec)
 {
-    if (rec==nullptr || !rec->isOk())
+	if (rec==nullptr || !rec->isOk())
 		return false;
 	  if (! (//-----------------------------------------
 				(rec->getDataType()==GRB_PRESSURE_MSL
@@ -176,28 +176,28 @@ bool GribReader::checkAndStoreRecordInMap (GribRecord *rec)
 			// Current
 			//-----------------------------------------
 			|| ( (rec->getDataType()==GRB_CUR_VX || rec->getDataType()==GRB_CUR_VY
-			      || rec->getDataType()==GRB_CUR_DIR || rec->getDataType()==GRB_CUR_SPEED)
-                    /*&& rec->getLevelType()==LV_GND_SURF
-                    && rec->getLevelValue()==0*/ )
+				  || rec->getDataType()==GRB_CUR_DIR || rec->getDataType()==GRB_CUR_SPEED)
+					/*&& rec->getLevelType()==LV_GND_SURF
+					&& rec->getLevelValue()==0*/ )
 			//-----------------------------------------
 			// Wind
 			//-----------------------------------------
 			|| ( (rec->getDataType()==GRB_WIND_VX || rec->getDataType()==GRB_WIND_VY
-			    || rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
+				|| rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
 					&& rec->getLevelType()==LV_ABOV_GND
 					&& (   rec->getLevelValue()==1
 						|| rec->getLevelValue()==2
 						|| rec->getLevelValue()==3
 						|| rec->getLevelValue()==10 ) )
 			|| ( (rec->getDataType()==GRB_WIND_VX || rec->getDataType()==GRB_WIND_VY
-			    || rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
+				|| rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
 					&& rec->getLevelType()==LV_MSL
 					&& rec->getLevelValue()==0 )
 			|| ( (rec->getDataType()==GRB_WIND_VX || rec->getDataType()==GRB_WIND_VY
-			    || rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
+				|| rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
 					&& rec->getLevelType()==LV_GND_SURF)
 			|| ( (rec->getDataType()==GRB_WIND_VX || rec->getDataType()==GRB_WIND_VY
-			    || rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
+				|| rec->getDataType()==GRB_WIND_DIR || rec->getDataType()==GRB_WIND_SPEED)
 					&& rec->getLevelType()==LV_ISOBARIC
 					&& (   rec->getLevelValue()==925
 						|| rec->getLevelValue()==1000
@@ -306,30 +306,30 @@ bool GribReader::checkAndStoreRecordInMap (GribRecord *rec)
 			|| (rec->getDataType()==GRB_TEMP_POT
 					&& rec->getLevelType()==LV_SIGMA && rec->getLevelValue()==9950)
 			//-----------------------------------------
-            || (rec->getDataType()==GRB_CAPE
-                            && rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
-            || (rec->getDataType()==GRB_CAPE
-                            && rec->getLevelValue()==LV_PRIVATE && rec->getLevelValue()==0)
-            || (rec->getDataType()==GRB_CIN
+			|| (rec->getDataType()==GRB_CAPE
+							&& rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
+			|| (rec->getDataType()==GRB_CAPE
+							&& rec->getLevelValue()==LV_PRIVATE && rec->getLevelValue()==0)
+			|| (rec->getDataType()==GRB_CIN
 					&& rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
 			|| (rec->getDataType()==GRB_WIND_GUST
 				&& (( rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
 					|| (rec->getLevelType()==LV_ABOV_GND && rec->getLevelValue()==10)
 				))
-            || (rec->getDataType()==GRB_WIND_GUST_VX
-                && (( rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
-                    || (rec->getLevelType()==LV_ABOV_GND && rec->getLevelValue()==10)
-                ))
-            || (rec->getDataType()==GRB_WIND_GUST_VY
-                && (( rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
-                    || (rec->getLevelType()==LV_ABOV_GND && rec->getLevelValue()==10)
-                ))
+			|| (rec->getDataType()==GRB_WIND_GUST_VX
+				&& (( rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
+					|| (rec->getLevelType()==LV_ABOV_GND && rec->getLevelValue()==10)
+				))
+			|| (rec->getDataType()==GRB_WIND_GUST_VY
+				&& (( rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
+					|| (rec->getLevelType()==LV_ABOV_GND && rec->getLevelValue()==10)
+				))
 			//-----------------------------------------
-            || (rec->getDataType()==GRB_WTMP
-                            && rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
-            || (rec->getDataType()==GRB_COMP_REFL
-                    && rec->getLevelType()==LV_ATMOS_ALL)
-            //-----------------------------------------
+			|| (rec->getDataType()==GRB_WTMP
+							&& rec->getLevelType()==LV_GND_SURF && rec->getLevelValue()==0)
+			|| (rec->getDataType()==GRB_COMP_REFL
+					&& rec->getLevelType()==LV_ATMOS_ALL)
+			//-----------------------------------------
 			|| (rec->getLevelType()==LV_GND_SURF
 				&& (   rec->getDataType()==GRB_WAV_SIG_HT
 					|| rec->getDataType()==GRB_WAV_DIR
@@ -398,8 +398,8 @@ int GribReader::seekgb_zu (
 					break;
 				}
 			}
-        }
-        ipos=ipos+lim;
+		}
+		ipos=ipos+lim;
 	}
 	free(cbuf);
 	return version;
@@ -408,24 +408,24 @@ int GribReader::seekgb_zu (
 //---------------------------------------------------------------------------------
 bool GribReader::readGribRecord(int id)
 {
-    //--------------------------------------------------------
-    // Lecture de l'ensemble des GribRecord du fichier
-    // et stockage dans les listes appropriées.
-    //--------------------------------------------------------
-    GribRecord *rec;
+	//--------------------------------------------------------
+	// Lecture de l'ensemble des GribRecord du fichier
+	// et stockage dans les listes appropriées.
+	//--------------------------------------------------------
+	GribRecord *rec;
 	bool eof;
 
-    rec = new GribRecord(file, id);
+	rec = new GribRecord(file, id);
 
-    if (!rec->isOk()) {
-    	delete rec;
-    	return true;
+	if (!rec->isOk()) {
+		delete rec;
+		return true;
 	}
 
 	eof = rec->isEof();
 
 	if (rec->isDataKnown())
-    {
+	{
 //            DBG("%d %d %d %d", rec->getDataType(),rec->getLevelType(), rec->getLevelValue(), rec->getRecordCurrentDate());
 		if (checkAndStoreRecordInMap (rec)) {
 			rec = nullptr; // release ownership
@@ -455,115 +455,115 @@ bool GribReader::readGribRecord(int id)
 //---------------------------------------------------------------------------------
 static bool iconCoordKind (const gribfield *gfld, int& kind)
 {
-    kind = 0;
-    if (! gfld || gfld->igdtnum != 101 || ! gfld->ipdtmpl || gfld->ipdtlen < 2)
-        return false;
-    const g2int cat = gfld->ipdtmpl[0];
-    const g2int num = gfld->ipdtmpl[1];
-    if (cat == 191 && (num == 1 || num == 2)) {
-        kind = (num == 1) ? 1 : 2;   // 1 = latitude, 2 = longitude
-        return true;
-    }
-    return false;
+	kind = 0;
+	if (! gfld || gfld->igdtnum != 101 || ! gfld->ipdtmpl || gfld->ipdtlen < 2)
+		return false;
+	const g2int cat = gfld->ipdtmpl[0];
+	const g2int num = gfld->ipdtmpl[1];
+	if (cat == 191 && (num == 1 || num == 2)) {
+		kind = (num == 1) ? 1 : 2;   // 1 = latitude, 2 = longitude
+		return true;
+	}
+	return false;
 }
 
 static bool iconFieldToGrid (const gribfield *gfld, const IconGrid& grid,
-                             std::vector<g2float>& out)
+							 std::vector<g2float>& out)
 {
-    const g2int *valid = (gfld->ibmap != 255) ? gfld->bmap : nullptr;
-    grid.resample (gfld->fld, valid, (int)gfld->ngrdpts, out);
-    return ! out.empty ();
+	const g2int *valid = (gfld->ibmap != 255) ? gfld->bmap : nullptr;
+	grid.resample (gfld->fld, valid, (int)gfld->ngrdpts, out);
+	return ! out.empty ();
 }
 
 static gribfield * makeSyntheticIconField (const gribfield *src,
-                                           const IconGrid& grid,
-                                           std::vector<g2float>& resampled)
+										   const IconGrid& grid,
+										   std::vector<g2float>& resampled)
 {
-    if (resampled.empty ())
-        return nullptr;
+	if (resampled.empty ())
+		return nullptr;
 
-    gribfield *g = (gribfield *)calloc (1, sizeof (gribfield));
-    if (! g)
-        return nullptr;
+	gribfield *g = (gribfield *)calloc (1, sizeof (gribfield));
+	if (! g)
+		return nullptr;
 
-    g->version    = src->version;
-    g->discipline = src->discipline;
-    g->ifldnum    = src->ifldnum;
-    g->griddef    = 0;
-    g->ngrdpts    = grid.Ni () * grid.Nj ();
-    g->numoct_opt = 0;
-    g->interp_opt = 0;
-    g->num_opt    = 0;
+	g->version    = src->version;
+	g->discipline = src->discipline;
+	g->ifldnum    = src->ifldnum;
+	g->griddef    = 0;
+	g->ngrdpts    = grid.Ni () * grid.Nj ();
+	g->numoct_opt = 0;
+	g->interp_opt = 0;
+	g->num_opt    = 0;
 
-    g->igdtnum = 0;
-    g->igdtlen = 19;
-    g->igdtmpl = (g2int *)calloc (19, sizeof (g2int));
-    if (! g->igdtmpl) {
-        free (g);
-        return nullptr;
-    }
-    g2int *t = g->igdtmpl;
-    t[0]  = 6;                       // spherical earth
-    t[1]  = 0;
-    t[2]  = 255;                     // DWD marker used by GribRecord
-    t[3]  = 0;
-    t[4]  = 0;
-    t[5]  = 0;
-    t[6]  = 0;
-    t[7]  = grid.Ni ();
-    t[8]  = grid.Nj ();
-    t[9]  = 0;                       // basic angle
-    t[10] = 0;                       // subdivisions -> 1e-6 degrees
-    t[11] = (g2int)llround (grid.yMin () * 1e6);
-    t[12] = (g2int)llround (grid.xMin () * 1e6);
-    t[13] = 0x30;                    // i/j increments given
-    t[14] = (g2int)llround (grid.yMax () * 1e6);
-    t[15] = (g2int)llround (grid.xMax () * 1e6);
-    t[16] = (g2int)llround (grid.Di () * 1e6);
-    t[17] = (g2int)llround (grid.Dj () * 1e6);
-    t[18] = 64;                      // south->north, west->east
+	g->igdtnum = 0;
+	g->igdtlen = 19;
+	g->igdtmpl = (g2int *)calloc (19, sizeof (g2int));
+	if (! g->igdtmpl) {
+		free (g);
+		return nullptr;
+	}
+	g2int *t = g->igdtmpl;
+	t[0]  = 6;                       // spherical earth
+	t[1]  = 0;
+	t[2]  = 255;                     // DWD marker used by GribRecord
+	t[3]  = 0;
+	t[4]  = 0;
+	t[5]  = 0;
+	t[6]  = 0;
+	t[7]  = grid.Ni ();
+	t[8]  = grid.Nj ();
+	t[9]  = 0;                       // basic angle
+	t[10] = 0;                       // subdivisions -> 1e-6 degrees
+	t[11] = (g2int)llround (grid.yMin () * 1e6);
+	t[12] = (g2int)llround (grid.xMin () * 1e6);
+	t[13] = 0x30;                    // i/j increments given
+	t[14] = (g2int)llround (grid.yMax () * 1e6);
+	t[15] = (g2int)llround (grid.xMax () * 1e6);
+	t[16] = (g2int)llround (grid.Di () * 1e6);
+	t[17] = (g2int)llround (grid.Dj () * 1e6);
+	t[18] = 64;                      // south->north, west->east
 
-    g->ipdtnum = src->ipdtnum;
-    g->ipdtlen = src->ipdtlen;
-    if (src->ipdtlen > 0 && src->ipdtmpl) {
-        g->ipdtmpl = (g2int *)calloc (src->ipdtlen, sizeof (g2int));
-        if (! g->ipdtmpl) {
-            g2_free (g);
-            return nullptr;
-        }
-        memcpy (g->ipdtmpl, src->ipdtmpl, src->ipdtlen * sizeof (g2int));
-    }
+	g->ipdtnum = src->ipdtnum;
+	g->ipdtlen = src->ipdtlen;
+	if (src->ipdtlen > 0 && src->ipdtmpl) {
+		g->ipdtmpl = (g2int *)calloc (src->ipdtlen, sizeof (g2int));
+		if (! g->ipdtmpl) {
+			g2_free (g);
+			return nullptr;
+		}
+		memcpy (g->ipdtmpl, src->ipdtmpl, src->ipdtlen * sizeof (g2int));
+	}
 
-    g->ndpts   = g->ngrdpts;
-    g->idrtnum = 0;
-    g->idrtlen = 0;
-    g->unpacked = 1;
-    g->expanded = 1;
-    g->ibmap    = 255;               // GRIB_NOTDEF already marks missing cells
-    g->fld = (g2float *)calloc (g->ngrdpts ? g->ngrdpts : 1, sizeof (g2float));
-    if (! g->fld) {
-        g2_free (g);
-        return nullptr;
-    }
-    for (g2int i = 0; i < g->ngrdpts; i++)
-        g->fld[i] = resampled[(size_t)i];
+	g->ndpts   = g->ngrdpts;
+	g->idrtnum = 0;
+	g->idrtlen = 0;
+	g->unpacked = 1;
+	g->expanded = 1;
+	g->ibmap    = 255;               // GRIB_NOTDEF already marks missing cells
+	g->fld = (g2float *)calloc (g->ngrdpts ? g->ngrdpts : 1, sizeof (g2float));
+	if (! g->fld) {
+		g2_free (g);
+		return nullptr;
+	}
+	for (g2int i = 0; i < g->ngrdpts; i++)
+		g->fld[i] = resampled[(size_t)i];
 
-    return g;
+	return g;
 }
 
 //---------------------------------------------------------------------------------
 bool GribReader::readGrib2Record(int id, g2int lgrib)
 {
 	bool eof = false;
-    unsigned char *cgrib;
-    g2int  listsec0[3],listsec1[13],numlocal,numfields;
-    int    unpack=1, ierr=0;
-    gribfield  *gfld;
-    g2int expand=1;
+	unsigned char *cgrib;
+	g2int  listsec0[3],listsec1[13],numlocal,numfields;
+	int    unpack=1, ierr=0;
+	gribfield  *gfld;
+	g2int expand=1;
 	int idrec=0;
 
 	cgrib = (unsigned char *) malloc (lgrib);
-    if (cgrib == nullptr)
+	if (cgrib == nullptr)
 		return true;
 
 	if (zu_read(file, cgrib, lgrib) == lgrib)
@@ -573,8 +573,8 @@ bool GribReader::readGrib2Record(int id, g2int lgrib)
 		ierr = g2_info (cgrib,listsec0,listsec1,&numfields,&numlocal);
 		if (ierr == 0) {
 			// analyse values returned by g2_info
-            // added by david to handle discipling
-            int discipline = listsec0[0];
+			// added by david to handle discipling
+			int discipline = listsec0[0];
 
 			int idCenter = listsec1[0];
 			int refyear  = listsec1[5];
@@ -589,70 +589,70 @@ bool GribReader::readGrib2Record(int id, g2int lgrib)
 			// 				idGrid
 			// extract fields
 			for (g2int n=0; n<numfields; n++) {
-                gfld = nullptr;
+				gfld = nullptr;
 				ierr = g2_getfld (cgrib, n+1, unpack, expand, &gfld);
 				if (ierr == 0) {
 					idrec++;
-                    //DBG("LOAD FIELD idrec=%d/%d field=%ld/%ld numlocal=%ld",idrec,nbrecs, n+1,numfields, numlocal);
-                    gribfield *field = gfld;
-                    gribfield *synthetic = nullptr;
-                    bool skip = false;
-                    std::vector<g2float> resampled;
+					//DBG("LOAD FIELD idrec=%d/%d field=%ld/%ld numlocal=%ld",idrec,nbrecs, n+1,numfields, numlocal);
+					gribfield *field = gfld;
+					gribfield *synthetic = nullptr;
+					bool skip = false;
+					std::vector<g2float> resampled;
 
-                    if (gfld->igdtnum == 101) {
-                        int coordKind = 0;
-                        if (iconCoordKind (gfld, coordKind)) {
-                            // CLAT / CLON: remember the geometry, no record.
-                            std::vector<float> coord ((size_t)gfld->ngrdpts);
-                            for (g2int k = 0; k < gfld->ngrdpts; k++)
-                                coord[(size_t)k] = gfld->fld[k];
-                            if (coordKind == 1)
-                                iconGrid.setLatitudes (coord);
-                            else
-                                iconGrid.setLongitudes (coord);
-                            skip = true;
-                        }
-                        else if (iconGrid.hasCoordinates ()
-                                 && iconGrid.buildTarget ()) {
-                            if (iconFieldToGrid (gfld, iconGrid, resampled)) {
-                                synthetic = makeSyntheticIconField (
-                                                gfld, iconGrid, resampled);
-                                if (synthetic)
-                                    field = synthetic;
-                                else
-                                    skip = true;
-                            }
-                            else {
-                                skip = true;
-                            }
-                        }
-                        else {
-                            // No CLAT/CLON seen (or the grid could not be
-                            // built), so the native field cannot be placed.
-                            skip = true;
-                        }
-                    }
+					if (gfld->igdtnum == 101) {
+						int coordKind = 0;
+						if (iconCoordKind (gfld, coordKind)) {
+							// CLAT / CLON: remember the geometry, no record.
+							std::vector<float> coord ((size_t)gfld->ngrdpts);
+							for (g2int k = 0; k < gfld->ngrdpts; k++)
+								coord[(size_t)k] = gfld->fld[k];
+							if (coordKind == 1)
+								iconGrid.setLatitudes (coord);
+							else
+								iconGrid.setLongitudes (coord);
+							skip = true;
+						}
+						else if (iconGrid.hasCoordinates ()
+								 && iconGrid.buildTarget ()) {
+							if (iconFieldToGrid (gfld, iconGrid, resampled)) {
+								synthetic = makeSyntheticIconField (
+												gfld, iconGrid, resampled);
+								if (synthetic)
+									field = synthetic;
+								else
+									skip = true;
+							}
+							else {
+								skip = true;
+							}
+						}
+						else {
+							// No CLAT/CLON seen (or the grid could not be
+							// built), so the native field cannot be placed.
+							skip = true;
+						}
+					}
 
-                    if (! skip) {
-                        Grib2Record *rec = new Grib2Record (field, idrec, idCenter, refDate, discipline);
-                        if (rec->isOk() && checkAndStoreRecordInMap(rec)) {
-                            //DBG("storeRecordInMap %d", rec->getId());
-                            rec = nullptr; // release ownership
-                            ok = true;   // at least 1 record ok
-                        }
-                        else {
-                            delete rec;
+					if (! skip) {
+						Grib2Record *rec = new Grib2Record (field, idrec, idCenter, refDate, discipline);
+						if (rec->isOk() && checkAndStoreRecordInMap(rec)) {
+							//DBG("storeRecordInMap %d", rec->getId());
+							rec = nullptr; // release ownership
+							ok = true;   // at least 1 record ok
+						}
+						else {
+							delete rec;
 #if 0						
-                            Grib2RecordMarker mark = rec->getGrib2RecordMarker();
-                            if (!allUnknownRecords.contains(mark)) {
-                                allUnknownRecords << mark;
-                                mark.dbgRec();
-                            }
+							Grib2RecordMarker mark = rec->getGrib2RecordMarker();
+							if (!allUnknownRecords.contains(mark)) {
+								allUnknownRecords << mark;
+								mark.dbgRec();
+							}
 #endif
-                        }
-                    }
-                    if (synthetic)
-                        g2_free (synthetic);
+						}
+					}
+					if (synthetic)
+						g2_free (synthetic);
 				}
 				if (gfld)
 					g2_free(gfld);
@@ -665,21 +665,21 @@ bool GribReader::readGrib2Record(int id, g2int lgrib)
 //---------------------------------------------------------------------------------
 void GribReader::readGribFileContent (int nbrecs)
 {
-    int id = 0;
+	int id = 0;
 	bool end;
-    g2int lskip=0,lgrib=0,iseek=0;
+	g2int lskip=0,lgrib=0,iseek=0;
 
 	ok = false;
-    fileSize = zu_filesize(file);
-    if (file->type == ZU_COMPRESS_BZIP) {
-    	do{
+	fileSize = zu_filesize(file);
+	if (file->type == ZU_COMPRESS_BZIP) {
+		do{
 			if (id%4 == 1)
 				emit valueChanged ((int)(100.0*id/nbrecs));
 			id ++;
 			end = readGribRecord(id);
 		} while (continueDownload && !end);
-    }
-    else do {
+	}
+	else do {
 		int version = seekgb_zu (file, iseek, 64*1024, &lskip, &lgrib);
 		if (id%4 == 1)
 			emit valueChanged ((int)(100.0*id/nbrecs));
@@ -697,7 +697,7 @@ void GribReader::readGribFileContent (int nbrecs)
 		else {
 			end = readGrib2Record(id, lgrib);
 		}
-    } while (continueDownload && !end);
+	} while (continueDownload && !end);
 
 	if (! continueDownload)
 		ok = false;
@@ -706,17 +706,17 @@ void GribReader::readGribFileContent (int nbrecs)
 //---------------------------------------------------------------------------------
 void  GribReader::computeAccumulationRecords (DataCode dtc)
 {
-    std::set<time_t>  setdates = getListDates();
-    GribRecord *prev = nullptr;
-    int p1 = 0, p2 = 0;
+	std::set<time_t>  setdates = getListDates();
+	GribRecord *prev = nullptr;
+	int p1 = 0, p2 = 0;
 
-    if (setdates.empty())
-        return;
+	if (setdates.empty())
+		return;
 
 	// XXX only work if P2 -P1 === delta time
-    std::set<time_t>::reverse_iterator rit;
+	std::set<time_t>::reverse_iterator rit;
 	for (rit = setdates.rbegin(); rit != setdates.rend(); ++rit)
-    {
+	{
 		time_t date = *rit;
 		GribRecord *rec = getRecord( dtc, date );
 		if ( !rec )
@@ -747,12 +747,12 @@ void  GribReader::computeAccumulationRecords (DataCode dtc)
 			}
 		}
 		prev = rec;
-        p1 = prev->getPeriodP1();
+		p1 = prev->getPeriodP1();
 		p2 = prev->getPeriodP2();
 	}
 	if (prev != nullptr && p2 > p1 && prev->getTimeRange() == 4 ) {
-	    // the last one
-        prev->multiplyAllData( 3600.0/((p2 -p1) * prev->getResoSec()));
+		// the last one
+		prev->multiplyAllData( 3600.0/((p2 -p1) * prev->getResoSec()));
 	}
 }
 
@@ -769,7 +769,7 @@ void  GribReader::copyFirstCumulativeRecord ()
 {
 	copyFirstCumulativeRecord (DataCode(GRB_TMIN, LV_ABOV_GND, 2));
 	copyFirstCumulativeRecord (DataCode(GRB_TMAX, LV_ABOV_GND, 2));
-    copyFirstCumulativeRecord (DataCode(GRB_CLOUD_TOT,   LV_ATMOS_ALL, 0));
+	copyFirstCumulativeRecord (DataCode(GRB_CLOUD_TOT,   LV_ATMOS_ALL, 0));
 	copyFirstCumulativeRecord (DataCode(GRB_PRECIP_TOT,  LV_GND_SURF, 0));
 	copyFirstCumulativeRecord (DataCode(GRB_PRECIP_RATE, LV_GND_SURF, 0));
 	copyFirstCumulativeRecord (DataCode(GRB_SNOW_CATEG,  LV_GND_SURF, 0));
@@ -780,7 +780,7 @@ void  GribReader::removeFirstCumulativeRecord ()
 {
 	removeFirstCumulativeRecord (DataCode(GRB_TMIN, LV_ABOV_GND, 2));
 	removeFirstCumulativeRecord (DataCode(GRB_TMAX, LV_ABOV_GND, 2));
-    removeFirstCumulativeRecord (DataCode(GRB_CLOUD_TOT,   LV_ATMOS_ALL, 0));
+	removeFirstCumulativeRecord (DataCode(GRB_CLOUD_TOT,   LV_ATMOS_ALL, 0));
 	removeFirstCumulativeRecord (DataCode(GRB_PRECIP_TOT,  LV_GND_SURF, 0));
 	removeFirstCumulativeRecord (DataCode(GRB_PRECIP_RATE, LV_GND_SURF, 0));
 	removeFirstCumulativeRecord (DataCode(GRB_SNOW_CATEG,  LV_GND_SURF, 0));
@@ -934,7 +934,7 @@ void GribReader::interpolateMissingRecords ()
 	interpolateMissingRecords (DataCode(GRB_TMIN, LV_ABOV_GND, 2));
 	interpolateMissingRecords (DataCode(GRB_TMAX, LV_ABOV_GND, 2));
 
-    interpolateMissingRecords (DataCode(GRB_CLOUD_TOT,   LV_ATMOS_ALL, 0));
+	interpolateMissingRecords (DataCode(GRB_CLOUD_TOT,   LV_ATMOS_ALL, 0));
 	interpolateMissingRecords (DataCode(GRB_PRECIP_TOT,  LV_GND_SURF, 0));
 	interpolateMissingRecords (DataCode(GRB_PRECIP_RATE, LV_GND_SURF, 0));
 	interpolateMissingRecords (DataCode(GRB_SNOW_CATEG,  LV_GND_SURF, 0));
@@ -983,29 +983,29 @@ void GribReader::computeMissingData ()
 	// Convert specific humidity to relative humidity
 	//-----------------------------------------------------
 	if (   getNumberOfGribRecords (DataCode(GRB_HUMID_REL, LV_ABOV_GND, 2)) == 0
-	    && getNumberOfGribRecords (DataCode(GRB_HUMID_SPEC, LV_ABOV_GND, 2)) > 0)
+		&& getNumberOfGribRecords (DataCode(GRB_HUMID_SPEC, LV_ABOV_GND, 2)) > 0)
 	{
 		
 		for (long date : setAllDates)
 		{
-            GribRecord *recModel = getRecord (DataCode(GRB_HUMID_SPEC,LV_ABOV_GND,2),date);
+			GribRecord *recModel = getRecord (DataCode(GRB_HUMID_SPEC,LV_ABOV_GND,2),date);
 			if (recModel != nullptr)
 			{
 				GribRecord *recHumidRel = new GribRecord(*recModel);
 
-                recHumidRel->setDataType (GRB_HUMID_REL);
-                for (int i=0; i<recModel->getNi(); i++)
-                {
-                    for (int j=0; j<recModel->getNj(); j++)
-                    {
-                        double x, y;
-                        recModel->getXY(i,j, &x, &y);
-                        double dp = computeHumidRel (x, y, date);
-                        recHumidRel->setValue(i, j, dp);
-                    }
-                }
-                storeRecordInMap (recHumidRel);
-            }
+				recHumidRel->setDataType (GRB_HUMID_REL);
+				for (int i=0; i<recModel->getNi(); i++)
+				{
+					for (int j=0; j<recModel->getNj(); j++)
+					{
+						double x, y;
+						recModel->getXY(i,j, &x, &y);
+						double dp = computeHumidRel (x, y, date);
+						recHumidRel->setValue(i, j, dp);
+					}
+				}
+				storeRecordInMap (recHumidRel);
+			}
 		}
 	}
 	
@@ -1023,29 +1023,29 @@ void GribReader::computeMissingData ()
 			dewpointDataStatus = COMPUTED_DATA;
 			for (auto date : setAllDates)
 			{
-                GribRecord *recTemp = getRecord (DataCode(GRB_TEMP,LV_ABOV_GND,2),date);
-                GribRecord *recHumid = getRecord (DataCode(GRB_HUMID_REL,LV_ABOV_GND,2), date);
-                if (recTemp != nullptr && recHumid != nullptr)
+				GribRecord *recTemp = getRecord (DataCode(GRB_TEMP,LV_ABOV_GND,2),date);
+				GribRecord *recHumid = getRecord (DataCode(GRB_HUMID_REL,LV_ABOV_GND,2), date);
+				if (recTemp != nullptr && recHumid != nullptr)
 				{
 					// Crée un GribRecord avec les dewpoints calculés
 					GribRecord *recModel = recTemp;
 					GribRecord *recDewpoint = new GribRecord(*recModel);
-                    recDewpoint->setDataType (GRB_DEWPOINT);
-                    for (int i=0; i<recModel->getNi(); i++)
-                    {
-                        for (int j=0; j<recModel->getNj(); j++)
-                        {
-                            double lon, lat;
+					recDewpoint->setDataType (GRB_DEWPOINT);
+					for (int i=0; i<recModel->getNi(); i++)
+					{
+						for (int j=0; j<recModel->getNj(); j++)
+						{
+							double lon, lat;
 
-                            recModel->getXY(i,j, &lon, &lat);
-                            double temp = recTemp->getInterpolatedValue   (lon, lat);
-                            double humid = recHumid->getInterpolatedValue (lon, lat);
-                            double dp = DataRecordAbstract::dewpointHardy (temp, humid);
-                            recDewpoint->setValue(i, j, dp);
-                        }
-                    }
-                    storeRecordInMap (recDewpoint);
-                }
+							recModel->getXY(i,j, &lon, &lat);
+							double temp = recTemp->getInterpolatedValue   (lon, lat);
+							double humid = recHumid->getInterpolatedValue (lon, lat);
+							double dp = DataRecordAbstract::dewpointHardy (temp, humid);
+							recDewpoint->setValue(i, j, dp);
+						}
+					}
+					storeRecordInMap (recDewpoint);
+				}
 			}
 		}
 	}
@@ -1069,29 +1069,29 @@ void GribReader::computeMissingData ()
 				if (recHumidRel && recTemp)
 				{  // Crée un GribRecord avec les theta-e calculées
 					GribRecord *recThetaE = new GribRecord (*recTemp);
-                    recThetaE->setDuplicated (false);
-                    recThetaE->setDataType (GRB_PRV_THETA_E);
-                    double P = -1;
-                    if (altitude.levelType == LV_ISOBARIC)
-                        P = altitude.levelValue;
-                    else if (altitude.levelType == LV_ABOV_GND)
-                        P = Therm::m2hpa (altitude.levelValue);
-                    if (P > 0) {
-                        for (int i=0; i<recThetaE->getNi(); i++)
-                        {
-                            for (int j=0; j<recThetaE->getNj(); j++)
-                            {
-                                double T = recTemp->getValue (i, j);
-                                double RH = recHumidRel->getValue (i, j);
-                                double thetae = Therm::thetaEfromHR (T,P,RH);
-                                recThetaE->setValue (i, j, thetae);
-                                if (thetae > thmax) thmax=thetae;
-                                if (thetae < thmin) thmin=thetae;
-                            }
-                        }
-                        storeRecordInMap (recThetaE);
-                    }
-                }
+					recThetaE->setDuplicated (false);
+					recThetaE->setDataType (GRB_PRV_THETA_E);
+					double P = -1;
+					if (altitude.levelType == LV_ISOBARIC)
+						P = altitude.levelValue;
+					else if (altitude.levelType == LV_ABOV_GND)
+						P = Therm::m2hpa (altitude.levelValue);
+					if (P > 0) {
+						for (int i=0; i<recThetaE->getNi(); i++)
+						{
+							for (int j=0; j<recThetaE->getNj(); j++)
+							{
+								double T = recTemp->getValue (i, j);
+								double RH = recHumidRel->getValue (i, j);
+								double thetae = Therm::thetaEfromHR (T,P,RH);
+								recThetaE->setValue (i, j, thetae);
+								if (thetae > thmax) thmax=thetae;
+								if (thetae < thmin) thmin=thetae;
+							}
+						}
+						storeRecordInMap (recThetaE);
+					}
+				}
 			}
 		}
 		//DBG("%g %g", thmin-273.15,thmax-273.15);
@@ -1162,7 +1162,7 @@ int GribReader::getTotalNumberOfGribRecords() {
 //---------------------------------------------------
 std::vector<std::shared_ptr<GribRecord>> *  GribReader::getFirstNonEmptyList()
 {
-    std::vector<std::shared_ptr<GribRecord>> *ls = nullptr;
+	std::vector<std::shared_ptr<GribRecord>> *ls = nullptr;
 	for (auto it=mapGribRecords.begin(); ls==nullptr && it!=mapGribRecords.end(); ++it)
 	{
 		if (!(*it).second->empty())
@@ -1187,7 +1187,7 @@ std::vector<std::shared_ptr<GribRecord>> * GribReader::getListOfGribRecords (Dat
 	if (mapGribRecords.find(key) != mapGribRecords.end())
 		return mapGribRecords[key];
 
-    return nullptr;
+	return nullptr;
 }
 //---------------------------------------------------------------------------
 double  GribReader::getDateInterpolatedValue (
@@ -1219,10 +1219,10 @@ void GribReader::findGribsAroundDate (DataCode dtc, time_t date,
 {
 	// Cherche les GribRecord qui encadrent la date
 	auto ls = getListOfGribRecords (dtc);
-    *before = nullptr;
-    *after  = nullptr;
+	*before = nullptr;
+	*after  = nullptr;
 	zuint nb = ls->size();
-    for (zuint i=0; i<nb && *before==nullptr && *after==nullptr; i++)
+	for (zuint i=0; i<nb && *before==nullptr && *after==nullptr; i++)
 	{
 		GribRecord *rec = (*ls)[i].get();
 		assert(rec->isOk());
@@ -1233,7 +1233,7 @@ void GribReader::findGribsAroundDate (DataCode dtc, time_t date,
 		else if (rec->getRecordCurrentDate() < date) {
 			*before = rec;
 		}
-        else if (rec->getRecordCurrentDate() > date  &&  *before != nullptr) {
+		else if (rec->getRecordCurrentDate() > date  &&  *before != nullptr) {
 			*after = rec;
 		}
 	}
@@ -1244,7 +1244,7 @@ double 	GribReader::get2GribsInterpolatedValueByDate (
 				GribRecord *before, GribRecord *after)
 {
 	double val = GRIB_NOTDEF;
-    if (before!=nullptr && after!=nullptr) {
+	if (before!=nullptr && after!=nullptr) {
 		if (before == after) {
 			val = before->getInterpolatedValue(lon, lat);
 		}
@@ -1271,23 +1271,23 @@ double 	GribReader::get2GribsInterpolatedValueByDate (
 // Rectangle of the area covered by the data
 bool GribReader::getZoneExtension (double *x0,double *y0, double *x1,double *y1)
 {
-    if (ok) {
-        *x0 = getXmin();
+	if (ok) {
+		*x0 = getXmin();
 		*y0 = getYmin ();
-        *x1 = getXmax();
+		*x1 = getXmax();
 		*y1 = getYmax ();
-        return true;
-    }
+		return true;
+	}
 
-    return false;
+	return false;
 }
 //---------------------------------------------------
 // Premier GribRecord trouvé (pour récupérer la grille)
 GribRecord * GribReader::getFirstGribRecord()
 {
-    auto ls = getFirstNonEmptyList();
-    if (ls == nullptr) {
-    	return nullptr;
+	auto ls = getFirstNonEmptyList();
+	if (ls == nullptr) {
+		return nullptr;
 	}
 	GribRecord *ret = ls->at(0).get();
 	assert(ret->isOk());
@@ -1310,26 +1310,26 @@ GribRecord * GribReader::getFirstGribRecord (DataCode dtc)
 //---------------------------------------------------
 GribRecord * GribReader::getRecord (DataCode dtc, time_t date)
 {
-    auto ls = getListOfGribRecords (dtc);
-    GribRecord *res = nullptr;
-    if (ls != nullptr) {
-        // Cherche le premier enregistrement à la bonne date
-        zuint nb = ls->size();
-        for (zuint i=0; i<nb && res==nullptr; i++) {
-        	GribRecord *p = (*ls)[i].get();
-            if (p->isOk() && p->getRecordCurrentDate() == date) {
-                res = p;
+	auto ls = getListOfGribRecords (dtc);
+	GribRecord *res = nullptr;
+	if (ls != nullptr) {
+		// Cherche le premier enregistrement à la bonne date
+		zuint nb = ls->size();
+		for (zuint i=0; i<nb && res==nullptr; i++) {
+			GribRecord *p = (*ls)[i].get();
+			if (p->isOk() && p->getRecordCurrentDate() == date) {
+				res = p;
 			}
-        }
-    }
-    return res;
+		}
+	}
+	return res;
 }
 
 //-------------------------------------------------------
 // Génère la liste des dates pour lesquelles des prévisions existent
 void GribReader::createListDates()
 {   // Le set assure l'ordre et l'unicité des dates
-    setAllDates.clear();
+	setAllDates.clear();
 	for (auto const & it : mapGribRecords )
 	{
 		std::vector<std::shared_ptr<GribRecord>> *ls = it.second;
@@ -1347,20 +1347,20 @@ void GribReader::createListDates()
 void GribReader::openFilePriv (const QString& fname, int nbrecs)
 {
 //     debug("Open file: %s", fname.c_str());
-    fileName = fname;
-    ok = false;
-    clean_all_vectors();
-    //--------------------------------------------------------
-    // Ouverture du fichier
-    //--------------------------------------------------------
-    file = zu_open (qPrintable(fname), "rb", ZU_COMPRESS_AUTO);
-    if (file == nullptr) {
-        erreur("Can't open file: %s", qPrintable(fname));
-        return;
-    }
-    
+	fileName = fname;
+	ok = false;
+	clean_all_vectors();
+	//--------------------------------------------------------
+	// Ouverture du fichier
+	//--------------------------------------------------------
+	file = zu_open (qPrintable(fname), "rb", ZU_COMPRESS_AUTO);
+	if (file == nullptr) {
+		erreur("Can't open file: %s", qPrintable(fname));
+		return;
+	}
+	
 	emit newMessage (LongTaskMessage::LTASK_OPEN_FILE);
-    if (nbrecs > 0) {
+	if (nbrecs > 0) {
 		emit newMessage (LongTaskMessage::LTASK_PREPARE_MAPS);
 		readGribFileContent (nbrecs);
 	}
@@ -1447,7 +1447,7 @@ time_t  GribReader::getRefDateForData (const DataCode &dtc)
 	if (rec)
 		return rec->getRecordRefDate ();
 
-    return 0;
+	return 0;
 }
 
 //------------------------------------------------------------
@@ -1502,7 +1502,7 @@ void GribReader::analyseRecords ()
 
 	for (long date : setAllDates)
 	{
-            GribRecord *recx = getRecord (dtcx, date);
+			GribRecord *recx = getRecord (dtcx, date);
 			GribRecord *recy = getRecord (dtcy, date);
 			if (recx && recy) {
 				GribRecord *recGust = new GribRecord (*recx);

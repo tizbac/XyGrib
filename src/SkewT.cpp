@@ -6,7 +6,7 @@
 //------------------------------------------------------
 SkewT::SkewT (int W, int H, QWidget *parent) : QWidget (parent)
 {
-    setFocusPolicy(Qt::StrongFocus);
+	setFocusPolicy(Qt::StrongFocus);
 	if (W < 0)
 		W = Util::getSetting ("skewt_sizeW", 800).toDouble();
 	if (H < 0)
@@ -15,8 +15,8 @@ SkewT::SkewT (int W, int H, QWidget *parent) : QWidget (parent)
 	this->W = W;
 	this->H = H;
 	setFixedSize (W, H);
-    globalPixmap = nullptr;
-    reader = nullptr;
+	globalPixmap = nullptr;
+	reader = nullptr;
 	printerRendering = false;
 	hasSurfaceData = false;
 	
@@ -339,7 +339,7 @@ void  SkewT::draw_dryAdiabats (QPainter &pnt)
 	double temp;
 	double p0 = 1000;
 	PersPath *path;
- 	for (int t0 = 200; t0 > -200 ; t0 -= 5) 
+	for (int t0 = 200; t0 > -200 ; t0 -= 5) 
 	{
 		path = new PersPath (this);
 		if (t0 == 0) {
@@ -658,7 +658,7 @@ MiniSkewT::MiniSkewT (int W,int H, QWidget *parent)
 //----------------------------------------------
 void  MiniSkewT::paintEvent (QPaintEvent *)
 {
-    QPainter pnt(this);
+	QPainter pnt(this);
 	paintPixmap (pnt);
 }
 //------------------------------------------------------
@@ -694,7 +694,7 @@ void  SkewT::paintEvent (QPaintEvent *)
 		paintGlobalImage (pnt);
 	}
 	
-    QPainter pnt (this);
+	QPainter pnt (this);
 	if (printerRendering)
 		paintGlobalImage (pnt);
 	else
@@ -737,7 +737,7 @@ void SkewT::setTempPressLimits (double tempCMax, double hpaMin)
 	Util::cleanMapPointers (mapSaturatedAdiabats);
 	if (globalPixmap) {
 		delete globalPixmap;
-        globalPixmap = nullptr;
+		globalPixmap = nullptr;
 	}
 	update ();
 }
@@ -773,7 +773,7 @@ void  SkewT::draw_windArrows (QPainter &pnt)
 					W-0.4*DX2,  pt.y(),
 					sw.vx, sw.vy,
 					false,
-        			Qt::black,
+					Qt::black,
 					qBound (24.0, DX2*0.4, 32.0),
 					true
 					);
@@ -964,7 +964,7 @@ void  SkewT::draw_comments (QPainter &pnt)
 	QString dat = tr("Date: ")+curdate;
 	pnt.drawText (W/2, 2*fh, dat);
 	//-------------------------------------------------------
-    pnt.drawText (W-fmet.horizontalAdvance("XyGrib")-5, H-5, "XyGrib");
+	pnt.drawText (W-fmet.horizontalAdvance("XyGrib")-5, H-5, "XyGrib");
 	//-------------------------------------------------------
 	QFont font = pnt.font();
 	font.setFamily ("times");
@@ -981,7 +981,7 @@ void  SkewT::draw_comments (QPainter &pnt)
 	pnt.rotate (-30);
 	pnt.translate (-W/2, -H/2);
 	QPainterPath pat;
-    pat.addText (W/6, 3*H/5, font, "xyGrib");
+	pat.addText (W/6, 3*H/5, font, "xyGrib");
 	pnt.drawPath (pat);
 	
 	pnt.restore ();

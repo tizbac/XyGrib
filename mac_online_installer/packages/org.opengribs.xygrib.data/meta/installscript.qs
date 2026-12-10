@@ -32,12 +32,12 @@ function Component()
 
 Component.prototype.createOperationsForArchive = function(archive)
 {
-    // don't use the default operation
-    // component.createOperationsForArchive(archive);
+	// don't use the default operation
+	// component.createOperationsForArchive(archive);
 
-    // add an extract operation with a modified path
+	// add an extract operation with a modified path
 	var macfolder = "@HomeDir@/Library/Application Support/openGribs/XyGrib";
-    component.addOperation("Extract", archive, macfolder);
+	component.addOperation("Extract", archive, macfolder);
 	
 
 }

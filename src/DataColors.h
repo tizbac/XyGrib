@@ -40,27 +40,27 @@ class DataColors    // inherited by GriddedPlotter
 			{ isCloudsColorModeWhite 
 				= Util::getSetting(settingName,"white").toString()=="white"; }
 		
-        QRgb   getWindColor     (double v, bool smooth);
-        QRgb   getGustColor     (double v, bool smooth);
-        QRgb   getWindJetColor  (double v, bool smooth);
-        QRgb   getAltitudeColor (double v, const Altitude &alt, bool smooth);
-        QRgb   getRainColor     (double mm, bool smooth);
-        QRgb   getSnowDepthColor(double mm, bool smooth);
-        QRgb   getHumidColor    (double v, bool smooth);
-        QRgb   getCurrentColor     (double v, bool smooth);
-        QRgb   getTemperatureColor (double v, bool smooth);
-        QRgb   getWaterTemperatureColor (double v, bool smooth);
-        QRgb   getPressureColor    (double v, bool smooth);
+		QRgb   getWindColor     (double v, bool smooth);
+		QRgb   getGustColor     (double v, bool smooth);
+		QRgb   getWindJetColor  (double v, bool smooth);
+		QRgb   getAltitudeColor (double v, const Altitude &alt, bool smooth);
+		QRgb   getRainColor     (double mm, bool smooth);
+		QRgb   getSnowDepthColor(double mm, bool smooth);
+		QRgb   getHumidColor    (double v, bool smooth);
+		QRgb   getCurrentColor     (double v, bool smooth);
+		QRgb   getTemperatureColor (double v, bool smooth);
+		QRgb   getWaterTemperatureColor (double v, bool smooth);
+		QRgb   getPressureColor    (double v, bool smooth);
 		QRgb   getDeltaTemperaturesColor (double v, bool smooth);
-        QRgb   getCAPEColor    (double v, bool smooth);
-        QRgb   getCINColor    (double v, bool smooth);
-        // added by david
-        QRgb   getReflectColor (double v, bool smooth);
+		QRgb   getCAPEColor    (double v, bool smooth);
+		QRgb   getCINColor    (double v, bool smooth);
+		// added by david
+		QRgb   getReflectColor (double v, bool smooth);
 		QRgb   getCloudColor   (double v, bool smooth);
 		QRgb   getBinaryColor  (double v, bool smooth);
-        QRgb   getWaveHeightColor    (double v, bool smooth);
-        QRgb   getWhiteCapColor    (double v, bool smooth);
-        QRgb   getThetaEColor    (double v, bool smooth);
+		QRgb   getWaveHeightColor    (double v, bool smooth);
+		QRgb   getWhiteCapColor    (double v, bool smooth);
+		QRgb   getThetaEColor    (double v, bool smooth);
 
 		ColorScale *getColorScale (const DataCode &dtc);
 					
@@ -81,8 +81,8 @@ class DataColors    // inherited by GriddedPlotter
 		ColorScale colors_CloudsBlack;
 		ColorScale colors_CAPE;
 		ColorScale colors_CIN;
-        // added by david
-        ColorScale colors_Reflectivity;
+		// added by david
+		ColorScale colors_Reflectivity;
 		ColorScale colors_HumidRel;
 		ColorScale colors_DeltaTemp;
 		ColorScale colors_Binary;
@@ -90,7 +90,7 @@ class DataColors    // inherited by GriddedPlotter
 		ColorScale colors_WhiteCap;
 		ColorScale colors_ThetaE;
 
-        int    mapColorTransp;
+		int    mapColorTransp;
 		bool   isCloudsColorModeWhite;
 		
 		QRgb  pasteToWindColorScale (double v, double min, double max, bool smooth);

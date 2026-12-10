@@ -30,8 +30,8 @@ void LineTestZone::paintEvent(QPaintEvent *)
 	pnt.setRenderHint(QPainter::Antialiasing, true);
 	
 	QLinearGradient linearGrad(QPointF(0, 0), QPointF(width()-1, 0));
- 	linearGrad.setColorAt(0, Qt::black);
- 	linearGrad.setColorAt(1, Qt::white);
+	linearGrad.setColorAt(0, Qt::black);
+	linearGrad.setColorAt(1, Qt::white);
 	pnt.fillRect(0,0, width(), height(), QBrush(linearGrad));
 
 	QPen pen(lineColor);
@@ -44,13 +44,13 @@ void LineTestZone::paintEvent(QPaintEvent *)
 //=================================================================================
 LineEditorWidget::LineEditorWidget (
 					QWidget *parent,
-                    double width, const QColor &color,
-                    double defaultWidth, const QColor &defaultColor,
+					double width, const QColor &color,
+					double defaultWidth, const QColor &defaultColor,
 					double minWidth, double maxWidth
 				)
-    : QWidget(parent)
+	: QWidget(parent)
 {
-    setupUi(this);
+	setupUi(this);
 	this->defaultColor = defaultColor;
 	this->defaultWidth = defaultWidth;
 	sbWidth->setRange(minWidth, maxWidth);

@@ -34,13 +34,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===================================================================
 class DegreeMinuteEditor : public QWidget
 { Q_OBJECT
-    public:
-        DegreeMinuteEditor(QWidget *parent, int degreMin, int degreMax);
-    	
+	public:
+		DegreeMinuteEditor(QWidget *parent, int degreMin, int degreMax);
+		
 		virtual  double   getValue();
-    	QString  getDirection()  {return cbDirection->currentText();}
-    	
-    protected:
+		QString  getDirection()  {return cbDirection->currentText();}
+		
+	protected:
 		QSpinBox  		*angDeg;
 		QDoubleSpinBox  *angMin;
 		QComboBox 		*cbSigne;
@@ -51,24 +51,24 @@ class LongitudeEditor : public DegreeMinuteEditor
 {
 	public:
 		LongitudeEditor(double val, QWidget *parent);
-    	double getValue();
+		double getValue();
 };
 //-------------------------------------------------------------------
 class LatitudeEditor : public DegreeMinuteEditor
 {
 	public:
 		LatitudeEditor(double val, QWidget *parent);
-    	double getValue();
+		double getValue();
 };
 
 
 //===================================================================
 class PositionEditor : public QWidget
 {
-    Q_OBJECT
+	Q_OBJECT
 public:
-    PositionEditor(double lon, double lat, QWidget *parent);
-    
+	PositionEditor(double lon, double lat, QWidget *parent);
+	
 	double   getLongitude() {return editLongitude->getValue();}
 	double   getLatitude()  {return editLatitude->getValue();}
 

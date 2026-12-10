@@ -64,12 +64,12 @@ extern QFont GLOB_Font [FONT_MaxValue];
 
 class Font {
 
-    public:
-        static QFont getFont (int code) {
-            return GLOB_Font [code];
-        }
+	public:
+		static QFont getFont (int code) {
+			return GLOB_Font [code];
+		}
 
-        static void loadAllFonts ();
+		static void loadAllFonts ();
 		static void changeGlobalFont (FontCode code, const QFont& font);
 
 		static QString getFontCodeString (FontCode code);

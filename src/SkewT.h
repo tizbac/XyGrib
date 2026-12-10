@@ -187,12 +187,12 @@ class SkewTWindow : public QMainWindow
 		QComboBox *cbTempMax, *cbHpaMin, *cbSizeH, *cbSizeW, *cbConvBase;
 		QCheckBox *chkShowConv;
 
-        QString stStyleSheet =
-                "QMainWindow, QFrame, QDialog, QScrollBar {color: #ffffff; background: #666666}"
-                "QCheckBox{color: #ffffff;}"
-                "QToolBar {background-color: #666666;}"
-                "QToolBar::separator{width: 1px; background: #aaaaaa;}"
-                ;
+		QString stStyleSheet =
+				"QMainWindow, QFrame, QDialog, QScrollBar {color: #ffffff; background: #666666}"
+				"QCheckBox{color: #ffffff;}"
+				"QToolBar {background-color: #666666;}"
+				"QToolBar::separator{width: 1px; background: #aaaaaa;}"
+				;
 
 		
 		void createToolBar ();

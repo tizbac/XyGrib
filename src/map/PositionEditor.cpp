@@ -28,13 +28,13 @@ DegreeMinuteEditor::DegreeMinuteEditor(QWidget *parent,
 	QHBoxLayout *layout = new QHBoxLayout;
 
 	//---------------------------------
-    cbSigne = new QComboBox(this);
-    cbSigne->addItem("+");
-    cbSigne->addItem("-");
+	cbSigne = new QComboBox(this);
+	cbSigne->addItem("+");
+	cbSigne->addItem("-");
 	QFont font;
 	font.setBold(true);
 	cbSigne->setFont(font);
-    
+	
 	layout->addWidget(cbSigne, 0);
 	//---------------------------------
 	angDeg = new QSpinBox(this);
@@ -49,7 +49,7 @@ DegreeMinuteEditor::DegreeMinuteEditor(QWidget *parent,
 	angMin->setSuffix(tr(" '"));
 	layout->addWidget(angMin, 10);
 	//---------------------------------
-    cbDirection = new QComboBox(this);
+	cbDirection = new QComboBox(this);
 	layout->addWidget(cbDirection, 0);
 
 	//---------------------------------
@@ -64,7 +64,7 @@ double DegreeMinuteEditor::getValue()
 	if (cbSigne->currentText() == "-")
 		return - deg - min;
 
-    return deg + min;
+	return deg + min;
 }
 
 //=============================================================
@@ -72,8 +72,8 @@ LongitudeEditor::LongitudeEditor(double val, QWidget *parent)
 		: DegreeMinuteEditor(parent, 0, 359)
 {
 	//printf("longitude constructor : val=%f\n", val);
-    cbDirection->addItem( "E", "E");
-    cbDirection->addItem( "W", "W");
+	cbDirection->addItem( "E", "E");
+	cbDirection->addItem( "W", "W");
 	cbSigne->setCurrentIndex( cbSigne->findText("+") );
 
 	while (val > 360)
@@ -81,43 +81,43 @@ LongitudeEditor::LongitudeEditor(double val, QWidget *parent)
 	while (val < -360)
 		val += 360;
 	
-    QString userdir = Util::getSetting("longitudeDirection", "").toString();
-    int    deg;
-    double min;
-    if (userdir == "East+")    {
-    	cbDirection->setCurrentIndex(cbDirection->findText("E"));
+	QString userdir = Util::getSetting("longitudeDirection", "").toString();
+	int    deg;
+	double min;
+	if (userdir == "East+")    {
+		cbDirection->setCurrentIndex(cbDirection->findText("E"));
 		if (val < 0) {
 			val = 360 + val;
 		}
-    }
-    else if (userdir == "West+")    {
-    	cbDirection->setCurrentIndex(cbDirection->findText("W"));
+	}
+	else if (userdir == "West+")    {
+		cbDirection->setCurrentIndex(cbDirection->findText("W"));
 		if (val > 0) {
 			val = 360 - val;
 		}
-    }
-    else {
+	}
+	else {
 		// Mode auto
 		if (val > 0) {
 			if (val <= 180) {
-    			cbDirection->setCurrentIndex(cbDirection->findText("E"));
+				cbDirection->setCurrentIndex(cbDirection->findText("E"));
 			}
 			else {
-    			cbDirection->setCurrentIndex(cbDirection->findText("W"));
+				cbDirection->setCurrentIndex(cbDirection->findText("W"));
 				val = 360 - val;
 			}
 		}
 		else {
 			if (val >= -180) {
-    			cbDirection->setCurrentIndex(cbDirection->findText("W"));
-    			val = -val;
+				cbDirection->setCurrentIndex(cbDirection->findText("W"));
+				val = -val;
 			}
 			else {
-    			cbDirection->setCurrentIndex(cbDirection->findText("E"));
+				cbDirection->setCurrentIndex(cbDirection->findText("E"));
 				val = val + 360;
 			}
 		}
-    }
+	}
 	deg = (int) trunc(val);
 	angDeg->setValue( abs(deg) );
 	min = 60.0*fabs(val-trunc(val));
@@ -147,30 +147,30 @@ LatitudeEditor::LatitudeEditor(double val, QWidget *parent)
 		: DegreeMinuteEditor(parent, 0, 89)
 {
 //printf("latitude constructor : val=%f\n", val);
-    cbDirection->addItem( "N", "N");
-    cbDirection->addItem( "S", "S");
+	cbDirection->addItem( "N", "N");
+	cbDirection->addItem( "S", "S");
 	cbSigne->setCurrentIndex( cbSigne->findText("+") );
-    
-    QString userdir = Util::getSetting("latitudeDirection", "").toString();
-    int    deg;
-    double min;
-    if (userdir == "North+")    {
-    	cbDirection->setCurrentIndex(cbDirection->findText("N"));
-    }
-    else if (userdir == "South+")    {
-    	cbDirection->setCurrentIndex(cbDirection->findText("S"));
+	
+	QString userdir = Util::getSetting("latitudeDirection", "").toString();
+	int    deg;
+	double min;
+	if (userdir == "North+")    {
+		cbDirection->setCurrentIndex(cbDirection->findText("N"));
+	}
+	else if (userdir == "South+")    {
+		cbDirection->setCurrentIndex(cbDirection->findText("S"));
 		val = - val;
-    }
-    else {
+	}
+	else {
 		// Mode auto
 		if (val > 0) {
-	    	cbDirection->setCurrentIndex(cbDirection->findText("N"));
+			cbDirection->setCurrentIndex(cbDirection->findText("N"));
 		}
 		else {
-	    	cbDirection->setCurrentIndex(cbDirection->findText("S"));
-	    	val = -val;
+			cbDirection->setCurrentIndex(cbDirection->findText("S"));
+			val = -val;
 		}
-    }
+	}
 	if (val < 0)
 		cbSigne->setCurrentIndex( cbSigne->findText("-") );
 	deg = (int) trunc(val);

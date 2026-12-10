@@ -34,18 +34,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===================================================================
 class MeteoTableDialog : public QWidget
 { Q_OBJECT
-    public:
-        MeteoTableDialog (
+	public:
+		MeteoTableDialog (
 					GriddedPlotter *plotter, 
 					double lon, double lat, const QString& locationName="");
-        ~MeteoTableDialog();
+		~MeteoTableDialog();
 		
 		void saveFileSYLK (SylkFile &slk);
-    
-    private:
-    	GriddedPlotter *plotter;
-    	double   lon, lat;
-    	QString  locationName;
+	
+	private:
+		GriddedPlotter *plotter;
+		double   lon, lat;
+		QString  locationName;
 		
 		MeteoTableWidget 		*meteoTableWidget;
 		DialogMeteotableOptions *optionsDialog;
@@ -55,20 +55,20 @@ class MeteoTableDialog : public QWidget
 		QVBoxLayout *mainLayout;
 		
 		QScrollArea *hdrscroll;
-     	
-     	QPushButton *btClose;
-     	QPushButton *btOptions;
 		
-     	QPushButton *btExport;
+		QPushButton *btClose;
+		QPushButton *btOptions;
+		
+		QPushButton *btExport;
 
-        QString mtStyleSheet =
-                "#mtd, QScrollBar {color: #cccccc; background-color: #666666;} "
-                 "#mtw {background-color: rgba(255,255,255,0)} "
-                "#lbpos, #lbdate {color: #ffffff;} "
-                "QPushButton {background-color: #666666; border-style: outset; border-width: 2px;"
-                            "border-color: #777777; padding: 6px;min-width: 6em; color: #ffffff;}"
-                "QPushButton:pressed {border-width: 2px; border-style: inset;}"
-                ;
+		QString mtStyleSheet =
+				"#mtd, QScrollBar {color: #cccccc; background-color: #666666;} "
+				 "#mtw {background-color: rgba(255,255,255,0)} "
+				"#lbpos, #lbdate {color: #ffffff;} "
+				"QPushButton {background-color: #666666; border-style: outset; border-width: 2px;"
+							"border-color: #777777; padding: 6px;min-width: 6em; color: #ffffff;}"
+				"QPushButton:pressed {border-width: 2px; border-style: inset;}"
+				;
 
 
 

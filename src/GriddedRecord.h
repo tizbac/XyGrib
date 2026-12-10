@@ -32,29 +32,29 @@ class GriddedRecord : public DataRecordAbstract
 	public:
 		GriddedRecord ();
 		virtual ~GriddedRecord () {}
-        virtual bool isOk () const = 0;
+		virtual bool isOk () const = 0;
 
-        virtual int  getIdCenter () const = 0;
-        virtual int  getIdModel ()  const = 0;
-        virtual int  getIdGrid ()   const = 0;
+		virtual int  getIdCenter () const = 0;
+		virtual int  getIdModel ()  const = 0;
+		virtual int  getIdGrid ()   const = 0;
 		virtual DataCenterModel getDataCenterModel () {return dataCenterModel;}
 		
-        virtual bool  isDuplicated ()  const   {return duplicated;}
-        virtual void  setDuplicated (bool b)   {duplicated = b;}
+		virtual bool  isDuplicated ()  const   {return duplicated;}
+		virtual void  setDuplicated (bool b)   {duplicated = b;}
 		
-        virtual bool  isInterpolated ()  const   {return interpolated;}
-        virtual void  setInterpolated (bool b)   {interpolated = b;}
-        /** Is a point into the covered space ?
+		virtual bool  isInterpolated ()  const   {return interpolated;}
+		virtual void  setInterpolated (bool b)   {interpolated = b;}
+		/** Is a point into the covered space ?
 		*/
-        virtual bool isXInMap(double x) const
+		virtual bool isXInMap(double x) const
 						{ return entireWorldInLongitude 
 									|| (x>=xmin && x<=xmax); }
-        virtual bool isYInMap(double y) const
+		virtual bool isYInMap(double y) const
 						{ return y>=ymin && y<=ymax; }
-        virtual bool isPointInMap(double x, double y) const
+		virtual bool isPointInMap(double x, double y) const
 						{ return isXInMap(x) && isYInMap(y); }
 
-        virtual data_t  getInterpolatedValue (
+		virtual data_t  getInterpolatedValue (
 							double px, double py,
 							bool interpolate=true ) const = 0;
 								
@@ -71,28 +71,28 @@ class GriddedRecord : public DataRecordAbstract
 								bool interpolateValues) const;
 						
 		virtual int     getNi () const = 0;
-        virtual int     getNj () const = 0;
-        virtual double  getDeltaX () const = 0;
-        virtual double  getDeltaY () const = 0;
-        virtual void getXY(int i, int j, double *lon, double *lat) const = 0;
-        virtual void lonLat2XY(double lon, double lat, double *x, double *y) const = 0;
+		virtual int     getNj () const = 0;
+		virtual double  getDeltaX () const = 0;
+		virtual double  getDeltaY () const = 0;
+		virtual void getXY(int i, int j, double *lon, double *lat) const = 0;
+		virtual void lonLat2XY(double lon, double lat, double *x, double *y) const = 0;
 								
-        virtual int    getTotalNumberOfPoints ()  const = 0;
-        virtual double getAveragePointsDensity () const = 0;
+		virtual int    getTotalNumberOfPoints ()  const = 0;
+		virtual double getAveragePointsDensity () const = 0;
 		
-        virtual double  getXmin () const {return xmin;}
-        virtual double  getXmax () const {return xmax;}
-        virtual double  getYmin () const {return ymin;}
-        virtual double  getYmax () const {return ymax;}
-        virtual double  getWidth () const {return xmax-xmin;}
-        virtual double  getHeight () const {return ymax-ymin;}
-        
+		virtual double  getXmin () const {return xmin;}
+		virtual double  getXmax () const {return xmax;}
+		virtual double  getYmin () const {return ymin;}
+		virtual double  getYmax () const {return ymax;}
+		virtual double  getWidth () const {return xmax-xmin;}
+		virtual double  getHeight () const {return ymax-ymin;}
+		
 		bool   entireWorldInLongitude;
 
 	protected:
 		double xmin,xmax, ymin,ymax;
 		DataCenterModel    dataCenterModel;
-    private:
+	private:
 		bool   duplicated{false};
 		bool   interpolated{false};
 };

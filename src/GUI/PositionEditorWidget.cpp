@@ -5,26 +5,26 @@
 
 //--------------------------------------------------------------
 PositionEditorWidget::PositionEditorWidget
-    				( QWidget *parent,
-    				  double lat,
-    				  double lon,
-                      const QString & userOrient_lat,   /* "Auto" "North+" "South+" */
-                      const QString & userOrient_lon    /* "Auto" "East+" "West+"   */
+					( QWidget *parent,
+					  double lat,
+					  double lon,
+					  const QString & userOrient_lat,   /* "Auto" "North+" "South+" */
+					  const QString & userOrient_lon    /* "Auto" "East+" "West+"   */
 					)
-    : QWidget(parent)
+	: QWidget(parent)
 {
-    setupUi(this);
+	setupUi(this);
 	orientLat = userOrient_lat;
 	orientLon = userOrient_lon;
 	
-    lat_NS->addItem(tr("N"),"N");
-    lat_NS->addItem(tr("S"),"S");
-    lon_EW->addItem(tr("E"),"E");
-    lon_EW->addItem(tr("W"),"W");
-    lat_sign->addItem(tr("+"),"+");
-    lat_sign->addItem(tr("-"),"-");
-    lon_sign->addItem(tr("+"),"+");
-    lon_sign->addItem(tr("-"),"-");
+	lat_NS->addItem(tr("N"),"N");
+	lat_NS->addItem(tr("S"),"S");
+	lon_EW->addItem(tr("E"),"E");
+	lon_EW->addItem(tr("W"),"W");
+	lat_sign->addItem(tr("+"),"+");
+	lat_sign->addItem(tr("-"),"-");
+	lon_sign->addItem(tr("+"),"+");
+	lon_sign->addItem(tr("-"),"-");
 
 	setLatitude  (lat);
 	setLongitude (lon);
@@ -73,43 +73,43 @@ void PositionEditorWidget::setLongitude(double val)
 		val -= 360;
 	while (val < -360)
 		val += 360;
-    
-    int    deg;
-    double min;
-    if (orientLon == "East+")    {
-    	lon_EW->setCurrentIndex(lon_EW->findData("E"));
+	
+	int    deg;
+	double min;
+	if (orientLon == "East+")    {
+		lon_EW->setCurrentIndex(lon_EW->findData("E"));
 		if (val < 0) {
 			val = 360 + val;
 		}
-    }
-    else if (orientLon == "West+")    {
-    	lon_EW->setCurrentIndex(lon_EW->findData("W"));
+	}
+	else if (orientLon == "West+")    {
+		lon_EW->setCurrentIndex(lon_EW->findData("W"));
 		if (val > 0) {
 			val = 360 - val;
 		}
-    }
-    else {
+	}
+	else {
 		// Mode auto
 		if (val > 0) {
 			if (val <= 180) {
-    			lon_EW->setCurrentIndex(lon_EW->findData("E"));
+				lon_EW->setCurrentIndex(lon_EW->findData("E"));
 			}
 			else {
-    			lon_EW->setCurrentIndex(lon_EW->findData("W"));
+				lon_EW->setCurrentIndex(lon_EW->findData("W"));
 				val = 360 - val;
 			}
 		}
 		else {
 			if (val >= -180) {
-    			lon_EW->setCurrentIndex(lon_EW->findData("W"));
-    			val = -val;
+				lon_EW->setCurrentIndex(lon_EW->findData("W"));
+				val = -val;
 			}
 			else {
-    			lon_EW->setCurrentIndex(lon_EW->findData("E"));
+				lon_EW->setCurrentIndex(lon_EW->findData("E"));
 				val = val + 360;
 			}
 		}
-    }
+	}
 	deg = (int) trunc(val);
 	lon_degrees->setValue( abs(deg) );
 	min = 60.0*fabs(val-trunc(val));
@@ -121,26 +121,26 @@ void PositionEditorWidget::setLongitude(double val)
 void PositionEditorWidget::setLatitude(double val)
 {
 	lat_sign->setCurrentIndex( lat_sign->findData("+") );
-    
-    int    deg;
-    double min;
-    if (orientLat == "North+")    {
-    	lat_NS->setCurrentIndex(lat_NS->findText("N"));
-    }
-    else if (orientLat == "South+")    {
-    	lat_NS->setCurrentIndex(lat_NS->findText("S"));
+	
+	int    deg;
+	double min;
+	if (orientLat == "North+")    {
+		lat_NS->setCurrentIndex(lat_NS->findText("N"));
+	}
+	else if (orientLat == "South+")    {
+		lat_NS->setCurrentIndex(lat_NS->findText("S"));
 		val = - val;
-    }
-    else {
+	}
+	else {
 		// Mode auto
 		if (val > 0) {
-	    	lat_NS->setCurrentIndex(lat_NS->findText("N"));
+			lat_NS->setCurrentIndex(lat_NS->findText("N"));
 		}
 		else {
-	    	lat_NS->setCurrentIndex(lat_NS->findText("S"));
-	    	val = -val;
+			lat_NS->setCurrentIndex(lat_NS->findText("S"));
+			val = -val;
 		}
-    }
+	}
 	if (val < 0)
 		lat_sign->setCurrentIndex( lat_sign->findText("-") );
 		

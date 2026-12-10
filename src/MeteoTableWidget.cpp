@@ -27,7 +27,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------------------------------------------
 MeteoTableWidget::MeteoTableWidget 
 			(GriddedPlotter *plotter, 
-             double lon, double lat, const QString &locationName, QWidget *parent)
+			 double lon, double lat, const QString &locationName, QWidget *parent)
 	: QWidget(parent)
 {
 	this->plotter = plotter;
@@ -76,7 +76,7 @@ void MeteoTableWidget::showEvent (QShowEvent */*event*/)
 			QLayoutItem *it2 = headerLayout->itemAtPosition (j,0);
 			if (it2 && it2->widget()) 
 			{
- 				it2->widget()->setMinimumHeight (it1->widget()->height());
+				it2->widget()->setMinimumHeight (it1->widget()->height());
 			}
 		}
 	}
@@ -229,13 +229,13 @@ void MeteoTableWidget::createTable()
 		else if (dataType==GRB_CLOUD_TOT && levelType==LV_ATMOS_ENT && levelValue==0){
 			addLine_CloudCover (lig++);
 		}
-        else if (dataType==GRB_PRECIP_TOT && levelType==LV_GND_SURF && levelValue==0){
-            addLine_Rain (lig++);
-        }
-        else if (dataType==GRB_PRECIP_RATE && levelType==LV_GND_SURF && levelValue==0){
-            addLine_Rain (lig++);
-        }
-        else if (dataType==GRB_PRV_THETA_E) {
+		else if (dataType==GRB_PRECIP_TOT && levelType==LV_GND_SURF && levelValue==0){
+			addLine_Rain (lig++);
+		}
+		else if (dataType==GRB_PRECIP_RATE && levelType==LV_GND_SURF && levelValue==0){
+			addLine_Rain (lig++);
+		}
+		else if (dataType==GRB_PRV_THETA_E) {
 			Altitude alt (levelType, levelValue);
 			addLine_Temperature (alt, GRB_PRV_THETA_E, lig++);
 		}
@@ -286,14 +286,14 @@ void MeteoTableWidget::createTable()
 		else if (dataType==GRB_CAPE && levelType==LV_GND_SURF && levelValue==0){
 			addLine_CAPEsfc (lig++);
 		}
-        else if (dataType==GRB_CIN && levelType==LV_GND_SURF && levelValue==0){
-            addLine_CINsfc (lig++);
-        }
-        // added by david
-        else if (dataType==GRB_COMP_REFL && levelType==LV_ATMOS_ALL && levelValue==0){
-            addLine_Reflectivity (lig++);
-        }
-        else if (dataType==GRB_TEMP && levelType==LV_ATMOS_ALL && levelValue==0){
+		else if (dataType==GRB_CIN && levelType==LV_GND_SURF && levelValue==0){
+			addLine_CINsfc (lig++);
+		}
+		// added by david
+		else if (dataType==GRB_COMP_REFL && levelType==LV_ATMOS_ALL && levelValue==0){
+			addLine_Reflectivity (lig++);
+		}
+		else if (dataType==GRB_TEMP && levelType==LV_ATMOS_ALL && levelValue==0){
 			addLine_SkewT (lig++);
 		}
 		else if (dataType==GRB_WIND_GUST && levelType==LV_GND_SURF && levelValue==0){
@@ -449,19 +449,19 @@ void MeteoTableWidget::createListVisibleGribData ()
 	if (!foundMTableData) {
 		// No MTableData_... in settings : initialize first list (arbitrary)
 		int pos = 0;
-    	listVisibleData.append( new MTGribData (
-    				DataCode(GRB_PRV_WIND_XY2D,LV_ABOV_GND,10).toInt32(), pos++) );
-    	listVisibleData.append( new MTGribData (
-    				DataCode(GRB_CLOUD_TOT,LV_ATMOS_ALL,0).toInt32(), pos++) );
-        listVisibleData.append( new MTGribData (
-                    DataCode(GRB_PRECIP_TOT,LV_GND_SURF,0).toInt32(), pos++) );
-        listVisibleData.append( new MTGribData (
-    				DataCode(GRB_TEMP,LV_ABOV_GND,2).toInt32(), pos++) );
-    	listVisibleData.append( new MTGribData (
-    				DataCode(GRB_PRV_DIFF_TEMPDEW,LV_ABOV_GND,2).toInt32(), pos++) );
-    	listVisibleData.append( new MTGribData (
-    				DataCode(GRB_GEOPOT_HGT,LV_ISOTHERM0,0).toInt32(), pos++) );
-    	listVisibleData.append( new MTGribData (
+		listVisibleData.append( new MTGribData (
+					DataCode(GRB_PRV_WIND_XY2D,LV_ABOV_GND,10).toInt32(), pos++) );
+		listVisibleData.append( new MTGribData (
+					DataCode(GRB_CLOUD_TOT,LV_ATMOS_ALL,0).toInt32(), pos++) );
+		listVisibleData.append( new MTGribData (
+					DataCode(GRB_PRECIP_TOT,LV_GND_SURF,0).toInt32(), pos++) );
+		listVisibleData.append( new MTGribData (
+					DataCode(GRB_TEMP,LV_ABOV_GND,2).toInt32(), pos++) );
+		listVisibleData.append( new MTGribData (
+					DataCode(GRB_PRV_DIFF_TEMPDEW,LV_ABOV_GND,2).toInt32(), pos++) );
+		listVisibleData.append( new MTGribData (
+					DataCode(GRB_GEOPOT_HGT,LV_ISOTHERM0,0).toInt32(), pos++) );
+		listVisibleData.append( new MTGribData (
 					DataCode(GRB_PRESSURE_MSL,LV_MSL,0).toInt32(), pos++) );
 	}
 	// Sort visible data by position
@@ -779,48 +779,48 @@ void MeteoTableWidget::addLine_CAPEsfc (int lig)
 //-----------------------------------------------------------------
 void MeteoTableWidget::addLine_CINsfc (int lig)
 {
-    std::vector <DataPointInfo *>::iterator iter;
-    QColor    bgColor = Qt::white;
-    QString   txt;
-    int col = 0;
-    addCell_title_dataline (tr("CIN (surface)"), true, lig,col);
-    col ++;
-    for (iter=lspinfos.begin(); iter!=lspinfos.end(); ++iter, col++)
-    {
-        DataPointInfo * pinfo = *iter;
-        txt = "";
-        if (pinfo->hasCINsfc()) {
-            double v = pinfo->CINsfc;
+	std::vector <DataPointInfo *>::iterator iter;
+	QColor    bgColor = Qt::white;
+	QString   txt;
+	int col = 0;
+	addCell_title_dataline (tr("CIN (surface)"), true, lig,col);
+	col ++;
+	for (iter=lspinfos.begin(); iter!=lspinfos.end(); ++iter, col++)
+	{
+		DataPointInfo * pinfo = *iter;
+		txt = "";
+		if (pinfo->hasCINsfc()) {
+			double v = pinfo->CINsfc;
 			txt = Util::formatCAPEsfc(v);
-            bgColor = QColor(plotter->getCINColor(v, true));
-        }
-        else
-            bgColor = Qt::white;
-        addCell_content (txt, layout,lig,col, 1,1, bgColor);
-    }
+			bgColor = QColor(plotter->getCINColor(v, true));
+		}
+		else
+			bgColor = Qt::white;
+		addCell_content (txt, layout,lig,col, 1,1, bgColor);
+	}
 }
 //------- added by david --------------------------------------------
 void MeteoTableWidget::addLine_Reflectivity (int lig)
 {
-    std::vector <DataPointInfo *>::iterator iter;
-    QColor    bgColor = Qt::white;
-    QString   txt;
-    int col = 0;
-    addCell_title_dataline (tr("Reflectivity (entire atmos)"), true, lig,col);
-    col ++;
-    for (iter=lspinfos.begin(); iter!=lspinfos.end(); ++iter, col++)
-    {
-        DataPointInfo * pinfo = *iter;
-        txt = "";
-        if (pinfo->hasCompReflect()) {
-            double v = pinfo->compReflect;
-            txt = Util::formatReflect(v);
-            bgColor = QColor(plotter->getReflectColor(v, true));
-        }
-        else
-            bgColor = Qt::white;
-        addCell_content (txt, layout,lig,col, 1,1, bgColor);
-    }
+	std::vector <DataPointInfo *>::iterator iter;
+	QColor    bgColor = Qt::white;
+	QString   txt;
+	int col = 0;
+	addCell_title_dataline (tr("Reflectivity (entire atmos)"), true, lig,col);
+	col ++;
+	for (iter=lspinfos.begin(); iter!=lspinfos.end(); ++iter, col++)
+	{
+		DataPointInfo * pinfo = *iter;
+		txt = "";
+		if (pinfo->hasCompReflect()) {
+			double v = pinfo->compReflect;
+			txt = Util::formatReflect(v);
+			bgColor = QColor(plotter->getReflectColor(v, true));
+		}
+		else
+			bgColor = Qt::white;
+		addCell_content (txt, layout,lig,col, 1,1, bgColor);
+	}
 }
 //-----------------------------------------------------------------
 void MeteoTableWidget::addLine_Rain(int lig)
@@ -969,24 +969,24 @@ void MeteoTableWidget::addCell_content (
 				)
 {
 	TableCell *cell;
- 	if (cellType == MTABLE_WIND_CELL) {
-	 	cell = new TableCell_Wind (vx, vy, (lat<0), plotter,
-	 				this, txt, false, bgcolor);
- 	}
- 	else if (cellType == MTABLE_CURRENT_CELL) {
-	 	cell = new TableCell_Current (vx, vy, (lat<0), plotter,
-	 				this, txt, false, bgcolor);
- 	}
- 	else if (cellType == MTABLE_WAVE_CELL) {
-	 	cell = new TableCell_Wave (vx, vy, (lat<0), plotter,
-	 				this, txt, false, bgcolor);
- 	}
- 	else if (cellType == MTABLE_CLOUD_CELL) {
-	 	cell = new TableCell_Clouds (vx, plotter,
-	 				this, txt, false, bgcolor);
- 	}
- 	else {
-	 	cell = new TableCell (this, txt, false, bgcolor);
+	if (cellType == MTABLE_WIND_CELL) {
+		cell = new TableCell_Wind (vx, vy, (lat<0), plotter,
+					this, txt, false, bgcolor);
+	}
+	else if (cellType == MTABLE_CURRENT_CELL) {
+		cell = new TableCell_Current (vx, vy, (lat<0), plotter,
+					this, txt, false, bgcolor);
+	}
+	else if (cellType == MTABLE_WAVE_CELL) {
+		cell = new TableCell_Wave (vx, vy, (lat<0), plotter,
+					this, txt, false, bgcolor);
+	}
+	else if (cellType == MTABLE_CLOUD_CELL) {
+		cell = new TableCell_Clouds (vx, plotter,
+					this, txt, false, bgcolor);
+	}
+	else {
+		cell = new TableCell (this, txt, false, bgcolor);
 	}
 	assert (cell);
 	cell->setBorders (lig, col);
@@ -1010,7 +1010,7 @@ void MeteoTableWidget::addCell_title (const QString& txt, bool bold,
 // TableCell : case seule
 //===================================================================
 TableCell::TableCell(QWidget *parent, const QString& txt, bool bold,
-                        const QColor &bgcolor,
+						const QColor &bgcolor,
 						Qt::Alignment alignment
 					)
 	: QWidget(parent)
@@ -1058,7 +1058,7 @@ void TableCell::setBorders (int lig, int col)
 //---------------------------------------------------------
 void TableCell::paintEvent(QPaintEvent * /*event*/)
 {
-    QPainter pnt(this);
+	QPainter pnt(this);
 	
 	pnt.fillRect(0,0,width(),height(), QBrush(bgcolor));
 	
@@ -1083,9 +1083,9 @@ void TableCell::paintEvent(QPaintEvent * /*event*/)
 // TableCell_Wind : case seule spécialisée pour le vent (flêche+barbules)
 //===================================================================
 TableCell_Wind::TableCell_Wind (double vx, double vy, bool south,
-                    GriddedPlotter *plotter,
-                    QWidget *parent, const QString &txt, bool bold,
-                    const QColor &bgcolor )
+					GriddedPlotter *plotter,
+					QWidget *parent, const QString &txt, bool bold,
+					const QColor &bgcolor )
 	: TableCell(parent, txt, bold, bgcolor)
 {
 	this->vx = vx;
@@ -1103,13 +1103,13 @@ TableCell_Wind::TableCell_Wind (double vx, double vy, bool south,
 void TableCell_Wind::paintEvent(QPaintEvent * e)
 {
 	TableCell::paintEvent(e);
-    QPainter pnt(this);
+	QPainter pnt(this);
 	pnt.setRenderHint(QPainter::Antialiasing, true);
 
 	if (showWindArrows && GribDataIsDef(vx) && GribDataIsDef(vx))
 	{
-    	plotter->drawWindArrowWithBarbs(
-    			pnt, width()/2, 25, vx, vy, south, windArrowsColor);
+		plotter->drawWindArrowWithBarbs(
+				pnt, width()/2, 25, vx, vy, south, windArrowsColor);
 	}
 }
 
@@ -1118,9 +1118,9 @@ void TableCell_Wind::paintEvent(QPaintEvent * e)
 // TableCell_Current : case seule spécialisée pour le courant (flêche)
 //===================================================================
 TableCell_Current::TableCell_Current (double cx, double cy, bool south,
-        			GriddedPlotter *plotter,
-        			QWidget *parent, const QString& txt, bool bold,
-        			const QColor& bgcolor )
+					GriddedPlotter *plotter,
+					QWidget *parent, const QString& txt, bool bold,
+					const QColor& bgcolor )
 	: TableCell(parent, txt, bold, bgcolor)
 {
 	this->cx = cx;
@@ -1138,13 +1138,13 @@ TableCell_Current::TableCell_Current (double cx, double cy, bool south,
 void TableCell_Current::paintEvent(QPaintEvent * e)
 {
 	TableCell::paintEvent(e);
-    QPainter pnt(this);
+	QPainter pnt(this);
 	pnt.setRenderHint(QPainter::Antialiasing, true);
 
 	if (showCurrentArrows && GribDataIsDef(cx) && GribDataIsDef(cy))
 	{
-    	plotter->drawCurrentArrow (
-    			pnt, width()/2, 25, cx, cy, south, currentArrowsColor);
+		plotter->drawCurrentArrow (
+				pnt, width()/2, 25, cx, cy, south, currentArrowsColor);
 	}
 }
 
@@ -1152,9 +1152,9 @@ void TableCell_Current::paintEvent(QPaintEvent * e)
 // TableCell_Current : case seule spécialisée pour les vagues (flêche)
 //====================================================================
 TableCell_Wave::TableCell_Wave (double cx, double cy, bool south,
-        			GriddedPlotter *plotter,
-        			QWidget *parent, const QString& txt, bool bold,
-        			const QColor& bgcolor )
+					GriddedPlotter *plotter,
+					QWidget *parent, const QString& txt, bool bold,
+					const QColor& bgcolor )
 	: TableCell(parent, txt, bold, bgcolor)
 {
 	this->cx = cx;
@@ -1172,13 +1172,13 @@ TableCell_Wave::TableCell_Wave (double cx, double cy, bool south,
 void TableCell_Wave::paintEvent(QPaintEvent * e)
 {
 	TableCell::paintEvent(e);
-    QPainter pnt(this);
+	QPainter pnt(this);
 	pnt.setRenderHint(QPainter::Antialiasing, true);
 
 	if (showWaveArrows && GribDataIsDef(cx) && GribDataIsDef(cy))
 	{
-    	plotter->drawCurrentArrow(
-    			pnt, width()/2, 25, cx, cy, south, waveArrowsColor);
+		plotter->drawCurrentArrow(
+				pnt, width()/2, 25, cx, cy, south, waveArrowsColor);
 	}
 }
 
@@ -1187,9 +1187,9 @@ void TableCell_Wave::paintEvent(QPaintEvent * e)
 //===================================================================
 TableCell_Clouds::TableCell_Clouds (
 					double   val,
-        			GriddedPlotter *plotter,
-        			QWidget  *parent, const QString& txt, bool bold,
-        			const QColor& bgcolor )
+					GriddedPlotter *plotter,
+					QWidget  *parent, const QString& txt, bool bold,
+					const QColor& bgcolor )
 	: TableCell(parent, txt, bold, bgcolor)
 {
 	this->plotter = plotter;
@@ -1214,7 +1214,7 @@ TableCell_Clouds::TableCell_Clouds (
 void TableCell_Clouds::paintEvent(QPaintEvent * e)
 {
 	TableCell::paintEvent(e);
-    QPainter pnt(this);
+	QPainter pnt(this);
 	pnt.setRenderHint(QPainter::Antialiasing, true);
 
 }
@@ -1225,7 +1225,7 @@ void TableCell_Clouds::paintEvent(QPaintEvent * e)
 // TableCell_SkewT
 //===================================================================
 TableCell_SkewT::TableCell_SkewT (QWidget *parent,
-                    double lon, double lat, const QString &locationName,
+					double lon, double lat, const QString &locationName,
 					time_t date,
 					GriddedReader *reader)
 	: TableCell (parent)
@@ -1244,7 +1244,7 @@ TableCell_SkewT::TableCell_SkewT (QWidget *parent,
 void TableCell_SkewT::paintEvent (QPaintEvent * e)
 {
 	TableCell::paintEvent (e);
-    QPainter pnt (this);
+	QPainter pnt (this);
 	pnt.setRenderHint(QPainter::Antialiasing, true);
 	pnt.drawPixmap (0,0, pixmap);
 }

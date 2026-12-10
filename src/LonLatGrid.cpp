@@ -138,31 +138,31 @@ void LonLatGrid::drawLonLatGrid (QPainter &pnt, Projection *proj)
 //---------------------------------------------------------------
 // TODO appears to be never used
 void LonLatGrid::drawLabel(QPainter &pnt,
-                double value)
+				double value)
 {
 //    int   a,b,c,d;
-    QString label;
+	QString label;
 	QColor couleur(10,10,10);
 
-    label = QString::asprintf("%g", value);
+	label = QString::asprintf("%g", value);
 
-    QPen penText(couleur);
-    QFont fontText = Font::getFont(FONT_LonLatGridLabel);
-    QFontMetrics fmet(fontText);
+	QPen penText(couleur);
+	QFont fontText = Font::getFont(FONT_LonLatGridLabel);
+	QFontMetrics fmet(fontText);
 //    QRect rect = fmet.boundingRect(label);
-    pnt.setPen(penText);
-    pnt.setFont(fontText);
+	pnt.setPen(penText);
+	pnt.setFont(fontText);
 
 	// use a gradient, because it's a bug sometimes with solid pattern (black background)
 	QLinearGradient gradient;
-    int r = 255;
+	int r = 255;
 	gradient.setColorAt(0, QColor(r,r,r, 170));
 	gradient.setColorAt(1, QColor(r,r,r, 170));
-    pnt.setBrush(gradient);
+	pnt.setBrush(gradient);
 
-    //---------------------------------------------------------
-    // Ecrit le label
-    //---------------------------------------------------------
+	//---------------------------------------------------------
+	// Ecrit le label
+	//---------------------------------------------------------
 	
 // 	rect = fmet.boundingRect(label);
 // 	rect.moveTo((a+c)/2-rect.width()/2, (b+d)/2-rect.height()/2);

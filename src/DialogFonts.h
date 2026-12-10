@@ -37,7 +37,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------------
 class FontSelector : public QWidget
 { Q_OBJECT
-    public:
+	public:
 		FontSelector (FontCode code, const QString& txtlabel, QWidget *parent);
 		
 		FontCode getFontCode() { return code; }
@@ -50,7 +50,7 @@ class FontSelector : public QWidget
 		QPushButton *btfont;
 		QPushButton *btdefault;
 		
-    public slots:
+	public slots:
 		void  btfontClicked();
 		void  btdefaultClicked();
 };
@@ -58,26 +58,26 @@ class FontSelector : public QWidget
 //-------------------------------------------------
 class DialogFonts : public DialogBoxBase
 { Q_OBJECT
-    public:
-        DialogFonts (QWidget *parent=NULL);
+	public:
+		DialogFonts (QWidget *parent=NULL);
 		
 		QFont getFontItem (FontCode code);
 
 		QHash <FontCode, FontSelector*> hashFontSelectors;
    
-    public slots:
-        void slotBtOK();
-        void slotBtCancel();
-    
+	public slots:
+		void slotBtOK();
+		void slotBtCancel();
+	
 	private:
-        QFrame *frameGui;
-        QGridLayout *layout;
- 		
-        QPushButton *btOK;
-        QPushButton *btCancel;
+		QFrame *frameGui;
+		QGridLayout *layout;
+		
+		QPushButton *btOK;
+		QPushButton *btCancel;
 
-        
-        QFrame * createFrameGui(QWidget *parent);
+		
+		QFrame * createFrameGui(QWidget *parent);
 };
 
 

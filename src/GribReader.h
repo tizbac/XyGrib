@@ -33,29 +33,29 @@ Lecture mise en mémoire d'un fichier GRIB
 #include "LongTaskMessage.h"
 #include "zuFile.h"
 extern "C" {
-    #include <grib2.h>
+	#include <grib2.h>
 }
 
 //===============================================================
 class GribReader : public RegularGridReader, public LongTaskMessage
 {
-    public:
-        GribReader ();
-        ~GribReader ();
+	public:
+		GribReader ();
+		~GribReader ();
 		
-        void  openFile (const QString &fname, int nbrecs);
+		void  openFile (const QString &fname, int nbrecs);
 		
 		virtual FileDataType getReaderFileDataType () 
 					{return DATATYPE_GRIB;};
 
-        int  getNumberOfGribRecords (DataCode dtc);
-        int  getTotalNumberOfGribRecords ();
-        
-        GribRecord * getFirstGribRecord ();
-        GribRecord * getFirstGribRecord (DataCode dtc);
+		int  getNumberOfGribRecords (DataCode dtc);
+		int  getTotalNumberOfGribRecords ();
 		
-        virtual time_t  getFirstRefDate ();
-        virtual time_t  getRefDateForData (const DataCode &dtc);
+		GribRecord * getFirstGribRecord ();
+		GribRecord * getFirstGribRecord (DataCode dtc);
+		
+		virtual time_t  getFirstRefDate ();
+		virtual time_t  getRefDateForData (const DataCode &dtc);
 		virtual time_t  getRefDateForDataCenter (const DataCenterModel &dcm);
 		
 		virtual GriddedRecord *getFirstRecord () 
@@ -63,19 +63,19 @@ class GribReader : public RegularGridReader, public LongTaskMessage
 		
 		virtual GribRecord *getRecord (DataCode dtc, time_t date);
 		
-        
+		
 		// Value at a point for an existing date
-        virtual double getDateInterpolatedValue (
+		virtual double getDateInterpolatedValue (
 							DataCode dtc, double px, double py, time_t date);
-        
+		
 		// Value at a point for a date between 2 existing dates
-        double  get2DatesInterpolatedValue (
+		double  get2DatesInterpolatedValue (
 							DataCode dtc, double px, double py, time_t date);
 
 		int	   getDewpointDataStatus (int levelType,int levelValue);
 
-        // Rectangle de la zone couverte par les données
-        bool getZoneExtension (double *x0,double *y0, double *x1,double *y1);
+		// Rectangle de la zone couverte par les données
+		bool getZoneExtension (double *x0,double *y0, double *x1,double *y1);
 
 		enum GribFileDataStatus {
 				DATA_IN_FILE, NO_DATA_IN_FILE, COMPUTED_DATA
@@ -103,39 +103,39 @@ class GribReader : public RegularGridReader, public LongTaskMessage
 		int countGribRecords (ZUFILE *f);
 
 	protected:
-        ZUFILE *file;
-        void clean_vector(std::vector<GribRecord *> &ls);
-        void clean_all_vectors();
-        void createListDates ();
-        //void removeRecordInMap (GribRecord *rec);
+		ZUFILE *file;
+		void clean_vector(std::vector<GribRecord *> &ls);
+		void clean_all_vectors();
+		void createListDates ();
+		//void removeRecordInMap (GribRecord *rec);
 		void computeMissingData ();   // RH DewPoint ThetaE
 		void analyseRecords ();
 
 		int seekgb_zu (
 				ZUFILE *lugb, g2int iseek, g2int mseek, g2int *lskip, g2int *lgrib);
 		
-    private:
-        bool checkAndStoreRecordInMap (GribRecord *rec);
-        bool storeRecordInMap (GribRecord *rec);
+	private:
+		bool checkAndStoreRecordInMap (GribRecord *rec);
+		bool storeRecordInMap (GribRecord *rec);
 		void readGribFileContent (int nbrecs);
 		bool readGribRecord(int id);
 		//bool readGrib2Record(int id);
 		bool readGrib2Record(int id, g2int lgrib);
 
 		std::vector<std::shared_ptr<GribRecord>> * getListOfGribRecords (DataCode dtc);
-        int	   dewpointDataStatus;
+		int	   dewpointDataStatus;
 		bool   hasAltitude;
 		bool   ambiguousHeader;
 
-        // DWD ICON native-grid support: CLAT/CLON are captured as they are
-        // read and every template-101 field is resampled onto a regular grid.
-        IconGrid iconGrid;
+		// DWD ICON native-grid support: CLAT/CLON are captured as they are
+		// read and every template-101 field is resampled onto a regular grid.
+		IconGrid iconGrid;
 		
-        std::map <uint64_t, std::vector<std::shared_ptr<GribRecord>>* >  mapGribRecords;
+		std::map <uint64_t, std::vector<std::shared_ptr<GribRecord>>* >  mapGribRecords;
 
-        void   openFilePriv (const QString& fname, int nbrecs);
-        
-        std::vector<std::shared_ptr<GribRecord>> *  getFirstNonEmptyList();
+		void   openFilePriv (const QString& fname, int nbrecs);
+		
+		std::vector<std::shared_ptr<GribRecord>> *  getFirstNonEmptyList();
 		
 		double   computeDewPoint (double lon, double lat, time_t date);
 		double   computeHumidRel (double lon, double lat, time_t date);

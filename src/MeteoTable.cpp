@@ -33,11 +33,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //------------------------------------------------------------------------
 QWidget *MeteoTableDialog::createDataTable ()
 {
-    delete dataTable;
+	delete dataTable;
 
 	meteoTableWidget = new MeteoTableWidget (plotter, lon,lat, locationName, this);
 	assert (meteoTableWidget);
-    meteoTableWidget->setObjectName("mtw");
+	meteoTableWidget->setObjectName("mtw");
 
 	//-------------------------------------
 	// scrollarea containing data area
@@ -100,29 +100,29 @@ MeteoTableDialog::MeteoTableDialog (
 {
 	setProperty ("objectType", "MeteoTableDialog");
 	setFocusPolicy(Qt::StrongFocus);
-    setWindowIcon (QIcon (Util::pathImg("xyGrib_32.xpm")));
+	setWindowIcon (QIcon (Util::pathImg("xyGrib_32.xpm")));
 	this->plotter = plotter;
 	this->lon = lon;
 	this->lat = lat;
 	this->locationName = locationName;
-    optionsDialog = nullptr;
-    dataTable = nullptr;
-    this->setObjectName("mtd");
-    if (Util::getSetting("showDarkSkin", true).toBool())
-        this->setStyleSheet(mtStyleSheet);
-    
-    if (!plotter || !plotter->isReaderOk()) {
-        QMessageBox::critical (this,
+	optionsDialog = nullptr;
+	dataTable = nullptr;
+	this->setObjectName("mtd");
+	if (Util::getSetting("showDarkSkin", true).toBool())
+		this->setStyleSheet(mtStyleSheet);
+	
+	if (!plotter || !plotter->isReaderOk()) {
+		QMessageBox::critical (this,
 			tr("Error"),tr("Can't create Meteotable:\n\nNo GRIB file opened."));
 		return;
-    }
-    GriddedReader *reader = plotter->getReader();
-    GriddedRecord *record;
-    if ((record=reader->getFirstRecord()) == nullptr) {
-        QMessageBox::critical (this,
-            	tr("Error"),tr("Can't create Meteotable\n\nGRIB area undefined."));
+	}
+	GriddedReader *reader = plotter->getReader();
+	GriddedRecord *record;
+	if ((record=reader->getFirstRecord()) == nullptr) {
+		QMessageBox::critical (this,
+				tr("Error"),tr("Can't create Meteotable\n\nGRIB area undefined."));
 		return;
-    }
+	}
 	if (!reader->isPointInMap (this->lon, this->lat)) {
 		this->lon += 360;
 		if (!reader->isPointInMap (this->lon, this->lat)) {
@@ -150,7 +150,7 @@ MeteoTableDialog::MeteoTableDialog (
 		setWindowTitle(locationName);
 		lbpos = new QLabel(tr("Location: <b>") +locationName + "</b> : " + position);
 	}
-    lbpos->setObjectName("lbpos");
+	lbpos->setObjectName("lbpos");
 	//------------------------------------------------------------
 	// Dates of the forecast (meteo center dependent)
 	//------------------------------------------------------------
@@ -165,22 +165,22 @@ MeteoTableDialog::MeteoTableDialog (
 					+ Util::formatDateTimeLong(reader->getRefDateForDataCenter(dcm));
 	}
 	QLabel *lbdate = new QLabel(srefdates);
-    lbdate->setObjectName("lbdate");
+	lbdate->setObjectName("lbdate");
 	//-------------------------------
 	btClose   = new QPushButton(tr("Close"));
 	btOptions = new QPushButton(tr("Options"));
 	btExport  = new QPushButton(tr("Save"));
-    assert(btClose);
-    assert(btOptions);
-    assert(btExport);
-    QFrame *framebts = new QFrame(this);
-    assert(framebts);
-    QHBoxLayout *hlay = new QHBoxLayout();
-    assert(hlay);
-        hlay->addWidget(btClose);
-        hlay->addWidget(btOptions);
-        hlay->addWidget(btExport);
-        framebts->setLayout(hlay);
+	assert(btClose);
+	assert(btOptions);
+	assert(btExport);
+	QFrame *framebts = new QFrame(this);
+	assert(framebts);
+	QHBoxLayout *hlay = new QHBoxLayout();
+	assert(hlay);
+		hlay->addWidget(btClose);
+		hlay->addWidget(btOptions);
+		hlay->addWidget(btExport);
+		framebts->setLayout(hlay);
 
 	connect(btClose, SIGNAL(clicked()), this, SLOT(reject()));
 	connect(btOptions, SIGNAL(clicked()), this, SLOT(slotBtOptions()));
@@ -196,15 +196,15 @@ MeteoTableDialog::MeteoTableDialog (
 	adjustSize();
 	int w = 800;
 	int h = this->height()+80;
-    resize( Util::getSetting("meteoTableDialogSize", QSize(w,h)).toSize() );
-    show();
+	resize( Util::getSetting("meteoTableDialogSize", QSize(w,h)).toSize() );
+	show();
 
 }
 //-----------------------------------------
 MeteoTableDialog::~MeteoTableDialog()
 {
 	Util::setSetting("meteoTableDialogSize", size());
-    delete optionsDialog;
+	delete optionsDialog;
 }
 
 //-----------------------------------------
@@ -238,19 +238,19 @@ void MeteoTableDialog::slotBtExport ()
 	QString fileName;
 	fileName = Util::getSaveFileName (this,
 					tr("Save SYLK file"), path, "*.slk");
-    if (fileName != "")
-    {
+	if (fileName != "")
+	{
 		if (! fileName.endsWith(".slk", Qt::CaseInsensitive))
 			fileName += ".slk";
-        SylkFile slk (fileName, "XyGrib");
+		SylkFile slk (fileName, "XyGrib");
 		if (slk.isOk()) {
 			Util::setSetting("slkFilePath", slk.getFileInfo().absolutePath() );
 			saveFileSYLK (slk);
 			slk.close ();
 		}
 		else {
-            QMessageBox::critical (this,
-                    tr("Error"),  tr("Can't write file."));
+			QMessageBox::critical (this,
+					tr("Error"),  tr("Can't write file."));
 		}
 	}
 }
@@ -273,7 +273,7 @@ void MeteoTableDialog::saveFileSYLK (SylkFile &slk)
 	pinfo = *(lspinfos.begin());
 	slk.addCell (2, 1, Util::formatPosition (pinfo->x,pinfo->y));
 	slk.addCell (2, 2, locationName);
-    slk.addCell (1, 1, "XyGrib");
+	slk.addCell (1, 1, "XyGrib");
 	//-----------------------------------------------------------------------
 	// Dates
 	dl = 2;
@@ -538,10 +538,10 @@ int MeteoTableDialog::SYLK_addData_gen (SylkFile &slk, int lig,int col, DataCode
 				case GRB_CIN 		  : 
 					txt = Util::formatCAPEsfc (val, false); 
 					break;
-                //added by david
-                case GRB_COMP_REFL    :
-                    txt = Util::formatReflect(val, false);
-                    break;
+				//added by david
+				case GRB_COMP_REFL    :
+					txt = Util::formatReflect(val, false);
+					break;
 				case GRB_WIND_GUST	  : 
 					txt = Util::formatSpeed_Wind (val, false); 
 					break;
@@ -566,7 +566,7 @@ int MeteoTableDialog::SYLK_addData_gen (SylkFile &slk, int lig,int col, DataCode
 	return nblig;
 }
 
-    
+	
 
 
 

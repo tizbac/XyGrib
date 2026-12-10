@@ -29,7 +29,7 @@ class LongTaskMessage :public QObject
 Q_OBJECT
 public:
 
-    enum LongTaskMessageType
+	enum LongTaskMessageType
 	{
 		LTASK_OPEN_FILE,
 		LTASK_ANALYSE_DATA,
@@ -37,18 +37,18 @@ public:
 		LTASK_UNCOMPRESS_FILE
 	};
 
-    LongTaskMessage() = default;
-    ~LongTaskMessage() = default;
+	LongTaskMessage() = default;
+	~LongTaskMessage() = default;
 
-    bool continueDownload{true};
+	bool continueDownload{true};
 
 public slots:
-    void cancel();
+	void cancel();
 
 signals:
-    void newMessage(LongTaskMessage::LongTaskMessageType type);
-    // gauge 1 -- 100 %
-    void valueChanged(int newValue);
+	void newMessage(LongTaskMessage::LongTaskMessageType type);
+	// gauge 1 -- 100 %
+	void valueChanged(int newValue);
 };
 
 #endif

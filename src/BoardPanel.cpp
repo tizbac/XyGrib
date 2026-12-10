@@ -42,7 +42,7 @@ void BoardPanel::clearPosition ()
 void BoardPanel::showDataPointInfo (
 						const DataPointInfo &pf, const Altitude &windAlt)
 {
-    QString s;
+	QString s;
 	if (pf.isOk())
 		showPosition (pf.x, pf.y);
 	else
@@ -172,13 +172,13 @@ void BoardPanel::showDataPointInfo (
 		else
 			lbCINsfc.setText("");
 	}
-    // added by david
-    if (cellReflect->isVisible()) {
-        if (pf.hasCompReflect())
-            lbReflect.setText(Util::formatReflect(pf.compReflect));
-        else
-            lbReflect.setText("");
-    }
+	// added by david
+	if (cellReflect->isVisible()) {
+		if (pf.hasCompReflect())
+			lbReflect.setText(Util::formatReflect(pf.compReflect));
+		else
+			lbReflect.setText("");
+	}
 
 	//------------------------------------------------
 	// Data in altitude
@@ -301,7 +301,7 @@ QString BoardPanel::formatWave (const QString &title, float ht, float dir, float
 //===================================================================================
 //===================================================================================
 BoardPanel::BoardPanel (QWidget *parent)
-    : QDockWidget (parent)
+	: QDockWidget (parent)
 {
 	this->setObjectName ("BoardPanel");
 	this->setAllowedAreas (Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
@@ -309,137 +309,137 @@ BoardPanel::BoardPanel (QWidget *parent)
 	lastDefinedTempAltitude = Altitude (LV_TYPE_NOT_DEFINED,0);
 	
 	updateLabelsSizes();
-    	// "0" to have correct widget height on construct
-        lbPres.setText("0");
-        lbWindDir.setText("0");
-        lbWindSpeed.setText("0");
-        lbWindBf.setText("0");
-        lbRain.setText("0");
-        lbTemp.setText("0");
-        lbTempMin.setText("0");
-        lbTempMax.setText("0");
-        lbCloud.setText("0");
-        lbHumid.setText("0");
-        lbDewPoint.setText("0");
-        lbWaterTemp.setText("0");
-        lbIsotherm0HGT.setText("0");
-        lbSnowDepth.setText("0");
-        lbCAPEsfc.setText("0");
-        lbCINsfc.setText("0");
-        // added by david
-        lbReflect.setText("0");
-        lbGUSTsfc.setText("0");
-        lbCurrentDir.setText("0");
-        lbCurrentSpeed.setText("0");
-        lbAltTitle.setText("0");
-        lb925.setText("0");
-        lb850.setText("0");
-        lb700.setText("0");
-        lb600.setText("0");
-        lb500.setText("0");
-        lb400.setText("0");
-        lb300.setText("0");
-        lb200.setText("0");
+		// "0" to have correct widget height on construct
+		lbPres.setText("0");
+		lbWindDir.setText("0");
+		lbWindSpeed.setText("0");
+		lbWindBf.setText("0");
+		lbRain.setText("0");
+		lbTemp.setText("0");
+		lbTempMin.setText("0");
+		lbTempMax.setText("0");
+		lbCloud.setText("0");
+		lbHumid.setText("0");
+		lbDewPoint.setText("0");
+		lbWaterTemp.setText("0");
+		lbIsotherm0HGT.setText("0");
+		lbSnowDepth.setText("0");
+		lbCAPEsfc.setText("0");
+		lbCINsfc.setText("0");
+		// added by david
+		lbReflect.setText("0");
+		lbGUSTsfc.setText("0");
+		lbCurrentDir.setText("0");
+		lbCurrentSpeed.setText("0");
+		lbAltTitle.setText("0");
+		lb925.setText("0");
+		lb850.setText("0");
+		lb700.setText("0");
+		lb600.setText("0");
+		lb500.setText("0");
+		lb400.setText("0");
+		lb300.setText("0");
+		lb200.setText("0");
 
 	createInterface ();
 	createMenuPopup ();
 	mainFrame->adjustSize();
 
-    	// Clear "0"
-        lbPres.setText("");
-        lbWindDir.setText("");
-        lbWindSpeed.setText("");
-        lbWindBf.setText("");
-        lbRain.setText("");
-        lbTemp.setText("");
-        lbTempMin.setText("");
-        lbTempMax.setText("");
-        lbCloud.setText("");
-        lbHumid.setText("");
-        lbDewPoint.setText("");
-        lbWaterTemp.setText("");
-        lbIsotherm0HGT.setText("");
-        lbSnowDepth.setText("");
-        lbCAPEsfc.setText("");
-        lbCINsfc.setText("");
-        // added by david
-        lbReflect.setText("");
-        lbGUSTsfc.setText("");
-        lbCurrentDir.setText("");
-        lbCurrentSpeed.setText("");
-        lbAltTitle.setText("");
-        lb925.setText("");
-        lb850.setText("");
-        lb700.setText("");
-        lb600.setText("");
-        lb500.setText("");
-        lb400.setText("");
-        lb300.setText("");
-        lb200.setText("");
+		// Clear "0"
+		lbPres.setText("");
+		lbWindDir.setText("");
+		lbWindSpeed.setText("");
+		lbWindBf.setText("");
+		lbRain.setText("");
+		lbTemp.setText("");
+		lbTempMin.setText("");
+		lbTempMax.setText("");
+		lbCloud.setText("");
+		lbHumid.setText("");
+		lbDewPoint.setText("");
+		lbWaterTemp.setText("");
+		lbIsotherm0HGT.setText("");
+		lbSnowDepth.setText("");
+		lbCAPEsfc.setText("");
+		lbCINsfc.setText("");
+		// added by david
+		lbReflect.setText("");
+		lbGUSTsfc.setText("");
+		lbCurrentDir.setText("");
+		lbCurrentSpeed.setText("");
+		lbAltTitle.setText("");
+		lb925.setText("");
+		lb850.setText("");
+		lb700.setText("");
+		lb600.setText("");
+		lb500.setText("");
+		lb400.setText("");
+		lb300.setText("");
+		lb200.setText("");
 	
 }
 //---------------------------------------------------------------
 void BoardPanel::updateLabelsSizes()
 {
-    QFontMetrics fmt(qApp->font());
-    int style = QFrame::Panel | QFrame::Sunken;
+	QFontMetrics fmt(qApp->font());
+	int style = QFrame::Panel | QFrame::Sunken;
 
-    lbLon.setMinimumWidth( fmt.horizontalAdvance("X888X88X00XX-") );
-    lbLon.setFrameStyle(style);
-    lbLat.setMinimumWidth( fmt.horizontalAdvance("X888X88X00XX-") );
-    lbLat.setFrameStyle(style);
+	lbLon.setMinimumWidth( fmt.horizontalAdvance("X888X88X00XX-") );
+	lbLon.setFrameStyle(style);
+	lbLat.setMinimumWidth( fmt.horizontalAdvance("X888X88X00XX-") );
+	lbLat.setFrameStyle(style);
 
-    lbWindDir.setMinimumWidth( fmt.horizontalAdvance("888XX-.") );
-    lbWindDir.setFrameStyle(style);
-    lbWindBf.setMinimumWidth( fmt.horizontalAdvance("8888Bf-") );
-    lbWindBf.setFrameStyle(style);
+	lbWindDir.setMinimumWidth( fmt.horizontalAdvance("888XX-.") );
+	lbWindDir.setFrameStyle(style);
+	lbWindBf.setMinimumWidth( fmt.horizontalAdvance("8888Bf-") );
+	lbWindBf.setFrameStyle(style);
 	
-    lbWindSpeed.setMinimumWidth( fmt.horizontalAdvance("888XXXXXkm/h-") );
-    lbWindSpeed.setFrameStyle(style);
+	lbWindSpeed.setMinimumWidth( fmt.horizontalAdvance("888XXXXXkm/h-") );
+	lbWindSpeed.setFrameStyle(style);
 	
-    lbGUSTsfc.setFrameStyle(style);
-    lbGUSTsfc.setMinimumWidth( fmt.horizontalAdvance("888XXXXXkm/h-") );
+	lbGUSTsfc.setFrameStyle(style);
+	lbGUSTsfc.setMinimumWidth( fmt.horizontalAdvance("888XXXXXkm/h-") );
 	
-    lbCurrentDir.setMinimumWidth( fmt.horizontalAdvance("888XX-.") );
-    lbCurrentDir.setFrameStyle(style);
-    lbCurrentSpeed.setMinimumWidth( fmt.horizontalAdvance("888XXXXXX-.") );
-    lbCurrentSpeed.setFrameStyle(style);
+	lbCurrentDir.setMinimumWidth( fmt.horizontalAdvance("888XX-.") );
+	lbCurrentDir.setFrameStyle(style);
+	lbCurrentSpeed.setMinimumWidth( fmt.horizontalAdvance("888XXXXXX-.") );
+	lbCurrentSpeed.setFrameStyle(style);
 
-    QString strlong = "888888888888";
-    lbPres.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbPres.setFrameStyle(style);
-    lbRain.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbRain.setFrameStyle(style);
-    lbTemp.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbTemp.setFrameStyle(style);
-    lbTempMin.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbTempMin.setFrameStyle(style);
-    lbTempMax.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbTempMax.setFrameStyle(style);
-    lbCloud.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbCloud.setFrameStyle(style);
-    lbHumid.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbHumid.setFrameStyle(style);
-    lbDewPoint.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbDewPoint.setFrameStyle(style);
-    lbWaterTemp.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbWaterTemp.setFrameStyle(style);
-    lbIsotherm0HGT.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbIsotherm0HGT.setFrameStyle(style);
-    lbSnowDepth.setFrameStyle(style);
-    lbSnowDepth.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbSnowCateg.setFrameStyle(style);
-    lbSnowCateg.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	QString strlong = "888888888888";
+	lbPres.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbPres.setFrameStyle(style);
+	lbRain.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbRain.setFrameStyle(style);
+	lbTemp.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbTemp.setFrameStyle(style);
+	lbTempMin.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbTempMin.setFrameStyle(style);
+	lbTempMax.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbTempMax.setFrameStyle(style);
+	lbCloud.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbCloud.setFrameStyle(style);
+	lbHumid.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbHumid.setFrameStyle(style);
+	lbDewPoint.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbDewPoint.setFrameStyle(style);
+	lbWaterTemp.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbWaterTemp.setFrameStyle(style);
+	lbIsotherm0HGT.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbIsotherm0HGT.setFrameStyle(style);
+	lbSnowDepth.setFrameStyle(style);
+	lbSnowDepth.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbSnowCateg.setFrameStyle(style);
+	lbSnowCateg.setMinimumWidth( fmt.horizontalAdvance(strlong) );
 
-    //added by david
-    lbReflect.setFrameStyle(style);
-    lbReflect.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	//added by david
+	lbReflect.setFrameStyle(style);
+	lbReflect.setMinimumWidth( fmt.horizontalAdvance(strlong) );
 
-    strlong = "888888";
-    lbCAPEsfc.setFrameStyle(style);
-    lbCAPEsfc.setMinimumWidth( fmt.horizontalAdvance(strlong) );
-    lbCINsfc.setFrameStyle(style);
-    lbCINsfc.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	strlong = "888888";
+	lbCAPEsfc.setFrameStyle(style);
+	lbCAPEsfc.setMinimumWidth( fmt.horizontalAdvance(strlong) );
+	lbCINsfc.setFrameStyle(style);
+	lbCINsfc.setMinimumWidth( fmt.horizontalAdvance(strlong) );
 
 
 	
@@ -466,13 +466,13 @@ void BoardPanel::updateLabelsSizes()
 	lb300.setFont (fontAlt);
 	lb200.setFont (fontAlt);
 	
-    QFontMetrics fmtAlt (fontAlt);
-    QFontMetrics fmtAltTitle (fontAltTitle);
-    
+	QFontMetrics fmtAlt (fontAlt);
+	QFontMetrics fmtAltTitle (fontAltTitle);
+	
 	strlong = "hPa  altitude   temp     θe";
 	lbAltTitle.setMinimumWidth (fmtAltTitle.horizontalAdvance(strlong));
 	
-    strlong = "999 99999 gpft -99.9°C 100% 99.9°C (-99.9)";
+	strlong = "999 99999 gpft -99.9°C 100% 99.9°C (-99.9)";
 	int wmin = fmtAlt.horizontalAdvance(strlong);
 	lb925.setMinimumWidth (wmin);
 	lb850.setMinimumWidth (wmin);
@@ -504,16 +504,16 @@ BoardPanelCell::BoardPanelCell (QWidget *parent, QLayout *lay)
 	: QFrame (parent)
 {
 	setFrameStyle (QFrame::Panel | QFrame::Sunken);
-    BoardPanelCell::setVisible (true); // virtual in CTOR
-    lay->addWidget (this);
+	BoardPanelCell::setVisible (true); // virtual in CTOR
+	lay->addWidget (this);
 }
 
 //=================================================================
 QHBoxLayout * BoardPanel::newQHBoxLayout () {
 	int hsp = 1;	// horizontal spacing
 	int vsp = 1;	// vertical spacing
-    QHBoxLayout *lay = new QHBoxLayout ();
-    assert (lay);
+	QHBoxLayout *lay = new QHBoxLayout ();
+	assert (lay);
 	lay->setContentsMargins (hsp,vsp,hsp,vsp);
 	lay->setSpacing (4);
 	return lay;
@@ -522,8 +522,8 @@ QHBoxLayout * BoardPanel::newQHBoxLayout () {
 QVBoxLayout * BoardPanel::newQVBoxLayout () {
 	int hsp = 1;	// horizontal spacing
 	int vsp = 0;	// vertical spacing
-    QVBoxLayout *lay = new QVBoxLayout ();
-    assert (lay);
+	QVBoxLayout *lay = new QVBoxLayout ();
+	assert (lay);
 	lay->setContentsMargins (hsp,vsp,hsp,vsp);
 	lay->setSpacing (0);
 	return lay;
@@ -533,18 +533,18 @@ QVBoxLayout * BoardPanel::newQVBoxLayout () {
 //--------------------------------------------------------------
 void BoardPanel::mouseReleaseEvent (QMouseEvent *e)
 {
-    switch (e->button()) {
+	switch (e->button()) {
 
-        case Qt::RightButton :
-            // Affiche un menu popup
+		case Qt::RightButton :
+			// Affiche un menu popup
 			menuPopup->exec(QCursor::pos());
-            break;
-        case Qt::LeftButton :
-        case Qt::MiddleButton :
-            break;
-        default :
-            break;
-    }
+			break;
+		case Qt::LeftButton :
+		case Qt::MiddleButton :
+			break;
+		default :
+			break;
+	}
 }
 //=================================================================
 void BoardPanel::createMenuPopup ()
@@ -566,10 +566,10 @@ void BoardPanel::createMenuPopup ()
 	addAction (tr("Isotherm 0°C"), "boardPanelIsotherm0", cellIsotherm0);
 	addAction (tr("Snow (depth)"), "boardPanelSnowDepth", cellSnowDepth);
 	addAction (tr("CAPE CIN"), "boardPanelCAPE", cellCAPECIN);
-    // added by david
-    addAction (tr("Reflectivity"), "boardPanelReflect", cellReflect);
-    addAction (tr("Altitude"), "boardPanelAltitudeData", cellAltitude);
-    addAction (tr("Waves"), "boardPanelWaves", cellWaves);
+	// added by david
+	addAction (tr("Reflectivity"), "boardPanelReflect", cellReflect);
+	addAction (tr("Altitude"), "boardPanelAltitudeData", cellAltitude);
+	addAction (tr("Waves"), "boardPanelWaves", cellWaves);
 }
 //-------------------------------------------------------
 void BoardPanel::addAction (const QString& title, const QString& settingName, 
@@ -600,12 +600,12 @@ void BoardPanel::actionTriggered (bool b)
 //=================================================================
 void BoardPanel::createInterface ()
 {
-    QHBoxLayout *hlay;
+	QHBoxLayout *hlay;
 	//--------------------------
-    mainFrame = new QWidget (this);
-    assert (mainFrame);
-    mainFrameLay = new QVBoxLayout();
-    assert (mainFrameLay);
+	mainFrame = new QWidget (this);
+	assert (mainFrame);
+	mainFrameLay = new QVBoxLayout();
+	assert (mainFrameLay);
 	mainFrameLay->setSpacing (0);
 	mainFrameLay->setContentsMargins (0,0,0,0);
 	mainFrame->setLayout (mainFrameLay);
@@ -631,109 +631,109 @@ void BoardPanel::createInterface ()
 	cellHumidRel = new BoardPanelCell (mainFrame, mainFrameLay);
 	cellIsotherm0 = new BoardPanelCell (mainFrame, mainFrameLay);
 	cellSnowDepth = new BoardPanelCell (mainFrame, mainFrameLay);
-    // added by david
-    cellReflect = new BoardPanelCell (mainFrame, mainFrameLay);
-    cellCAPECIN = new BoardPanelCell (mainFrame, mainFrameLay);
+	// added by david
+	cellReflect = new BoardPanelCell (mainFrame, mainFrameLay);
+	cellCAPECIN = new BoardPanelCell (mainFrame, mainFrameLay);
 	cellAltitude = new BoardPanelCell (mainFrame, mainFrameLay);
 	cellWaves = new BoardPanelCell (mainFrame, mainFrameLay);
 		
-    hlay = newQHBoxLayout ();
+	hlay = newQHBoxLayout ();
 		hlay->addStretch (100);
-        hlay->addWidget (&lbLat, 0, Qt::AlignRight);
-        hlay->addWidget (&lbLon, 0, Qt::AlignRight);
-        cellPosition->setLayout (hlay);
+		hlay->addWidget (&lbLat, 0, Qt::AlignRight);
+		hlay->addWidget (&lbLon, 0, Qt::AlignRight);
+		cellPosition->setLayout (hlay);
 		
-    hlay = newQHBoxLayout ();
+	hlay = newQHBoxLayout ();
 		hlay->addStretch (100);
 		lbWindTitle.setText (tr("Wind")+"\n"+"10 m");
-        hlay->addWidget(&lbWindTitle, 0, Qt::AlignRight);
-        hlay->addWidget(&lbWindDir, 0, Qt::AlignRight);
-        hlay->addWidget(&lbWindBf, 0, Qt::AlignRight);
-        hlay->addWidget(&lbWindSpeed, 0, Qt::AlignRight);
-        cellWind->setLayout(hlay);
+		hlay->addWidget(&lbWindTitle, 0, Qt::AlignRight);
+		hlay->addWidget(&lbWindDir, 0, Qt::AlignRight);
+		hlay->addWidget(&lbWindBf, 0, Qt::AlignRight);
+		hlay->addWidget(&lbWindSpeed, 0, Qt::AlignRight);
+		cellWind->setLayout(hlay);
 
 	hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Wind gust")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbGUSTsfc, 0, Qt::AlignRight);
-        cellGust->setLayout(hlay);
+		hlay->addWidget(new QLabel(tr("Wind gust")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbGUSTsfc, 0, Qt::AlignRight);
+		cellGust->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Current")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbCurrentDir, 0, Qt::AlignRight);
-        hlay->addWidget(&lbCurrentSpeed, 0, Qt::AlignRight);
-        cellCurrent->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Current")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbCurrentDir, 0, Qt::AlignRight);
+		hlay->addWidget(&lbCurrentSpeed, 0, Qt::AlignRight);
+		cellCurrent->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Pressure")+" (MSL)"), 10, Qt::AlignRight);
-        hlay->addWidget(&lbPres, 0, Qt::AlignRight);
-        cellPressure->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Pressure")+" (MSL)"), 10, Qt::AlignRight);
+		hlay->addWidget(&lbPres, 0, Qt::AlignRight);
+		cellPressure->setLayout(hlay);
 		
-    hlay = newQHBoxLayout ();
+	hlay = newQHBoxLayout ();
 		lbTempTitle.setText (tr("Temperature"));
-        hlay->addWidget(&lbTempTitle, 10, Qt::AlignRight);
-        hlay->addWidget(&lbTemp, 0, Qt::AlignRight);
-        cellTemp->setLayout(hlay);
+		hlay->addWidget(&lbTempTitle, 10, Qt::AlignRight);
+		hlay->addWidget(&lbTemp, 0, Qt::AlignRight);
+		cellTemp->setLayout(hlay);
 
 	hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Dew point")+" (2 m)"), 10, Qt::AlignRight);
-        hlay->addWidget(&lbDewPoint, 0, Qt::AlignRight);
-        cellDewPoint->setLayout(hlay);
+		hlay->addWidget(new QLabel(tr("Dew point")+" (2 m)"), 10, Qt::AlignRight);
+		hlay->addWidget(&lbDewPoint, 0, Qt::AlignRight);
+		cellDewPoint->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Sea temp.")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbWaterTemp, 0, Qt::AlignRight);
-        cellWaterTemp->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Sea temp.")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbWaterTemp, 0, Qt::AlignRight);
+		cellWaterTemp->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Min")), 0, Qt::AlignRight);
-        hlay->addWidget(&lbTempMin, 0, Qt::AlignRight);
-        hlay->addWidget(new QLabel(tr("Max")), 0, Qt::AlignRight);
-        hlay->addWidget(&lbTempMax, 0, Qt::AlignRight);
-        cellTempMinMax->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Min")), 0, Qt::AlignRight);
+		hlay->addWidget(&lbTempMin, 0, Qt::AlignRight);
+		hlay->addWidget(new QLabel(tr("Max")), 0, Qt::AlignRight);
+		hlay->addWidget(&lbTempMax, 0, Qt::AlignRight);
+		cellTempMinMax->setLayout(hlay);
 		
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Precipitation")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbRain, 0, Qt::AlignRight);
-        cellRain->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Precipitation")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbRain, 0, Qt::AlignRight);
+		cellRain->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Cloud cover")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbCloud, 0, Qt::AlignRight);
-        cellClouds->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Cloud cover")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbCloud, 0, Qt::AlignRight);
+		cellClouds->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Relative humidity")+" (2 m)"), 10, Qt::AlignRight);
-        hlay->addWidget(&lbHumid, 0, Qt::AlignRight);
-        cellHumidRel->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Relative humidity")+" (2 m)"), 10, Qt::AlignRight);
+		hlay->addWidget(&lbHumid, 0, Qt::AlignRight);
+		cellHumidRel->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Isotherm 0°C")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbIsotherm0HGT, 0, Qt::AlignRight);
-        cellIsotherm0->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Isotherm 0°C")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbIsotherm0HGT, 0, Qt::AlignRight);
+		cellIsotherm0->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Snow depth")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbSnowDepth, 0, Qt::AlignRight);
-        cellSnowDepth->setLayout(hlay);
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Snow depth")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbSnowDepth, 0, Qt::AlignRight);
+		cellSnowDepth->setLayout(hlay);
 
-    // added by david
-    hlay = newQHBoxLayout ();
-        hlay->addWidget(new QLabel(tr("Composite Reflectivity")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbReflect, 0, Qt::AlignRight);
-        cellReflect->setLayout(hlay);
+	// added by david
+	hlay = newQHBoxLayout ();
+		hlay->addWidget(new QLabel(tr("Composite Reflectivity")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbReflect, 0, Qt::AlignRight);
+		cellReflect->setLayout(hlay);
 
-    hlay = newQHBoxLayout ();
+	hlay = newQHBoxLayout ();
 		hlay->addStretch (100);
-        hlay->addWidget(new QLabel(tr("CAPE")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbCAPEsfc, 0, Qt::AlignRight);
-        hlay->addWidget(new QLabel(tr("CIN")), 10, Qt::AlignRight);
-        hlay->addWidget(&lbCINsfc, 0, Qt::AlignRight);
-        hlay->addWidget(new QLabel(tr("J/Kg")), 10, Qt::AlignRight);
-        cellCAPECIN->setLayout(hlay);
+		hlay->addWidget(new QLabel(tr("CAPE")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbCAPEsfc, 0, Qt::AlignRight);
+		hlay->addWidget(new QLabel(tr("CIN")), 10, Qt::AlignRight);
+		hlay->addWidget(&lbCINsfc, 0, Qt::AlignRight);
+		hlay->addWidget(new QLabel(tr("J/Kg")), 10, Qt::AlignRight);
+		cellCAPECIN->setLayout(hlay);
 
-    //--------------------------
-    // Altitude data
-    //--------------------------
+	//--------------------------
+	// Altitude data
+	//--------------------------
 	QVBoxLayout *vlay = newQVBoxLayout ();
 		vlay->addWidget (&lbAltTitle);
 		vlay->addWidget (&lb200);
@@ -744,12 +744,12 @@ void BoardPanel::createInterface ()
 		vlay->addWidget (&lb700);
 		vlay->addWidget (&lb850);
 		vlay->addWidget (&lb925);
-        cellAltitude->setLayout (vlay);
+		cellAltitude->setLayout (vlay);
 
 
-    //--------------------------
-    // Waves data
-    //--------------------------
+	//--------------------------
+	// Waves data
+	//--------------------------
 	vlay = newQVBoxLayout ();
 		vlay->addWidget (&lbWaves_sig);
 		vlay->addWidget (&lbWaves_max);
@@ -761,8 +761,8 @@ void BoardPanel::createInterface ()
 // 		vlay->addWidget (&lbWaves_pek);
 		
 		vlay->addWidget (&lbWaves_wcap);
-        vlay->setSpacing(2);
-        vlay->setContentsMargins(5,5,5,5);
+		vlay->setSpacing(2);
+		vlay->setContentsMargins(5,5,5,5);
 
 		cellWaves->setLayout (vlay);
 

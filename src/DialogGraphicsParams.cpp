@@ -32,27 +32,27 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===========================================================================
 DialogChooseLang::DialogChooseLang (QWidget *parent, const QString& defaultlang)
 		: DialogBoxColumn ( parent, 1, 
-                            "Welcome to XyGrib",
-						    "Choose your language",   
+							"Welcome to XyGrib",
+							"Choose your language",   
 						   1 )
 {
-    this->setWindowFlags(Qt::Window | Qt::WindowStaysOnTopHint);
+	this->setWindowFlags(Qt::Window | Qt::WindowStaysOnTopHint);
 	btGroup = new QButtonGroup (this);
 	assert (btGroup);
 	// A. Degwerth [Cassidian]: added Arabic language selection
 	bt_ar = addLanguage ("العربية",   Util::pathImg("drapeau_ar.png"));
-    bt_cz = addLanguage ("Čeština",   Util::pathImg("drapeau_cz.png"));
-    bt_cn = addLanguage ("简体中文",   Util::pathImg("drapeau_cn.png"));
-    bt_de = addLanguage ("Deutsch",   Util::pathImg("drapeau_de.png"));
+	bt_cz = addLanguage ("Čeština",   Util::pathImg("drapeau_cz.png"));
+	bt_cn = addLanguage ("简体中文",   Util::pathImg("drapeau_cn.png"));
+	bt_de = addLanguage ("Deutsch",   Util::pathImg("drapeau_de.png"));
 	bt_en = addLanguage ("English",   Util::pathImg("drapeau_en.png"));
 	bt_es = addLanguage ("Español",   Util::pathImg("drapeau_es.png"));
 	bt_fi = addLanguage ("Finnish",   Util::pathImg("drapeau_fi.png"));
-    bt_fr = addLanguage ("Français",  Util::pathImg("drapeau_fr.png"));
-    bt_he = addLanguage ("עברית",  Util::pathImg("drapeau_he.png"));
-    bt_it = addLanguage ("Italiano",  Util::pathImg("drapeau_it.png"));
+	bt_fr = addLanguage ("Français",  Util::pathImg("drapeau_fr.png"));
+	bt_he = addLanguage ("עברית",  Util::pathImg("drapeau_he.png"));
+	bt_it = addLanguage ("Italiano",  Util::pathImg("drapeau_it.png"));
 	bt_nl = addLanguage ("Dutch",     Util::pathImg("drapeau_nl.png"));
 	bt_pt = addLanguage ("Português (Brasil)", Util::pathImg("drapeau_pt.png"));
-    bt_ru = addLanguage ("Русский",    Util::pathImg("drapeau_ru.png"));
+	bt_ru = addLanguage ("Русский",    Util::pathImg("drapeau_ru.png"));
 	bt_gr = addLanguage ("Ελληνικά",  Util::pathImg("drapeau_gr.png"));
 	
 	if (defaultlang == "de")
@@ -63,11 +63,11 @@ DialogChooseLang::DialogChooseLang (QWidget *parent, const QString& defaultlang)
 		bt_es->setChecked (true);
 	else if (defaultlang == "fi")
 		bt_fi->setChecked (true);
-    else if (defaultlang == "fr")
-        bt_fr->setChecked (true);
-    else if (defaultlang == "he")
-        bt_he->setChecked (true);
-    else if (defaultlang == "it")
+	else if (defaultlang == "fr")
+		bt_fr->setChecked (true);
+	else if (defaultlang == "he")
+		bt_he->setChecked (true);
+	else if (defaultlang == "it")
 		bt_it->setChecked (true);
 	else if (defaultlang == "nl")
 		bt_nl->setChecked (true);
@@ -76,15 +76,15 @@ DialogChooseLang::DialogChooseLang (QWidget *parent, const QString& defaultlang)
 	else if (defaultlang == "ru")
 		bt_ru->setChecked (true);
 	else if (defaultlang == "cz")
-        bt_cz->setChecked (true);
+		bt_cz->setChecked (true);
 	// A. Degwerth [Cassidian]: added Arabic language selection
 	else if (defaultlang == "ar")
 		bt_ar->setChecked (true);
-    else if (defaultlang == "gr")
-        bt_gr->setChecked (true);
-    else if (defaultlang == "cn")
-        bt_cn->setChecked (true);
-    else
+	else if (defaultlang == "gr")
+		bt_gr->setChecked (true);
+	else if (defaultlang == "cn")
+		bt_cn->setChecked (true);
+	else
 		bt_en->setChecked (true);
 }	
 //--------------------------------------------------------------------------------	
@@ -98,11 +98,11 @@ QString DialogChooseLang::getLanguage ()
 		return "es";
 	else if (bt_fi->isChecked())
 		return "fi";
-    else if (bt_fr->isChecked())
-        return "fr";
-    else if (bt_he->isChecked())
-        return "he";
-    else if (bt_it->isChecked())
+	else if (bt_fr->isChecked())
+		return "fr";
+	else if (bt_he->isChecked())
+		return "he";
+	else if (bt_it->isChecked())
 		return "it";
 	else if (bt_nl->isChecked())
 		return "nl";
@@ -115,11 +115,11 @@ QString DialogChooseLang::getLanguage ()
 	// A. Degwerth [Cassidian]: added Arabic language selection
 	else if (bt_ar->isChecked())
 		return "ar";
-    else if (bt_gr->isChecked())
-        return "gr";
-    else if (bt_cn->isChecked())
-        return "cn";
-    else
+	else if (bt_gr->isChecked())
+		return "gr";
+	else if (bt_cn->isChecked())
+		return "cn";
+	else
 		return "en";
 }
 //--------------------------------------------------------------------------------	
@@ -142,9 +142,9 @@ DialogGraphicsParams::DialogGraphicsParams (QWidget *parent) : DialogBoxBase (pa
 {
 	setupUi(this);
 	initInterface();
-    
-    connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
-    connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
+	
+	connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
+	connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
 }
 
 //-------------------------------------------------------------------------------
@@ -174,12 +174,12 @@ void DialogGraphicsParams::slotBtOK()
 	
 	h.insert("cloudsColorMode", inputCloudsColorMode->itemData(inputCloudsColorMode->currentIndex()).toString());
 	Util::setSettings(h);
-    accept();
+	accept();
 }
 //-------------------------------------------------------------------------------
 void DialogGraphicsParams::slotBtCancel()
 {
-    reject();
+	reject();
 }
 
 //=============================================================================
@@ -190,8 +190,8 @@ void DialogGraphicsParams::initInterface()
 	inputBgColor->setColor(Util::getSetting("backgroundColor", QColor(0,0,45)).value<QColor>());
 	inputBgColor->setDefaultColor(QColor(0,0,45));
 
-    inputSeaColor->setColor(Util::getSetting("seaColor", QColor(67,193,183)).value<QColor>());
-    inputSeaColor->setDefaultColor(QColor(67,193,183));
+	inputSeaColor->setColor(Util::getSetting("seaColor", QColor(67,193,183)).value<QColor>());
+	inputSeaColor->setDefaultColor(QColor(67,193,183));
 	
 	inputLandColor->setColor(Util::getSetting("landColor", QColor(200,200,120)).value<QColor>());
 	inputLandColor->setDefaultColor(QColor(200,200,120));

@@ -31,7 +31,7 @@ Projection_libproj::Projection_libproj(int code, int w, int h, double cx, double
 	setProjection(code);
 	CX = cx;
 	CY = cy;
-    Projection_libproj::setScale(scale); // virtual function call in CTOR
+	Projection_libproj::setScale(scale); // virtual function call in CTOR
 //    setCenterPosition(cx, cy);
 }
 //-----------------------------------------------------------------------------------------
@@ -41,63 +41,63 @@ Projection_libproj::Projection_libproj(const Projection_libproj &model)
 	setProjection(model.currentProj);
 	CX = model.getCX();
 	CY = model.getCY();
-    Projection_libproj::setScale(model.getScale());
+	Projection_libproj::setScale(model.getScale());
 //    setCenterPosition(model.getCX(),model.getCY());
 }
 //-----------------------------------------------------------------------------------------
 void Projection_libproj::setProjection(int code)
 {
-    const char *params[20];
+	const char *params[20];
 	int nbpar=0;
 	switch (code)
 	{
 		case PROJ_UTM :
 			nbpar = 0;
-            params[nbpar++] = "proj=utm";
+			params[nbpar++] = "proj=utm";
 			cylindrical = false;
 			break;
 		case PROJ_CENTRAL_CYL:
 			nbpar = 0;
-            params[nbpar++] = "proj=cc";
+			params[nbpar++] = "proj=cc";
 			cylindrical = true;
 			break;
 		case PROJ_EQU_CYL:
 			nbpar = 0;
-            params[nbpar++] = "proj=eqc";
+			params[nbpar++] = "proj=eqc";
 			cylindrical = true;
 			break;
 		case PROJ_MILLER :
 			// Miller
 			nbpar = 0;
-            params[nbpar++] = "proj=mill";
+			params[nbpar++] = "proj=mill";
 			cylindrical = true;
 			break;
 		case PROJ_LAMBERT_CONF_CON :
 			// Lambert Conformal Conic
 			nbpar = 0;
-            params[nbpar++] = "proj=lcc";
-            params[nbpar++] = "lat_1=80N";
-            params[nbpar++] = "lat_2=20N";
-            params[nbpar++] = "lon_0=0W";
+			params[nbpar++] = "proj=lcc";
+			params[nbpar++] = "lat_1=80N";
+			params[nbpar++] = "lat_2=20N";
+			params[nbpar++] = "lon_0=0W";
 			cylindrical = false;
 			break;
 		case PROJ_MERCATOR :
 		default :
 			// Mercator
 			nbpar = 0;
-            params[nbpar++] = "proj=merc";
+			params[nbpar++] = "proj=merc";
 			cylindrical = true;
 			break;
 	}
-    params[nbpar++] = "ellps=WGS84";
-    params[nbpar++] = "no_defs";
-    params[nbpar++] = "over";	// allow longitude > 180Â°
+	params[nbpar++] = "ellps=WGS84";
+	params[nbpar++] = "no_defs";
+	params[nbpar++] = "over";	// allow longitude > 180Â°
 #ifdef ACCEPT_USE_OF_DEPRECATED_PROJ_API_H
-    libProj = pj_init(nbpar, (char **)params);
+	libProj = pj_init(nbpar, (char **)params);
 	if (!libProj)
 		printf("proj error: %s\n", pj_strerrno(pj_errno));
 #else
-    libProj = proj_create_argv(PJ_DEFAULT_CTX, nbpar, (char **)params);
+	libProj = proj_create_argv(PJ_DEFAULT_CTX, nbpar, (char **)params);
 	if (!libProj)
 		printf("proj error: %s\n", proj_errno_string(proj_errno(libProj)));
 #endif
@@ -110,7 +110,7 @@ void Projection_libproj::setProjection(int code)
 //-----------------------------------------------------------------------------------------
 Projection_libproj::~Projection_libproj()
 {
-    if (libProj != nullptr) {
+	if (libProj != nullptr) {
 #ifdef ACCEPT_USE_OF_DEPRECATED_PROJ_API_H
 		pj_free(libProj);
 #else
@@ -172,11 +172,11 @@ void Projection_libproj::screen2map(int i, int j, double *x, double *y) const
 void Projection_libproj::setVisibleArea(double x0, double y0, double x1, double y1)
 {
 //printf("setVisibleArea X(%f %f) Y(%f %f)\n", x0, x1,y0,y1);
-    if (x1 == x0) {
-    	x1 = x0+0.1;
+	if (x1 == x0) {
+		x1 = x0+0.1;
 	}
-    if (y1 == y0) {
-    	y1 = y0+0.1;
+	if (y1 == y0) {
+		y1 = y0+0.1;
 	}
 	if (x0 > x1) {
 		double a = x1; x1 = x0; x0 = a;
@@ -205,8 +205,8 @@ void Projection_libproj::setVisibleArea(double x0, double y0, double x1, double 
 		x0 -= 360.;
 		x1 -= 360.;
 	}
-    
-    double sx, sy;
+	
+	double sx, sy;
 	// On cherche l'échelle qui permet d'englober la zone
 	// En commençant par placer le coin haut gauche (x0,y1) de la zone
 	int n;
@@ -269,16 +269,16 @@ void Projection_libproj::setVisibleArea(double x0, double y0, double x1, double 
 //--------------------------------------------------------------
 void Projection_libproj::setScale(double sc)
 {
-    double scaleall;
-    
+	double scaleall;
+	
 	scaleall = 0.4; // scaleall = Zoom sur la terre entière (limite max)
-    
-    scale = sc;
-    if (scale < scaleall)
-        scale = scaleall;
-    if (scale > scalemax)
-        scale = scalemax;
-    updateBoundaries();
+	
+	scale = sc;
+	if (scale < scaleall)
+		scale = scaleall;
+	if (scale > scalemax)
+		scale = scalemax;
+	updateBoundaries();
 //printf("setScale(%f) -> scale=%f\n", sc,scale);
 }
 

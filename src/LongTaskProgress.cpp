@@ -27,7 +27,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //------------------------------------------------------------
 LongTaskProgress::LongTaskProgress (QWidget *parent)
 {
-    progress = new QProgressDialog 
+	progress = new QProgressDialog 
 					(QObject::tr("Loading file..."), 
 					 QObject::tr("Cancel"), 
 					 0, 100, 
@@ -36,8 +36,8 @@ LongTaskProgress::LongTaskProgress (QWidget *parent)
 	progress->setMinimumWidth (300);
 	
 	progress->setWindowModality(Qt::WindowModal);
- 	progress->setAutoClose (false);
- 	progress->setAutoReset (false);
+	progress->setAutoClose (false);
+	progress->setAutoReset (false);
 	continueDownload = true; 
 	
 	setWindowTitle (tr("Open file"));
@@ -50,7 +50,7 @@ LongTaskProgress::LongTaskProgress (QWidget *parent)
 //------------------------------------------------------------
 LongTaskProgress::~LongTaskProgress ()
 {
-    delete progress;
+	delete progress;
 }
 
 //-------------------------------------------
@@ -78,7 +78,7 @@ void LongTaskProgress::setValue (int value)
 //------------------------------------------------------------
 void LongTaskProgress::setVisible (bool vis)
 {
- 	progress->setVisible (vis);
+	progress->setVisible (vis);
 	qApp->processEvents ();
 }
 

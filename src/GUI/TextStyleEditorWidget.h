@@ -10,7 +10,7 @@
 //===========================================================
 class TextDisplayLabel : public QLabel
 {
-    Q_OBJECT
+	Q_OBJECT
 	public:
 		TextDisplayLabel(QWidget *parent = 0);
 		
@@ -32,7 +32,7 @@ class TextDisplayLabel : public QLabel
 //===========================================================
 class TextColorWidget : public QWidget
 {
-    Q_OBJECT
+	Q_OBJECT
 	public:
 		TextColorWidget(QWidget *parent = 0);
 		
@@ -59,20 +59,20 @@ class /*QDESIGNER_WIDGET_EXPORT*/ TextStyleEditorWidget
 	 : public QWidget,
 	   private Ui::TextStyleEditorWidget
 {
-    Q_OBJECT
+	Q_OBJECT
 	public:
-        TextStyleEditorWidget (QWidget *parent = 0,
-                    const QFont&  fonte       = QFont("Helvetica",10),
-                    const QFont &defaultFont = QFont("Helvetica",10),
-                    const QColor& textColor = Qt::black,
-                    const QColor& bgColor   = Qt::white,
-                    const QColor &defaultTextColor = Qt::black,
-                    const QColor &defaultBgColor   =  Qt::white
-            );
+		TextStyleEditorWidget (QWidget *parent = 0,
+					const QFont&  fonte       = QFont("Helvetica",10),
+					const QFont &defaultFont = QFont("Helvetica",10),
+					const QColor& textColor = Qt::black,
+					const QColor& bgColor   = Qt::white,
+					const QColor &defaultTextColor = Qt::black,
+					const QColor &defaultBgColor   =  Qt::white
+			);
 
- 		QColor getTextColor() {return testZoneLabel->getTextColor();}
- 		QColor getBgColor()   {return testZoneLabel->getBgColor();}
- 		QFont  getFont()      {return testZoneLabel->font();}
+		QColor getTextColor() {return testZoneLabel->getTextColor();}
+		QColor getBgColor()   {return testZoneLabel->getBgColor();}
+		QFont  getFont()      {return testZoneLabel->font();}
 
 		void  setTextColor (QColor c) {
 					testZoneLabel->setColors (c, testZoneLabel->getBgColor());

@@ -41,10 +41,10 @@ class DialogBoxColumn  : public DialogBoxBase
 		
 	protected :
 		void addLabeledWidget (int column, const QString& label, QWidget *widget); 
-    
+	
 	private slots:
-        void slotBtOK();
-        void slotBtCancel();
+		void slotBtOK();
+		void slotBtCancel();
 
 	private :
 		bool accepted;
@@ -53,8 +53,8 @@ class DialogBoxColumn  : public DialogBoxBase
 		QFrame 		*frameGui [MAXCOLS];
 		QGridLayout *layGui   [MAXCOLS];
 		
-        QPushButton *btOK;
-        QPushButton *btCancel;
+		QPushButton *btOK;
+		QPushButton *btCancel;
 };
 
 

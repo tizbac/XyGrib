@@ -26,9 +26,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===============================================================
 class RegularGridPlot : public GriddedPlotter
 {
-    public:
-        RegularGridPlot () {}
-        virtual ~RegularGridPlot() {}
+	public:
+		RegularGridPlot () {}
+		virtual ~RegularGridPlot() {}
 
 	protected:
 		QString fileName;

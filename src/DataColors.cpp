@@ -26,8 +26,8 @@ DataColors::DataColors ()
 	mapColorTransp = 255;
 	function_getColor = &DataColors::getWindColor;	// why not
 	
- 	colors_Wind.readFile (Util::pathColors()+"colors_wind_kts.txt", 1.852/3.6, 0);
- 	colors_Gust.readFile (Util::pathColors()+"colors_gust_kts.txt", 1.852/3.6, 0);
+	colors_Wind.readFile (Util::pathColors()+"colors_wind_kts.txt", 1.852/3.6, 0);
+	colors_Gust.readFile (Util::pathColors()+"colors_gust_kts.txt", 1.852/3.6, 0);
 	colors_Wind_Jet.readFile (Util::pathColors()+"colors_wind_jet_kts.txt", 1.852/3.6, 0);
 	colors_Current.readFile (Util::pathColors()+"colors_current_kts.txt", 1.852/3.6, 0);
 	colors_Temp.readFile (Util::pathColors()+"colors_temp_celcius.txt", 1, 273.15);
@@ -37,10 +37,10 @@ DataColors::DataColors ()
 	colors_CloudsWhite.readFile (Util::pathColors()+"colors_clouds_white_pc.txt", 1, 0);
 	colors_CloudsBlack.readFile (Util::pathColors()+"colors_clouds_black_pc.txt", 1, 0);
 	colors_CAPE.readFile (Util::pathColors()+"colors_cape_jkg.txt", 1, 0);
-    colors_CIN.readFile (Util::pathColors()+"colors_cin_jkg.txt", 1, 0);
-    // added by david
-    colors_Reflectivity.readFile (Util::pathColors()+"colors_reflect_dbz.txt", 1, 0);
-    colors_HumidRel.readFile (Util::pathColors()+"colors_humidrel_pc.txt", 1, 0);
+	colors_CIN.readFile (Util::pathColors()+"colors_cin_jkg.txt", 1, 0);
+	// added by david
+	colors_Reflectivity.readFile (Util::pathColors()+"colors_reflect_dbz.txt", 1, 0);
+	colors_HumidRel.readFile (Util::pathColors()+"colors_humidrel_pc.txt", 1, 0);
 	colors_DeltaTemp.readFile (Util::pathColors()+"colors_deltatemp_celcius.txt", 1, 0);
 	colors_Binary.readFile (Util::pathColors()+"colors_binary.txt", 1, 0);
 	colors_WaveHeight.readFile (Util::pathColors()+"colors_waveheight_m.txt", 1, 0);
@@ -58,10 +58,10 @@ QColor DataColors::getContrastedColor (const QColor &base)
 	double gris = 0.30*base.redF() + 0.59*base.greenF() + 0.11*base.blueF();
 	if (gris < 0.35)
 		return {230,225,200};
-    if (gris < 0.45)
+	if (gris < 0.45)
 		return {240,235,210};
 
-    return Qt::black;
+	return Qt::black;
 }
 //--------------------------------------------------------------------------
 QRgb DataColors::getWindColor (double v, bool smooth)  {
@@ -105,11 +105,11 @@ QRgb  DataColors::getCAPEColor (double v, bool smooth) {
 }
 //--------------------------------------------------------------------------
 QRgb  DataColors::getCINColor (double v, bool smooth) {
-    return colors_CIN.getColor (v, smooth);
+	return colors_CIN.getColor (v, smooth);
 }
 //-----added by david ------------------------------------------------------
 QRgb  DataColors::getReflectColor (double v, bool smooth) {
-    return colors_Reflectivity.getColor (v, smooth);
+	return colors_Reflectivity.getColor (v, smooth);
 }
 //--------------------------------------------------------------------------
 QRgb  DataColors::getHumidColor (double v, bool smooth) {
@@ -129,9 +129,9 @@ QRgb  DataColors::getWhiteCapColor (double v, bool smooth) {
 } 
 //--------------------------------------------------------------------------
 QRgb  DataColors::getCloudColor (double v, bool smooth) {
-    QRgb rgb;
-    int tr;
-    if (isCloudsColorModeWhite) {
+	QRgb rgb;
+	int tr;
+	if (isCloudsColorModeWhite) {
 		rgb = colors_CloudsWhite.getColor (v, smooth);
 		v = Util::inRange(v, 0., 100.);
 		tr = (int)(2.5*v);
@@ -140,7 +140,7 @@ QRgb  DataColors::getCloudColor (double v, bool smooth) {
 		rgb = colors_CloudsBlack.getColor (v, smooth);
 		tr = mapColorTransp;
 	}
-    return qRgba (qRed(rgb), qGreen(rgb), qBlue(rgb), tr);
+	return qRgba (qRed(rgb), qGreen(rgb), qBlue(rgb), tr);
 }
 //--------------------------------------------------------------------------
 QRgb  DataColors::getDeltaTemperaturesColor (double v, bool smooth) {
@@ -214,8 +214,8 @@ auto DataColors::getFunctionColor(const DataCode &dtc) -> QRgb (DataColors::*)(d
 		case GRB_PRV_DIFF_TEMPDEW : return  &DataColors::getDeltaTemperaturesColor;
 		case GRB_CLOUD_TOT :        return &DataColors::getCloudColor;
 		case GRB_PRECIP_TOT :
-        case GRB_PRECIP_RATE  :
-            return &DataColors::getRainColor;
+		case GRB_PRECIP_RATE  :
+			return &DataColors::getRainColor;
 		case GRB_HUMID_REL :     return &DataColors::getHumidColor;
 		case GRB_WTMP :          return &DataColors::getWaterTemperatureColor;
 		case GRB_TEMP :          return &DataColors::getTemperatureColor;
@@ -226,7 +226,7 @@ auto DataColors::getFunctionColor(const DataCode &dtc) -> QRgb (DataColors::*)(d
 		case GRB_FRZRAIN_CATEG : return &DataColors::getBinaryColor;
 		case GRB_CAPE :          return &DataColors::getCAPEColor;
 		case GRB_CIN :           return &DataColors::getCINColor;
-        case GRB_COMP_REFL :     return &DataColors::getReflectColor;
+		case GRB_COMP_REFL :     return &DataColors::getReflectColor;
 		case GRB_WAV_SIG_HT :
 		case GRB_WAV_MAX_HT :
 			return &DataColors::getWaveHeightColor;
@@ -277,8 +277,8 @@ ColorScale *DataColors::getColorScale (const DataCode &dtc)
 			else
 				return &colors_CloudsBlack;
 		case GRB_PRECIP_TOT :
-        case GRB_PRECIP_RATE  :
-            return &colors_Rain;
+		case GRB_PRECIP_RATE  :
+			return &colors_Rain;
 		case GRB_HUMID_REL :
 			return &colors_HumidRel;
 		case GRB_WTMP :
@@ -297,12 +297,12 @@ ColorScale *DataColors::getColorScale (const DataCode &dtc)
 			return &colors_Binary;
 		case GRB_CAPE :
 			return &colors_CAPE;
-        case GRB_CIN :
-            return &colors_CIN;
-        // added by david
-        case GRB_COMP_REFL :
-            return &colors_Reflectivity;
-        case GRB_WAV_SIG_HT :
+		case GRB_CIN :
+			return &colors_CIN;
+		// added by david
+		case GRB_COMP_REFL :
+			return &colors_Reflectivity;
+		case GRB_WAV_SIG_HT :
 		case GRB_WAV_MAX_HT :
 			return &colors_WaveHeight;
 		case GRB_WAV_WHITCAP_PROB :

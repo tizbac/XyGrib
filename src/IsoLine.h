@@ -43,24 +43,24 @@ Dessin des données GRIB (avec QT)
 // Rejoint l'arête (i,j)-(k,l) à l'arête (m,n)-(o,p) (indices ds la grille GRIB)
 class Segment
 {
-    public:
-        Segment ( int I, int J,
-                  char c1, char c2, char c3, char c4,
-                  GriddedRecord *rec, double value,
+	public:
+		Segment ( int I, int J,
+				  char c1, char c2, char c3, char c4,
+				  GriddedRecord *rec, double value,
 				  int deltaI, int deltaJ
 				);
 
-        int   i,j,  k,l;   // arête 1
-        double px1,  py1;   // Coordonées de l'intersection (i,j)-(k,l)
-        int m,n, o,p;      // arête 2
-        double px2,  py2;   // Coordonées de l'intersection (m,n)-(o,p)
+		int   i,j,  k,l;   // arête 1
+		double px1,  py1;   // Coordonées de l'intersection (i,j)-(k,l)
+		int m,n, o,p;      // arête 2
+		double px2,  py2;   // Coordonées de l'intersection (m,n)-(o,p)
 
-    private:
+	private:
 		int deltaI, deltaJ;
 		
-        void traduitCode(int I, int J, char c1, int &i, int &j);
+		void traduitCode(int I, int J, char c1, int &i, int &j);
 
-        void intersectionAreteGrille ( 
+		void intersectionAreteGrille ( 
 					int i,int j, int k,int l,
 					double *x, double *y,
 					GriddedRecord *rec, double value);
@@ -69,37 +69,43 @@ class Segment
 //===============================================================
 class IsoLine
 {
-    public:
-        IsoLine ( double val,
+	public:
+		IsoLine ( double val,
 				  GriddedRecord *rec,
 				  int deltaI, int deltaJ);  
-        ~IsoLine();
+		~IsoLine();
 
 
-        void drawIsoLine (QPainter &pnt, const Projection *proj);
+		void drawIsoLine (QPainter &pnt, const Projection *proj);
 
-        void drawIsoLineLabels (QPainter &pnt, std::vector <QRect> &overlap, QColor &couleur, 
-                  const Projection *proj, int density, int first, double coef, double offset);
+		void drawIsoLineLabels (QPainter &pnt, std::vector <QRect> &overlap, QColor &couleur, 
+				  const Projection *proj, int density, int first, double coef, double offset);
 
-        int getNbSegments()     {return trace.size();}
+		int getNbSegments()     {return trace.size();}
 
-    private:
-        double value;
-        int    W, H;     // taille de la grille
-        const  GriddedRecord *rec;
+		// GL renderer access: the marching-squares segments (endpoints in
+		// longitude/latitude) and the line colour, so isolines can be drawn
+		// as geometry instead of painter strokes.
+		const std::vector <Segment *> &segments () const {return trace;}
+		QColor isoColor () const {return isoLineColor;}
 
-        QColor isoLineColor;
-        std::vector <Segment *> trace;
+	private:
+		double value;
+		int    W, H;     // taille de la grille
+		const  GriddedRecord *rec;
 
-        void intersectionAreteGrille (
+		QColor isoLineColor;
+		std::vector <Segment *> trace;
+
+		void intersectionAreteGrille (
 						int i,int j, int k,int l, double *x, double *y,
-                        GriddedRecord *rec);
+						GriddedRecord *rec);
 
-        //-----------------------------------------------------------------------
-        // Génère la liste des segments.
-        // Les coordonnées sont les indices dans la grille du GribRecord
-        //---------------------------------------------------------
-        void extractIsoLine (GriddedRecord *rec, int deltaI, int deltaJ);
+		//-----------------------------------------------------------------------
+		// Génère la liste des segments.
+		// Les coordonnées sont les indices dans la grille du GribRecord
+		//---------------------------------------------------------
+		void extractIsoLine (GriddedRecord *rec, int deltaI, int deltaJ);
 };
 
 #endif

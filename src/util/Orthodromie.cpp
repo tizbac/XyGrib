@@ -25,49 +25,49 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // define parameters for calculation
 #define ZY_R_EARTH	6378.0
 #define	ZY_MILE		1.852
-    
+	
 //------------------------------------------------------------------------------
 Orthodromie::Orthodromie(double x0,double y0, double x1,double y1)
 {
-    setPoints(x0,y0, x1,y1);
+	setPoints(x0,y0, x1,y1);
 }
 //------------------------------------------------------------------------------
 void Orthodromie::setPoints(double x0,double y0, double x1,double y1)
 {
-    lon0 = x0 *M_PI/180.0;
-    lat0 = y0 *M_PI/180.0;
-    lon1 = x1 *M_PI/180.0;
-    lat1 = y1 *M_PI/180.0;
-    initOrthodromie();
+	lon0 = x0 *M_PI/180.0;
+	lat0 = y0 *M_PI/180.0;
+	lon1 = x1 *M_PI/180.0;
+	lat1 = y1 *M_PI/180.0;
+	initOrthodromie();
 }
 //------------------------------------------------------------------------------
 void Orthodromie::initOrthodromie()
 {
-    sinStartLat = sin(lat0);
-    cosStartLat = cos(lat0);
-    sinEndLat = sin(lat1);
-    cosEndLat = cos(lat1);
-    double deltaLng = reduceLng(lon1 - lon0);
-    cosDeltaLng = cos(deltaLng);
-    sinDeltaLng = sin(deltaLng);
+	sinStartLat = sin(lat0);
+	cosStartLat = cos(lat0);
+	sinEndLat = sin(lat1);
+	cosEndLat = cos(lat1);
+	double deltaLng = reduceLng(lon1 - lon0);
+	cosDeltaLng = cos(deltaLng);
+	sinDeltaLng = sin(deltaLng);
 
-    double cosang = sinStartLat*sinEndLat + cosStartLat*cosEndLat*cosDeltaLng;
-    cosang = (cosang < -1.0) ? -1.0 : (cosang > 1.0) ? 1.0 : cosang;
-	    
+	double cosang = sinStartLat*sinEndLat + cosStartLat*cosEndLat*cosDeltaLng;
+	cosang = (cosang < -1.0) ? -1.0 : (cosang > 1.0) ? 1.0 : cosang;
+		
 	distanceNM = ZY_R_EARTH/ZY_MILE * acos(cosang);
 
 	azimut = reduceAzimut(
-                 atan2(sin(lon1-lon0)*cos(lat1),
-                       cos(lat0)*sin(lat1)-sin(lat0)*cos(lat1)*cos(lon1-lon0)));
-    sinAzimut = sin(azimut);
-    cosAzimut = cos(azimut);
-    azimutDeg = 180.0/M_PI*azimut;
+				 atan2(sin(lon1-lon0)*cos(lat1),
+					   cos(lat0)*sin(lat1)-sin(lat0)*cos(lat1)*cos(lon1-lon0)));
+	sinAzimut = sin(azimut);
+	cosAzimut = cos(azimut);
+	azimutDeg = 180.0/M_PI*azimut;
 }
 //------------------------------------------------------------------------------
 //added by Tim Holtschneider, 05.2010
 // calculate end point for distance and azimuth
 void Orthodromie::getCoordsForDist( double  sLon, double  sLat, double dDist, double dAzmth,
-								    double *eLon, double *eLat ) {	
+									double *eLon, double *eLat ) {	
 	// conversion to radians
 	double sLonRad, sLatRad, dAzmthRad, dDistRad;
 	sLonRad   = sLon	* M_PI/180.0;
@@ -88,26 +88,26 @@ void Orthodromie::getCoordsForDist( double  sLon, double  sLat, double dDist, do
 //------------------------------------------------------------------------------
 void Orthodromie::setStartPoint (double x,double y)
 {
-    lat0 = y *M_PI/180.0;
-    lon0 = x *M_PI/180.0;
-    initOrthodromie();
+	lat0 = y *M_PI/180.0;
+	lon0 = x *M_PI/180.0;
+	initOrthodromie();
 }
 //------------------------------------------------------------------------------
 void Orthodromie::setEndPoint   (double x,double y)
 {
-    lat1 = y *M_PI/180.0;
-    lon1 = x *M_PI/180.0;
-    initOrthodromie();
+	lat1 = y *M_PI/180.0;
+	lon1 = x *M_PI/180.0;
+	initOrthodromie();
 }
-    
+	
 //------------------------------------------------------------------------------
 void Orthodromie::getMidPoint(double *x, double *y)
 {
-    double Bx = cosEndLat*cosDeltaLng;
-    double By = cosEndLat*sinDeltaLng;
-    double Bz = cosStartLat+Bx;
-    *y = (double) (atan2( sin(lat0)+sin(lat1),  sqrt(Bz*Bz+By*By)));
-    *x = (double) (lon0 + atan2(By, cos(lat0)+Bx));
+	double Bx = cosEndLat*cosDeltaLng;
+	double By = cosEndLat*sinDeltaLng;
+	double Bz = cosStartLat+Bx;
+	*y = (double) (atan2( sin(lat0)+sin(lat1),  sqrt(Bz*Bz+By*By)));
+	*x = (double) (lon0 + atan2(By, cos(lat0)+Bx));
 
 //    printf("%f %f\n", *x, *y);
 }

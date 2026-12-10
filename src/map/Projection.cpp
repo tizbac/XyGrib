@@ -27,54 +27,54 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //---------------------------------------------------------------------------
 Projection::Projection (int w, int h, double cx, double cy, double scale)
 {
-    init(w, h, cx, cy, scale);
+	init(w, h, cx, cy, scale);
 }
 //---------------------------------------------------------------------------
 Projection::Projection (const Projection &model) 
 {
-    init(model.getW(),model.getH(),model.getCX(),model.getCY(), model.getScale());
+	init(model.getW(),model.getH(),model.getCX(),model.getCY(), model.getScale());
 }
 //---------------------------------------------------------------------------
 void Projection::init(int w, int h, double cx, double cy, double scale)
 {
-    scalemax = 40000;
+	scalemax = 40000;
 	cylindrical = true;
-    W = w;
-    H = h;
-    CX = cx;
-    CY = cy;
-    this->scale = scale;
+	W = w;
+	H = h;
+	CX = cx;
+	CY = cy;
+	this->scale = scale;
 }
 //--------------------------------------------------------------
 void Projection::updateBoundaries () {
-    // Extrémités de la zone
-    double x0,y0, x1,y1;
-    
-    screen2map(-1, -1, &x0, &y0);
-    screen2map(W+1, H+1, &x1, &y1);
-    
-    xmin = x0;
-    xmax = x1;
-    double ofs{360.};
-    double dec{360.};
+	// Extrémités de la zone
+	double x0,y0, x1,y1;
+	
+	screen2map(-1, -1, &x0, &y0);
+	screen2map(W+1, H+1, &x1, &y1);
+	
+	xmin = x0;
+	xmax = x1;
+	double ofs{360.};
+	double dec{360.};
 
-    if (xmax > ofs) {
-    	xmax -= dec;
-    	xmin -= dec;
-    	CX -= dec;
-    }
-    else if (xmin < -ofs) {
-    	xmax += dec;
-    	xmin += dec;
-    	CX += dec;
-    }
+	if (xmax > ofs) {
+		xmax -= dec;
+		xmin -= dec;
+		CX -= dec;
+	}
+	else if (xmin < -ofs) {
+		xmax += dec;
+		xmin += dec;
+		CX += dec;
+	}
 
 	if (y0 < y1) {
 		double a = y1; y1 = y0; y0 = a;
 	}
-    ymin = y1;
-    ymax = y0;
-		    
+	ymin = y1;
+	ymax = y0;
+			
 // printf("Projection::updateBoundaries X(%f %f) Y(%f %f)\n", xmin,xmax, ymin,ymax);
 
 	if (W*H != 0)
@@ -143,26 +143,26 @@ void Projection::setMapPointInScreen (double x,double y,  int pi,int pj)
 //---------------------------------------------------------------------------
 bool Projection::intersect (double w,double e,double s,double n) const
 {
-    return ! (w>xmax || e<xmin || s>ymax || n<ymin);
+	return ! (w>xmax || e<xmin || s>ymax || n<ymin);
 }
 //---------------------------------------------------------------------------
 bool Projection::isPointVisible (double x,double y) const
 {
-    return (x<=xmax && x>=xmin && y<=ymax && y>=ymin);
+	return (x<=xmax && x>=xmin && y<=ymax && y>=ymin);
 }
 //--------------------------------------------------------------
 void Projection::setCentralPixel (int pi, int pj)
 {
-    double x, y;
-    screen2map(pi, pj, &x, &y);
-    setMapPointInScreen(x, y, W/2, H/2);
+	double x, y;
+	screen2map(pi, pj, &x, &y);
+	setMapPointInScreen(x, y, W/2, H/2);
 }
 
 //--------------------------------------------------------------
 void Projection::setScreenSize (int w, int h) {
-    W = w;
-    H = h;
-    updateBoundaries();
+	W = w;
+	H = h;
+	updateBoundaries();
 }
 
 //--------------------------------------------------------------
@@ -176,7 +176,7 @@ void Projection::move (double dx, double dy)
 //--------------------------------------------------------------
 void Projection::zoom (double k)
 {
-    setScale(scale*k);
+	setScale(scale*k);
 }
 
 //-------------------------------------------------------------------------------
@@ -208,17 +208,17 @@ Projection_ZYGRIB::Projection_ZYGRIB (int w, int h, double cx, double cy, double
 	: Projection(w, h, cx, cy, scale)
 {
 //printf("init Projection_ZYGRIB : W=%d H=%d   CX=%f CY=%f  scale=%f\n", W,H,CX,CY,scale);
-    dscale = 1.2;
-    setMapPointInScreen(CX, CY, W/2, H/2);
-    Projection_ZYGRIB::setScale(scale);
+	dscale = 1.2;
+	setMapPointInScreen(CX, CY, W/2, H/2);
+	Projection_ZYGRIB::setScale(scale);
 }
 //---------------------------------------------------------------------------
 Projection_ZYGRIB::Projection_ZYGRIB (const Projection_ZYGRIB &model)
 	: Projection(model)
 {
-    dscale = 1.2;
-    setMapPointInScreen(CX, CY, W/2, H/2);
-    Projection_ZYGRIB::setScale(scale);
+	dscale = 1.2;
+	setMapPointInScreen(CX, CY, W/2, H/2);
+	Projection_ZYGRIB::setScale(scale);
 }
 //-------------------------------------------------------------------------------
 void Projection_ZYGRIB::map2screen (double x, double y, int *i, int *j) const
@@ -244,21 +244,21 @@ void Projection_ZYGRIB::screen2map (int i, int j, double *x, double *y) const
 // then draws only a thin band of the map and the rest looks black.
 void Projection_ZYGRIB::setMapPointInScreen (double x, double y, int pi, int pj)
 {
-    if (y < -90.0)
-        y = -90.0;
-    else if (y > 90.0)
-        y = 90.0;
-    Projection::setMapPointInScreen (x, y, pi, pj);
+	if (y < -90.0)
+		y = -90.0;
+	else if (y > 90.0)
+		y = 90.0;
+	Projection::setMapPointInScreen (x, y, pi, pj);
 }
 
 //--------------------------------------------------------------
 void Projection_ZYGRIB::setVisibleArea (double x0, double y0, double x1, double y1)
 {
-    if (x1 == x0) {
-    	x1 = x0+0.1;
+	if (x1 == x0) {
+		x1 = x0+0.1;
 	}
-    if (y1 == y0) {
-    	y1 = y0+0.1;
+	if (y1 == y0) {
+		y1 = y0+0.1;
 	}
 	if (x0 > x1) {
 		double a = x1; x1 = x0; x0 = a;
@@ -282,7 +282,7 @@ void Projection_ZYGRIB::setVisibleArea (double x0, double y0, double x1, double 
 		y0 -= 10;
 		y1 -= 10;
 	}
-    double sx, sy;
+	double sx, sy;
 	// Nouvelle position du centre
 	setMapPointInScreen( (x0+x1)/2.0, (y0+y1)/2.0 , W/2, H/2);
 	sx = fabs(W/(x1-x0));
@@ -294,17 +294,17 @@ void Projection_ZYGRIB::setVisibleArea (double x0, double y0, double x1, double 
 //--------------------------------------------------------------
 void Projection_ZYGRIB::setScale(double sc)
 {
-    double sx, sy, scaleall;
+	double sx, sy, scaleall;
 
 	sx = W/360.0;
 	sy = H/180.0;
 	scaleall = (sx<sy) ? sx : sy; // scaleall = Zoom sur la terre entière (limite max)
-    scale = sc;
-    if (scale < scaleall)
-        scale = scaleall;
-    if (scale > scalemax)
-        scale = scalemax;
-    updateBoundaries();
+	scale = sc;
+	if (scale < scaleall)
+		scale = scaleall;
+	if (scale > scalemax)
+		scale = scalemax;
+	updateBoundaries();
 }
 
 

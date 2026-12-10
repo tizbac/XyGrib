@@ -79,7 +79,7 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 		Di = gfld->igdtmpl[14]/1000;
 		Dj = gfld->igdtmpl[15]/1000;
 		scanFlags = gfld->igdtmpl[17];
-    }
+	}
 	else if( gfld->igdtnum == 30 ) {
 		// Lambert Conformal
 		ymin = gfld->igdtmpl[9]/1000000.;  //  latitude of first gridpoint
@@ -94,8 +94,8 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 		scanFlags = gfld->igdtmpl[17];
 		latin1 = gfld->igdtmpl[18]/1000000.;
 		latin2 = gfld->igdtmpl[19]/1000000.;
-    }
-    else {
+	}
+	else {
 		DBG ("Unsupported grid type: %ld", gfld->igdtnum);
 		ok = false;
 		return;
@@ -104,8 +104,8 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 	//------------------------------------------------
 	// General infos
 	//------------------------------------------------
-    // changed by david
-    this->discipline = dscpl;
+	// changed by david
+	this->discipline = dscpl;
 
 	this->id = id;
 	this->idCenter = idCenter;
@@ -138,8 +138,8 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 	savDi = Di;
 	savDj = Dj;
 	if( gfld->igdtnum != 30 && gfld->igdtnum != 20 ) {
-	    while ( xmin> xmax   &&  Di >0) {   // horizontal size > 360 °
-    	    xmin -= 360.0;
+		while ( xmin> xmax   &&  Di >0) {   // horizontal size > 360 °
+			xmin -= 360.0;
 		}
 		while ( xmax> 360) {
 			xmin -= 360.0;
@@ -170,32 +170,32 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 			Dj = fabs(Dj);
 		}
 		while (xmin<=-180) {
-        	xmin += 360.0;
-        	xmax += 360.0;
+			xmin += 360.0;
+			xmax += 360.0;
 		}
 	}
 
 	if (gfld->igdtnum == 0) {
-	    grid = std::make_shared<PlateCarree>(Ni, Nj, xmin, ymin, Di, Dj);
+		grid = std::make_shared<PlateCarree>(Ni, Nj, xmin, ymin, Di, Dj);
 	}
 	else if (gfld->igdtnum == 10) {
-	    grid = std::make_shared<Mercator>(Ni, Nj, xmin, ymin, ymax, Di, Dj);
+		grid = std::make_shared<Mercator>(Ni, Nj, xmin, ymin, ymax, Di, Dj);
 	}
 	else if( gfld->igdtnum == 20 ) {
-	    grid = std::make_shared<Stereographic>(Ni, Nj, xmin, ymin, Dj/1000., laD, loV);
+		grid = std::make_shared<Stereographic>(Ni, Nj, xmin, ymin, Dj/1000., laD, loV);
 	}
 	else if( gfld->igdtnum == 30 ) {
-	    grid = std::make_shared<Lambert>(Ni, Nj, xmin, ymin, Dj/1000., latin1, latin2, loV);
+		grid = std::make_shared<Lambert>(Ni, Nj, xmin, ymin, Dj/1000., latin1, latin2, loV);
 	}
 
 	if( gfld->igdtnum == 30 || gfld->igdtnum == 20 ) {
 		double lon, lat, x, y;
 
-	    // XXXX compute xmax, ymax
-	    xmin = 10000;
-	    xmax = -10000;
-	    ymin = 10000;
-	    ymax = -10000;
+		// XXXX compute xmax, ymax
+		xmin = 10000;
+		xmax = -10000;
+		ymin = 10000;
+		ymax = -10000;
 		grid->XY2LonLat(0, 0, lon, lat);
 		if (lon < xmin) xmin = lon;
 		if (lon > xmax) xmax = lon;
@@ -232,7 +232,7 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 		}
 		Di = (xmax-xmin) / (Ni-1);
 		Dj = (ymax-ymin) / (Nj-1);
-    }
+	}
 	hasDiDj = (resolFlags&0x10)!=0 && (resolFlags&0x20)!=0;
 	isUeastVnorth =  (resolFlags&0x08) ==0;
 	isScanIpositive = (scanFlags&0x80) ==0;
@@ -251,9 +251,9 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 	//----------------------------------------
 	size_t size = Ni*Nj;
 	auto ptr = new data_t[size];
-    this->data = std::shared_ptr<data_t>(ptr, std::default_delete<data_t[]>());
+	this->data = std::shared_ptr<data_t>(ptr, std::default_delete<data_t[]>());
 
-    // Read data in the order given by isAdjacentI
+	// Read data in the order given by isAdjacentI
 	for (int j=0; j<Nj; j++) {
 		for (int i=0; i<Ni; i++) {
 			int indgfld;
@@ -267,8 +267,8 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 				case 96:  /* 0110 0000 */ indgfld =          i*Nj +j;          break;
 				case 224: /* 1110 0000 */ indgfld = (Ni -i -1)*Nj +j;          break;
 				case 80:  /* 0101 0000 */ indgfld = ( j % 2 == 0 ?
-                                                j*Ni +i :
-                                                j*Ni +(Ni -i -1) );            break;
+												j*Ni +i :
+												j*Ni +(Ni -i -1) );            break;
 				default:
 					ok = false;
 					return;
@@ -277,15 +277,15 @@ Grib2Record::Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate
 			if (!hasBMS || gfld->bmap[indgfld]) {
 				data.get()[ind] = gfld->fld[indgfld];
 			}
-            else {
-                data.get()[ind] = GRIB_NOTDEF;
-            }
-        }
-    }
+			else {
+				data.get()[ind] = GRIB_NOTDEF;
+			}
+		}
+	}
 #if 0
 	// don't keep BMS around nothing is using it (GRIB_NOTDEF)
 	if (ok && hasBMS) { // replace the BMS bits table with a faster bool table
-        boolBMStab = new bool [Ni*Nj];
+		boolBMStab = new bool [Ni*Nj];
 		assert (boolBMStab);
 		for (int j=0; j<Nj; j++) {
 			for (int i=0; i<Ni; i++) {
@@ -350,7 +350,7 @@ void Grib2Record::analyseProductDefinitionTemplate (gribfield  *gfld)
 	//-----------------------------------
 	this->idModel = gfld->ipdtmpl[4];
 	pdtnum = gfld->ipdtnum; // = Product Definition Template Number(see Code Table 4.0)
-    if (pdtnum!=0 && pdtnum!=2 && pdtnum!=8 && pdtnum!=12 ) {
+	if (pdtnum!=0 && pdtnum!=2 && pdtnum!=8 && pdtnum!=12 ) {
 		DBG ("id=%d: unknown pdtnum: %d", id, pdtnum);
 		pdtnum = -1;
 		ok = false;
@@ -360,11 +360,11 @@ void Grib2Record::analyseProductDefinitionTemplate (gribfield  *gfld)
 	// forecast date
 	//-------------------------
 	if (pdtnum == 8) {   // Average, accumulation
-	    if (gfld->ipdtlen < 27) {
-           DBG ("Missing parameters: ipdtlen=%d", (int)gfld->ipdtlen);
-           ok = false;
-           return;
-        }
+		if (gfld->ipdtlen < 27) {
+		   DBG ("Missing parameters: ipdtlen=%d", (int)gfld->ipdtlen);
+		   ok = false;
+		   return;
+		}
 
 		int curyear  = gfld->ipdtmpl[15];  // end of the period
 		int curmonth = gfld->ipdtmpl[16];
@@ -373,50 +373,50 @@ void Grib2Record::analyseProductDefinitionTemplate (gribfield  *gfld)
 		int curminute= gfld->ipdtmpl[19];
 		int cursecond= gfld->ipdtmpl[20];
 		if (gfld->ipdtmpl[21] != 1) {
-            DBG("id=%d: pdtnum: %d more than one time range (%d)", id, pdtnum, (int)gfld->ipdtmpl[21]);
-            pdtnum = -1;
-            ok = false;
-            return;
+			DBG("id=%d: pdtnum: %d more than one time range (%d)", id, pdtnum, (int)gfld->ipdtmpl[21]);
+			pdtnum = -1;
+			ok = false;
+			return;
 		}
 		this->curDate = DataRecordAbstract::UTC_mktime
 							(curyear,curmonth,curday,curhour,curminute,cursecond);
-        switch (gfld->ipdtmpl[23]) { // proc_code, table 4.10
+		switch (gfld->ipdtmpl[23]) { // proc_code, table 4.10
 		case 0: /* average */
-            timeRange = 3;
-		    break;
+			timeRange = 3;
+			break;
 		case 1: /* accumulation */
-		    timeRange = 4;
-		    break;
-	    case 2: // maximum
-	    case 3: // minimum
-		    timeRange = 2;
-		    break;
+			timeRange = 4;
+			break;
+		case 2: // maximum
+		case 3: // minimum
+			timeRange = 2;
+			break;
 		case 4: /* difference */
-		    timeRange = 5;
-		    break;
+			timeRange = 5;
+			break;
 		default:
-            DBG("id=%d: pdtnum: %d unknown proc code %d", id, pdtnum, (int)gfld->ipdtmpl[23]);
-            pdtnum = -1;
-            ok = false;
-            return;
-        }
-        if (unit_of_time_range(gfld->ipdtmpl[25]) >= 3600) {
-            periodP1 = gfld->ipdtmpl[8] *unit_of_time_range(gfld->ipdtmpl[25])/3600;
-            periodP2 = periodP1 + gfld->ipdtmpl[26] *unit_of_time_range(gfld->ipdtmpl[25])/3600; // time_length
-            resosec = 3600;
-        }
-        else if (unit_of_time_range(gfld->ipdtmpl[25]) == 60 && gfld->ipdtmpl[8] % 60 == 0 &&  gfld->ipdtmpl[26] % 60 == 0) {
-            periodP1 = gfld->ipdtmpl[8] /60;
-            periodP2 = periodP1 + gfld->ipdtmpl[26] /60; // time_length
-            resosec = 3660;
-        }
+			DBG("id=%d: pdtnum: %d unknown proc code %d", id, pdtnum, (int)gfld->ipdtmpl[23]);
+			pdtnum = -1;
+			ok = false;
+			return;
+		}
+		if (unit_of_time_range(gfld->ipdtmpl[25]) >= 3600) {
+			periodP1 = gfld->ipdtmpl[8] *unit_of_time_range(gfld->ipdtmpl[25])/3600;
+			periodP2 = periodP1 + gfld->ipdtmpl[26] *unit_of_time_range(gfld->ipdtmpl[25])/3600; // time_length
+			resosec = 3600;
+		}
+		else if (unit_of_time_range(gfld->ipdtmpl[25]) == 60 && gfld->ipdtmpl[8] % 60 == 0 &&  gfld->ipdtmpl[26] % 60 == 0) {
+			periodP1 = gfld->ipdtmpl[8] /60;
+			periodP2 = periodP1 + gfld->ipdtmpl[26] /60; // time_length
+			resosec = 3660;
+		}
 
-        else {
-            DBG("Can't determine forecast date");
-            ok = false;
-            return;
-        }
-    }
+		else {
+			DBG("Can't determine forecast date");
+			ok = false;
+			return;
+		}
+	}
 	else {
 		// 0 Analysis or forecast at a point in time
 		// 2 Derived forecasts based on all ensemble members at a horizontal level or in a horizontal layer at a point in time. 
@@ -573,9 +573,9 @@ void Grib2Record::readAltitude (gribfield *gfld)
 		levelType = LV_CLOUD_HIG_TOP;
 	else if (surfaceType1==234)
 		levelType = LV_CLOUD_HIG_LAYER;
-    // current levels below sea surface
-    else if (surfaceType1==160)
-        levelType = LV_BLW_SURF;
+	// current levels below sea surface
+	else if (surfaceType1==160)
+		levelType = LV_BLW_SURF;
 	// Ignored level types
 	else if (surfaceType1==106)
 		levelType = LV_TYPE_NOT_DEFINED;  // Depth Below Land Surface
@@ -601,8 +601,8 @@ void Grib2Record::readAltitude (gribfield *gfld)
 		levelType = LV_TYPE_NOT_DEFINED;  // Boundary layer cloud layer
 	else if (surfaceType1==204)
 		levelType = LV_TYPE_NOT_DEFINED;  // Highest tropospheric freezing level
-    else if (surfaceType1==192)
-        levelType = LV_PRIVATE;           //icon ml_cape for instance
+	else if (surfaceType1==192)
+		levelType = LV_PRIVATE;           //icon ml_cape for instance
 	else if (surfaceType1==17 && idCenter==98)
 		// ECMWF open-data muCAPE carries surface type 17, which the older
 		// tables leave undefined; XyGrib displays CAPE at the surface
@@ -628,53 +628,53 @@ int Grib2Record::analyseProductType ()
 		pdtnum = -1;
 		return GRB_TYPE_NOT_DEFINED;
 	}
-    // added by david to manage wave data in g2
-    if (discipline==10){// TABLE 4.10.0
-        if (paramcat==0){
-            if (paramnumber==3)
-                return GRB_WAV_SIG_HT;
-            if (paramnumber==4)
-                return GRB_WAV_WND_DIR;
-            if (paramnumber==5)
-                return GRB_WAV_WND_HT;
-            if (paramnumber==6)
-                return GRB_WAV_WND_PER;
-            if (paramnumber==7)
-                return GRB_WAV_SWL_DIR;
-            if (paramnumber==8)
-                return GRB_WAV_SWL_HT;
-            if (paramnumber==9)
-                return GRB_WAV_SWL_PER;
-            if (paramnumber==10)
-                return GRB_WAV_PRIM_DIR;
-            if (paramnumber==11)
-                return GRB_WAV_PRIM_PER;
-            if (paramnumber==14)
-                return GRB_WAV_DIR;
-            if (paramnumber==15)
-                return GRB_WAV_PER;
-            if (paramnumber==23)
-                return GRB_WAV_MAX_PER; //Period of Maximum Individual Wave Height
-            if (paramnumber==24)
-                return GRB_WAV_MAX_HT; //Maximum Individual Wave Height
-        } else if (paramcat==1){
-            if (paramnumber==0)
-                return GRB_CUR_DIR;
-            if (paramnumber==1)
-                return GRB_CUR_SPEED;
-            if (paramnumber==2)
-                return GRB_CUR_VX;
-            if (paramnumber==3)
-                return GRB_CUR_VY;
-        } else if (paramcat==3){ // Surface Properties
-            if (paramnumber==0)
-                return GRB_WTMP;
-        }
-    }
-    if (discipline != 0)
-	    return GRB_TYPE_NOT_DEFINED;
+	// added by david to manage wave data in g2
+	if (discipline==10){// TABLE 4.10.0
+		if (paramcat==0){
+			if (paramnumber==3)
+				return GRB_WAV_SIG_HT;
+			if (paramnumber==4)
+				return GRB_WAV_WND_DIR;
+			if (paramnumber==5)
+				return GRB_WAV_WND_HT;
+			if (paramnumber==6)
+				return GRB_WAV_WND_PER;
+			if (paramnumber==7)
+				return GRB_WAV_SWL_DIR;
+			if (paramnumber==8)
+				return GRB_WAV_SWL_HT;
+			if (paramnumber==9)
+				return GRB_WAV_SWL_PER;
+			if (paramnumber==10)
+				return GRB_WAV_PRIM_DIR;
+			if (paramnumber==11)
+				return GRB_WAV_PRIM_PER;
+			if (paramnumber==14)
+				return GRB_WAV_DIR;
+			if (paramnumber==15)
+				return GRB_WAV_PER;
+			if (paramnumber==23)
+				return GRB_WAV_MAX_PER; //Period of Maximum Individual Wave Height
+			if (paramnumber==24)
+				return GRB_WAV_MAX_HT; //Maximum Individual Wave Height
+		} else if (paramcat==1){
+			if (paramnumber==0)
+				return GRB_CUR_DIR;
+			if (paramnumber==1)
+				return GRB_CUR_SPEED;
+			if (paramnumber==2)
+				return GRB_CUR_VX;
+			if (paramnumber==3)
+				return GRB_CUR_VY;
+		} else if (paramcat==3){ // Surface Properties
+			if (paramnumber==0)
+				return GRB_WTMP;
+		}
+	}
+	if (discipline != 0)
+		return GRB_TYPE_NOT_DEFINED;
 
-    if (pdtnum==0 || pdtnum== 2  || pdtnum== 12 ) {
+	if (pdtnum==0 || pdtnum== 2  || pdtnum== 12 ) {
 		if (paramcat==0) {//TABLE 4.2-0-0
 			if (paramnumber==0)
 				return GRB_TEMP;
@@ -716,13 +716,13 @@ int Grib2Record::analyseProductType ()
 				return GRB_PRESSURE;
 			else if (paramnumber==1)
 				return GRB_PRESSURE_MSL;
-            else if (paramnumber==4)
-                return GRB_GEOPOT; // added by david
-            else if (paramnumber==5)
-                return GRB_GEOPOT_HGT;
-            else if (paramnumber==6)
-                return GRB_GEOPOT_HGT; // david, use DIST geometric height as geopotential height (icon hzerocl)
-        }
+			else if (paramnumber==4)
+				return GRB_GEOPOT; // added by david
+			else if (paramnumber==5)
+				return GRB_GEOPOT_HGT;
+			else if (paramnumber==6)
+				return GRB_GEOPOT_HGT; // david, use DIST geometric height as geopotential height (icon hzerocl)
+		}
 		else if (paramcat==6) {//TABLE 4.2-0-6
 			if (paramnumber==1)
 				return GRB_CLOUD_TOT;
@@ -739,11 +739,11 @@ int Grib2Record::analyseProductType ()
 			else if (paramnumber==7)
 				return GRB_CIN;
 		}
-        // added by david
-        else if (paramcat==16) {//TABLE 4.2-0-16
-            if (paramnumber==5 || paramnumber==196)
-                return GRB_COMP_REFL;
-        }
+		// added by david
+		else if (paramcat==16) {//TABLE 4.2-0-16
+			if (paramnumber==5 || paramnumber==196)
+				return GRB_COMP_REFL;
+		}
 	}
 	else if (pdtnum==8) {
 		if (paramcat==0) {//TABLE 4.2-0-0
@@ -810,15 +810,15 @@ int Grib2Record::analyseProductType ()
 			else if (paramnumber==195)
 				return GRB_SNOW_CATEG;
 		}
-        // added by david to enable ICON gust field
-        else if (paramcat==2) {
-            if (paramnumber==22)
-                return GRB_WIND_GUST;
-            else if (paramnumber==23)
-                return GRB_WIND_GUST_VX;
-            else if (paramnumber==24)
-                return GRB_WIND_GUST_VY;
-        }
+		// added by david to enable ICON gust field
+		else if (paramcat==2) {
+			if (paramnumber==22)
+				return GRB_WIND_GUST;
+			else if (paramnumber==23)
+				return GRB_WIND_GUST_VX;
+			else if (paramnumber==24)
+				return GRB_WIND_GUST_VY;
+		}
 		else if (paramcat==6) {//TABLE 4.2-0-6
 			if (paramnumber==1)
 				return GRB_CLOUD_TOT;
@@ -828,7 +828,7 @@ int Grib2Record::analyseProductType ()
 // 				pdtnum, paramcat, paramnumber,
 // 				qPrintable(AltitudeStr::toStringShort(Altitude(levelType,levelValue)))
 // 			);
-    return GRB_TYPE_NOT_DEFINED;
+	return GRB_TYPE_NOT_DEFINED;
 }
 //---------------------------------------------
 void Grib2Record::print (const char *title)

@@ -37,7 +37,7 @@ QList<POI*> GLOB_listSelectedPOI;
 //-------------------------------------------------------------------------------
 POI::POI (const QString& seralizedPOI_oldFormat)//
 				 // Projection *proj, QWidget *ownerSlotsPOI, QWidget *parentWindow)
-    : QWidget(nullptr)
+	: QWidget(nullptr)
 {
 	valid = true;
 	isMovable = false;
@@ -59,7 +59,7 @@ POI::POI (const QString& seralizedPOI_oldFormat)//
 	this->labelTextColor = Qt::black;
 	this->labelBgColor = Qt::white;
 	this->labelBgColor.setAlpha(200);
-    widgetFocus = nullptr;
+	widgetFocus = nullptr;
 }
 
 //-------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ POI::POI(uint code, const QString &name, double lon, double lat,
 	createWidget  (ownerSlotsPOI);
 	setDisplayParams (Qt::red, Font::getFont(FONT_POILabel), Qt::black,Qt::white);
 	adjustGeometry();
-    widgetFocus = nullptr;
+	widgetFocus = nullptr;
 }
 
 //-------------------------------------------------------------------------------
@@ -88,9 +88,9 @@ POI::POI (uint codeFromOldSettings)
 {
 	valid = true;
 	code = codeFromOldSettings;
-    this->parent = nullptr;
+	this->parent = nullptr;
 	readSettings (codeFromOldSettings, true);
-    widgetFocus = nullptr;
+	widgetFocus = nullptr;
 }
 
 //-------------------------------------------------------------------------------
@@ -106,13 +106,13 @@ POI::POI (uint code,
 	setProjection (proj);
 	createWidget  (ownerSlotsPOI);
 	adjustGeometry();
-    widgetFocus = nullptr;
+	widgetFocus = nullptr;
 }
 //-------------------------------------------------------------------------------
 void POI::setDisplayParams (const QColor& markColor,
-                        const QFont&  labelFont,
-                        const QColor& textColor,
-                        const QColor& bgColor     )
+						const QFont&  labelFont,
+						const QColor& textColor,
+						const QColor& bgColor     )
 {
 	this->markColor = markColor;
 	this->labelFont = labelFont;
@@ -138,7 +138,7 @@ void POI::readSettings (uint code, bool fnat)
 	showLabel = Settings::getSettingPOI (code, "showLabel", true, fnat).toBool();
 	setDisplayParams
 		( Settings::getSettingPOI (code, "markColor", QColor(Qt::red), fnat).value<QColor>(),
-	      Settings::getSettingPOI (code, "labelFont", Font::getFont(FONT_POILabel), fnat).value<QFont>(),
+		  Settings::getSettingPOI (code, "labelFont", Font::getFont(FONT_POILabel), fnat).value<QFont>(),
 		  Settings::getSettingPOI (code, "labelTextColor", QColor(Qt::black), fnat).value<QColor>(),
 		  Settings::getSettingPOI (code, "labelBgColor", QColor(Qt::white), fnat).value<QColor>()
 		);		
@@ -168,8 +168,8 @@ void POI::writeSettings ()
 void POI::createWidget(QWidget *ownerSlotsPOI)
 {
 	connect(proj, SIGNAL(projectionUpdated()), this, SLOT(projectionUpdated()) );
-    connect(this, SIGNAL(signalOpenMeteotablePOI(POI*)),
-    						ownerSlotsPOI, SLOT(slotOpenMeteotablePOI(POI*)));
+	connect(this, SIGNAL(signalOpenMeteotablePOI(POI*)),
+							ownerSlotsPOI, SLOT(slotOpenMeteotablePOI(POI*)));
 	connect(this, SIGNAL(signalPOImoved(POI *)), ownerSlotsPOI, SLOT(slotPOImoved(POI *)));
 
 	countClick = 0;
@@ -182,7 +182,7 @@ void POI::createWidget(QWidget *ownerSlotsPOI)
 //-------------------------------------------------------------------------------
 void POI::adjustGeometry()
 {
-    if (proj == nullptr)
+	if (proj == nullptr)
 		return;
 	QFontMetrics fmet(labelFont);
 	QRect rect = fmet.boundingRect(name);
@@ -284,28 +284,28 @@ void  POI::drawContent(QPainter &pnt, Projection *proj, bool drawingInPixmap)
 //-------------------------------------------------------------------------------
 void  POI::paintEvent(QPaintEvent *)
 {    
-    QPainter pnt(this);
-    drawContent(pnt, proj, false);
+	QPainter pnt(this);
+	drawContent(pnt, proj, false);
 }
 
 //=========================================================================
 void  POI::enterEvent (QEvent *)
 {
 //printf("POI::enterEvent\n");
-    enterCursor = cursor();
-    setCursor (Qt::PointingHandCursor);
+	enterCursor = cursor();
+	setCursor (Qt::PointingHandCursor);
 
-    widgetFocus = QApplication::focusWidget();
-    this->setEnabled(true);
-    this->setFocus();
+	widgetFocus = QApplication::focusWidget();
+	this->setEnabled(true);
+	this->setFocus();
 }
 //-------------------------------------------------------------------------------
 void  POI::leaveEvent (QEvent *)
 {
 //printf("POI::leaveEvent\n");
-    setCursor(enterCursor);
+	setCursor(enterCursor);
 	if (QApplication::allWidgets().contains(widgetFocus)) {
-     	widgetFocus->setFocus();
+		widgetFocus->setFocus();
 	}
 }
 
@@ -316,29 +316,29 @@ void  POI::keyPressEvent (QKeyEvent *e)
 	if (isMovable && e->modifiers()==Qt::ControlModifier) {
 		lastLon = lon;
 		lastLat = lat;
-    	setCursor(Qt::SizeAllCursor);
+		setCursor(Qt::SizeAllCursor);
 	}
 }
 //-------------------------------------------------------------------------------
 void  POI::keyReleaseEvent (QKeyEvent *)
 {	
-    setCursor(Qt::PointingHandCursor);
+	setCursor(Qt::PointingHandCursor);
 }
 //=========================================================================
 void POI::mouseMoveEvent (QMouseEvent * e) {
-    if (moveInCourse)
-    {
-    	int i,j;	// position on screen
-        i = x() + e->position().toPoint().x() - xMouse + hpx;
-        j = y() + e->position().toPoint().y() - yMouse + hpy;
-    	if (i>0 && j>0 && i+hpx<proj->getW() && j+hpy<proj->getH())
-    	{
+	if (moveInCourse)
+	{
+		int i,j;	// position on screen
+		i = x() + e->position().toPoint().x() - xMouse + hpx;
+		j = y() + e->position().toPoint().y() - yMouse + hpy;
+		if (i>0 && j>0 && i+hpx<proj->getW() && j+hpy<proj->getH())
+		{
 			proj->screen2map(i, j, &lon, &lat);
 			emit signalPOImoved(this);
 			adjustGeometry();
 			// printf("%d %d   %f %f\n", e->position().toPoint().x(), e->position().toPoint().y(),  i,j, lon,lat);
 		}
-    }
+	}
 }
 //---------------------------------------------------------
 void  POI::mousePressEvent(QMouseEvent *e)

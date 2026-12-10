@@ -32,35 +32,35 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------------------------------------------
 DialogSelectMetar::DialogSelectMetar (QWidget *parent) : DialogBoxBase (parent)
 {
-    setWindowTitle (tr("METAR stations"));
-    QFrame *ftmp;
-    QLabel *label;
+	setWindowTitle (tr("METAR stations"));
+	QFrame *ftmp;
+	QLabel *label;
 
 	frameGui = createFrameGui(this);
-    layout = new QGridLayout(this);
-    int lig=0;
-    //-------------------------
-    lig ++;
-    QFont font;
-    font.setBold(true);
-    label = new QLabel(tr("METAR stations"), this);
-    label->setFont(font);
-    layout->addWidget( label,    lig,0, 1,-1, Qt::AlignCenter);
-    lig ++;
-    ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
-    //-------------------------
-    lig ++;
-    layout->addWidget( frameGui,  lig,0,   1, 2);
-    //-------------------------
-    lig ++;
-    ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
-    //-------------------------
-    lig ++;
-    btOK     = new QPushButton(tr("Ok"), this);
-    layout->addWidget( btOK,    lig,0);
-    //----------------------------------------------------------
-    connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
-    //----------------------------------------------------------
+	layout = new QGridLayout(this);
+	int lig=0;
+	//-------------------------
+	lig ++;
+	QFont font;
+	font.setBold(true);
+	label = new QLabel(tr("METAR stations"), this);
+	label->setFont(font);
+	layout->addWidget( label,    lig,0, 1,-1, Qt::AlignCenter);
+	lig ++;
+	ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
+	//-------------------------
+	lig ++;
+	layout->addWidget( frameGui,  lig,0,   1, 2);
+	//-------------------------
+	lig ++;
+	ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
+	//-------------------------
+	lig ++;
+	btOK     = new QPushButton(tr("Ok"), this);
+	layout->addWidget( btOK,    lig,0);
+	//----------------------------------------------------------
+	connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
+	//----------------------------------------------------------
 	int treeoffset = Util::getSetting ("metar_tree_offset", 0).toInt();
 	treeWidget->verticalScrollBar()->setSliderPosition (treeoffset);
 	QRect r = QGuiApplication::primaryScreen()->availableGeometry();
@@ -76,7 +76,7 @@ void DialogSelectMetar::slotBtOK()
 	QString val;
 	QStringList expandedlist, icaolist;
 	// Write expanded items in settings
-    while (*iter) {
+	while (*iter) {
 		it = *iter;
 		if (it->data(0, Qt::UserRole) == "country"
 			|| it->data(0, Qt::UserRole) == "state") 
@@ -89,7 +89,7 @@ void DialogSelectMetar::slotBtOK()
 		iter ++;
 	}
 	iter = QTreeWidgetItemIterator (treeWidget, QTreeWidgetItemIterator::Checked);
-    while (*iter) {
+	while (*iter) {
 		it = *iter;
 		if (it->data(0, Qt::UserRole) == "icao") 
 		{
@@ -102,7 +102,7 @@ void DialogSelectMetar::slotBtOK()
 	Util::setSetting ("metar_selected", icaolist);
 	emit metarListChanged ();
 	Util::setSetting ("metar_tree_offset", treeWidget->verticalScrollBar()->sliderPosition());
-    accept();
+	accept();
 }
 
 //-------------------------------------------------------------------------------
@@ -116,7 +116,7 @@ void DialogSelectMetar::make_metar_tree ()
 	QStringList selectedList =
 			Util::getSetting("metar_selected", QStringList()).toStringList();
 	QSet <QString> allSelected (selectedList.begin(), selectedList.end());
-			 		 
+					 
 	allAirports = factory.mapAirports.values ();
 	std::sort (allAirports.begin(), allAirports.end ());	// sort by country/state/name
 	
@@ -130,9 +130,9 @@ void DialogSelectMetar::make_metar_tree ()
 	QString curState = "";
 	QString name = "";
 	QTreeWidgetItem *item;
-    QTreeWidgetItem *itemCountry = nullptr;
-    QTreeWidgetItem *itemState = nullptr;
-    QTreeWidgetItem *itemRoot = nullptr;
+	QTreeWidgetItem *itemCountry = nullptr;
+	QTreeWidgetItem *itemState = nullptr;
+	QTreeWidgetItem *itemRoot = nullptr;
 	for (auto a : allAirports)
 	{
 			if (curCountry != a.country) {
@@ -186,13 +186,13 @@ void DialogSelectMetar::make_metar_tree ()
 //=============================================================================
 QFrame *DialogSelectMetar::createFrameGui(QWidget *parent)
 {
-    QFrame * frm = new QFrame(parent);
+	QFrame * frm = new QFrame(parent);
 	
-    QGridLayout  *lay = new QGridLayout(frm);
+	QGridLayout  *lay = new QGridLayout(frm);
 
 	make_metar_tree ();
-    lay->addWidget (treeWidget);
-    return frm;
+	lay->addWidget (treeWidget);
+	return frm;
 }
 
 

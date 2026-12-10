@@ -21,102 +21,102 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //------------------------------------------------------------------------
 GshhsRangsCell::GshhsRangsCell(FILE *fcat_, FILE *fcel_, FILE *frim_, int x0_, int y0_)
 {
-    fcat = fcat_;
-    fcel = fcel_;
-    frim = frim_;    
-   	x0cell = x0_;
-    y0cell = y0_;
-   	nbpoints = 0;
+	fcat = fcat_;
+	fcel = fcel_;
+	frim = frim_;    
+	x0cell = x0_;
+	y0cell = y0_;
+	nbpoints = 0;
 	poligonSizeMax = 0;
 	
 	//x0debug=8;  y0debug=39;
 	
-    // adresse de la cellule lue dans le fichier .cat
-    int offset = 4*((89 - y0cell) * 360 + x0cell);
-    
-    fseek(fcat, offset, SEEK_SET);
-    int adrcel = readInt4(fcat)-1;
-    fseek(fcel, adrcel, SEEK_SET);
+	// adresse de la cellule lue dans le fichier .cat
+	int offset = 4*((89 - y0cell) * 360 + x0cell);
+	
+	fseek(fcat, offset, SEEK_SET);
+	int adrcel = readInt4(fcat)-1;
+	fseek(fcel, adrcel, SEEK_SET);
 	//if ((x0cell==x0debug && y0cell==y0debug)) printf("\n===== START CELL =========\n");
 
-    readPolygonList();
+	readPolygonList();
 }
 
 //------------------------------------------------------------------------
 bool GshhsRangsCell::readPolygonList()
 {
 	// if ((x0cell==x0debug && y0cell==y0debug)) printf("\n--- START POLYGON ---\n");
-    
-    int PolygonByte;
-    int size;
-    
-    PolygonByte = readInt1(fcel);
-    //printf("CEL %ld %d PolygonByte\n", ftell(fcel), PolygonByte);
+	
+	int PolygonByte;
+	int size;
+	
+	PolygonByte = readInt1(fcel);
+	//printf("CEL %ld %d PolygonByte\n", ftell(fcel), PolygonByte);
 
-    if (PolygonByte == 0) {
-        // printf("*** End_PolygonList ***\n");
-        return false;         // Fin de récursion
-    }
+	if (PolygonByte == 0) {
+		// printf("*** End_PolygonList ***\n");
+		return false;         // Fin de récursion
+	}
 
-    size = readSegmentLoop();
-    if (poligonSizeMax <size)
-        poligonSizeMax = size;
+	size = readSegmentLoop();
+	if (poligonSizeMax <size)
+		poligonSizeMax = size;
 
-    while (readPolygonList())
-    {};        // Appel récursif
-    return true;
+	while (readPolygonList())
+	{};        // Appel récursif
+	return true;
 }
-    
+	
 //------------------------------------------------------------------------
 int GshhsRangsCell::readSegmentLoop()
 {
-    //printf("============  readSegmentLoop ==========\n");
-    int i,x, y, SegmentByte, PolygonId;
-    int DataType, Clockwise, Interior;
-    int RimAddress, RimLength;
-    
-    GshhsRangsPolygon * newPolygon;
-    GshhsRangsPoint * newPoint;
+	//printf("============  readSegmentLoop ==========\n");
+	int i,x, y, SegmentByte, PolygonId;
+	int DataType, Clockwise, Interior;
+	int RimAddress, RimLength;
+	
+	GshhsRangsPolygon * newPolygon;
+	GshhsRangsPoint * newPoint;
 
-    newPolygon = new GshhsRangsPolygon();
-    assert(newPolygon);
-    lsPolygons.push_back(newPolygon);
-    
-    PolygonId = readInt4(fcel);
-    DataType = 1;
-    
-    // if ((x0cell==x0debug && y0cell==y0debug)) printf("\n");
-    while (DataType != 0)
-    {
-        SegmentByte = readInt1(fcel);
-        DataType  =  SegmentByte & 7;
-        Clockwise =  (SegmentByte>>3) & 1;
-        Interior  =  (SegmentByte>>4) & 7;
-        // if ((x0cell==x0debug && y0cell==y0debug)) printf("CEL DataType=%d Clockwise=%d Interior=%d\n", DataType,Clockwise, Interior);
-        if (DataType != 0) {
-            newPolygon->interior = Interior;
-            newPolygon->dataType = DataType;
+	newPolygon = new GshhsRangsPolygon();
+	assert(newPolygon);
+	lsPolygons.push_back(newPolygon);
+	
+	PolygonId = readInt4(fcel);
+	DataType = 1;
+	
+	// if ((x0cell==x0debug && y0cell==y0debug)) printf("\n");
+	while (DataType != 0)
+	{
+		SegmentByte = readInt1(fcel);
+		DataType  =  SegmentByte & 7;
+		Clockwise =  (SegmentByte>>3) & 1;
+		Interior  =  (SegmentByte>>4) & 7;
+		// if ((x0cell==x0debug && y0cell==y0debug)) printf("CEL DataType=%d Clockwise=%d Interior=%d\n", DataType,Clockwise, Interior);
+		if (DataType != 0) {
+			newPolygon->interior = Interior;
+			newPolygon->dataType = DataType;
 		}
-        if (DataType>=1 && DataType<=6)
-        {
-            for (i=0; i<DataType; i++) {
-                nbpoints ++;
-                x = readInt4(fcel);
-                y = readInt4(fcel);
-                //if ((x0cell==x0debug && y0cell==y0debug)) printf("CEL X vertex %d : (%8.4f %8.4f) %d\n", i+1, x/1e6, y/1e6, nbpoints);
-                newPoint = new GshhsRangsPoint(x/1.e6, y/1.e6, true);
-                assert(newPoint);
-                newPolygon->lsPoints.push_back(newPoint);
-            }
-        }
-        else if (DataType == 7)
-        {
-            RimAddress = readInt4(fcel) - 1;
-            RimLength = readInt4(fcel);
-            //if ((x0cell==x0debug && y0cell==y0debug)) printf("CEL  RimAddress=%d  RimLength=%d\n", RimAddress, RimLength);
-            readSegmentRim(RimAddress, RimLength, newPolygon);
-        }
-    }
+		if (DataType>=1 && DataType<=6)
+		{
+			for (i=0; i<DataType; i++) {
+				nbpoints ++;
+				x = readInt4(fcel);
+				y = readInt4(fcel);
+				//if ((x0cell==x0debug && y0cell==y0debug)) printf("CEL X vertex %d : (%8.4f %8.4f) %d\n", i+1, x/1e6, y/1e6, nbpoints);
+				newPoint = new GshhsRangsPoint(x/1.e6, y/1.e6, true);
+				assert(newPoint);
+				newPolygon->lsPoints.push_back(newPoint);
+			}
+		}
+		else if (DataType == 7)
+		{
+			RimAddress = readInt4(fcel) - 1;
+			RimLength = readInt4(fcel);
+			//if ((x0cell==x0debug && y0cell==y0debug)) printf("CEL  RimAddress=%d  RimLength=%d\n", RimAddress, RimLength);
+			readSegmentRim(RimAddress, RimLength, newPolygon);
+		}
+	}
 
 	//if ((x0cell==x0debug && y0cell==y0debug)) printf("*** END POLY size=%d\n", newPolygon->lsPoints.size());
 	return newPolygon->lsPoints.size();
@@ -124,95 +124,95 @@ int GshhsRangsCell::readSegmentLoop()
 
 //------------------------------------------------------------------------
 void GshhsRangsCell::readSegmentRim(
-        int RimAddress, int RimLength, GshhsRangsPolygon *polygon)
+		int RimAddress, int RimLength, GshhsRangsPolygon *polygon)
 {
-    int i, x, y;
-    GshhsRangsPoint * newPoint;
-    
-    fseek(frim, RimAddress, SEEK_SET);
-    for (i=0; i<RimLength; i++)
-    {
-        nbpoints ++;
-        x = readInt4(frim);
-        y = readInt4(frim);         
-        //if ((x0cell==x0debug && y0cell==y0debug)) printf("++++ RIM vertex %d : (%8.4f %8.4f) %d\n", i+1, x/1e6, y/1e6, nbpoints);
-        newPoint = new GshhsRangsPoint(x/1.e6, y/1.e6, false);
-        assert(newPoint);
-        polygon->lsPoints.push_back(newPoint);
-    }
+	int i, x, y;
+	GshhsRangsPoint * newPoint;
+	
+	fseek(frim, RimAddress, SEEK_SET);
+	for (i=0; i<RimLength; i++)
+	{
+		nbpoints ++;
+		x = readInt4(frim);
+		y = readInt4(frim);         
+		//if ((x0cell==x0debug && y0cell==y0debug)) printf("++++ RIM vertex %d : (%8.4f %8.4f) %d\n", i+1, x/1e6, y/1e6, nbpoints);
+		newPoint = new GshhsRangsPoint(x/1.e6, y/1.e6, false);
+		assert(newPoint);
+		polygon->lsPoints.push_back(newPoint);
+	}
 }
 
 
 //=======================================================================================
 //=======================================================================================
 void GshhsRangsCell::drawMapPlain(QPainter &pnt, double dx, QPoint *pts, Projection *proj,
-            const QColor& seaColor, const QColor& landColor )
+			const QColor& seaColor, const QColor& landColor )
 {
 // if (!(x0cell==x0debug && y0cell==y0debug))
 // return;
 
 
-    GshhsRangsPolygon *poly;
-    int xx, yy, oxx=0, oyy=0, nbpts;
-    
-    QPen landPen(landColor);
-    landPen.setWidthF(1.4);
+	GshhsRangsPolygon *poly;
+	int xx, yy, oxx=0, oyy=0, nbpts;
+	
+	QPen landPen(landColor);
+	landPen.setWidthF(1.4);
 	
 	pnt.setRenderHint(QPainter::Antialiasing, true);
-        
-    for (auto & lsPolygon : lsPolygons)
-    {
-        poly = lsPolygon;
-        std::vector <GshhsRangsPoint *> lsPts = poly->lsPoints;
-        
-        int j = 0;
-        for (auto pt : lsPts)
-        {
-            proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
-            if (j==0 || (oxx!=xx || oyy!=yy))  // élimine les points trop proches
-            {
-                oxx = xx;
-                oyy = yy;
-                pts[j].setX(xx);
-                pts[j].setY(yy);
-                j ++;
-            }
-        }
-        nbpts = j;
+		
+	for (auto & lsPolygon : lsPolygons)
+	{
+		poly = lsPolygon;
+		std::vector <GshhsRangsPoint *> lsPts = poly->lsPoints;
+		
+		int j = 0;
+		for (auto pt : lsPts)
+		{
+			proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
+			if (j==0 || (oxx!=xx || oyy!=yy))  // élimine les points trop proches
+			{
+				oxx = xx;
+				oyy = yy;
+				pts[j].setX(xx);
+				pts[j].setY(yy);
+				j ++;
+			}
+		}
+		nbpts = j;
 
-        if (poly->interior==1 || poly->interior==3) {
-            pnt.setBrush(landColor);
+		if (poly->interior==1 || poly->interior==3) {
+			pnt.setBrush(landColor);
 			//pnt.setPen(landPen);
 			pnt.setPen(Qt::transparent);
 		}
-        else {
-            pnt.setBrush(seaColor);
+		else {
+			pnt.setBrush(seaColor);
 			pnt.setPen(Qt::transparent);
-        }
-        pnt.drawPolygon(pts, nbpts);
-    }
+		}
+		pnt.drawPolygon(pts, nbpts);
+	}
 }
 
 //------------------------------------------------------------------------
 void GshhsRangsCell::drawSeaBorderLines(QPainter &pnt, double dx, Projection *proj)
 {
-    std::vector <GshhsRangsPoint *>::iterator iterPoints;
-    GshhsRangsPolygon *poly;
-    int xx, yy;
+	std::vector <GshhsRangsPoint *>::iterator iterPoints;
+	GshhsRangsPolygon *poly;
+	int xx, yy;
 
-    for (auto & lsPolygon : lsPolygons)
-    {
-        poly = lsPolygon;
-        std::vector <GshhsRangsPoint *> lsPts = poly->lsPoints;
+	for (auto & lsPolygon : lsPolygons)
+	{
+		poly = lsPolygon;
+		std::vector <GshhsRangsPoint *> lsPts = poly->lsPoints;
 		
 		GshhsRangsPoint *pt;
 		QPoint  pstart, p0, p1;		// points on screen
 		double	xstart, ystart, x0,y0,  x1,y1;    // world coordinate
 		bool	p0_isCellBorder=true, p1_isCellBorder=true;
 		bool	pstart_isCellBorder;
-        
-        if (lsPts.size() > 1) {
-        	iterPoints=lsPts.begin();
+		
+		if (lsPts.size() > 1) {
+			iterPoints=lsPts.begin();
 			pt = *iterPoints;
 			proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
 			pstart = QPoint(xx, yy);
@@ -272,7 +272,7 @@ void GshhsRangsCell::drawSeaBorderLines(QPainter &pnt, double dx, Projection *pr
 			}
 		}
 
-    }
+	}
 }
 
 //========================================================================
@@ -284,16 +284,16 @@ void GshhsRangsCell::drawSeaBorderLines(QPainter &pnt, double dx, Projection *pr
 //========================================================================
 GshhsRangsReader::GshhsRangsReader(const QString &rangspath)
 {
-    path = rangspath+"/";
+	path = rangspath+"/";
 	currentQuality = -1;
-    setQuality(1);
+	setQuality(1);
 }
 //-------------------------------------------------------------------------
 GshhsRangsReader::~GshhsRangsReader()
 {
 	for (auto & allCell : allCells) {
 		for (auto & j : allCell) {
-            delete j;
+			delete j;
 		}
 	}
 	if (fcat)
@@ -331,10 +331,10 @@ void GshhsRangsReader::setQuality(int quality)  // 5 levels: 0=low ... 4=full
 		
 		for (auto & allCell : allCells) {
 			for (auto & j : allCell) {
-                if (j != nullptr)
+				if (j != nullptr)
 				{
 					delete j;
-                    j = nullptr;
+					j = nullptr;
 				}
 			}
 		}
@@ -343,37 +343,37 @@ void GshhsRangsReader::setQuality(int quality)  // 5 levels: 0=low ... 4=full
 
 //-------------------------------------------------------------------------
 void GshhsRangsReader::drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
-                    const QColor& seaColor, const QColor& landColor )
+					const QColor& seaColor, const QColor& landColor )
 {
-    if (!fcat || !fcel || !frim)
-        return;
-        
-    QPoint *pts;
-    uint ptsSize = 1000;		// Resolution Max => 9145 pts max
-    pts = new QPoint[ptsSize];
-    assert(pts);
-    
-    int cxmin, cxmax, cymax, cymin;  // cellules visibles
-    cxmin = (int) floor (proj->getXmin());
-    cxmax = (int) ceil  (proj->getXmax());
-    cymin = (int) floor (proj->getYmin());
-    cymax = (int) ceil  (proj->getYmax());
-    int dx, cx, cxx, cy;
+	if (!fcat || !fcel || !frim)
+		return;
+		
+	QPoint *pts;
+	uint ptsSize = 1000;		// Resolution Max => 9145 pts max
+	pts = new QPoint[ptsSize];
+	assert(pts);
+	
+	int cxmin, cxmax, cymax, cymin;  // cellules visibles
+	cxmin = (int) floor (proj->getXmin());
+	cxmax = (int) ceil  (proj->getXmax());
+	cymin = (int) floor (proj->getYmin());
+	cymax = (int) ceil  (proj->getYmax());
+	int dx, cx, cxx, cy;
 	GshhsRangsCell *cel;
 
 //printf("cxmin=%d cxmax=%d    cymin=%d cymax=%d\n", cxmin,cxmax, cymin,cymax);
-    for (cx=cxmin; cx<cxmax; cx++) {
-        cxx = cx;
-        while (cxx < 0)
-            cxx += 360;
-        while (cxx >= 360)
-            cxx -= 360;
-        
-        for (cy=cymin; cy<cymax; cy++) {
-            assert(cxx>=0 && cxx<=359);
-            if (cy>=-90 && cy<=89)
-            {
-                if (allCells[cxx][cy+90] == nullptr) {
+	for (cx=cxmin; cx<cxmax; cx++) {
+		cxx = cx;
+		while (cxx < 0)
+			cxx += 360;
+		while (cxx >= 360)
+			cxx -= 360;
+		
+		for (cy=cymin; cy<cymax; cy++) {
+			assert(cxx>=0 && cxx<=359);
+			if (cy>=-90 && cy<=89)
+			{
+				if (allCells[cxx][cy+90] == nullptr) {
 					cel = new GshhsRangsCell(fcat, fcel, frim, cxx, cy);
 					assert(cel);
 					allCells[cxx][cy+90] = cel;
@@ -381,47 +381,47 @@ void GshhsRangsReader::drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
 				else {
 					cel = allCells[cxx][cy+90];
 				}
-                if (ptsSize <= cel->getPoligonSizeMax()) {
-    				delete [] pts;
-                	ptsSize = cel->getPoligonSizeMax()+1000;
+				if (ptsSize <= cel->getPoligonSizeMax()) {
+					delete [] pts;
+					ptsSize = cel->getPoligonSizeMax()+1000;
 					pts = new QPoint[ptsSize];
 					assert(pts);
-                }
-                dx = cx-cxx;
-                cel -> drawMapPlain(pnt, dx, pts, proj, seaColor, landColor);
-            }
-        }
-    }
+				}
+				dx = cx-cxx;
+				cel -> drawMapPlain(pnt, dx, pts, proj, seaColor, landColor);
+			}
+		}
+	}
 
-    delete [] pts;
+	delete [] pts;
 }
 
 //-------------------------------------------------------------------------
 void GshhsRangsReader::drawGshhsRangsMapSeaBorders( QPainter &pnt, Projection *proj)
 {
-    if (!fcat || !fcel || !frim)
-        return;
+	if (!fcat || !fcel || !frim)
+		return;
 
-    int cxmin, cxmax, cymax, cymin;  // cellules visibles
-    cxmin = (int) floor (proj->getXmin());
-    cxmax = (int) ceil  (proj->getXmax());
-    cymin = (int) floor (proj->getYmin());
-    cymax = (int) ceil  (proj->getYmax());
-    int dx, cx, cxx, cy;
+	int cxmin, cxmax, cymax, cymin;  // cellules visibles
+	cxmin = (int) floor (proj->getXmin());
+	cxmax = (int) ceil  (proj->getXmax());
+	cymin = (int) floor (proj->getYmin());
+	cymax = (int) ceil  (proj->getYmax());
+	int dx, cx, cxx, cy;
 	GshhsRangsCell *cel;
 
-    for (cx=cxmin; cx<cxmax; cx++) {
-        cxx = cx;
-        while (cxx < 0)
-            cxx += 360;
-        while (cxx >= 360)
-            cxx -= 360;
-        
-        for (cy=cymin; cy<cymax; cy++) {
-            assert(cxx>=0 && cxx<=359);
-            if (cy>=-90 && cy<=89)
-            {
-                if (allCells[cxx][cy+90] == nullptr) {
+	for (cx=cxmin; cx<cxmax; cx++) {
+		cxx = cx;
+		while (cxx < 0)
+			cxx += 360;
+		while (cxx >= 360)
+			cxx -= 360;
+		
+		for (cy=cymin; cy<cymax; cy++) {
+			assert(cxx>=0 && cxx<=359);
+			if (cy>=-90 && cy<=89)
+			{
+				if (allCells[cxx][cy+90] == nullptr) {
 					cel = new GshhsRangsCell(fcat, fcel, frim, cxx, cy);
 					assert(cel);
 					allCells[cxx][cy+90] = cel;
@@ -429,10 +429,10 @@ void GshhsRangsReader::drawGshhsRangsMapSeaBorders( QPainter &pnt, Projection *p
 				else {
 					cel = allCells[cxx][cy+90];
 				}
-                dx = cx-cxx;
-                cel->drawSeaBorderLines(pnt, dx, proj);
-            }
-        }
-    }
+				dx = cx-cxx;
+				cel->drawSeaBorderLines(pnt, dx, proj);
+			}
+		}
+	}
 }
 

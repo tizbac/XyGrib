@@ -41,18 +41,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //=====================================================================================
 class AnimImage 
 {
-    public:
+	public:
 		AnimImage ();
 		~AnimImage ();
 		
-    	QPixmap *pixmap;
-    	time_t  date;
+		QPixmap *pixmap;
+		time_t  date;
 };
 
 //=====================================================================================
 class AnimCommand : public QToolBar
 { Q_OBJECT
-    public:
+	public:
 		AnimCommand(int nbImages, int speed, bool autoLoop, QWidget *parent);
 	
 	signals:
@@ -70,12 +70,12 @@ class AnimCommand : public QToolBar
 		int currentImage;
 		int speed;
 		
-	    QAction *acExit;
-	    QAction *acSaveFile;
-	    QAction *acStart;
-	    QAction *acPause;
-	    QAction *acRewind;
-	    QAction *acAutoLoop;
+		QAction *acExit;
+		QAction *acSaveFile;
+		QAction *acStart;
+		QAction *acPause;
+		QAction *acRewind;
+		QAction *acAutoLoop;
 
 		QSlider *sliderSpeed;
 		QSlider *sliderCurrentImage;
@@ -92,7 +92,7 @@ class AnimCommand : public QToolBar
 //=====================================================================================
 class CreateAnimProgressBar : public QWidget
 { Q_OBJECT
-    public:
+	public:
 		CreateAnimProgressBar(int nbImages, QWidget *parent);
 		void setCurrentValue(int n);
 
@@ -105,12 +105,12 @@ class CreateAnimProgressBar : public QWidget
 //=====================================================================================
 class GribAnimator : public QDialog
 { Q_OBJECT
-    public:
-        GribAnimator (Terrain *terre);
-        ~GribAnimator();
-    
-    signals:
-    	void changeCurrentImage(int);
+	public:
+		GribAnimator (Terrain *terre);
+		~GribAnimator();
+	
+	signals:
+		void changeCurrentImage(int);
 
 	private slots:
 		void showImage(int ind, bool showmsg=true);
@@ -123,41 +123,41 @@ class GribAnimator : public QDialog
 		void rewindAnim();
 		void setAutoLoop(bool);
 		void timerPauseOut();
-		    
-    private:
+			
+	private:
 		int 		W, H;
-        MapDrawer 	*drawer;
-        GriddedPlotter 	*gribplot;
-        Projection 	*proj;
-	    QList<POI*> lspois;
+		MapDrawer 	*drawer;
+		GriddedPlotter 	*gribplot;
+		Projection 	*proj;
+		QList<POI*> lspois;
 		Terrain 	*terre;
 		
 		volatile int 	closestatus;		
-        std::vector <AnimImage *> vectorImages;
+		std::vector <AnimImage *> vectorImages;
 		void	createImages();
-        unsigned int		currentImage;
-        int 	nbImages;
-        int		speed;
-        bool	autoLoop;
-        QString animStyleSheet =
-                "QMainWindow, QFrame, QDialog, QScrollBar {color: #ffffff; background: #666666}"
-                "QCheckBox{color: #ffffff;}"
-                "QToolBar::separator{width: 1px; background: #aaaaaa;}"
-                "QProgressBar{border: 2px solid grey; border-radius: 5px; text-align: center;}"
-                "QProgressBar::chunk{background-color: #ff6600; width: 10px; margin: 0.5px;}"
-                ;
+		unsigned int		currentImage;
+		int 	nbImages;
+		int		speed;
+		bool	autoLoop;
+		QString animStyleSheet =
+				"QMainWindow, QFrame, QDialog, QScrollBar {color: #ffffff; background: #666666}"
+				"QCheckBox{color: #ffffff;}"
+				"QToolBar::separator{width: 1px; background: #aaaaaa;}"
+				"QProgressBar{border: 2px solid grey; border-radius: 5px; text-align: center;}"
+				"QProgressBar::chunk{background-color: #ff6600; width: 10px; margin: 0.5px;}"
+				;
 
-        QFrame 			*frameGui;
-        QVBoxLayout 	*frameLayout;
-        QStackedWidget 	*stackWidgets;
-        QTimer *timerLoop;
-        QTimer *timerPause;
-        QLabel *lbimage, *lbmessage;
-        CreateAnimProgressBar *createAnimProgressBar;
-        AnimCommand			  *animCommand;
-        
-        QGridLayout *layout;
-        QFrame * createFrameGui(QWidget *parent);
+		QFrame 			*frameGui;
+		QVBoxLayout 	*frameLayout;
+		QStackedWidget 	*stackWidgets;
+		QTimer *timerLoop;
+		QTimer *timerPause;
+		QLabel *lbimage, *lbmessage;
+		CreateAnimProgressBar *createAnimProgressBar;
+		AnimCommand			  *animCommand;
+		
+		QGridLayout *layout;
+		QFrame * createFrameGui(QWidget *parent);
 };
 
 

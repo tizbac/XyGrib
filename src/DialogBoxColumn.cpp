@@ -26,7 +26,7 @@ DialogBoxColumn::DialogBoxColumn (QWidget *parent,
 			int nbColumn, const QString& windowTitle, const QString& title, int nbButtons)
 	: DialogBoxBase (parent)
 {
-    setWindowTitle (windowTitle);
+	setWindowTitle (windowTitle);
 	accepted = false;
 	if (nbColumn > MAXCOLS)
 		nbColumn = MAXCOLS;
@@ -40,10 +40,10 @@ DialogBoxColumn::DialogBoxColumn (QWidget *parent,
 		layGui [i] ->setVerticalSpacing (0);
 	}
 	
-    QFrame *ftmp;
-    QVBoxLayout *layout = new QVBoxLayout (this);
+	QFrame *ftmp;
+	QVBoxLayout *layout = new QVBoxLayout (this);
 	
-    int lig=-1;
+	int lig=-1;
 	if (title != "") {
 		QFont font;
 		font.setBold(true);
@@ -54,7 +54,7 @@ DialogBoxColumn::DialogBoxColumn (QWidget *parent,
 		ftmp = new QFrame (this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget(ftmp);
 	}
 	//-------------------------
-    lig ++;
+	lig ++;
 	if (nbColumn == 1) {
 		layout->addWidget (frameGui [0]);
 	}
@@ -72,26 +72,26 @@ DialogBoxColumn::DialogBoxColumn (QWidget *parent,
 		layout->addWidget (ftmp);
 	}
 	
-    //-------------------------
-    lig ++;
-    ftmp = new QFrame (this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget(ftmp);
-    //-------------------------
+	//-------------------------
+	lig ++;
+	ftmp = new QFrame (this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget(ftmp);
+	//-------------------------
 	// Buttons in a frame
-    lig ++;
+	lig ++;
 	ftmp = new QFrame (this); 
-    QHBoxLayout *hlay = new QHBoxLayout (ftmp);
-    btOK     = new QPushButton (tr("Ok"), this);
+	QHBoxLayout *hlay = new QHBoxLayout (ftmp);
+	btOK     = new QPushButton (tr("Ok"), this);
 	if (nbButtons > 1)
 		btCancel = new QPushButton (tr("Cancel"), this);
 	hlay->addStretch (0);
-    hlay->addWidget (btOK);
+	hlay->addWidget (btOK);
 	if (nbButtons > 1)
 		hlay->addWidget (btCancel);
 	hlay->addStretch (0);
-    layout->addWidget (ftmp, Qt::AlignCenter);
+	layout->addWidget (ftmp, Qt::AlignCenter);
 
-    //-----------------------------------------------------------------------
-    connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
+	//-----------------------------------------------------------------------
+	connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
 	if (nbButtons > 1)
 		connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
 }
@@ -100,13 +100,13 @@ DialogBoxColumn::DialogBoxColumn (QWidget *parent,
 void DialogBoxColumn::slotBtOK()
 {
 	accepted = true;
-    accept();
+	accept();
 }
 //-------------------------------------------------------------------------------
 void DialogBoxColumn::slotBtCancel()
 {
 	accepted = false;
-    reject();
+	reject();
 }
 
 //-----------------------------------------------------------------------------
