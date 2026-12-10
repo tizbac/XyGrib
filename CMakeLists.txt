@@ -127,7 +127,7 @@ if(NOT WIN32)
 endif()
 if(WIN32)
     find_library(PROJ_LIBRARIES
-        NAME "libproj.a"
+        NAMES "libproj.a" "libproj.dll.a"
         PATHS
         $ENV{EXTERNLIBS}/lib
          /opt/lib
