@@ -49,7 +49,7 @@ bytes of the file currently in flight.
 | ICON-D2 | yes | DWD open data, 2.2 km central Europe, runs every 3 h, hourly to +48 h; no 925 hPa level |
 | EWAM | yes | DWD open-data waves, Europe 0.05x0.1 deg, runs 00/12Z, hourly to +78 h |
 | CWAM | yes | DWD open-data waves, German Bight ~900 m, runs 00/12Z, hourly to +78 h |
-| ECMWF | in progress | ECMWF open data (0.25 deg, per-field byte-range fetches via `.index`) |
+| ECMWF | yes | ECMWF open data 0.25 deg, runs 00/06/12/18Z; per-step files hold every public parameter (~100 MB), so fields are pulled individually via the `.index` byte-range descriptors |
 | Arpege, Arpege-EU, Arome | planned | Météo-France API (free account token; settings field to come) |
 
 DWD wave files are bzip2-compressed (`.grib2.bz2`); the downloader decompresses
@@ -79,6 +79,17 @@ values, resamples them onto a regular lat/lon grid with a nearest-neighbour look
 then feeds the existing Grib2Record pipeline. DWD's CCSDS compression is decoded by the
 bundled g2clib using the system `libaec`. This happens entirely on the client; the only
 network requests are the ordinary DWD per-field URLs.
+
+ECMWF open data is the mirror image of that problem: one file per (run, step) holds
+*every* public parameter (~100 MB at 0.25 deg) with no server-side cropping. Each file
+has a small text `.index` companion listing every field's byte range, so the provider
+resolves first (one 40 KB index per step) and then downloads only the requested fields
+as HTTP byte-range requests — typically a few MB per step instead of 100. The files are
+CCSDS-packed (decoded by g2clib's libaec path) and use ECMWF-local parameter codes;
+`Grib2Record` maps those for centre 98 only (1-193 total precipitation in metres,
+6-192/6-195 cloud cover as fractions, 1-254 snow depth, 3-0 MSL pressure) and rescales
+precipitation to kg/m² and cloud cover to percent, which is what the rest of the app
+expects.
 
 ## Verifying a download
 

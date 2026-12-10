@@ -636,58 +636,61 @@ void DialogLoadGRIB::slotAtmModelSettings()
 
     else if (amod == "ECMWF")
     {
+        // ECMWF open data: IFS 0.25 deg, runs 00/06/12/18Z. 00/12Z publish
+        // 3-hourly steps to +144 h then 6-hourly to +360 h; 06/18Z stop at
+        // +144 h - later steps 404 and are skipped by the loader.
         cbResolution->clear();
-        cbResolution->addItem("0.5");
+        cbResolution->addItem("0.25");
         cbResolution->setEnabled(false);
         cbDays->clear();
         cbDays->addItems(QStringList()<<"1"<<"2"<<"3"<<"4"<<"5"<<"6"<<"7"<<"8"<<"9"<<"10");
-        ind = Util::getSetting("downloadIndNbDays", 9).toInt();
+        ind = Util::getSetting("downloadIndNbDays", 3).toInt();
         ind = Util::inRange(ind, 0, cbDays->count()-1);
         cbDays->setCurrentIndex(ind);
         ind = 0;
-
         cbInterval->clear();
-        cbInterval->addItems(QStringList()<< "24");
-//        cbInterval->setMinimumWidth (sizemin);
-//        ind = Util::getSetting("downloadIndInterval", 0).toInt();
-//        ind = Util::inRange(ind, 0, cbInterval->count()-1);
-        cbInterval->setCurrentIndex(0);
-
-//        ind = 0;
+        cbInterval->addItems(QStringList()<<"3"<<"6"<<"12"<<"24");
+        cbInterval->setMinimumWidth (0);
+        ind = Util::getSetting("downloadIndInterval", 0).toInt();
+        ind = Util::inRange(ind, 0, cbInterval->count()-1);
+        cbInterval->setCurrentIndex(ind);
+        ind = 0;
         cbRunCycle->clear();
         cbRunCycle->insertItem (ind++, tr("Last"), "last");
         cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
+        cbRunCycle->insertItem (ind++, tr("6 hr"), "06");
         cbRunCycle->insertItem (ind++, tr("12 hr"), "12");
+        cbRunCycle->insertItem (ind++, tr("18 hr"), "18");
 
-        // reactivate what might have been off
+        // reactivate parameters that may have been disabled
+        chkWind->setEnabled(true);
+        chkGUSTsfc->setEnabled(true);
         chkPressure->setEnabled(true);
+        chkTemp->setEnabled(true);
+        chkCAPEsfc->setEnabled(true);
+        chkCloud->setEnabled(true);
+        chkHumid->setEnabled(true);
+        chkRain->setEnabled(true);
+        chkSnowDepth->setEnabled(true);
 
-        chkAltitude200->setEnabled(false);
-        chkAltitude300->setEnabled(false);
-        chkAltitude400->setEnabled(false);
+        chkAltitude200->setEnabled(true);
+        chkAltitude300->setEnabled(true);
+        chkAltitude400->setEnabled(true);
         chkAltitude500->setEnabled(true);
-        chkAltitude600->setEnabled(false);
-        chkAltitude700->setEnabled(false);
+        chkAltitude600->setEnabled(true);
+        chkAltitude700->setEnabled(true);
         chkAltitude850->setEnabled(true);
-        chkAltitude925->setEnabled(false);
+        chkAltitude925->setEnabled(true);
 
-        chkAltitude_All->setEnabled(false);
-        chkAltitude_SkewT->setEnabled(false);
+        chkAltitude_All->setEnabled(true);
+        chkAltitude_SkewT->setEnabled(true);
 
-        // deactivate unvalid parameters
-        chkWind->setEnabled(false); chkWind->setChecked(false);
-        chkGUSTsfc->setEnabled(false); chkGUSTsfc->setChecked(false);
-        chkTemp->setEnabled(false); chkTemp->setChecked(false);
-        chkCAPEsfc->setEnabled(false); chkCAPEsfc->setChecked(false);
-        chkCloud->setEnabled(false); chkCloud->setChecked(false);
-        chkHumid->setEnabled(false); chkHumid->setChecked(false);
-        chkRain->setEnabled(false); chkRain->setChecked(false);
+        // deactivate unvalid parameters (no open-data equivalent)
         chkSnowCateg->setEnabled(false); chkSnowCateg->setChecked(false);
         chkFrzRainCateg->setEnabled(false); chkFrzRainCateg->setChecked(false);
         chkCINsfc->setEnabled(false); chkCINsfc->setChecked(false);
         chkReflectivity->setEnabled(false); chkReflectivity->setChecked(false);
         chkIsotherm0->setEnabled(false); chkIsotherm0->setChecked(false);
-        chkSnowDepth->setEnabled(false); chkSnowDepth->setChecked(false);
 
     }
     else if (amod == "NAM CONUS")

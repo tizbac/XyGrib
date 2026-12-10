@@ -24,6 +24,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "NoaaNomadsProvider.h"
 #include "IconProvider.h"
 #include "DwdWaveProvider.h"
+#include "EcmwfProvider.h"
 #include "Util.h"
 
 //===============================================================================
@@ -47,11 +48,14 @@ static GribProvider* atmosphericProviderFor (const QString& model)
     // Providers are stateless; function-local singletons keep pointers stable.
     static IconProvider icon;
     static NoaaNomadsProvider noaa;
+    static EcmwfProvider ecmwf;
     if (IconProvider::supportsModel (model))
         return &icon;
+    if (EcmwfProvider::supportsModel (model))
+        return &ecmwf;
     if (NoaaNomadsProvider::supportedModels ().contains (model))
         return &noaa;
-    return nullptr;    // ECMWF / Météo-France providers register here
+    return nullptr;    // Météo-France providers register here
 }
 
 //-------------------------------------------------------------------------------
@@ -115,6 +119,8 @@ FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
     localCoordCount = 0;
     localCurDone = 0;
     localCurTotal = 0;
+    localResolving = false;
+    localCurrentIsIndex = false;
 }
 //-------------------------------------------------------------------------------
 FileLoaderGRIB::~FileLoaderGRIB ()
@@ -316,10 +322,13 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
     const bool hasWave = (p.waveModel != "None" && ! p.waveModel.isEmpty ())
                          && ! p.waveParams.isEmpty ();
 
-    QStringList urls;
-    QString sourceName;
-    QString suggested;
+    QList<GribRangeTask> tasks;       // plain whole-file tasks
     int coordCount = 0;
+    localSourceName.clear ();
+    localSuggested.clear ();
+    localIndexQueue.clear ();
+    localResolving      = false;
+    localCurrentIsIndex = false;
 
     if (hasAtm) {
         GribProvider* prov = atmosphericProviderFor (p.model);
@@ -332,24 +341,45 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
         }
         GribRequestParams atm = p;
         atm.waveModel = "None";
-        const QStringList u = prov->buildUrls (atm);
-        if (u.isEmpty ()) {
-            emit signalGribLoadError (
-                    tr("%1 returned no files for model %2 with the selected "
-                       "parameters.")
-                        .arg (prov->name (), p.model));
-            downloadError = true;
-            return;
+        const QStringList idx = prov->buildIndexUrls (atm);
+        if (! idx.isEmpty ()) {
+            // Index-based provider (ECMWF open data): the small descriptor
+            // files are resolved first and expanded into byte-range tasks.
+            for (const QString& u : idx) {
+                IndexRequest req;
+                req.url      = u;
+                req.provider = prov;
+                req.params   = atm;
+                localIndexQueue.append (req);
+            }
         }
-        urls      += u;
-        sourceName = prov->name ();
-        suggested  = prov->suggestedFileName (atm);
-        // ICON's leading CLAT/CLON pair describes the native grid for the
-        // reader and must never be skipped on 404.
-        if (IconProvider::supportsModel (p.model) && u.size () >= 2
-            && u.at (0).contains ("/CLAT/")
-            && u.at (1).contains ("/CLON/"))
-            coordCount = 2;
+        else {
+            const QStringList u = prov->buildUrls (atm);
+            if (u.isEmpty ()) {
+                emit signalGribLoadError (
+                        tr("%1 returned no files for model %2 with the selected "
+                           "parameters.")
+                            .arg (prov->name (), p.model));
+                downloadError = true;
+                return;
+            }
+            for (const QString& s : u) {
+                GribRangeTask t;
+                t.url = s;
+                tasks << t;
+            }
+            // ICON's leading CLAT/CLON pair describes the native grid for the
+            // reader and must never be skipped on 404.
+            if (IconProvider::supportsModel (p.model) && u.size () >= 2
+                && u.at (0).contains ("/CLAT/")
+                && u.at (1).contains ("/CLON/"))
+                coordCount = 2;
+        }
+        if (! localSourceName.isEmpty ())
+            localSourceName += " + ";
+        localSourceName += prov->name ();
+        if (localSuggested.isEmpty ())
+            localSuggested = prov->suggestedFileName (atm);
     }
 
     if (hasWave) {
@@ -373,20 +403,24 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
             downloadError = true;
             return;
         }
-        if (! sourceName.isEmpty ())
-            sourceName += " + ";
-        sourceName += prov->name ();
-        if (suggested.isEmpty ())
-            suggested = prov->suggestedFileName (wv);
-        urls += u;
+        for (const QString& s : u) {
+            GribRangeTask t;
+            t.url = s;
+            tasks << t;
+        }
+        if (! localSourceName.isEmpty ())
+            localSourceName += " + ";
+        localSourceName += prov->name ();
+        if (localSuggested.isEmpty ())
+            localSuggested = prov->suggestedFileName (wv);
     }
 
-    localUrls      = urls;
-    localTotal     = localUrls.size ();
-    localSuggested = suggested;
+    localTasks      = tasks;
+    localTotal      = localTasks.size ();
     localCoordCount = coordCount;
+    localResolving  = ! localIndexQueue.isEmpty ();
 
-    if (localUrls.isEmpty()) {
+    if (localTasks.isEmpty () && ! localResolving) {
         emit signalGribLoadError (
                 tr("No direct download source is available for model %1 with "
                    "waves %2. The old broker backend has been removed; this "
@@ -396,9 +430,16 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
         return;
     }
 
-    emit signalGribSendMessage (
-            tr("Downloading %1 files directly from %2...")
-                .arg (localTotal).arg (sourceName));
+    if (localResolving) {
+        emit signalGribSendMessage (
+                tr("Resolving field offsets from %1...")
+                    .arg (localSourceName));
+    }
+    else {
+        emit signalGribSendMessage (
+                tr("Downloading %1 files directly from %2...")
+                    .arg (localTotal).arg (localSourceName));
+    }
     emitDownloadProgress ();
     emit signalGribStartLoadData ();
 
@@ -407,15 +448,44 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
 
 //-------------------------------------------------------------------------------
 // Fetches one URL at a time. Sequential rather than parallel so a long horizon
-// does not open dozens of sockets against NOMADS at once and so partial
-// failures leave a coherent prefix of the timeline.
+// does not open dozens of sockets at once and so partial failures leave a
+// coherent prefix of the timeline. Index-based providers resolve their
+// descriptor files first; those expand into the byte-range tasks walked here.
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::fetchNextLocalUrl ()
 {
     if (downloadError)
         return;
 
-    if (localIndex >= localUrls.size ()) {
+    if (localResolving) {
+        if (! localIndexQueue.isEmpty ()) {
+            const IndexRequest req = localIndexQueue.takeFirst ();
+            localCurrentIsIndex = true;
+            localCurrentIndex   = req;
+            emit signalGribSendMessage (
+                    tr("Resolving field offsets (%1 to go)...")
+                        .arg (localIndexQueue.size ()));
+            startFetch (req.url, -1, -1);
+            return;
+        }
+        // All descriptors arrived and were expanded as they came.
+        localResolving      = false;
+        localCurrentIsIndex = false;
+        localTotal          = localTasks.size ();
+        if (localTasks.isEmpty ()) {
+            emit signalGribLoadError (
+                    tr("The upstream index described none of the requested "
+                       "fields. The forecast cycle may not be published yet."));
+            downloadError = true;
+            return;
+        }
+        emit signalGribSendMessage (
+                tr("Downloading %1 files directly from %2...")
+                    .arg (localTotal).arg (localSourceName));
+        emitDownloadProgress ();
+    }
+
+    if (localIndex >= localTasks.size ()) {
         // All steps landed. A GRIB2 file is a concatenation of self-contained
         // messages, so the accumulated buffer is already a valid file.
         localCurDone = 0;
@@ -450,15 +520,29 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
         return;
     }
 
-    const QString url = localUrls.at (localIndex);
+    const GribRangeTask& task = localTasks.at (localIndex);
     emit signalGribSendMessage (
             tr("Step %1 of %2...").arg (localIndex + 1).arg (localTotal));
+    localCurrentIsIndex = false;
+    startFetch (task.url, task.begin, task.end);
+}
 
+//-------------------------------------------------------------------------------
+// Issues one GET, optionally for a closed byte range (inclusive). Range
+// requests are how the ECMWF index path pulls single fields out of the big
+// per-step files; begin < 0 means "whole resource".
+//-------------------------------------------------------------------------------
+void FileLoaderGRIB::startFetch (const QString& url, qint64 begin, qint64 end)
+{
     QNetworkRequest request = Util::makeNetworkRequest (url);
-    // NOMADS currently returns raw GRIB rather than a content-encoded body,
-    // but asking for identity keeps it that way and guarantees Content-Length
-    // stays meaningful for the progress display.
+    // Upstreams return raw GRIB rather than content-encoded bodies; asking
+    // for identity keeps it that way and Content-Length stays meaningful for
+    // the progress display.
     request.setRawHeader ("Accept-Encoding", "identity");
+    if (begin >= 0 && end >= begin)
+        request.setRawHeader ("Range",
+                QByteArray ("bytes=") + QByteArray::number (begin)
+                + "-" + QByteArray::number (end));
     QNetworkReply *reply = networkManager->get (request);
     localReplies.append (reply);
 
@@ -508,6 +592,38 @@ void FileLoaderGRIB::slotLocalStepFinished ()
     QByteArray body = reply->readAll ();
     const int httpStatus =
             reply->attribute (QNetworkRequest::HttpStatusCodeAttribute).toInt ();
+
+    // Descriptor fetch (index-based providers): the body is a text index,
+    // never GRIB. Expand it into byte-range tasks and keep going.
+    if (localCurrentIsIndex) {
+        localCurrentIsIndex = false;
+        reply->deleteLater ();
+        localReplies.removeAll (reply);
+        if (httpStatus == 404) {
+            // That forecast step is not published yet; skip it like an
+            // unpublished field.
+            localSkipped++;
+            emit signalGribSendMessage (
+                    tr("Skipped unpublished step (%1 to go)...")
+                        .arg (localIndexQueue.size ()));
+            fetchNextLocalUrl ();
+            return;
+        }
+        const QList<GribRangeTask> expanded = localCurrentIndex.provider
+                ->expandIndex (localCurrentIndex.url, body,
+                               localCurrentIndex.params);
+        if (expanded.isEmpty ()) {
+            localSkipped++;
+            emit signalGribSendMessage (
+                    tr("Skipped step with none of the requested fields..."));
+        }
+        else {
+            for (const GribRangeTask& t : expanded)
+                localTasks.append (t);
+        }
+        fetchNextLocalUrl ();
+        return;
+    }
 
     // DWD wave products arrive bzip2-compressed; decompress before the
     // GRIB-magic validation and the concatenation.

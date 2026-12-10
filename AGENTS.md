@@ -137,6 +137,12 @@ handling.
 A new atmospheric provider registers in `atmosphericProviderFor`, a new wave
 provider in `waveProviderFor` — no other wiring needed.
 
+Index-based providers (ECMWF) additionally override `buildIndexUrls` /
+`expandIndex`: the loader fetches the small descriptor files first (resolve
+phase, "Resolving field offsets…"), expands each into `GribRangeTask`
+byte-range tasks, then downloads those with HTTP `Range` headers. Unpublished
+steps 404 and are skipped like unpublished fields.
+
 Data notes:
 - DWD wave files are bzip2-compressed; `FileLoaderGRIB::slotLocalStepFinished`
   detects the `BZh` magic and unpacks via libbz2 before concatenation.
@@ -154,11 +160,13 @@ Data notes:
 | WW3, GWAM | NOAA NOMADS (`filter_gfswave.pl`, `filter_gwam.pl`) | done |
 | ICON, ICON-EU, ICON-D2 | DWD open data `v1` native-icosahedral (+ libaec) | done — D2 runs 3-hourly, no 925 hPa |
 | EWAM, CWAM | DWD open data `weather/maritime/wave_models/` (`.grib2.bz2`) | done — `DwdWaveProvider`; bzip2 unpacked in `FileLoaderGRIB` |
-| **ECMWF** | ECMWF open data `data.ecmwf.int/forecasts/...` | **todo** — only `0p25`; files are full-global (~98 MB/step) with **no server-side crop**. Bandwidth-efficient fetching needs the per-field `.index` + HTTP **byte-range** requests: a resolve-then-download phase in `FileLoaderGRIB` (providers grow optional `buildIndexUrls`/`expandIndexTasks`). |
+| ECMWF | ECMWF open data `data.ecmwf.int/forecasts/...` | done — `EcmwfProvider`: 0.25 deg only; per-step files (~100 MB, all params) are pulled field-by-field via `.index` + HTTP byte ranges (two-phase resolve in `FileLoaderGRIB`); CCSDS via libaec; ECMWF-local parameter codes mapped centre-98-only in `Grib2Record` with unit rescaling (precip m→kg/m², cloud fraction→%) |
 | **Arpege, Arpege-EU, Arome** | Météo-France API (`portail-api.meteofrance.fr`, free account) | **todo** — OAuth2 client-credentials Bearer token; needs a settings field for the user's credentials. Package API serves parameter/step-selectable GRIB2. |
 
-Note the all-or-nothing hazard in `supports()`: selecting e.g. GFS + EWAM currently
-fails the whole request because EWAM has no provider.
+The old all-or-nothing `supports()` hazard is gone: with atm/wave resolved
+independently, GFS + EWAM fetches NOMADS atmosphere + DWD waves. A part with
+no provider (e.g. ECMWF atmosphere today) aborts the request with a clear
+error naming the missing piece.
 
 ## Conventions
 

@@ -19,8 +19,26 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef GRIBPROVIDER_H
 #define GRIBPROVIDER_H
 
+#include <QByteArray>
+#include <QList>
 #include <QString>
 #include <QStringList>
+
+//---------------------------------------------------------------------------
+// One unit of download work: fetch [begin, end] (inclusive byte offsets) of
+// a URL, or the whole resource when begin < 0. Providers whose upstream
+// files pack far more than the request needs (ECMWF open data serves one
+// ~100 MB file per step holding every public parameter) describe those
+// files with small "index" files instead: buildIndexUrls() returns the
+// descriptors, and expandIndex() turns each descriptor body into the
+// byte-range tasks that are actually worth downloading.
+//---------------------------------------------------------------------------
+struct GribRangeTask
+{
+    QString url;
+    qint64  begin = -1;
+    qint64  end   = -1;
+};
 
 //---------------------------------------------------------------------------
 // What the user asked the download dialog for, translated out of the widget
@@ -77,6 +95,21 @@ class GribProvider
         // Which wave model, if any, this provider can supply for p.model.
         // Empty means the request has no wave component.
         virtual QString waveModelFor (const GribRequestParams& p) const = 0;
+
+        // Index-based providers (see GribRangeTask) override these two.
+        // buildIndexUrls returns the small descriptor files to fetch before
+        // the real download; expandIndex turns one descriptor body into the
+        // byte-range tasks. Defaults mean "plain whole-file provider".
+        virtual QStringList buildIndexUrls (const GribRequestParams& p) const
+        { Q_UNUSED (p); return QStringList (); }
+
+        virtual QList<GribRangeTask> expandIndex (const QString& indexUrl,
+                const QByteArray& indexBody,
+                const GribRequestParams& p) const
+        {
+            Q_UNUSED (indexUrl); Q_UNUSED (indexBody); Q_UNUSED (p);
+            return QList<GribRangeTask> ();
+        }
 
     protected:
         // Shared helper: is this provider able to serve (model, waveModel)?

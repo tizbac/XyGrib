@@ -263,6 +263,16 @@ void  GribRecord::translateDataType ()
 		}
 	}
 	//----------------------------------------------
+	// ECMWF IFS forecast from the open-data archive:
+	// generating-process identifier 161, observed
+	// on every published field. Data still loads
+	// (with a generic label) if ECMWF renumbers it.
+	//----------------------------------------------
+    else if (idCenter==98 && idModel==161)
+    {
+        dataCenterModel = ECMWF;
+    }
+	//----------------------------------------------
 	// ECMWF ERA5
 	//----------------------------------------------
     else if (idCenter==98 && (idModel==145|| idModel==255 ) && idGrid==255 && tableVersion == 128)

@@ -449,6 +449,48 @@ void Grib2Record::analyseProductDefinitionTemplate (gribfield  *gfld)
 	paramcat = gfld->ipdtmpl[0];   // Parameter category (see Code table 4.1)
 	paramnumber = gfld->ipdtmpl[1];   //Parameter number (see Code table 4.2)
 	dataType = analyseProductType ();
+	//-------------------------
+	// ECMWF open-data local encodings (ECMWF localTablesVersion 1, verified
+	// against codes.ecmwf.int/grib/param-db and live .index files). These
+	// numbers live in the "reserved for local use" range and collide with
+	// other centres' meanings - 1-193 is categorical freezing rain in the
+	// generic mapping above - so they are only interpreted for centre 98.
+	// Units are normalised on the fly to what XyGrib expects: precipitation
+	// in kg/m2 (= mm) instead of metres, cloud cover in percent instead of
+	// a 0-1 fraction.
+	//-------------------------
+	if (idCenter == 98) {
+		double unitScale = 1.0;
+		if (paramcat == 1 && paramnumber == 193) {
+			dataType = GRB_PRECIP_TOT;       // accumulated total precipitation
+			unitScale = 1000.0;              // m -> kg/m2 (mm)
+		}
+		else if (paramcat == 6 && paramnumber == 192) {
+			dataType = GRB_CLOUD_TOT;        // total cloud cover (fraction)
+			unitScale = 100.0;               // fraction -> percent
+			if (levelType == LV_GND_SURF) {  // the board reads it as "entire atmosphere"
+				levelType = LV_ATMOS_ALL;
+				levelValue = 0;
+			}
+		}
+		else if (paramcat == 6 && paramnumber == 195) {
+			dataType = GRB_CLOUD_TOT;        // high cloud cover (fraction)
+			unitScale = 100.0;
+			levelType = LV_CLOUD_HIG_LAYER;
+			levelValue = 0;
+		}
+		else if (paramcat == 1 && paramnumber == 254) {
+			dataType = GRB_SNOW_DEPTH;       // metres, as XyGrib expects
+		}
+		else if (paramcat == 3 && paramnumber == 0 && levelType == LV_MSL) {
+			dataType = GRB_PRESSURE_MSL;     // ECMWF local MSL pressure
+		}
+		if (dataType != GRB_TYPE_NOT_DEFINED && unitScale != 1.0
+				&& gfld->ibmap == 255) {
+			for (g2int k = 0; k < gfld->ndpts; k++)
+				gfld->fld[k] = (g2float) (gfld->fld[k] * unitScale);
+		}
+	}
 	if (dataType == GRB_TYPE_NOT_DEFINED) {
 		ok = false;
 		return;
@@ -561,6 +603,11 @@ void Grib2Record::readAltitude (gribfield *gfld)
 		levelType = LV_TYPE_NOT_DEFINED;  // Highest tropospheric freezing level
     else if (surfaceType1==192)
         levelType = LV_PRIVATE;           //icon ml_cape for instance
+	else if (surfaceType1==17 && idCenter==98)
+		// ECMWF open-data muCAPE carries surface type 17, which the older
+		// tables leave undefined; XyGrib displays CAPE at the surface
+		// (same treatment as DWD's ml_cape above).
+		levelType = LV_GND_SURF;
 	// Unknown level types
 	else {
 //        DBG("Unknown altitude: surfaceType1=%lld surfaceScale1=%lld surfaceValue1=%ld",surfaceType1 ,surfaceScale1, surfaceValue1);

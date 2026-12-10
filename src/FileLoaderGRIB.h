@@ -79,23 +79,39 @@ class FileLoaderGRIB : public QObject, FileLoader
         bool downloadError;
 
         //--- direct-provider download state ---
-        QStringList             localUrls;      // URLs still to fetch
-        int                     localIndex;     // number of files done / in flight
-        int                     localTotal;     // total URL count
+        QList<GribRangeTask>    localTasks;     // files (or byte ranges) to fetch
+        int                     localIndex;     // number of tasks done / in flight
+        int                     localTotal;     // task count, for progress
         qint64                  localDone;      // bytes accumulated
         int                     localFetched;   // GRIB bodies accepted
         int                     localSkipped;   // optional fields not published
         int                     localCoordCount;// leading CLAT/CLON URLs
         QString                 localSuggested; // suggested save name
+        QString                 localSourceName;// provider label for messages
         QList<QNetworkReply *>  localReplies;   // everything outstanding
 
-        // Progress of the file in flight. Overall progress is the file count
+        //--- index-based providers (ECMWF open data) ---
+        // Descriptor files are fetched first, one at a time, and expanded
+        // into byte-range tasks; the download phase then walks localTasks.
+        struct IndexRequest
+        {
+            QString              url;
+            const GribProvider*  provider;
+            GribRequestParams    params;
+        };
+        QList<IndexRequest> localIndexQueue;     // descriptors not fetched yet
+        bool                localResolving;      // true during the resolve phase
+        bool                localCurrentIsIndex; // in-flight reply is a descriptor
+        IndexRequest        localCurrentIndex;   // the descriptor in flight
+
+        // Progress of the file in flight. Overall progress is the task count
         // (localIndex / localTotal); the per-file bar is these byte counts.
         qint64                  localCurDone;
         qint64                  localCurTotal;
 
         void startLocalDownload (const GribRequestParams& p);
         void fetchNextLocalUrl ();
+        void startFetch (const QString& url, qint64 begin, qint64 end);
         GribRequestParams buildLocalParams (const QString& atmModel,
                                float x0, float y0, float x1, float y1,
                                float resolution, int interval, int days,
