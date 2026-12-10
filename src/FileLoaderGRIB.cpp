@@ -28,6 +28,20 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "MeteoFranceProvider.h"
 #include "Util.h"
 
+#include <QTimer>
+#include <QMessageBox>
+
+//== retry policy for transient failures =======================================
+// A step that fails at the transport level (connection closed/reset, timeout,
+// DNS, TLS, ...) or with a server-side 5xx/429 is retried with exponential
+// backoff - 10 retries, 1 s doubling, capped at 30 s. Only when those are
+// exhausted is the user asked whether to retry the request manually or abort.
+// HTTP 404 keeps its skip semantics (an unpublished field/step); other 4xx
+// stay fatal as before.
+static const int kFetchAttempts = 10;
+static const int kBackoffBaseMs = 1000;
+static const int kBackoffCapMs  = 30000;
+
 //===============================================================================
 // Direct download only.
 //
@@ -121,6 +135,7 @@ FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
     localFetched = 0;
     localSkipped = 0;
     localCoordCount = 0;
+    localAttempt = 0;
     localCurDone = 0;
     localCurTotal = 0;
     localResolving = false;
@@ -219,11 +234,85 @@ void FileLoaderGRIB::slotNetworkError (QNetworkReply::NetworkError /*err*/)
     QNetworkReply *reply = qobject_cast<QNetworkReply *> (sender ());
     if (! reply)
         return;
-    // Transport-level failure (DNS, TLS, timeout, ...): fatal for the whole
-    // download. HTTP-level failures (404 & friends) arrive through finished()
-    // with a body and are handled per file in slotLocalStepFinished().
-    emit signalGribLoadError (tr("Network error: %1").arg (reply->errorString ()));
-    downloadError = true;
+    // Transport-level failure (connection closed/reset, timeout, DNS, TLS,
+    // ...): usually transient - retry the same step with exponential
+    // backoff instead of aborting the whole download. HTTP-level failures
+    // (404 & friends) arrive through finished() with a body and are handled
+    // per file in slotLocalStepFinished().
+    if (localAttempt < kFetchAttempts) {
+        scheduleRetry (reply->errorString ());
+        return;
+    }
+    askUserRetry (reply->errorString ());
+}
+
+//-------------------------------------------------------------------------------
+// Re-issues the step currently in flight (same URL, same byte range). Used by
+// the backoff timer and by the manual-retry prompt; the attempt counter is
+// reset only when a new step begins (fetchNextLocalUrl), so a retry never
+// restarts the backoff ramp.
+//-------------------------------------------------------------------------------
+void FileLoaderGRIB::retryCurrentStep ()
+{
+    if (downloadError)
+        return;
+    if (localCurrentIsIndex) {
+        startFetch (localCurrentIndex.url, -1, -1);
+    }
+    else if (localIndex < localTasks.size ()) {
+        const GribRangeTask& task = localTasks.at (localIndex);
+        startFetch (task.url, task.begin, task.end);
+    }
+}
+
+//-------------------------------------------------------------------------------
+// Schedules the next automatic retry of the current step: exponential
+// backoff (1 s doubling, capped at 30 s), reported to the dialog.
+//-------------------------------------------------------------------------------
+void FileLoaderGRIB::scheduleRetry (const QString& why)
+{
+    if (downloadError)
+        return;
+    localAttempt++;
+    const int waitMs =
+            qMin (kBackoffBaseMs * (1 << (localAttempt - 1)), kBackoffCapMs);
+    emit signalGribSendMessage (
+            tr("Request failed (%1) - retry %2 of %3 in %4 s...")
+                    .arg (why)
+                    .arg (localAttempt)
+                    .arg (kFetchAttempts)
+                    .arg (waitMs / 1000));
+    QTimer::singleShot (waitMs, this, [this] { retryCurrentStep (); });
+}
+
+//-------------------------------------------------------------------------------
+// All automatic attempts are used up: ask the user whether to retry the
+// request manually or abort the whole download. The loader is a QObject, but
+// it owns a pointer to the download dialog, so the question can be modal on
+// top of it.
+//-------------------------------------------------------------------------------
+void FileLoaderGRIB::askUserRetry (const QString& why)
+{
+    if (downloadError)
+        return;
+    const QMessageBox::StandardButton btn = QMessageBox::question (
+            parent,
+            tr("Download failed"),
+            tr("The last request failed after %1 attempts (%2).\n\n"
+               "Retry this request, or abort the download?")
+                    .arg (kFetchAttempts)
+                    .arg (why),
+            QMessageBox::Retry | QMessageBox::Cancel,
+            QMessageBox::Retry);
+    if (btn == QMessageBox::Retry) {
+        localAttempt = 0;
+        retryCurrentStep ();
+    } else {
+        emit signalGribLoadError (
+                tr("Download aborted by user after %1 failed attempts.")
+                        .arg (kFetchAttempts));
+        downloadError = true;
+    }
 }
 
 //===============================================================================
@@ -318,6 +407,7 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
     localFetched = 0;
     localSkipped = 0;
     localCoordCount = 0;
+    localAttempt = 0;
     localCurDone = 0;
     localCurTotal = 0;
 
@@ -464,6 +554,9 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
     if (downloadError)
         return;
 
+    // A new logical step starts here: its retry budget is fresh.
+    localAttempt = 0;
+
     if (localResolving) {
         if (! localIndexQueue.isEmpty ()) {
             const IndexRequest req = localIndexQueue.takeFirst ();
@@ -596,9 +689,31 @@ void FileLoaderGRIB::slotLocalStepFinished ()
         return;
     }
 
+    if (reply->error () != QNetworkReply::NoError) {
+        // Transport-failed reply: slotNetworkError() already decided between
+        // a backoff retry and the manual-retry prompt; discard the reply.
+        reply->deleteLater ();
+        localReplies.removeAll (reply);
+        return;
+    }
+
     QByteArray body = reply->readAll ();
     const int httpStatus =
             reply->attribute (QNetworkRequest::HttpStatusCodeAttribute).toInt ();
+
+    // Server-side transient failure (or rate limit): same retry path as
+    // transport errors. 404 keeps its skip semantics below; other 4xx stay
+    // fatal as before.
+    if (httpStatus >= 500 || httpStatus == 429) {
+        reply->deleteLater ();
+        localReplies.removeAll (reply);
+        if (localAttempt < kFetchAttempts) {
+            scheduleRetry (QString ("HTTP %1").arg (httpStatus));
+        } else {
+            askUserRetry (QString ("HTTP %1").arg (httpStatus));
+        }
+        return;
+    }
 
     // Descriptor fetch (index-based providers): the body is a text index,
     // never GRIB. Expand it into byte-range tasks and keep going.

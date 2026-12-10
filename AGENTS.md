@@ -126,6 +126,15 @@ This is the actively-developed area. How it works:
    The old single byte-based bar jumped backwards at every file boundary; do not
    reintroduce a bytes-received/bytes-expected bar with an unstable denominator.
 
+**Retry policy** (`kFetchAttempts` et al. in `FileLoaderGRIB.cpp`): transport-level
+failures (connection closed/reset, timeout, DNS, TLS, ...) and server-side
+5xx/429 are **not** fatal — the same step (URL + byte range) is retried 10 times
+with exponential backoff (1 s doubling, capped at 30 s), each retry announced via
+`signalGribSendMessage`. When the budget is exhausted a modal (parented on the
+download dialog) offers manual retry or abort. HTTP 404 keeps its skip semantics;
+other 4xx stay fatal. The per-step attempt counter resets only in
+`fetchNextLocalUrl()`/`startLocalDownload()`, so retries ride the same ramp.
+
 ### Provider contract (`src/GribProvider.h`)
 
 A provider implements four pure virtuals: `name()`, `buildUrls(p)` (one URL per step;

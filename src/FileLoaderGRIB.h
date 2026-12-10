@@ -109,9 +109,15 @@ class FileLoaderGRIB : public QObject, FileLoader
         qint64                  localCurDone;
         qint64                  localCurTotal;
 
+        // Automatic retry counter for the step currently in flight.
+        int                     localAttempt;
+
         void startLocalDownload (const GribRequestParams& p);
         void fetchNextLocalUrl ();
         void startFetch (const QString& url, qint64 begin, qint64 end);
+        void retryCurrentStep ();
+        void scheduleRetry (const QString& why);
+        void askUserRetry (const QString& why);
         GribRequestParams buildLocalParams (const QString& atmModel,
                                float x0, float y0, float x1, float y1,
                                float resolution, int interval, int days,
