@@ -1,10 +1,10 @@
-# XyGrib ver 1.1.1 - Cmake build system
+# XyGrib - CMake build system
 
-This includes instructions to download sources and build XyGrib yourself. 
+This includes instructions to download sources and build XyGrib yourself.
 
-There is an option to use pre-build binaries
-for all desktops by downloading the appropriate installer for your system. These are found both in
-https://gihub.com/opengribs/XyGrib/releases or on https://opengribs.org in the download section.
+Pre-built binaries are published with every tagged release on GitHub:
+**.deb, AppImage, Arch package and Windows MSI** — see
+https://github.com/tizbac/XyGrib/releases
 
 ## Prerequisities
 
