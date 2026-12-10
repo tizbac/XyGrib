@@ -583,7 +583,7 @@ void DialogLoadGRIB::slotAtmModelSettings()
     else if (amod == "Arpege")
     {
         cbResolution->clear();
-        cbResolution->addItem("0.5");
+        cbResolution->addItem("0.25");
         cbResolution->setEnabled(false);
         cbDays->clear();
         cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4");
