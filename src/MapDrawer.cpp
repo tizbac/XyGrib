@@ -688,6 +688,8 @@ void MapDrawer::draw_MeteoData_Gridded
 void MapDrawer::draw_Cartouche_Gridded 
         (QPainter &pnt, const Projection *proj, GriddedPlotter *plotter)
 {
+    if (plotter == nullptr)
+        return;
     GriddedReader *reader = plotter->getReader();
     if (reader == nullptr) {
         return;

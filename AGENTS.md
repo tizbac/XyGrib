@@ -120,10 +120,17 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
   previous projection/size).
 - Fallbacks: startup context probe + a 2.5 s watchdog that flips to the
   classic raster `paintEvent`; `QT_XYGRIB_NO_GL=1` forces raster.
-- Known issue: intermittent startup SIGSEGV on the **offscreen** QPA on some
-  hosts (does not reproduce under gdb or ASan; CI's xcb smoke tests are
-  unaffected). Guard added (`draw_MeteoData_Gridded` refuses a null
-  plotter); still under investigation.
+- Crash root cause (found via core dump 2026-12-10): `loadMeteoDataFile`
+  spins a nested event loop (LongTaskProgress), so **paint events re-enter
+  `Terrain::paintEvent` while the plotter is being rebuilt** — the inner
+  paint drew with a half-initialized plotter and crashed in
+  `MapDrawer::draw_Cartouche_Gridded`. Reproduces on any QPA (the
+  "offscreen-only" theory was wrong; Xvfb/xcb runs hit it too). Guards:
+  `m_painting` re-entrancy check in `paintEvent`, `m_loading` flag set for
+  the whole load (raster `drawMapScene` and the GL layer rebuild skip the
+  meteo layer while it is set), and a null-plotter check in
+  `draw_Cartouche_Gridded`. Don't remove them; they are the only thing
+  between a progress dialog and a re-entrant paint.
 
 ## Direct download / provider system
 

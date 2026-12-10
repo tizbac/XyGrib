@@ -732,6 +732,8 @@ bool  Terrain::getGribFileRectangle(double *x0, double *y0, double *x1, double *
 FileDataType Terrain::loadMeteoDataFile (const QString& fileName, bool zoom)
 {
     indicateWaitingMap();
+    m_loading = true;
+    struct LoadingGuard { bool& f; ~LoadingGuard () { f = false; } } lg{m_loading};
     currentFileType = DATATYPE_NONE;
     bool ok = false;
     
@@ -1373,7 +1375,7 @@ void Terrain::renderLayersGL ()
     std::vector<IsoLine*> isolines;
     FieldLayer field;
     bool useFieldShader = false;
-    if (currentFileType == DATATYPE_GRIB && griddedPlot) {
+    if (!m_loading && currentFileType == DATATYPE_GRIB && griddedPlot) {
         // Scalar colormap fields go through the fragment shader (grid +
         // mapping + LUT textures); the multi-record variants (2D vectors,
         // deltas, gusts) stay on the painter path.
@@ -1497,10 +1499,34 @@ void Terrain::renderLayersGL ()
 }
 
 //---------------------------------------------------------
+// Map scene with load-state guards: during a file load (or without a
+// plotter) only the background/coast is drawn, never the meteo layer or
+// cartouche built from a half-initialized plotter.
+//---------------------------------------------------------
+void Terrain::drawMapScene (QPainter& pnt, bool mustRedraw, bool isEarthMapValid)
+{
+    if (m_loading || griddedPlot == nullptr
+        || currentFileType != DATATYPE_GRIB) {
+        drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
+        return;
+    }
+    drawer->draw_GSHHS_and_GriddedData (pnt, mustRedraw, isEarthMapValid, proj,
+                                        griddedPlot, drawCartouche);
+}
+
+//---------------------------------------------------------
 // paintEvent
 //---------------------------------------------------------
 void Terrain::paintEvent(QPaintEvent *)
 {
+    // Nested paint events (progress dialogs spin event loops) must not
+    // re-enter painting: with a half-loaded plotter that crashed on real
+    // hardware (null plotter in the cartouche, stack exhaustion).
+    if (m_painting)
+        return;
+    struct PaintGuard { bool& f; ~PaintGuard () { f = false; } } pg{m_painting};
+    m_painting = true;
+
     if (glMode) {
         // The GL canvas owns the scene; rebuild the cached layers only when
         // something actually changed. Selection/route live in the overlay.
@@ -1544,14 +1570,7 @@ void Terrain::paintEvent(QPaintEvent *)
         QCursor oldcursor = cursor();
         setCursor(Qt::WaitCursor);
         
-        switch (currentFileType) {
-            case DATATYPE_GRIB :
-                drawer->draw_GSHHS_and_GriddedData 
-                    (pnt, mustRedraw, isEarthMapValid, proj, griddedPlot, drawCartouche);
-                break;
-            default :
-                drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
-        }
+        drawMapScene (pnt, mustRedraw, isEarthMapValid);
         
         setCursor(oldcursor);
         isEarthMapValid = true;
@@ -1559,14 +1578,7 @@ void Terrain::paintEvent(QPaintEvent *)
         pleaseWait = false;
     }
     else {
-        switch (currentFileType) {
-            case DATATYPE_GRIB :
-                drawer->draw_GSHHS_and_GriddedData 
-                        (pnt, false, true, proj, griddedPlot);
-                break;
-            default :
-                drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
-        }
+        drawMapScene (pnt, false, true);
     }
 }
 //------------------------------------------------------------------

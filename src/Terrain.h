@@ -162,6 +162,9 @@ signals:
 private:
     MapDrawer *drawer;
     FileDataType  currentFileType;
+    bool        m_loading = false;   // file load in progress: paints skip the meteo layer
+    bool        m_painting = false;  // paint re-entrancy guard
+    void        drawMapScene (QPainter& pnt, bool mustRedraw, bool isEarthMapValid);
 
     //-----------------------------------------------
     Projection  *proj;
