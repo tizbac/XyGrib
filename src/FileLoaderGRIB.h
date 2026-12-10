@@ -45,6 +45,11 @@ class FileLoaderGRIB : public QObject, FileLoader
         FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent);
         ~FileLoaderGRIB();
 
+        // Does the provider for this model/wave model honour the requested
+        // area? The download dialog warns when it does not.
+        static bool atmModelSupportsCrop (const QString& model);
+        static bool waveModelSupportsCrop (const QString& waveModel);
+
         void getGribFile( const QString& atmModel,
                 float x0, float y0, float x1, float y1,
                 float resolution, int interval, int days,

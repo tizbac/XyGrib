@@ -92,6 +92,12 @@ class GribProvider
         // Suggested file name for the saved GRIB.
         virtual QString suggestedFileName (const GribRequestParams& p) const = 0;
 
+        // Can this provider subset the request to the requested area?
+        // Providers serving native unstructured grids or global index files
+        // cannot crop server-side and deliver the whole domain; the dialog
+        // says so instead of silently downloading more than asked.
+        virtual bool supportsCrop () const {return true;}
+
         // Which wave model, if any, this provider can supply for p.model.
         // Empty means the request has no wave component.
         virtual QString waveModelFor (const GribRequestParams& p) const = 0;

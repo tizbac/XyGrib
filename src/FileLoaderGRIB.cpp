@@ -89,6 +89,19 @@ static GribProvider* waveProviderFor (const QString& waveModel)
 }
 
 //-------------------------------------------------------------------------------
+bool FileLoaderGRIB::atmModelSupportsCrop (const QString& model)
+{
+    GribProvider* p = atmosphericProviderFor (model);
+    return p != nullptr && p->supportsCrop ();
+}
+
+bool FileLoaderGRIB::waveModelSupportsCrop (const QString& waveModel)
+{
+    GribProvider* p = waveProviderFor (waveModel);
+    return p != nullptr && p->supportsCrop ();
+}
+
+//-------------------------------------------------------------------------------
 // DWD wave products arrive bzip2-compressed (.grib2.bz2). Detected by magic
 // bytes rather than URL suffix so any re-encoding still works. libbz2's
 // streaming decompressor over the in-memory buffer (the project already links
@@ -240,10 +253,8 @@ void FileLoaderGRIB::getGribFile(
                       altitudeData850, altitudeData925,
                       skewTData, GUSTsfc,
                       wvModel, sgwh, swell, wwav);
-    startLocalDownload (p);
-}
-
-//-------------------------------------------------------------------------------
+        startLocalDownload (p);
+}//-------------------------------------------------------------------------------
 void FileLoaderGRIB::slotNetworkError (QNetworkReply::NetworkError /*err*/)
 {
     if (downloadError)
@@ -477,6 +488,8 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
         }
         else {
             const QStringList u = prov->buildUrls (atm);
+            if (! u.isEmpty ())
+                fprintf (stderr, "URL0 %s\n", qPrintable (u.first ()));
             if (u.isEmpty ()) {
                 const QString why = prov->unavailableReason (atm);
                 emit signalGribLoadError (

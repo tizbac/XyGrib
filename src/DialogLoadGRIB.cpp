@@ -432,6 +432,8 @@ void DialogLoadGRIB::updateParameters ()
         ymin = ym - 2*resolution;
         ymax = ym + 2*resolution;
     }
+    fprintf (stderr, "UPD final=(%.2f,%.2f,%.2f,%.2f) model=%s\n",
+             xmin, ymin, xmax, ymax, qPrintable (atmosphericModel));
 //    DBG("Dialog ymax etc after manipulations: %f,%f   %f,%f", xmin, ymin, xmax, ymax);
 
     wind     = chkWind->isChecked();
@@ -1437,11 +1439,32 @@ void DialogLoadGRIB::slotParameterUpdated ()
     else
         ssz = QString("%1 MB").arg(estKB/1024.0,0,'f',1);
 
+    // Providers serving native unstructured grids or global index files
+    // cannot crop server-side: say so instead of silently delivering the
+    // whole domain for a cropped request.
+    QString cropNote;
+    const bool cropped = (fabs (xmax - xmin) < 359.9)
+                      || (fabs (ymax - ymin) < 179.9);
+    if (cropped) {
+        if (atmosphericModel != "None"
+            && !FileLoaderGRIB::atmModelSupportsCrop (atmosphericModel))
+            cropNote += tr (" - NOTE: %1 cannot crop the area; the whole "
+                            "model domain will be downloaded.")
+                            .arg (atmosphericModel);
+        if (waveModel != "None"
+            && !FileLoaderGRIB::waveModelSupportsCrop (waveModel))
+            cropNote += tr (" - NOTE: wave model %1 cannot crop the area; "
+                            "the whole domain will be downloaded.")
+                            .arg (waveModel);
+    }
+
     //message if atm model selected but no parameters set
     if (atmEstimate == 0 && cbModel->currentIndex() != 0)
-        slotGribMessage(tr("Size: ≃ ") + ssz + tr(" - NOTE: No sfc. or alt. parameters are selected!"));
+        slotGribMessage(tr("Size: ≃ ") + ssz
+                + tr(" - NOTE: No sfc. or alt. parameters are selected!")
+                + cropNote);
     else
-        slotGribMessage(tr("Size: ≃ ") + ssz);
+        slotGribMessage(tr("Size: ≃ ") + ssz + cropNote);
     
     // No hard size cap: ICON global fields can easily exceed the old 50 MB
     // estimate. Only reject a request with nothing selected.
@@ -1539,6 +1562,9 @@ void DialogLoadGRIB::setZone (double x0, double y0, double x1, double y1)
     sbSouth->setValue ( y0 );
     sbWest->setValue  ( x0 );
     sbEast->setValue  ( x1 );
+    fprintf (stderr, "SETZ in=(%.2f,%.2f,%.2f,%.2f) spin=(%.2f,%.2f,%.2f,%.2f)\n",
+             x0, y0, x1, y1, sbSouth->value (), sbNorth->value (),
+             sbWest->value (), sbEast->value ());
 
     resetProgressBars ();
     slotParameterUpdated ();

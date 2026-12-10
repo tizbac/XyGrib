@@ -57,6 +57,10 @@ class EcmwfProvider : public GribProvider
         QStringList buildUrls (const GribRequestParams& p) const override;
         QString suggestedFileName (const GribRequestParams& p) const override;
         QString waveModelFor (const GribRequestParams& p) const override;
+        // Native unstructured grid / global index files: the upstream
+        // product cannot be subset server-side, so a requested area is
+        // ignored and the whole domain is delivered.
+        bool supportsCrop () const override {return false;}
 
         QStringList buildIndexUrls (const GribRequestParams& p) const override;
         QList<GribRangeTask> expandIndex (const QString& indexUrl,
