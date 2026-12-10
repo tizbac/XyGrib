@@ -1,6 +1,6 @@
 # XyGrib - Weather Forecast Visualization
-Fork of zyGrib-8.0.1 under a new name and a new home https://opengribs.org
-This fork: https://github.com/tizbac/XyGrib
+Fork of zyGrib-8.0.1, revived and maintained here on GitHub.
+Releases: https://github.com/tizbac/XyGrib/releases
 
 Changes in version 1.3.0 (release candidate)
 - Migrated to Qt 6 and C++17; Qt 5 is no longer supported.
