@@ -85,9 +85,11 @@ find_path(LIBNOVA_INCLUDE_DIR
 include_directories(${LIBNOVA_INCLUDE_DIR})
 
 #find_package(OpenJPEG REQUIRED)
+# On Windows the headers declare the API __declspec(dllimport), so the link
+# must use the import library (libopenjp2.dll.a), not the static archive -
+# the static one exports bare opj_* symbols, the importer wants __imp_opj_*.
 find_library(OPENJPEG_LIBRARIES
-#     NAMES "libopenjp2.a" "libopenjp2.so" "libopenjpeg.so.2" "libopenjp2.dll.a"
-     NAMES "libopenjp2.so.7" "libopenjp2.so" "libopenjp2.a" "libopenjpeg.so.2" "libopenjp2.dll.a"
+     NAMES "libopenjp2.so.7" "libopenjp2.so" "libopenjp2.dll.a" "libopenjp2.a" "libopenjpeg.so.2"
      PATHS
      $ENV{EXTERNLIBS}/lib
      ~/Library/Frameworks
