@@ -1155,6 +1155,19 @@ void DialogLoadGRIB::setWaveSelectors ()
         cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
         cbRunCycle->insertItem (ind++, tr("12 hr"), "12");
     }
+    else if (cbWvModel->currentText() == "CWAM")
+    {
+        // German Bight coastal model, ~900 m, hourly to +78 h, runs 00/12Z
+        cbResolution->addItem("0.01");
+        cbDays->addItems(QStringList()<< "1"<<"2"<<"3");
+        ind = Util::getSetting("downloadIndNbDays", 2).toInt();
+        ind = Util::inRange(ind, 0, cbDays->count()-1);
+        cbDays->setCurrentIndex(ind);
+        ind = 0;
+        cbRunCycle->insertItem (ind++, tr("Last"), "last");
+        cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
+        cbRunCycle->insertItem (ind++, tr("12 hr"), "12");
+    }
     else if (cbWvModel->currentText() == "WW3")
     {
         cbResolution->addItem("0.5");
@@ -1300,6 +1313,12 @@ void DialogLoadGRIB::slotParameterUpdated ()
         npts = (int) (  ceil(fabs(xmax-xmin)/0.05)
                                * ceil(fabs(ymax-ymin)/0.1) );
         nbrec = (int) fmin(4,days)*24/interval +1;
+    }
+    if (waveModel == "CWAM") // German Bight, ~0.01 deg
+    {
+        npts = (int) (  ceil(fabs(xmax-xmin)/0.01)
+                               * ceil(fabs(ymax-ymin)/0.015) );
+        nbrec = (int) fmin(3,days)*24/interval +1;
     }
 
 
@@ -1504,7 +1523,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     //Wave model combobox
     cbWvModel = new QComboBox(this);
     assert(cbWvModel);
-    cbWvModel->addItems(QStringList()<< tr("None") << "WW3"<< "GWAM" << "EWAM"  );
+    cbWvModel->addItems(QStringList()<< tr("None") << "WW3"<< "GWAM" << "EWAM" << "CWAM"  );
     cbWvModel->setMinimumWidth (sizemin);
     ind = Util::getSetting("downloadIndWaveModel", 0).toInt();
     ind = Util::inRange(ind, 0, cbWvModel->count()-1);

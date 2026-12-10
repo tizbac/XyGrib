@@ -18,9 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <climits>
 
+#include <bzlib.h>
+
 #include "FileLoaderGRIB.h"
 #include "NoaaNomadsProvider.h"
 #include "IconProvider.h"
+#include "DwdWaveProvider.h"
 #include "Util.h"
 
 //===============================================================================
@@ -32,6 +35,71 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // per-step responses are concatenated into a single multi-message GRIB2 buffer
 // that the reader already knows how to load.
 //===============================================================================
+
+//-------------------------------------------------------------------------------
+// Provider dispatch. Atmospheric and wave components are resolved
+// independently, so e.g. GFS + EWAM (NOMADS + DWD waves) or ICON + WW3
+// (DWD + NOMADS) both work. A part with no provider aborts the whole request
+// with a clear message rather than half-downloading silently.
+//-------------------------------------------------------------------------------
+static GribProvider* atmosphericProviderFor (const QString& model)
+{
+    // Providers are stateless; function-local singletons keep pointers stable.
+    static IconProvider icon;
+    static NoaaNomadsProvider noaa;
+    if (IconProvider::supportsModel (model))
+        return &icon;
+    if (NoaaNomadsProvider::supportedModels ().contains (model))
+        return &noaa;
+    return nullptr;    // ECMWF / Météo-France providers register here
+}
+
+//-------------------------------------------------------------------------------
+static GribProvider* waveProviderFor (const QString& waveModel)
+{
+    static DwdWaveProvider dwd;
+    static NoaaNomadsProvider noaa;
+    if (DwdWaveProvider::supportsWaveModel (waveModel))
+        return &dwd;
+    if (NoaaNomadsProvider::supportedWaveModels ().contains (waveModel))
+        return &noaa;
+    return nullptr;
+}
+
+//-------------------------------------------------------------------------------
+// DWD wave products arrive bzip2-compressed (.grib2.bz2). Detected by magic
+// bytes rather than URL suffix so any re-encoding still works. libbz2's
+// streaming decompressor over the in-memory buffer (the project already links
+// libbz2; zuFile.cpp uses the same library for .bz2 GRIB files).
+//-------------------------------------------------------------------------------
+static QByteArray decompressBz2 (const QByteArray& body)
+{
+    bz_stream stream;
+    if (BZ2_bzDecompressInit (&stream, 0, 0) != BZ_OK)
+        return QByteArray ();
+
+    QByteArray out;
+    out.reserve (qMax (body.size () * 8, 65536));
+
+    stream.next_in  = const_cast<char *> (body.constData ());
+    stream.avail_in = static_cast<unsigned int> (body.size ());
+
+    bool ok = true;
+    while (ok) {
+        char chunk[65536];
+        stream.next_out  = chunk;
+        stream.avail_out = sizeof (chunk);
+        const int ret = BZ2_bzDecompress (&stream);
+        out.append (chunk, sizeof (chunk) - stream.avail_out);
+        if (ret == BZ_STREAM_END)
+            break;
+        if (ret != BZ_OK)
+            ok = false;    // BZ_BUF_ERROR: truncated input or not bzip2
+    }
+
+    BZ2_bzDecompressEnd (&stream);
+    return ok ? out : QByteArray ();
+}
 
 //-------------------------------------------------------------------------------
 FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
@@ -243,45 +311,80 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
     localCurDone = 0;
     localCurTotal = 0;
 
+    const bool hasAtm  = (p.model != "None" && ! p.model.isEmpty ())
+                         && ! p.atmParams.isEmpty ();
+    const bool hasWave = (p.waveModel != "None" && ! p.waveModel.isEmpty ())
+                         && ! p.waveParams.isEmpty ();
+
     QStringList urls;
     QString sourceName;
     QString suggested;
+    int coordCount = 0;
 
-    if (IconProvider::supportsModel (p.model)) {
-        IconProvider icon;
-        urls        = icon.buildUrls (p);
-        sourceName  = icon.name ();
-        suggested   = icon.suggestedFileName (p);
-
-        // ICON covers the atmosphere; an optional wave overlay still comes
-        // from NOMADS because the DWD wave trees the broker used are gone.
-        if (p.waveModel != "None" && p.waveModel != "") {
-            GribRequestParams waveParams = p;
-            waveParams.model = "None";
-            waveParams.atmParams.clear ();
-            NoaaNomadsProvider waves;
-            const QStringList waveUrls = waves.buildUrls (waveParams);
-            if (! waveUrls.isEmpty ()) {
-                urls += waveUrls;
-                sourceName += " + " + waves.name ();
-            }
+    if (hasAtm) {
+        GribProvider* prov = atmosphericProviderFor (p.model);
+        if (! prov) {
+            emit signalGribLoadError (
+                    tr("No download source is available for model %1.")
+                        .arg (p.model));
+            downloadError = true;
+            return;
         }
+        GribRequestParams atm = p;
+        atm.waveModel = "None";
+        const QStringList u = prov->buildUrls (atm);
+        if (u.isEmpty ()) {
+            emit signalGribLoadError (
+                    tr("%1 returned no files for model %2 with the selected "
+                       "parameters.")
+                        .arg (prov->name (), p.model));
+            downloadError = true;
+            return;
+        }
+        urls      += u;
+        sourceName = prov->name ();
+        suggested  = prov->suggestedFileName (atm);
+        // ICON's leading CLAT/CLON pair describes the native grid for the
+        // reader and must never be skipped on 404.
+        if (IconProvider::supportsModel (p.model) && u.size () >= 2
+            && u.at (0).contains ("/CLAT/")
+            && u.at (1).contains ("/CLON/"))
+            coordCount = 2;
     }
-    else {
-        NoaaNomadsProvider noaa;
-        urls        = noaa.buildUrls (p);
-        sourceName  = noaa.name ();
-        suggested   = noaa.suggestedFileName (p);
+
+    if (hasWave) {
+        GribProvider* prov = waveProviderFor (p.waveModel);
+        if (! prov) {
+            emit signalGribLoadError (
+                    tr("No download source is available for wave model %1.")
+                        .arg (p.waveModel));
+            downloadError = true;
+            return;
+        }
+        GribRequestParams wv = p;
+        wv.model = "None";
+        wv.atmParams.clear ();
+        const QStringList u = prov->buildUrls (wv);
+        if (u.isEmpty ()) {
+            emit signalGribLoadError (
+                    tr("%1 returned no files for wave model %2 with the "
+                       "selected parameters.")
+                        .arg (prov->name (), p.waveModel));
+            downloadError = true;
+            return;
+        }
+        if (! sourceName.isEmpty ())
+            sourceName += " + ";
+        sourceName += prov->name ();
+        if (suggested.isEmpty ())
+            suggested = prov->suggestedFileName (wv);
+        urls += u;
     }
 
     localUrls      = urls;
     localTotal     = localUrls.size ();
     localSuggested = suggested;
-    if (IconProvider::supportsModel (p.model) && localTotal >= 2
-        && localUrls.at (0).contains ("/CLAT/")
-        && localUrls.at (1).contains ("/CLON/")) {
-        localCoordCount = 2;
-    }
+    localCoordCount = coordCount;
 
     if (localUrls.isEmpty()) {
         emit signalGribLoadError (
@@ -402,9 +505,23 @@ void FileLoaderGRIB::slotLocalStepFinished ()
         return;
     }
 
-    const QByteArray body = reply->readAll ();
+    QByteArray body = reply->readAll ();
     const int httpStatus =
             reply->attribute (QNetworkRequest::HttpStatusCodeAttribute).toInt ();
+
+    // DWD wave products arrive bzip2-compressed; decompress before the
+    // GRIB-magic validation and the concatenation.
+    if (body.startsWith ("BZh")) {
+        const QByteArray plain = decompressBz2 (body);
+        if (plain.isEmpty ()) {
+            emit signalGribLoadError (
+                    tr("Could not decompress the bzip2 payload of step %1.")
+                        .arg (localIndex + 1));
+            downloadError = true;
+            return;
+        }
+        body = plain;
+    }
 
     reply->deleteLater ();
     localReplies.removeAll (reply);

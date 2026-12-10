@@ -29,6 +29,7 @@ GribProvider.h
 NoaaNomadsProvider.h
 IconProvider.h
 IconGrid.h
+DwdWaveProvider.h
 Grib2Record.h
 GribAnimator.h
 GribPlot.h
@@ -80,6 +81,7 @@ FileLoaderGRIB.cpp
 NoaaNomadsProvider.cpp
 IconProvider.cpp
 IconGrid.cpp
+DwdWaveProvider.cpp
 Grib2Record.cpp
 GribAnimator.cpp
 GribPlot.cpp

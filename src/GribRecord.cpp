@@ -181,6 +181,20 @@ void  GribRecord::translateDataType ()
         dataCenterModel = SKIRON;
     }
     //----------------------------------------------
+    // DWD wave models GWAM / EWAM / CWAM.
+    // Checked BEFORE the generic DWD branch below, which would otherwise
+    // swallow every centre-78 file with idGrid==255 (and made the old
+    // EWAM/GWAM branches unreachable). Raw open-data files carry an
+    // "unspecified" grid marker (igdtmpl[2] = 0xFFFFFFFF) rather than the
+    // 255 the broker's re-encoded crops had, so match centre+model only.
+    //----------------------------------------------
+    else if (idCenter==78 && (idModel==199 || idModel==202 || idModel==203))
+    {
+        if (idModel==199)      dataCenterModel = DWD_GWAM;
+        else if (idModel==202) dataCenterModel = DWD_EWAM;
+        else                   dataCenterModel = DWD_CWAM;
+    }
+    //----------------------------------------------
     // DWD ICON Global and ICON-EU Nest
     //----------------------------------------------
     else if (idCenter==78 && idGrid==255 )
@@ -200,20 +214,6 @@ void  GribRecord::translateDataType ()
         if (idModel==11) dataCenterModel = DWD_ICON;   // ICON-D2
 
 
-    }
-    //----------------------------------------------
-    // DWD EWAM
-    //----------------------------------------------
-    else if (idCenter==78 && idModel==202 && idGrid==255)
-    {
-        dataCenterModel = DWD_EWAM;
-    }
-    //----------------------------------------------
-    // DWD GWAM
-    //----------------------------------------------
-    else if (idCenter==78 && idModel==199 && idGrid==255)
-    {
-        dataCenterModel = DWD_GWAM;
     }
     //----------------------------------------------
 	// FNMOC WW3

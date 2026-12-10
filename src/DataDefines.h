@@ -40,6 +40,7 @@ enum DataCenterModel {
     DWD_ICON_EU,
     DWD_GWAM,
     DWD_EWAM,
+    DWD_CWAM,
     DWD_ICON,
     MF_ARPEGE_GLOBAL,
     MF_ARPEGE_EU,
