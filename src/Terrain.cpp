@@ -1241,6 +1241,26 @@ void Terrain::renderLayersGL ()
     // re-project the coastlines (a cached imgEarth belongs to the previous
     // projection/size and would misalign coast and meteo content).
     std::vector<float> coastVerts;
+    std::vector<float> strokeVerts;
+    // Expand one segment into the line-shader vertex layout (6 vertices).
+    auto pushSeg = [&strokeVerts] (int x0, int y0, int x1, int y1,
+                                   const QColor& col) {
+        static const float kT[6] = { 0, 1, 1, 0, 1, 0 };
+        static const float kS[6] = { -1, -1, 1, -1, 1, 1 };
+        for (int v = 0; v < 6; v++) {
+            strokeVerts.push_back (float (x0));
+            strokeVerts.push_back (float (y0));
+            strokeVerts.push_back (float (x1));
+            strokeVerts.push_back (float (y1));
+            strokeVerts.push_back (kS[v]);
+            strokeVerts.push_back (kT[v]);
+            strokeVerts.push_back (col.redF ());
+            strokeVerts.push_back (col.greenF ());
+            strokeVerts.push_back (col.blueF ());
+            strokeVerts.push_back (col.alphaF ());
+        }
+    };
+
     QImage baseImg;
     GshhsReader* gshhs = drawer->getGshhsReader ();
     if (gshhs != nullptr && !gshhs->usesRangsReader ()) {
@@ -1274,31 +1294,75 @@ void Terrain::renderLayersGL ()
                         }
                         it = tessCache.insert (pol, EarCut::clip (ring));
                     }
+                    // Project the ring once; fills and strokes share it.
+                    std::vector<int> px (size_t (pol->n)), py (size_t (pol->n));
+                    for (int i = 0; i < pol->n; i++)
+                        p->map2screen (pol->lsPoints[size_t (i)]->lon + sx,
+                                       pol->lsPoints[size_t (i)]->lat,
+                                       &px[size_t (i)], &py[size_t (i)]);
                     const std::vector<uint32_t>& tris = it.value ();
                     for (size_t t = 0; t + 2 < tris.size (); t += 3) {
                         for (int k = 0; k < 3; k++) {
-                            const GshhsPoint* pt =
-                                pol->lsPoints[tris[t + size_t (k)]];
-                            int xi = 0, yi = 0;
-                            p->map2screen (pt->lon + sx, pt->lat, &xi, &yi);
-                            coastVerts.push_back (float (xi));
-                            coastVerts.push_back (float (yi));
+                            const size_t vi = tris[t + size_t (k)];
+                            coastVerts.push_back (float (px[vi]));
+                            coastVerts.push_back (float (py[vi]));
                             coastVerts.push_back (col.redF ());
                             coastVerts.push_back (col.greenF ());
                             coastVerts.push_back (col.blueF ());
                             coastVerts.push_back (col.alphaF ());
                         }
                     }
+                    // Coast outline stroke (raster drew it from the same
+                    // rings with the sea-borders pen).
+                    if (pol->n >= 2) {
+                        for (int i = 0; i < pol->n; i++) {
+                            const int j = (i + 1) % pol->n;
+                            pushSeg (px[size_t (i)], py[size_t (i)],
+                                     px[size_t (j)], py[size_t (j)],
+                                     drawer->getSeaBordersPen ().color ());
+                        }
+                    }
                 }
             }
         }
+        // Country borders and rivers as GL strokes.
+        auto strokeList = [&] (std::vector<GshhsPolygon*>& lst,
+                               const QPen& pen) {
+            for (GshhsPolygon* pol : lst) {
+                if (pol == nullptr || !pol->isOk ())
+                    continue;
+                for (int shift = -1; shift <= 1; shift++) {
+                    const double sx = shift * 360.0;
+                    if (pol->east + sx < xmin || pol->west + sx > xmax)
+                        continue;
+                    if (pol->south > ymax || pol->north < ymin)
+                        continue;
+                    for (int i = 0; i < pol->n; i++) {
+                        const int j = (i + 1) % pol->n;
+                        int xi = 0, yi = 0, xj = 0, yj = 0;
+                        p->map2screen (pol->lsPoints[size_t (i)]->lon + sx,
+                                       pol->lsPoints[size_t (i)]->lat, &xi, &yi);
+                        p->map2screen (pol->lsPoints[size_t (j)]->lon + sx,
+                                       pol->lsPoints[size_t (j)]->lat, &xj, &yj);
+                        pushSeg (xi, yi, xj, yj, pen.color ());
+                    }
+                }
+            }
+        };
+        if (drawer->getShowCountriesBorders ())
+            strokeList (gshhs->polygonsBoundaries (),
+                        drawer->getBoundariesPen ());
+        if (drawer->getShowRivers ())
+            strokeList (gshhs->polygonsRivers (), drawer->getRiversPen ());
     } else {
         drawer->draw_Map_Background (false, p);
         baseImg = drawer->baseLayerImage ();
     }
 
-    QImage overImg (W, H, QImage::Format_ARGB32_Premultiplied);
-    overImg.fill (qRgba (0, 0, 0, 0));
+    QImage overMeteo (W, H, QImage::Format_ARGB32_Premultiplied);
+    overMeteo.fill (qRgba (0, 0, 0, 0));
+    QImage overFore (W, H, QImage::Format_ARGB32_Premultiplied);
+    overFore.fill (qRgba (0, 0, 0, 0));
     std::vector<IsoLine*> isolines;
     FieldLayer field;
     bool useFieldShader = false;
@@ -1368,16 +1432,22 @@ void Terrain::renderLayersGL ()
                 useFieldShader = true;
             }
         }
-        QPainter po (&overImg);
-        po.setRenderHint (QPainter::Antialiasing, true);
-        // Isolines are drawn as GL geometry, not painter strokes: collect the
-        // marching-squares segments (ownership moves to us) and skip the
-        // raster strokes inside the layer.
-        drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines, true,
-                                        !useFieldShader);
-        drawer->draw_Map_Foreground (po, p);
-        if (drawCartouche)
-            drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
+        {
+            QPainter po (&overMeteo);
+            po.setRenderHint (QPainter::Antialiasing, true);
+            // Isolines are drawn as GL geometry, not painter strokes: collect
+            // the marching-squares segments (ownership moves to us).
+            drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines,
+                                            true, !useFieldShader);
+        }
+        {
+            QPainter po (&overFore);
+            po.setRenderHint (QPainter::Antialiasing, true);
+            // Strokes (coast/borders/rivers) are GL geometry now.
+            drawer->draw_Map_Foreground (po, p, true);
+            if (drawCartouche)
+                drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
+        }
     }
 
     // Project the isoline segments to screen space and hand them to the
@@ -1410,10 +1480,11 @@ void Terrain::renderLayersGL ()
     qDeleteAll (isolines);
 
     if (glCanvas) {
-        glCanvas->setScene (baseImg, overImg);
+        glCanvas->setScene (baseImg, overMeteo, overFore);
         glCanvas->setIsolines (isolVerts);
         glCanvas->setField (useFieldShader ? field : FieldLayer ());
         glCanvas->setCoastFill (coastVerts);
+        glCanvas->setStrokes (strokeVerts);
     }
     delete p;
 }

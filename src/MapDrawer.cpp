@@ -235,9 +235,10 @@ void MapDrawer::draw_Map_Background(bool isEarthMapValid, Projection *proj)
     pnt.drawPixmap(0,0, *imgEarth);
 }
 //----------------------------------------------------------------------
-void MapDrawer::draw_Map_Foreground(QPainter &pnt, Projection *proj)
+void MapDrawer::draw_Map_Foreground(QPainter &pnt, Projection *proj,
+                                    bool skipLines)
 {
-    if (gshhsReader.get() != nullptr)
+    if (!skipLines && gshhsReader.get() != nullptr)
     {
         pnt.setPen(seaBordersPen);
         gshhsReader.get()->drawSeaBorders(pnt, proj);
@@ -349,7 +350,8 @@ void MapDrawer::draw_MeteoData_Gridded
             GriddedPlotter   *plotter,
               std::vector <IsoLine *> *isolinesOut,
               bool skipIsolines,
-              bool skipColorMap )
+              bool skipColorMap,
+              bool skipLines )
 {
     // Defensive: the plotter is only created together with a loaded file.
     if (plotter == nullptr)

@@ -168,8 +168,9 @@ void MapGLCanvas::initializeGL ()
              << "renderer" << (const char*) glGetString (GL_RENDERER);
 
     glGenTextures (1, &m_texBase);
-    glGenTextures (1, &m_texOver);
-    for (unsigned int *t : { &m_texBase, &m_texOver }) {
+    glGenTextures (1, &m_texMeteo);
+    glGenTextures (1, &m_texFore);
+    for (unsigned int *t : { &m_texBase, &m_texMeteo, &m_texFore }) {
         glBindTexture (GL_TEXTURE_2D, *t);
         glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -191,6 +192,9 @@ void MapGLCanvas::initializeGL ()
         m_coastVbo.create ();
         m_coastVbo.bind ();
         m_coastVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+        m_strokeVbo.create ();
+        m_strokeVbo.bind ();
+        m_strokeVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
     }
 
     // Scalar-field colormap.
@@ -251,13 +255,15 @@ void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img)
 }
 
 //-------------------------------------------------------------------------------
-void MapGLCanvas::setScene (const QImage& base, const QImage& overlay)
+void MapGLCanvas::setScene (const QImage& base, const QImage& meteo,
+                             const QImage& fore)
 {
     if (m_glBroken || m_progOwn == nullptr)
         return;
     makeCurrent ();
     uploadLayer (m_texBase, base);
-    uploadLayer (m_texOver, overlay);
+    uploadLayer (m_texMeteo, meteo);
+    uploadLayer (m_texFore, fore);
     m_layerW = base.width ();
     m_layerH = base.height ();
     m_shiftX = m_shiftY = 0.0;
@@ -301,6 +307,22 @@ void MapGLCanvas::setCoastFill (const std::vector<float>& verts)
                                        : static_cast<const void*> (verts.data ()),
                          static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
     m_coastVbo.release ();
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setStrokes (const std::vector<float>& verts)
+{
+    m_strokeCount = static_cast<int> (verts.size () / 10);
+    if (m_glBroken || m_lineProg == nullptr)
+        return;
+    makeCurrent ();
+    m_strokeVbo.bind ();
+    m_strokeVbo.allocate (verts.empty () ? nullptr
+                                        : static_cast<const void*> (verts.data ()),
+                          static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
+    m_strokeVbo.release ();
     doneCurrent ();
     update ();
 }
@@ -416,15 +438,7 @@ void MapGLCanvas::paintGL ()
         glDisableVertexAttribArray (0);
     }
 
-    // Overlay layer: premultiplied alpha over the base.
-    glEnable (GL_BLEND);
-    glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glBindTexture (GL_TEXTURE_2D, m_texOver);
-    glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
-
-    glDisableVertexAttribArray (0);
-
-    // Isolines: GL line geometry over the composited layers.
+    // Isolines: GL line geometry (below the meteo layer, as in raster).
     if (m_isolCount > 0 && m_lineProg != nullptr) {
         m_lineProg->bind ();
         m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uViewport"),
@@ -447,6 +461,44 @@ void MapGLCanvas::paintGL ()
         for (unsigned int a = 0; a <= 4; a++)
             glDisableVertexAttribArray (a);
     }
+
+    // Meteo layer (colormap vectors, arrows): premultiplied alpha.
+    glEnable (GL_BLEND);
+    glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glBindTexture (GL_TEXTURE_2D, m_texMeteo);
+    glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+
+    // Strokes (coast outlines, borders, rivers) above the meteo layer.
+    if (m_strokeCount > 0 && m_lineProg != nullptr) {
+        m_lineProg->bind ();
+        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uViewport"),
+                                     float (width ()), float (height ()));
+        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uHalfWidth"),
+                                     m_halfWidth);
+        m_strokeVbo.bind ();
+        for (unsigned int a = 0; a <= 4; a++)
+            glEnableVertexAttribArray (a);
+        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 40, nullptr);
+        glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (8));
+        glVertexAttribPointer (2, 1, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (16));
+        glVertexAttribPointer (3, 1, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (20));
+        glVertexAttribPointer (4, 4, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (24));
+        glDrawArrays (GL_TRIANGLES, 0, m_strokeCount);
+        for (unsigned int a = 0; a <= 4; a++)
+            glDisableVertexAttribArray (a);
+    }
+
+    glDisableVertexAttribArray (0);
+
+    // Foreground texture (lon/lat grid, names, cartouche) on top.
+    glEnable (GL_BLEND);
+    glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glBindTexture (GL_TEXTURE_2D, m_texFore);
+    glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
 
     m_painted = true;
 }

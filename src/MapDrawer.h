@@ -163,6 +163,11 @@ friend class Terrain;	// TODO (or not) getters setters
         void    addUsedDataCenterModel (const DataCode &dtc, GriddedPlotter *plotter);
         
         GshhsReader* getGshhsReader () const {return gshhsReader.get ();}
+        bool    getShowCountriesBorders () const {return showCountriesBorders;}
+        bool    getShowRivers () const {return showRivers;}
+        QPen    getSeaBordersPen () const {return seaBordersPen;}
+        QPen    getBoundariesPen () const {return boundariesPen;}
+        QPen    getRiversPen () const {return riversPen;}
         QColor  getSeaColor () const {return seaColor;}
         QColor  getLandColor () const {return landColor;}
 
@@ -171,10 +176,12 @@ friend class Terrain;	// TODO (or not) getters setters
                         GriddedPlotter   *plotter,
                       std::vector <IsoLine *> *isolinesOut = nullptr,
                       bool skipIsolines = false,
-                      bool skipColorMap = false );
+                      bool skipColorMap = false,
+                      bool skipLines = false );
 
         void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
-        void	draw_Map_Foreground  (QPainter &pnt, Projection *proj);
+        void    draw_Map_Foreground (QPainter &pnt, Projection *proj,
+                             bool skipLines = false);
 };
 
 

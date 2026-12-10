@@ -46,7 +46,8 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
 
         // Upload the layer images (ARGB32, converted to premultiplied here).
         // Both must have the same size. Clears the shift.
-        void setScene (const QImage& base, const QImage& overlay);
+        void setScene (const QImage& base, const QImage& meteo,
+                       const QImage& fore);
 
         // Pan offset in pixels applied at sample time (widget pixel (x,y)
         // reads layer pixel (x+dx, y+dy)).
@@ -71,6 +72,10 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // vertex (screen pixels). Empty clears the layer.
         void setCoastFill (const std::vector<float>& verts);
 
+        // Stroke segments (coast outlines, borders, rivers): expanded
+        // line-geometry vertices, same layout as the isolines. Empty clears.
+        void setStrokes (const std::vector<float>& verts);
+
     protected:
         void initializeGL () override;
         void paintGL () override;
@@ -85,6 +90,8 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         QOpenGLShaderProgram *m_lineProg = nullptr;
         QOpenGLBuffer         m_lineVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_isolCount = 0;
+        QOpenGLBuffer         m_strokeVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_strokeCount = 0;
         QOpenGLShaderProgram *m_fieldProg = nullptr;
         QOpenGLBuffer         m_fieldVbo  { QOpenGLBuffer::VertexBuffer };
         unsigned int m_texGrid = 0, m_texMap = 0, m_texLut = 0;
@@ -97,7 +104,8 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         FieldLayer   m_fieldGeo;
         float                m_halfWidth = 1.0f;   // isoline half width, px
         unsigned int m_texBase   = 0;
-        unsigned int m_texOver   = 0;
+        unsigned int m_texMeteo = 0;
+        unsigned int m_texFore  = 0;
         int          m_layerW = 0;
         int          m_layerH = 0;
         double       m_shiftX = 0.0;   // pixels

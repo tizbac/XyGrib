@@ -106,6 +106,10 @@ class GshhsReader
         GshhsReader (const GshhsReader &model);
 
         bool  usesRangsReader () const {return isUsingRangsReader;}
+        std::vector <GshhsPolygon*> &polygonsBoundaries ()
+                                            {return getList_boundaries ();}
+        std::vector <GshhsPolygon*> &polygonsRivers ()
+                                            {return getList_rivers ();}
         std::vector <GshhsPolygon*> &polygonsAtLevel (int level)
                                             {return getList_level (level);}
         ~GshhsReader();
