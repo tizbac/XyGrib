@@ -28,7 +28,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //---------------------------------------------------------------------------
 QStringList IconProvider::supportedModels ()
 {
-    return QStringList () << "ICON" << "ICON-EU";
+    return QStringList () << "ICON" << "ICON-EU" << "ICON-D2";
 }
 
 bool IconProvider::supportsModel (const QString& model)
@@ -37,8 +37,8 @@ bool IconProvider::supportsModel (const QString& model)
 }
 
 //---------------------------------------------------------------------------
-// ICON supplies the atmosphere; the wave overlay (if any) still comes from
-// NOMADS, since the DWD wave products the old broker used are gone.
+// The atmosphere side only; wave overlays are resolved separately by the
+// dispatcher (NOMADS for WW3/GWAM, DwdWaveProvider for EWAM/CWAM).
 //---------------------------------------------------------------------------
 bool IconProvider::supports (const QString& model, const QString& waveModel)
 {
@@ -63,19 +63,24 @@ QString IconProvider::modelDir (const QString& model)
 {
     if (model == "ICON-EU")
         return "icon-eu";
+    if (model == "ICON-D2")
+        return "icon-d2";
     return "icon";
 }
 
 int IconProvider::modelLagHours (const QString& model)
 {
-    Q_UNUSED (model);
-    // Enough to cover the published 3-4h delay for both nests.
-    return 4;
+    // ICON/ICON-EU: published with a 3-4 h delay. ICON-D2 runs every three
+    // hours and its fields appear sooner (the 00Z CLAT was observable ~2 h
+    // after run time); keep a small margin.
+    return (model == "ICON-D2") ? 3 : 4;
 }
 
 QList<int> IconProvider::modelCycles (const QString& model)
 {
-    Q_UNUSED (model);
+    if (model == "ICON-D2")
+        // D2 runs every three hours.
+        return QList<int> () << 0 << 3 << 6 << 9 << 12 << 15 << 18 << 21;
     return QList<int> () << 0 << 6 << 12 << 18;
 }
 

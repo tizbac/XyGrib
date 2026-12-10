@@ -25,7 +25,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QList>
 
 //---------------------------------------------------------------------------
-// Fetches ICON (global) and ICON-EU straight from the DWD open-data server.
+// Fetches ICON (global), ICON-EU and ICON-D2 straight from the DWD
+// open-data server.
 //
 // The old DWD regular-lat/lon trees were retired; the current free source is
 // the "v1" native-icosahedral distribution, which has one URL per parameter,
@@ -38,8 +39,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //       [lvt1/<type>/lv1/<value>/]r/<YYYY-MM-DDTHH:MM>/s/PT<HHH>H<MM>M.grib2
 //
 // ICON global and ICON-EU run 00/06/12/18Z and are published roughly four
-// hours after the nominal run time. No artificial horizon cap is applied: the
-// requested range is used as-is and unavailable steps are skipped on 404.
+// hours after the nominal run time; ICON-D2 runs every three hours and shows
+// up sooner (three hours of lag allowed). No artificial horizon cap is
+// applied: the requested range is used as-is and unavailable steps are
+// skipped on 404.
 //---------------------------------------------------------------------------
 class IconProvider : public GribProvider
 {

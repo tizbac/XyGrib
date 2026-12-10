@@ -905,6 +905,70 @@ void DialogLoadGRIB::slotAtmModelSettings()
 
 
     }
+    else if (amod == "ICON-D2")
+    {
+        // ICON-D2: 2.2 km over central Europe, runs every three hours,
+        // hourly steps to +48 h. It does not publish a 925 hPa level
+        // (850 jumps to 950), so that checkbox stays off.
+        cbResolution->clear();
+        cbResolution->addItems(QStringList()<< "0.02");
+        cbResolution->setEnabled(false);
+        cbDays->clear();
+        cbDays->addItems(QStringList()<< "1"<<"2");
+        ind = Util::getSetting("downloadIndNbDays", 2).toInt();
+        ind = Util::inRange(ind, 0, cbDays->count()-1);
+        cbDays->setCurrentIndex(ind);
+        ind = 0;
+        cbInterval->clear();
+        cbInterval->addItems(QStringList()<<"1"<<"3"<<"6"<<"12");
+        cbInterval->setMinimumWidth (0);
+        ind = Util::getSetting("downloadIndInterval", 0).toInt();
+        if (ind == 24) ind = 1;
+        ind = Util::inRange(ind, 0, cbInterval->count()-1);
+        cbInterval->setCurrentIndex(ind);
+        ind = 0;
+        cbRunCycle->clear();
+        cbRunCycle->insertItem (ind++, tr("Last"), "last");
+        cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
+        cbRunCycle->insertItem (ind++, tr("3 hr"), "03");
+        cbRunCycle->insertItem (ind++, tr("6 hr"), "06");
+        cbRunCycle->insertItem (ind++, tr("9 hr"), "09");
+        cbRunCycle->insertItem (ind++, tr("12 hr"), "12");
+        cbRunCycle->insertItem (ind++, tr("15 hr"), "15");
+        cbRunCycle->insertItem (ind++, tr("18 hr"), "18");
+        cbRunCycle->insertItem (ind++, tr("21 hr"), "21");
+
+        // reactivate parameters that may have been disabled
+        chkWind->setEnabled(true);
+        chkGUSTsfc->setEnabled(true);
+        chkPressure->setEnabled(true);
+        chkTemp->setEnabled(true);
+        chkCAPEsfc->setEnabled(true);
+        chkCloud->setEnabled(true);
+        chkHumid->setEnabled(true);
+        chkRain->setEnabled(true);
+        chkSnowDepth->setEnabled(true);
+
+        chkAltitude200->setEnabled(true);
+        chkAltitude300->setEnabled(true);
+        chkAltitude400->setEnabled(true);
+        chkAltitude500->setEnabled(true);
+        chkAltitude600->setEnabled(true);
+        chkAltitude700->setEnabled(true);
+        chkAltitude850->setEnabled(true);
+
+        chkAltitude_All->setEnabled(true);
+        chkAltitude_SkewT->setEnabled(true);
+
+        // deactivate unvalid parameters
+        chkSnowCateg->setEnabled(false); chkSnowCateg->setChecked(false);
+        chkFrzRainCateg->setEnabled(false); chkFrzRainCateg->setChecked(false);
+        chkIsotherm0->setEnabled(false); chkIsotherm0->setChecked(false);
+        chkCINsfc->setEnabled(false); chkCINsfc->setChecked(false);
+        chkReflectivity->setEnabled(false); chkReflectivity->setChecked(false);
+        // no 925 hPa level in the D2 output
+        chkAltitude925->setEnabled(false); chkAltitude925->setChecked(false);
+    }
     else if (amod == "Arpege-EU")
     {
         // set res, days, cyc options
@@ -1513,7 +1577,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert(cbModel);
     cbModel->addItems(QStringList()<< tr("None") << "GFS"<< "ICON" << "Arpege" << "ECMWF"
                                     << "NAM CONUS" << "NAM CACBN" << "NAM PACIFIC" << "ICON-EU"
-                                    << "Arpege-EU" << "Arome 0.025°" );
+                                    << "Arpege-EU" << "Arome 0.025°" << "ICON-D2" );
     cbModel->setMinimumWidth (sizemin);
     cbModel->setMaxVisibleItems(15);
     ind = Util::getSetting("downloadIndModel", 0).toInt();
