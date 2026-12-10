@@ -153,11 +153,13 @@ FileLoaderGRIB::~FileLoaderGRIB ()
     // rather than waiting for deleteLater to destroy the replies.
     downloadError = true;
     const QList<QNetworkReply *> replies = localReplies;
+    localReplies.clear ();   // re-entrant handlers must not see this list
     for (int i = 0; i < replies.size(); i++) {
+        if (replies[i] == nullptr)
+            continue;
         replies[i]->abort ();
         replies[i]->deleteLater ();
     }
-    localReplies.clear ();
 }
 
 //-------------------------------------------------------------------------------
@@ -711,6 +713,10 @@ void FileLoaderGRIB::slotLocalStepFinished ()
         return;
 
     if (downloadError) {
+        // Stopped/aborted download: drop the reply from the tracking list
+        // BEFORE deleteLater. Leaving a dangling pointer there made
+        // ~FileLoaderGRIB call abort() on freed memory (crash on Stop).
+        localReplies.removeAll (reply);
         reply->deleteLater ();
         return;
     }
