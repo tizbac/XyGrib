@@ -192,10 +192,16 @@ error naming the missing piece.
 - `.github/workflows/release.yml` — on `v*` tags, builds and publishes a
   GitHub **prerelease** via `gh`:
   - **.deb**: CPack (`cpack -G DEB`) from a `GNU_PACKAGE=ON` build installed
-    under `/usr`; dpkg-shlibdeps fills in the dependencies.
+    under `/usr`; dpkg-shlibdeps fills in the dependencies. Built twice —
+    on ubuntu-24.04 (`...-Linux-ubuntu2404.deb`) and in a `debian:trixie`
+    container (`...-Linux-debian13.deb`) — so dependency versions resolve
+    natively on both distros.
   - **AppImage**: `packaging/appimage/build-appimage.sh` (linuxdeploy +
     linuxdeploy-plugin-qt; the script points `QMAKE` at qmake6 on multi-Qt
-    hosts).
+    hosts). It also bundles a matched `libssl.so.3`/`libcrypto.so.3` pair:
+    Qt's OpenSSL backend dlopen()s them at runtime, so ldd-based deployment
+    never sees the dependency, and a system libssl of a different OpenSSL
+    version then breaks TLS ("TLS initialization failed" on every download).
   - **Arch package**: `packaging/arch/PKGBUILD` via makepkg in an
     archlinux container.
   - **Windows MSI**: MSYS2 **UCRT64** (MinGW GCC + Qt6 + every dependency

@@ -21,6 +21,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++ dpkg-dev file wget xvfb \
+            libegl1 libgl1 \
             qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
             libproj-dev libnova-dev libopenjp2-7-dev libbz2-dev \
             libaec-dev zlib1g-dev libpng-dev
@@ -33,7 +34,12 @@ jobs:
 
       - name: Build .deb
         working-directory: build
-        run: cpack -G DEB -V
+        run: |
+          cpack -G DEB -V
+          # Distinguish from the Debian trixie deb of the same version.
+          for f in xygrib-*-Linux.deb; do
+            mv "$f" "${f%-Linux.deb}-Linux-ubuntu2404.deb"
+          done
 
       - name: Build AppImage
         run: |
@@ -51,10 +57,28 @@ jobs:
           # should), so smoke-test it under a virtual X display rather than
           # offscreen.
           set +e
-          xvfb-run -a timeout 15 ./release-out/*.AppImage
+          xvfb-run -a timeout 20 ./release-out/*.AppImage 2>smoke.log
           rc=$?
           set -e
           [ "$rc" -eq 124 ] || [ "$rc" -eq 0 ]
+          ! grep -qE "Failed to load libssl|TLS initialization failed" smoke.log
+          # Qt's OpenSSL TLS backend dlopen()s libssl/libcrypto at runtime,
+          # so ldd-based deployment never sees the dependency. Assert the
+          # matched pair is bundled and the backend plugin is present: a
+          # missing or version-mismatched pair breaks every HTTPS request
+          # with "TLS initialization failed" (observed on Debian 13, whose
+          # system OpenSSL 3.5 clashed with the bundled libcrypto 3.0).
+          rm -rf smoke-extract && mkdir smoke-extract && cd smoke-extract
+          ../release-out/*.AppImage --appimage-extract > /dev/null
+          test -f squashfs-root/usr/plugins/tls/libqopensslbackend.so
+          test -f squashfs-root/usr/lib/libssl.so.3
+          test -f squashfs-root/usr/lib/libcrypto.so.3
+          v_ssl=$(strings squashfs-root/usr/lib/libssl.so.3 | grep -oE "^OpenSSL 3\.[0-9.]+" | head -1)
+          v_cry=$(strings squashfs-root/usr/lib/libcrypto.so.3 | grep -oE "^OpenSSL 3\.[0-9.]+" | head -1)
+          test -n "$v_ssl"
+          test "$v_ssl" = "$v_cry"
+          cd ..
+          echo "AppImage TLS backend pair: $v_ssl"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -63,6 +87,56 @@ jobs:
           path: |
             build/*.deb
             release-out/*.AppImage
+
+  # ------------------------------------------------------------------
+  # Debian trixie .deb (native build against Debian's own Qt6 stack,
+  # so dependency versions resolve on trixie instead of Ubuntu noble's)
+  # ------------------------------------------------------------------
+  linux-debian:
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y cmake ninja-build g++ dpkg-dev file xvfb \
+            libegl1 libgl1 \
+            qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
+            libproj-dev libnova-dev libopenjp2-7-dev libbz2-dev \
+            libaec-dev zlib1g-dev libpng-dev
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGNU_PACKAGE=ON -DCMAKE_INSTALL_PREFIX=/usr
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Build .deb
+        working-directory: build
+        run: |
+          cpack -G DEB -V
+          # Distinguish from the Ubuntu 24.04 deb of the same version.
+          for f in xygrib-*-Linux.deb; do
+            mv "$f" "${f%-Linux.deb}-Linux-debian13.deb"
+          done
+
+      - name: Smoke test .deb
+        run: |
+          apt-get install -y ./build/xygrib-*-Linux-debian13.deb
+          set +e
+          xvfb-run -a timeout 15 /usr/bin/XyGrib 2>/dev/null
+          rc=$?
+          set -e
+          [ "$rc" -eq 124 ] || [ "$rc" -eq 0 ]
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: debian
+          path: build/*.deb
 
   # ------------------------------------------------------------------
   # Arch package (makepkg in the official archlinux container)
@@ -199,7 +273,7 @@ jobs:
   # Publish the GitHub release (tags only)
   # ------------------------------------------------------------------
   release:
-    needs: [linux, arch, windows]
+    needs: [linux, linux-debian, arch, windows]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:

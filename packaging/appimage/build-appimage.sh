@@ -55,6 +55,26 @@ if [ ! -f "$DESKTOP" ]; then
     exit 1
 fi
 
+# Qt's OpenSSL TLS backend dlopen()s libssl/libcrypto at runtime and
+# requires them as a matched pair, so ldd-based deployment never sees the
+# dependency: only the libcrypto dragged in by krb5/gssapi ends up bundled.
+# The plugin then falls back to a *system* libssl of a different OpenSSL
+# version, the pair mismatches and every HTTPS request dies with "TLS
+# initialization failed" (observed on Debian 13 / OpenSSL 3.5 against a
+# 3.0.13-bundled libcrypto). Bundle both explicitly so they always match -
+# the plugins' $ORIGIN RUNPATH makes the bundled copies win over system
+# ones.
+mkdir -p "$APPDIR/usr/lib"
+for lib in libssl.so.3 libcrypto.so.3; do
+    src=$(ldconfig -p | awk -v l="$lib" '$1 == l {print $NF; exit}')
+    if [ -z "$src" ]; then
+        echo "error: $lib not found on the build system" >&2
+        exit 1
+    fi
+    cp -a "$src" "$APPDIR/usr/lib/"
+    echo "bundled $lib from $src"
+done
+
 cd "$OUT"
 linuxdeploy --appdir "$APPDIR" \
             --desktop-file "$DESKTOP" \
