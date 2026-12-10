@@ -245,11 +245,16 @@ void FileLoaderGRIB::slotNetworkError (QNetworkReply::NetworkError /*err*/)
     QNetworkReply *reply = qobject_cast<QNetworkReply *> (sender ());
     if (! reply)
         return;
+    // Qt also emits errorOccurred for HTTP status errors (404 & friends).
+    // Those are per-file decisions taken in slotLocalStepFinished() (skip
+    // unpublished fields, fail on real errors) - never retry or abort them
+    // here, or a 404 would burn the whole retry budget and skip the
+    // per-file logic.
+    if (reply->attribute (QNetworkRequest::HttpStatusCodeAttribute).isValid ())
+        return;
     // Transport-level failure (connection closed/reset, timeout, DNS, TLS,
     // ...): usually transient - retry the same step with exponential
-    // backoff instead of aborting the whole download. HTTP-level failures
-    // (404 & friends) arrive through finished() with a body and are handled
-    // per file in slotLocalStepFinished().
+    // backoff instead of aborting the whole download.
     if (localAttempt < kFetchAttempts) {
         scheduleRetry (reply->errorString ());
         return;
@@ -287,12 +292,15 @@ void FileLoaderGRIB::scheduleRetry (const QString& why)
     localAttempt++;
     const int waitMs =
             qMin (kBackoffBaseMs * (1 << (localAttempt - 1)), kBackoffCapMs);
+    // %4 (the free-form reason, which may contain percent-escapes like
+    // "%2F") must be substituted LAST: an earlier .arg() would otherwise
+    // match the "%2" inside "%2F" and rewrite the reason text.
     emit signalGribSendMessage (
-            tr("Request failed (%1) - retry %2 of %3 in %4 s...")
-                    .arg (why)
+            tr("Request failed - retry %1 of %2 in %3 s (%4)")
                     .arg (localAttempt)
                     .arg (kFetchAttempts)
-                    .arg (waitMs / 1000));
+                    .arg (waitMs / 1000)
+                    .arg (why));
     QTimer::singleShot (waitMs, this, [this] { retryCurrentStep (); });
 }
 
@@ -703,9 +711,12 @@ void FileLoaderGRIB::slotLocalStepFinished ()
         return;
     }
 
-    if (reply->error () != QNetworkReply::NoError) {
-        // Transport-failed reply: slotNetworkError() already decided between
-        // a backoff retry and the manual-retry prompt; discard the reply.
+    if (reply->error () != QNetworkReply::NoError
+        && ! reply->attribute (QNetworkRequest::HttpStatusCodeAttribute).isValid ()) {
+        // Transport-failed reply (no HTTP status): slotNetworkError() already
+        // decided between a backoff retry and the manual-retry prompt; discard
+        // the reply. HTTP-status errors keep their body and flow on to the
+        // per-file skip/fail logic below.
         reply->deleteLater ();
         localReplies.removeAll (reply);
         return;

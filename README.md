@@ -11,6 +11,9 @@ Changes in version 1.3.0 (release candidate)
     resampled client-side onto regular lat/lon). Note: DWD throttles
     long-running ICON downloads to around 320 kbit/s after a while — that
     is server-side, so large areas or long horizons simply take longer.
+    DWD also serves ICON as whole-grid files (no server-side cropping),
+    so a download always fetches the full grid for the selected
+    parameters.
   - EWAM, CWAM: DWD open-data wave models (bzip2-compressed, unpacked on
     the fly)
   - ECMWF: the ECMWF open-data archive; only the requested fields are

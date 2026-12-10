@@ -48,7 +48,7 @@ struct GribRangeTask
 struct GribRequestParams
 {
     QString model;          // "GFS", "NAM CONUS", "None", ...
-    QString waveModel;      // "WW3", "GWAM", "EWAM", "None"
+    QString waveModel;      // "WW3", "EWAM", "CWAM", "None"
     QString cycle;          // "last", or "00"/"06"/"12"/"18"
 
     float   x0 = -180.0f;   // west

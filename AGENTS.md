@@ -169,7 +169,7 @@ Data notes:
 | Model | Source | Status |
 |---|---|---|
 | GFS, NAM CONUS/CACBN/Pacific | NOAA NOMADS GRIB filter (server-side crop) | done |
-| WW3, GWAM | NOAA NOMADS (`filter_gfswave.pl`, `filter_gwam.pl`) | done |
+| WW3 | NOAA NOMADS (`filter_gfswave.pl`) | done. GWAM is **not** offered: NOMADS removed `filter_gwam.pl` in 2026-12 (every GWAM URL 404s at the web server); the reader still labels already-downloaded GWAM files (local model 199). |
 | ICON, ICON-EU, ICON-D2 | DWD open data `v1` native-icosahedral (+ libaec) | done — D2 runs 3-hourly, no 925 hPa |
 | EWAM, CWAM | DWD open data `weather/maritime/wave_models/` (`.grib2.bz2`) | done — `DwdWaveProvider`; bzip2 unpacked in `FileLoaderGRIB` |
 | ECMWF | ECMWF open data `data.ecmwf.int/forecasts/...` | done — `EcmwfProvider`: 0.25 deg only; per-step files (~100 MB, all params) are pulled field-by-field via `.index` + HTTP byte ranges (two-phase resolve in `FileLoaderGRIB`); CCSDS via libaec; ECMWF-local parameter codes mapped centre-98-only in `Grib2Record` with unit rescaling (precip m→kg/m², cloud fraction→%) |

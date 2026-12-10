@@ -1218,19 +1218,7 @@ void DialogLoadGRIB::setWaveSelectors ()
     cbResolution->clear();
     cbDays->clear();
     cbRunCycle->clear();
-    if (cbWvModel->currentText() == "GWAM" )
-    {
-        cbResolution->addItem("0.25");
-        cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4"<<"5"<<"6"<<"7"<<"8");
-        ind = Util::getSetting("downloadIndNbDays", 7).toInt();
-        ind = Util::inRange(ind, 0, cbDays->count()-1);
-        cbDays->setCurrentIndex(ind);
-        ind = 0;
-        cbRunCycle->insertItem (ind++, tr("Last"), "last");
-        cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
-        cbRunCycle->insertItem (ind++, tr("12 hr"), "12");
-    }
-    else if (cbWvModel->currentText() == "EWAM")
+    if (cbWvModel->currentText() == "EWAM")
     {
         cbResolution->addItem("0.05");
         cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4");
@@ -1387,12 +1375,6 @@ void DialogLoadGRIB::slotParameterUpdated ()
     {
         npts = (int) (  ceil(fabs(xmax-xmin)/0.5)
                                * ceil(fabs(ymax-ymin)/0.5) );
-        nbrec = (int) fmin(8,days)*24/interval +1;
-    }
-    if (waveModel == "GWAM") // 0.25 deg
-    {
-        npts = (int) (  ceil(fabs(xmax-xmin)/0.25)
-                               * ceil(fabs(ymax-ymin)/0.25) );
         nbrec = (int) fmin(8,days)*24/interval +1;
     }
     if (waveModel == "EWAM") // 0.1 x 0.05 deg
@@ -1617,7 +1599,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     //Wave model combobox
     cbWvModel = new QComboBox(this);
     assert(cbWvModel);
-    cbWvModel->addItems(QStringList()<< tr("None") << "WW3"<< "GWAM" << "EWAM" << "CWAM"  );
+    cbWvModel->addItems(QStringList()<< tr("None") << "WW3"<< "EWAM" << "CWAM"  );
     cbWvModel->setMinimumWidth (sizemin);
     ind = Util::getSetting("downloadIndWaveModel", 0).toInt();
     ind = Util::inRange(ind, 0, cbWvModel->count()-1);
@@ -1983,7 +1965,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     lblSourceNote = new QLabel();
     assert(lblSourceNote);
     lblSourceNote->setWordWrap(true);
-    lblSourceNote->setText(tr("Note: DWD throttles ICON downloads to about 320 kbit/s after a while - large areas or long horizons simply take longer."));
+    lblSourceNote->setText(tr("Note: DWD throttles ICON downloads to about 320 kbit/s after a while, and serves ICON as whole-grid files (no server-side cropping), so downloads always fetch the full grid for the selected parameters - large areas or long horizons simply take longer. The zone box only crops providers that subset server-side (NOMADS, Météo-France, ECMWF)."));
     lblSourceNote->setVisible(false);
     lay->addWidget(lblSourceNote);
     //-------------------------

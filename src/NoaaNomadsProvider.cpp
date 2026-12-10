@@ -40,7 +40,7 @@ QStringList NoaaNomadsProvider::supportedModels ()
 
 QStringList NoaaNomadsProvider::supportedWaveModels ()
 {
-    return QStringList() << "WW3" << "GWAM";
+    return QStringList() << "WW3";
 }
 
 bool NoaaNomadsProvider::supports (const QString& model, const QString& waveModel)
@@ -115,8 +115,10 @@ QString NoaaNomadsProvider::buildStepUrl (const GribRequestParams& p,
 }
 
 //---------------------------------------------------------------------------
-// WW3 / GWAM: /cgi-bin/filter_gfswave.pl and filter_gwam.pl.
-// Same subregion arguments; wave data lives in a separate directory and the
+// WW3: /cgi-bin/filter_gfswave.pl. (The GWAM filter script,
+// filter_gwam.pl, was removed from NOMADS in 2026-12 - every GWAM URL 404s -
+// so GWAM is no longer offered; WW3 covers the global wave need.)
+// Subregion arguments; wave data lives in a separate directory and the
 // product only exists at 0.25 deg for GFS-based waves.
 //---------------------------------------------------------------------------
 QString NoaaNomadsProvider::buildWaveStepUrl (const GribRequestParams& p,
@@ -126,30 +128,16 @@ QString NoaaNomadsProvider::buildWaveStepUrl (const GribRequestParams& p,
                                               int step)
 {
     QString url;
-    if (waveModel == "GWAM") {
-        url = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gwam.pl?";
-        url += QString ("file=gwam.t%1z.global.0p25.f%2.grib2")
-                    .arg (cycle, 2, QChar('0'))
-                    .arg (step, 3, 10, QChar('0'));
-        url += waveVarsAndLevels (p, waveModel).join (QString());
-        url += "&subregion=";
-        url += QString ("&leftlon=%1&rightlon=%2&toplat=%3&bottomlat=%4")
-                    .arg (p.x0).arg (p.x1).arg (p.y1).arg (p.y0);
-        url += "&dir=" + QString (QUrl::toPercentEncoding (
-                    QString ("/gwam.%1/%2/wave/gridded").arg (stamp).arg (cycle.toInt(), 2, 10, QChar('0'))));
-    }
-    else { // WW3
-        url = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfswave.pl?";
-        url += QString ("file=gfswave.t%1z.global.0p25.f%2.grib2")
-                    .arg (cycle, 2, QChar('0'))
-                    .arg (step, 3, 10, QChar('0'));
-        url += waveVarsAndLevels (p, waveModel).join (QString());
-        url += "&subregion=";
-        url += QString ("&leftlon=%1&rightlon=%2&toplat=%3&bottomlat=%4")
-                    .arg (p.x0).arg (p.x1).arg (p.y1).arg (p.y0);
-        url += "&dir=" + QString (QUrl::toPercentEncoding (
-                    QString ("/gfs.%1/%2/wave/gridded").arg (stamp).arg (cycle.toInt(), 2, 10, QChar('0'))));
-    }
+    url = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfswave.pl?";
+    url += QString ("file=gfswave.t%1z.global.0p25.f%2.grib2")
+                .arg (cycle, 2, QChar('0'))
+                .arg (step, 3, 10, QChar('0'));
+    url += waveVarsAndLevels (p, waveModel).join (QString());
+    url += "&subregion=";
+    url += QString ("&leftlon=%1&rightlon=%2&toplat=%3&bottomlat=%4")
+                .arg (p.x0).arg (p.x1).arg (p.y1).arg (p.y0);
+    url += "&dir=" + QString (QUrl::toPercentEncoding (
+                QString ("/gfs.%1/%2/wave/gridded").arg (stamp).arg (cycle.toInt(), 2, 10, QChar('0'))));
     return url;
 }
 
