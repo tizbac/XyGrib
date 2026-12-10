@@ -17,6 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
 #include <QDir>
+#include <QCoreApplication>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QMessageBox>
@@ -526,6 +527,35 @@ bool Settings::findAppDataDir ()
     // ----------------------------------------------------
     // no path to appDataDir - let's look for it
     // ----------------------------------------------------
+    // ----------------------------------------------------
+    // next: next to the executable. System packages install data to
+    // <prefix>/share/openGribs/XyGrib and AppImages mount theirs at
+    // $APPDIR/usr/..., both reachable from the binary's own directory;
+    // portable Windows installs keep data/ beside the exe.
+    // ----------------------------------------------------
+    if (path == "")
+    {
+        const QString exeDir = QCoreApplication::applicationDirPath ();
+        const QStringList candidates = QStringList ()
+                << exeDir + "/../share/openGribs/XyGrib"
+                << exeDir + "/../share/xygrib"
+                << exeDir + "/data";
+        foreach (const QString& cand, candidates)
+        {
+            QDir d (cand);
+            QDir maps = QDir(d.absolutePath() + "/data/maps");
+            QDir gis = QDir(d.absolutePath() + "/data/gis");
+
+            DBGQS("Searching next to executable: " + d.absolutePath());
+            if (maps.exists() && gis.exists()) { // we have the location
+                path = d.absolutePath();
+                Settings::setUserSetting("appDataDir", path); // store the location in settings
+                DBGQS("Executable-relative search was good and is: " + path);
+                break;
+            }
+        }
+    }
+
     if (path == "")
     {	// first search option is to locate setting files in user application data area
         // this should be OK for all systems

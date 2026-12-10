@@ -1,8 +1,8 @@
 cmake_minimum_required (VERSION 3.5)
 project (XyGrib)
 set(VERSION_MAJOR 1)
-set(VERSION_MINOR 2)
-set(VERSION_PATCH 7)
+set(VERSION_MINOR 3)
+set(VERSION_PATCH 0)
 
 set(XYGRIB_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
 set(XYGRIB_VERSION_DATE "2019-07-19")
@@ -249,3 +249,23 @@ if(GNU_PACKAGE)
     install(FILES debian/xygrib.png
             DESTINATION ${CMAKE_INSTALL_FULL_DATADIR}/pixmaps)
 endif()
+
+#-----------------------------------------------------------------------------
+# CPack - used by the release workflow to build the .deb from the
+# GNU_PACKAGE=ON install layout (`cpack -G DEB`). The Windows MSI is built
+# with WiX directly and the Arch package with makepkg; see
+# packaging/windows and packaging/arch.
+#-----------------------------------------------------------------------------
+set(CPACK_PACKAGE_NAME "xygrib")
+set(CPACK_PACKAGE_VENDOR "XyGrib")
+set(CPACK_PACKAGE_VERSION_MAJOR ${VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${VERSION_PATCH})
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
+    "XyGrib, meteorological GRIB file viewer and forecaster")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/tizbac/XyGrib")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Tiziano Bacocco <tizbac2@gmail.com>")
+set(CPACK_DEBIAN_PACKAGE_SECTION "science")
+# Let dpkg-shlibdeps derive the Qt/libnova/proj/... dependencies itself.
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+include(CPack)

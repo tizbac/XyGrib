@@ -1,0 +1,175 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ------------------------------------------------------------------
+  # .deb (CPack) + AppImage (linuxdeploy) on Ubuntu
+  # ------------------------------------------------------------------
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ dpkg-dev file wget \
+            qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
+            libproj-dev libnova-dev libopenjp2-7-dev libbz2-dev \
+            libaec-dev zlib1g-dev libpng-dev
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGNU_PACKAGE=ON -DCMAKE_INSTALL_PREFIX=/usr
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Build .deb
+        working-directory: build
+        run: cpack -G DEB -V
+
+      - name: Build AppImage
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O /tmp/linuxdeploy
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O /tmp/linuxdeploy-plugin-qt
+          chmod +x /tmp/linuxdeploy /tmp/linuxdeploy-plugin-qt
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          export PATH="/tmp:$PATH"
+          ./packaging/appimage/build-appimage.sh build release-out
+
+      - name: Smoke test AppImage
+        run: |
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          QT_QPA_PLATFORM=offscreen timeout 10 ./release-out/*.AppImage; rc=$?
+          [ "$rc" -eq 124 ] || [ "$rc" -eq 0 ]
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            build/*.deb
+            release-out/*.AppImage
+
+  # ------------------------------------------------------------------
+  # Arch package (makepkg in the official archlinux container)
+  # ------------------------------------------------------------------
+  arch:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install toolchain
+        run: |
+          pacman -Syu --noconfirm base-devel cmake ninja qt6-base qt6-tools \
+            libnova proj openjpeg2 libaec bzip2 zlib libpng git sudo
+          useradd -m builder
+
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            V="${GITHUB_REF_NAME#v}"
+            PV="${V//-/}"    # Arch pkgver forbids hyphens: 1.3.0-rc1 -> 1.3.0rc1
+            sed -i "s/^pkgver=.*/pkgver=$PV/" packaging/arch/PKGBUILD
+          fi
+          PV=$(grep '^pkgver=' packaging/arch/PKGBUILD | cut -d= -f2)
+          mkdir -p /tmp/src
+          cp packaging/arch/PKGBUILD /tmp/src/
+          git archive --prefix="xygrib-$PV/" HEAD | gzip > "/tmp/src/xygrib-$PV.tar.gz"
+          chown -R builder /tmp/src
+          su builder -c 'cd /tmp/src && makepkg --nocheck'
+          mkdir -p out
+          cp /tmp/src/*.pkg.tar.zst out/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: out/*.pkg.tar.zst
+
+  # ------------------------------------------------------------------
+  # Windows MSI (Qt via aqtinstall, MSVC, WiX 3)
+  # ------------------------------------------------------------------
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Qt
+        run: |
+          pip install aqtinstall
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\msvc2022_64
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Stage install tree
+        run: cmake --install build --prefix staging
+
+      - name: Deploy Qt libraries
+        run: C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe --release --no-translations staging\XyGrib.exe
+
+      - name: Generate WiX source
+        run: |
+          $V = "1.2.7"
+          if ("$env:GITHUB_REF" -like "refs/tags/v*") { $V = "$env:GITHUB_REF_NAME".Substring(1) }
+          python packaging\windows\generate_wxs.py staging XyGrib.wxs --version $V
+
+      - name: Download WiX 3
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix3112-binaries.zip" -OutFile wix.zip
+          Expand-Archive wix.zip -DestinationPath wix
+
+      - name: Build MSI
+        run: |
+          .\wix\bin\candle.exe -arch x64 XyGrib.wxs
+          .\wix\bin\light.exe -arch x64 XyGrib.wixobj -o XyGrib.msi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: XyGrib.msi
+
+  # ------------------------------------------------------------------
+  # Publish the GitHub release (tags only)
+  # ------------------------------------------------------------------
+  release:
+    needs: [linux, arch, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Show what we got
+        run: find dist -type f | sort
+
+      - name: Create prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/linux/* dist/arch/* dist/windows/* \
+            --title "$GITHUB_REF_NAME" \
+            --prerelease \
+            --generate-notes

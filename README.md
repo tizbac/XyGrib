@@ -1,5 +1,28 @@
 # XyGrib - Weather Forecast Visualization
 Fork of zyGrib-8.0.1 under a new name and a new home https://opengribs.org
+This fork: https://github.com/tizbac/XyGrib
+
+Changes in version 1.3.0 (release candidate)
+- Migrated to Qt 6 and C++17; Qt 5 is no longer supported.
+- The OpenGribs broker (grbsrv.opengribs.org) is dead and has been removed
+  entirely. All GRIB downloads now go directly to upstream providers:
+  - GFS, NAM (CONUS / CACBN / Pacific), WW3, GWAM: NOAA NOMADS
+  - ICON, ICON-EU, ICON-D2: DWD open data (native icosahedral grids are
+    resampled client-side onto regular lat/lon)
+  - EWAM, CWAM: DWD open-data wave models (bzip2-compressed, unpacked on
+    the fly)
+  - ECMWF: the ECMWF open-data archive; only the requested fields are
+    fetched, via byte-range requests against per-step index files
+  - Arpege, Arpege-EU, Arome 0.025: Météo-France "API Ciblée" WCS services,
+    which need a free API key entered via the download dialog's
+    "API keys..." button
+- Download progress is now two bars: overall (file count, never jumps
+  backwards) and the current file (bytes). The old single bar oscillated.
+- The update check queries GitHub releases instead of the dead server.
+- Data files are located relative to the executable, so system packages,
+  AppImages and portable installs all find them.
+- Tagged releases are built by GitHub Actions: .deb, Windows MSI, Arch
+  package and AppImage. Nothing is signed yet.
 
 Changes in version 1.2.8
 - Chinese translation added. Thanks to 张 树奎

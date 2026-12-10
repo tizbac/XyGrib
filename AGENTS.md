@@ -182,20 +182,31 @@ error naming the missing piece.
   code are harmless; regenerate with the `translations_update` target if needed. The
   `GEN_TRANSLATIONS` glob only covers `src/`, not `src/GUI|map|util`.
 
-## Packaging / CI status
+## Packaging / CI
 
-- **No `.github/workflows/` yet.** Goal: GitHub Actions producing **deb, Windows MSI,
-  Arch package, and AppImage**, then an RC release via `gh`.
-- Existing packaging is standalone and partly **Qt5-era / stale**: `debian/` (uses
-  undeclared `cdbs`; changelog says 1.2.6 vs CMake 1.2.7), `linux-create-installer.sh`
-  + `linux_online_installer/` (Qt Installer Framework, `repogen`/`binarycreator`),
-  `linux_build_appimage.sh` (uses `linuxdeployqt`, which is **Qt5-only** — Qt6 needs
-  `linuxdeploy` + plugins), `win_online_installer/` + `win-deploy-and-installer.sh`
-  (no Authenticode signing), `mac-*` (no codesign/notarize), `appveyor.yml` (dead,
-  Qt5/MSVC2015).
-- There is **no CPack** and **no code signing** anywhere. `MACOSX_BUNDLE_GUI_IDENTIFIER`
-  is just `XyGrib` (not reverse-DNS), which will matter for notarization.
-- The old installers point at `opengribs.org/repository/...`, which is dead.
+- `.github/workflows/ci.yml` — compile + offscreen smoke test on push/PR
+  (ubuntu-24.04, Qt6 from apt).
+- `.github/workflows/release.yml` — on `v*` tags, builds and publishes a
+  GitHub **prerelease** via `gh`:
+  - **.deb**: CPack (`cpack -G DEB`) from a `GNU_PACKAGE=ON` build installed
+    under `/usr`; dpkg-shlibdeps fills in the dependencies.
+  - **AppImage**: `packaging/appimage/build-appimage.sh` (linuxdeploy +
+    linuxdeploy-plugin-qt; the script points `QMAKE` at qmake6 on multi-Qt
+    hosts).
+  - **Arch package**: `packaging/arch/PKGBUILD` via makepkg in an
+    archlinux container.
+  - **Windows MSI**: Qt via aqtinstall, MSVC + Ninja, windeployqt into the
+    staging tree, then WiX 3 (`packaging/windows/generate_wxs.py` renders
+    the .wxs from the staged files; Product/Upgrade GUIDs are fixed
+    constants — keep them stable).
+- The old Qt5-era installer machinery (`linux-create-installer.sh`,
+  `*-deploy-and-installer.sh`, `mac-*`, `appveyor.yml`, `.travis.yml`,
+  `linux_build_appimage.sh`) is stale relic; `debian/` is kept for
+  reference but CI builds the deb with CPack, not dpkg-buildpackage.
+- Nothing is code-signed yet (RC): no Authenticode cert, no GPG key.
+- System/AppImage layout relies on `Settings::findAppDataDir()` finding
+  `data/` next to the executable (`<exedir>/../share/openGribs/XyGrib`,
+  then `<exedir>/data`), before falling back to user-writable locations.
 
 ## Gotchas
 
