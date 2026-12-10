@@ -102,8 +102,9 @@ DialogDownloadMaps::DialogDownloadMaps (QWidget *parent)
 {
     setWindowTitle (tr("High-resolution maps"));
     nam = new QNetworkAccessManager (this);
-    connect (nam, &QNetworkAccessManager::finished,
-             this, &DialogDownloadMaps::onFileFinished);
+    // NOTE: no connect(nam->finished, onFileFinished): the manager emits
+    // finished for EVERY reply, which re-entered the handler with the next
+    // (empty) reply's buffer and made every file look unpackable.
 
     QVBoxLayout *lay = new QVBoxLayout (this);
 
