@@ -47,7 +47,10 @@ jobs:
       - name: Smoke test AppImage
         run: |
           export APPIMAGE_EXTRACT_AND_RUN=1
-          QT_QPA_PLATFORM=offscreen timeout 10 ./release-out/*.AppImage; rc=$?
+          set +e
+          QT_QPA_PLATFORM=offscreen timeout 10 ./release-out/*.AppImage
+          rc=$?
+          set -e
           [ "$rc" -eq 124 ] || [ "$rc" -eq 0 ]
 
       - name: Upload artifacts

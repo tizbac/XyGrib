@@ -28,7 +28,12 @@ jobs:
       - name: Smoke test (offscreen)
         working-directory: build/src
         run: |
-          QT_QPA_PLATFORM=offscreen timeout 10 ./XyGrib; rc=$?
+          # GitHub runs steps under `bash -e`; without suspending it the
+          # timeout kill (rc=124) aborts the step before the check below.
+          set +e
+          QT_QPA_PLATFORM=offscreen timeout 10 ./XyGrib
+          rc=$?
+          set -e
           # 124 = timeout killed a still-running app, which is the pass
           # condition for a GUI program; anything else is a crash.
           [ "$rc" -eq 124 ] || [ "$rc" -eq 0 ]
