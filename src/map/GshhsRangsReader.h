@@ -102,7 +102,7 @@ class GshhsRangsCell
 class GshhsRangsReader
 {
     public:
-        GshhsRangsReader(const QString &path_);
+        GshhsRangsReader(const QString &path_, const QString &extraPath = QString());
         ~GshhsRangsReader();
 
         void drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
@@ -115,6 +115,8 @@ class GshhsRangsReader
     private:
         int currentQuality;
         QString path;
+        QString extraPath;   // optional high-res pack, searched first
+        QString resolveFile (const QString& name) const;
         FILE *fcat{}, *fcel{}, *frim{};
         GshhsRangsCell * allCells[360][180]{};
 };

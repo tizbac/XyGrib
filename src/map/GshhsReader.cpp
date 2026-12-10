@@ -17,6 +17,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
 #include "GshhsReader.h"
+#include "Util.h"
+#include <QFile>
 
 //==========================================================
 // GshhsPolygon  (compatible avec le format .rim de RANGS)
@@ -124,7 +126,8 @@ GshhsPolygon::~GshhsPolygon() {
 GshhsReader::GshhsReader (const QString& fpath, int quality)
 {
     this->fpath = fpath;
-    gshhsRangsReader = new GshhsRangsReader(fpath);
+    extraPath = Util::pathGshhsExtra ();
+    gshhsRangsReader = new GshhsRangsReader(fpath, extraPath);
     isUsingRangsReader = true;
     isListCreator = true;
     for (int qual=0; qual<5; qual++)
@@ -212,6 +215,14 @@ void GshhsReader::clearLists ()
 }
 //-----------------------------------------------------------------------
 // extension du nom de fichier gshhs selon la qualité
+QString GshhsReader::resolveMapFile (const QString& name) const
+{
+    if (!extraPath.isEmpty ()
+        && QFile::exists (extraPath + name))
+        return extraPath + name;
+    return fpath + name;
+}
+
 QString GshhsReader::getNameExtension(int quality)
 {
     QString ext;
@@ -234,25 +245,26 @@ QString GshhsReader::getFileName_gshhs (int quality)
     if (quality > 4)   quality = 4;
     snprintf(txtn, 10, "%d", 4-quality);   // précision inversée :(
     QString fname;
-    fname = fpath+"/"+"gshhs_" + txtn + ".rim";
+    fname = resolveMapFile (QString ("gshhs_") + txtn + ".rim");
     //printf("%s\n", fname.c_str());
     return fname;
 }
 QString GshhsReader::getFileName_boundaries (int quality) {
     QString fname;
     auto ext = getNameExtension(quality);
-    fname = fpath+"/"+"wdb_borders_" + ext + ".b";
+    fname = resolveMapFile (QString ("wdb_borders_") + ext + ".b");
     return fname;
 }
 QString GshhsReader::getFileName_rivers (int quality) {
     QString fname;
     auto  ext = getNameExtension(quality);
-    fname = fpath+"/"+"wdb_rivers_" + ext + ".b";
+    fname = resolveMapFile (QString ("wdb_rivers_") + ext + ".b");
     return fname;
 }
 //-----------------------------------------------------------------------
 bool GshhsReader::gshhsFilesExists(int quality)
 {
+    // TEMP probe
     if (zu_can_read_file (qPrintable(getFileName_gshhs(quality))) == 0)
         return false;
     if (zu_can_read_file (qPrintable(getFileName_boundaries(quality))) == 0)
@@ -627,6 +639,13 @@ void GshhsReader::selectBestQuality(Projection *proj)
     else
         bestQuality = 4;
     
+    // Only the levels that are actually shipped can be loaded: this
+    // dataset has wdb_{borders,rivers}_c/l/i and gshhs_2/3/4.rim, i.e.
+    // qualities 0..2. Asking for 3/4 opens missing files, leaves the
+    // level lists empty and the coastlines/rivers vanish at high zoom.
+    while (bestQuality > 0 && !gshhsFilesExists (bestQuality))
+        bestQuality--;
+
     if (bestQuality > userPreferredQuality)
         setQuality(userPreferredQuality);
     else

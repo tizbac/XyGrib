@@ -24,6 +24,7 @@ DialogProxy.h
 DialogSelectMetar.h
 DialogUnits.h
 DialogApiKeys.h
+DialogDownloadMaps.h
 FileLoader.h
 FileLoaderGRIB.h
 GribProvider.h
@@ -83,6 +84,7 @@ DialogProxy.cpp
 DialogSelectMetar.cpp
 DialogUnits.cpp
 DialogApiKeys.cpp
+DialogDownloadMaps.cpp
 FileLoaderGRIB.cpp
 NoaaNomadsProvider.cpp
 IconProvider.cpp

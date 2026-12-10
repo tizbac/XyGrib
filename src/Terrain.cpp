@@ -1310,7 +1310,10 @@ void Terrain::renderLayersGL ()
     // bigger screen and would select the wrong level).
     if (gshhs != nullptr)
         gshhs->selectQualityFor (proj);
-    if (gshhs != nullptr && !gshhs->usesRangsReader ()) {
+    // The RANGS reader draws its own (detailed) base map and its coast
+    // outlines; in that mode the strokes must stay on the painter path.
+    const bool rangsBase = (gshhs == nullptr || gshhs->usesRangsReader ());
+    if (!rangsBase) {
         baseImg = QImage (W, H, QImage::Format_ARGB32);
         baseImg.fill (drawer->getSeaColor ());
         const double xmin = p->getXmin (), xmax = p->getXmax ();
@@ -1407,7 +1410,7 @@ void Terrain::renderLayersGL ()
         LonLatGrid grid;
         grid.segments (p, strokeVerts);
     }
-    if (!gshhs || gshhs->usesRangsReader ()) {
+    if (rangsBase) {
         drawer->draw_Map_Background (false, p);
         baseImg = drawer->baseLayerImage ();
     }
@@ -1496,10 +1499,11 @@ void Terrain::renderLayersGL ()
         {
             QPainter po (&overFore);
             po.setRenderHint (QPainter::Antialiasing, true);
-            // Strokes (coast/borders/rivers) are GL geometry now; the
-            // cartouche is drawn by the screen-space overlay instead, so it
-            // stays put while the map pans.
-            drawer->draw_Map_Foreground (po, p, true, true);
+            // Strokes (coast/borders/rivers) are GL geometry on the GSHHS
+            // path; the RANGS base has no vector strokes of its own, so it
+            // keeps the painter lines. The cartouche is drawn by the
+            // screen-space overlay instead, so it stays put while panning.
+            drawer->draw_Map_Foreground (po, p, !rangsBase, true);
         }
     }
 

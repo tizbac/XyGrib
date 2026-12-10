@@ -61,6 +61,8 @@ public:
     //--------------------------------------------------------
     
     void  indicateWaitingMap();    // Affiche un message d'attente
+    // Force a full scene rebuild (e.g. after installing extra map data).
+    void  forceRedraw () {mustRedraw = true; update ();}
     
     bool  isSelectingZone()      {return isSelectionZoneEnCours;}
     

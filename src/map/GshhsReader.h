@@ -137,11 +137,15 @@ class GshhsReader
         void selectBestQuality (Projection *proj);
 
         QString fpath;     // directory containing gshhs files
+        QString extraPath; // optional high-res pack, searched first
         
         GshhsRangsReader * gshhsRangsReader;
         bool               isUsingRangsReader;
         
         QString getNameExtension (int quality);
+        // First existing copy of a map file: the optional high-res pack
+        // wins over the shipped application data.
+        QString resolveMapFile (const QString& name) const;
         QString getFileName_gshhs (int quality);
         QString getFileName_boundaries (int quality);
         QString getFileName_rivers (int quality);

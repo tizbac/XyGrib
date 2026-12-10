@@ -498,6 +498,14 @@ void Settings::initializeGribFilesDir ()
 // 3. shared area i.e. /usr/shared....  or c:/ProgramData/
 // 4. under the application current directory
 //---------------------------------------------------------------------
+QString Util::pathGshhsExtra ()
+{
+    // ~/.local/share/xygrib on Linux (XDG), %LOCALAPPDATA%/xygrib on
+    // Windows, ~/Library/Application Support/xygrib on macOS.
+    return QStandardPaths::writableLocation (QStandardPaths::GenericDataLocation)
+            + "/xygrib/maps/gshhs/";
+}
+
 bool Settings::findAppDataDir ()
 {
     QString appDataPathSetting;

@@ -311,6 +311,7 @@ public:
 
     QAction *acOptions_GraphicsParams;
     QAction *acOptions_Language;
+    QAction *acOptions_DownloadMaps;
 
     QAction *acHelp_Help;
     QAction *acHelp_APropos;

@@ -17,6 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
 #include "GshhsRangsReader.h"
+#include <QFile>
 
 //------------------------------------------------------------------------
 GshhsRangsCell::GshhsRangsCell(FILE *fcat_, FILE *fcel_, FILE *frim_, int x0_, int y0_)
@@ -282,11 +283,21 @@ void GshhsRangsCell::drawSeaBorderLines(QPainter &pnt, double dx, Projection *pr
 //========================================================================
 //========================================================================
 //========================================================================
-GshhsRangsReader::GshhsRangsReader(const QString &rangspath)
+GshhsRangsReader::GshhsRangsReader(const QString &rangspath,
+                                   const QString &extraPath_)
 {
     path = rangspath+"/";
+    extraPath = extraPath_;
     currentQuality = -1;
     setQuality(1);
+}
+
+QString GshhsRangsReader::resolveFile (const QString& name) const
+{
+    if (!extraPath.isEmpty ()
+        && QFile::exists (extraPath + name))
+        return extraPath + name;
+    return path + name;
 }
 //-------------------------------------------------------------------------
 GshhsRangsReader::~GshhsRangsReader()
@@ -325,9 +336,9 @@ void GshhsRangsReader::setQuality(int quality)  // 5 levels: 0=low ... 4=full
         if (frim)
             fclose(frim);
         
-        fcat = fopen( qPrintable(path+"rangs_"+txtn+".cat"), "rb");
-        fcel = fopen( qPrintable(path+"rangs_"+txtn+".cel"), "rb");
-        frim = fopen( qPrintable(path+"gshhs_"+txtn+".rim"), "rb");
+        fcat = fopen( qPrintable(resolveFile(QString("rangs_")+txtn+".cat")), "rb");
+        fcel = fopen( qPrintable(resolveFile(QString("rangs_")+txtn+".cel")), "rb");
+        frim = fopen( qPrintable(resolveFile(QString("gshhs_")+txtn+".rim")), "rb");
         
         for (auto & allCell : allCells) {
             for (auto & j : allCell) {

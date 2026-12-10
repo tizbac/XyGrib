@@ -84,6 +84,10 @@ class Util : public QObject
     static QString pathFonts ()  {return pathData()+"data/fonts/";}
     static QString pathGis ()    {return pathData()+"data/gis/";}
     static QString pathGshhs ()  {return pathData()+"data/maps/gshhs/";}
+    // Writable user directory holding the optional high-resolution map
+    // pack (GSHHS/WDBII high+full levels, RANGS 0-1 cells), downloaded on
+    // demand; the readers search it before pathGshhs().
+    static QString pathGshhsExtra ();
     static QString pathStuff ()  {return pathData()+"data/stuff/";}
     
     static QString pathImg (const char *fname) {return pathData()+"data/img/"+fname;}

@@ -73,6 +73,8 @@ class MainWindow: public QMainWindow
         QString getMTLocation();
 
 public slots:
+        void slotDownloadMaps ();
+        void updateMapQuality ();
         void slotGenericAction ();
         
         void slotOpenMeteotable ();
@@ -171,6 +173,7 @@ public slots:
         QList <MetarWidget *> listAllMetars;
         
         Terrain      *terre;
+        class DialogDownloadMaps *dialogMaps = nullptr;
         MenuBar      *menuBar;
         QToolBar     *toolBar;
         BoardPanel   *boardPanel;

@@ -40,6 +40,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "Settings.h"
 #include "Version.h"
 #include "AngleConverterDialog.h"
+#include "DialogDownloadMaps.h"
 #include "DataQString.h"
 //#include "CurveDrawer.h"
 #include <queue>
@@ -187,30 +188,15 @@ void MainWindow::InitActionsStatus ()
 
     //----------------------------------------------------------------------
     // Set map quality
-    int quality = Util::getSetting("gshhsMapQuality", 2).toInt();
-    for (int qual=4; qual>=0; qual--) {
-        if (! gshhsReader.get()->gshhsFilesExists(qual)) {
-            switch (qual) {
-                case 0: menuBar->acMap_Quality1->setEnabled(false); break;
-                case 1: menuBar->acMap_Quality2->setEnabled(false); break;
-                case 2: menuBar->acMap_Quality3->setEnabled(false); break;
-                case 3: menuBar->acMap_Quality4->setEnabled(false); break;
-                case 4: menuBar->acMap_Quality5->setEnabled(false); break;
-            }
-            if (quality > qual)
-                quality = qual-1;
-        }
+    updateMapQuality();
+
+    // First run: offer the optional high-resolution map pack once (the
+    // menu item stays available afterwards).
+    if (!Util::getSetting("gshhsExtraMapsPrompted", false).toBool()
+        && QDir (Util::pathGshhsExtra ()).entryList (QDir::Files).isEmpty ()) {
+        Util::setSetting ("gshhsExtraMapsPrompted", true);
+        QTimer::singleShot (800, this, [&] () { slotDownloadMaps (); });
     }
-    if (quality < 0) {
-        QMessageBox::information (this,
-            QString(tr("Error")),
-            QString(tr("Maps not found.\n\n")
-                    +tr("Check program installation."))
-        );
-        quality = 0;
-    }
-    menuBar->setQuality(quality);
-    terre->setMapQuality(quality);
     //-------------------------------------
 //	terre->setSpecialZone ( Util::getSetting ("specialZone_x0", 0).toDouble(),
 //							Util::getSetting ("specialZone_y0", 0).toDouble(),
@@ -413,6 +399,9 @@ mb->acMap_SelectMETARs->setVisible (false);	// TODO
 
     connect(mb->acOptions_Language, SIGNAL(triggered()),
             this, SLOT(slotOptions_Language()));
+
+    connect(mb->acOptions_DownloadMaps, SIGNAL(triggered()),
+            this, SLOT(slotDownloadMaps()));
 
     connect(mb->acOptions_DarkSkin, SIGNAL(triggered(bool)), this, SLOT(slotChangeSkin(bool)));
 
@@ -1019,6 +1008,74 @@ void MainWindow::setMenubarItems()
 }
 
 //-------------------------------------------------
+//-------------------------------------------------------------------------------
+// Map quality menu + applied quality: disable the levels whose data is
+// missing and clamp the stored preference to what is installed. Re-run
+// after installing the optional high-resolution pack.
+//-------------------------------------------------------------------------------
+void MainWindow::updateMapQuality ()
+{
+    int quality = Util::getSetting("gshhsMapQuality", 2).toInt();
+    for (int qual=4; qual>=0; qual--) {
+        menuBar->acMap_Quality1->setEnabled (true);
+        menuBar->acMap_Quality2->setEnabled (true);
+        menuBar->acMap_Quality3->setEnabled (true);
+        menuBar->acMap_Quality4->setEnabled (true);
+        menuBar->acMap_Quality5->setEnabled (true);
+        if (! gshhsReader.get()->gshhsFilesExists(qual)) {
+            switch (qual) {
+                case 0: menuBar->acMap_Quality1->setEnabled(false); break;
+                case 1: menuBar->acMap_Quality2->setEnabled(false); break;
+                case 2: menuBar->acMap_Quality3->setEnabled(false); break;
+                case 3: menuBar->acMap_Quality4->setEnabled(false); break;
+                case 4: menuBar->acMap_Quality5->setEnabled(false); break;
+            }
+            if (quality > qual)
+                quality = qual-1;
+        }
+    }
+    if (quality < 0) {
+        QMessageBox::information (this,
+            QString(tr("Error")),
+            QString(tr("Maps not found.\n\n")
+                    +tr("Check program installation."))
+        );
+        quality = 0;
+    }
+    menuBar->setQuality(quality);
+    terre->setMapQuality(quality);
+}
+
+//-------------------------------------------------------------------------------
+// Optional high-resolution map pack: download on demand, install into
+// the writable user data directory, then rebuild the scene.
+//-------------------------------------------------------------------------------
+void MainWindow::slotDownloadMaps ()
+{
+    if (!dialogMaps) {
+        dialogMaps = new DialogDownloadMaps (this);
+        connect (dialogMaps, &DialogDownloadMaps::downloadFinished,
+                 this, [&] () {
+            // The pack raises the detail ceiling: pick the highest quality
+            // now installed, refresh the menu, and rebuild the scene. The
+            // readers load the new levels lazily (their lists are empty
+            // for those qualities).
+            int best = 0;
+            for (int q = 4; q >= 0; --q) {
+                if (gshhsReader.get()->gshhsFilesExists (q)) {
+                    best = q;
+                    break;
+                }
+            }
+            Util::setSetting ("gshhsMapQuality", best);
+            updateMapQuality ();
+            terre->indicateWaitingMap ();
+            terre->forceRedraw ();
+        });
+    }
+    dialogMaps->show ();
+}
+
 void MainWindow::openMeteoDataFile (const QString& fileName)
 {
     QCursor oldcursor = cursor();

@@ -423,6 +423,8 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
         QString flagIconName = (lang == "") ? "" : Util::pathImg("drapeau_")+lang+".png";
         acOptions_Language = addAction (menuOptions,
                         tr("Language"), "", "",flagIconName);
+        acOptions_DownloadMaps = addAction (menuOptions,
+                        tr("High-resolution maps"), "", "", "");
 
     //======================================================================
     menuHelp = new QMenu(tr("Help"));
