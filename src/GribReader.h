@@ -29,6 +29,7 @@ Lecture mise en mémoire d'un fichier GRIB
 #include "RegularGridded.h"
 #include "GribRecord.h"
 #include "Grib2Record.h"
+#include "IconGrid.h"
 #include "LongTaskMessage.h"
 #include "zuFile.h"
 extern "C" {
@@ -125,6 +126,10 @@ class GribReader : public RegularGridReader, public LongTaskMessage
         int	   dewpointDataStatus;
 		bool   hasAltitude;
 		bool   ambiguousHeader;
+
+        // DWD ICON native-grid support: CLAT/CLON are captured as they are
+        // read and every template-101 field is resampled onto a regular grid.
+        IconGrid iconGrid;
 		
         std::map <uint64_t, std::vector<std::shared_ptr<GribRecord>>* >  mapGribRecords;
 

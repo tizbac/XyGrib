@@ -529,13 +529,9 @@ bool Settings::findAppDataDir ()
     if (path == "")
     {	// first search option is to locate setting files in user application data area
         // this should be OK for all systems
-#ifdef Q_OS_WIN
-        // "AppDataLocation" is new and does not appear in earlier QT5 versions and may crash linux builds
-        // in windows binaries it does exist for sure. This will put app data in c:/user/AppData/Roaming...
+        // This puts app data in ~/.local/share/<app> on Linux and
+        // c:/users/<user>/AppData/Roaming/<app> on Windows.
         dir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
-#else
-        dir = QDir(QStandardPaths::writableLocation(QStandardPaths::DataLocation));
-#endif
         QDir maps = QDir(dir.absolutePath() + "/data/maps");
         QDir gis = QDir(dir.absolutePath() + "/data/gis");
 
@@ -550,7 +546,7 @@ bool Settings::findAppDataDir ()
     if (path == "")
     {	// second option is to locate app data files in shared area
 
-        slist = QStandardPaths::standardLocations(QStandardPaths::DataLocation);
+        slist = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
         foreach (QString str, slist)
         {
             DBGQS("Searching in: " + str);

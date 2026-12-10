@@ -14,6 +14,9 @@ g2int specunpack(unsigned char *,g2int *,g2int,g2int,g2int, g2int, g2float *);
 #ifdef USE_JPEG2000
   g2int jpcunpack(unsigned char *,g2int,g2int *,g2int, g2float *);
 #endif  /* USE_JPEG2000 */
+#ifdef USE_AEC
+  g2int aecunpack(unsigned char *,g2int,g2int *,g2int, g2float *);
+#endif  /* USE_AEC */
 
 
 static float DoubleToFloatClamp(double val) {
@@ -198,6 +201,16 @@ g2int g2_unpack7(unsigned char *cgrib,g2int *iofst,g2int igdsnum,g2int *igdstmpl
         pngunpack(cgrib+ipos,lensec-5,idrstmpl,ndpts,lfld);
         }
 #endif  /* USE_PNG */
+#ifdef USE_AEC
+      else if (idrsnum == 42) {
+        if (aecunpack(cgrib+ipos,lensec-5,idrstmpl,ndpts,lfld) != 0) {
+          ierr=7;
+          free(lfld);
+          *fld=0;
+          return(ierr);
+        }
+      }
+#endif  /* USE_AEC */
       else {
         fprintf(stderr,"g2_unpack7: Data Representation Template 5.%d not yet implemented.\n",(int)idrsnum);
         ierr=4;

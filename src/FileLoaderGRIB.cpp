@@ -23,11 +23,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QMessageBox>
 
 #include <cassert>
+#include <climits>
 #include <cmath>
 #include <cstdlib>
 
 #include "FileLoaderGRIB.h"
 #include "NoaaNomadsProvider.h"
+#include "IconProvider.h"
 #include "Util.h"
 #include "Version.h"
 
@@ -49,7 +51,7 @@ bool FileLoaderGRIB::useLocalDownload ()
             return false;
         return true;
     }
-    return Util::getSetting ("downloadLocal", false).toBool();
+    return Util::getSetting ("downloadLocal", true).toBool();
 }
 
 //========================================================================
@@ -66,6 +68,9 @@ FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
     localIndex = 0;
     localTotal = 0;
     localDone = 0;
+    localFetched = 0;
+    localSkipped = 0;
+    localCoordCount = 0;
 }
 //-------------------------------------------------------------------------------
 FileLoaderGRIB::~FileLoaderGRIB () 
@@ -281,20 +286,13 @@ void FileLoaderGRIB::getGribFile(
     // built above are the dialog's own alphabet and are re-mapped by the
     // provider, so nothing above this point is broker-specific.
     //----------------------------------------------------------------
-    if (useLocalDownload ())
+    if (useLocalDownload ()
+        && (NoaaNomadsProvider::supports (atmModel, wvModel)
+            || IconProvider::supports (atmModel, wvModel)))
     {
         if (parameters == "" && waveParams == "")
         {
             emit signalGribLoadError (tr("No atmospheric or wave parameters were selected"));
-            downloadError = true;
-            return;
-        }
-        if (! NoaaNomadsProvider::supports (atmModel, wvModel))
-        {
-            emit signalGribLoadError (
-                    tr("Local download does not support this model yet: %1 %2. "
-                       "Turn off XYGRIB_LOCAL_DOWNLOAD to use the server.")
-                        .arg (atmModel).arg (wvModel));
             downloadError = true;
             return;
         }
@@ -311,6 +309,12 @@ void FileLoaderGRIB::getGribFile(
                           wvModel, sgwh, swell, wwav);
         startLocalDownload (p);
         return;
+    }
+
+    if (useLocalDownload ()) {
+        emit signalGribSendMessage (
+                tr("Direct download is not available for %1; using the server.")
+                    .arg (atmModel));
     }
 
 //    QString runCycle = Util::getSetting("downloadRunCycle", "last").toString().toLower();
@@ -350,7 +354,7 @@ void FileLoaderGRIB::getGribFile(
 		reply_step1 = networkManager->get (request);
 		connect (reply_step1, SIGNAL(downloadProgress (qint64,qint64)), 
 				 this, SLOT(downloadProgress (qint64,qint64)));
-		connect (reply_step1, SIGNAL(error(QNetworkReply::NetworkError)),
+		connect (reply_step1, SIGNAL(errorOccurred(QNetworkReply::NetworkError)),
 				 this, SLOT(slotNetworkError (QNetworkReply::NetworkError)));
 		connect (reply_step1, SIGNAL(finished()),
 				 this, SLOT(slotFinished_step1 ()));
@@ -430,7 +434,7 @@ DBG("slotFinished_step1");
             reply_step2 = networkManager->get (request);
 			connect (reply_step2, SIGNAL(downloadProgress (qint64,qint64)), 
 					 this, SLOT(downloadProgress (qint64,qint64)));
-			connect (reply_step2, SIGNAL(error(QNetworkReply::NetworkError)),
+			connect (reply_step2, SIGNAL(errorOccurred(QNetworkReply::NetworkError)),
 					 this, SLOT(slotNetworkError (QNetworkReply::NetworkError)));
 			connect (reply_step2, SIGNAL(finished()),
 					this, SLOT(slotFinished_step2 ()));
@@ -555,11 +559,49 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
     localDone    = 0;
     localIndex   = 0;
     downloadError = false;
+    localFetched = 0;
+    localSkipped = 0;
+    localCoordCount = 0;
 
-    NoaaNomadsProvider provider;
-    localUrls      = provider.buildUrls (p);
+    QStringList urls;
+    QString sourceName;
+    QString suggested;
+
+    if (IconProvider::supportsModel (p.model)) {
+        IconProvider icon;
+        urls        = icon.buildUrls (p);
+        sourceName  = icon.name ();
+        suggested   = icon.suggestedFileName (p);
+
+        // ICON covers the atmosphere; an optional wave overlay still comes
+        // from NOMADS because the DWD wave trees the broker used are gone.
+        if (p.waveModel != "None" && p.waveModel != "") {
+            GribRequestParams waveParams = p;
+            waveParams.model = "None";
+            waveParams.atmParams.clear ();
+            NoaaNomadsProvider waves;
+            const QStringList waveUrls = waves.buildUrls (waveParams);
+            if (! waveUrls.isEmpty ()) {
+                urls += waveUrls;
+                sourceName += " + " + waves.name ();
+            }
+        }
+    }
+    else {
+        NoaaNomadsProvider noaa;
+        urls        = noaa.buildUrls (p);
+        sourceName  = noaa.name ();
+        suggested   = noaa.suggestedFileName (p);
+    }
+
+    localUrls      = urls;
     localTotal     = localUrls.size ();
-    localSuggested = provider.suggestedFileName (p);
+    localSuggested = suggested;
+    if (IconProvider::supportsModel (p.model) && localTotal >= 2
+        && localUrls.at (0).contains ("/CLAT/")
+        && localUrls.at (1).contains ("/CLON/")) {
+        localCoordCount = 2;
+    }
 
     if (localUrls.isEmpty()) {
         emit signalGribLoadError (tr("Nothing to download for this selection."));
@@ -569,7 +611,8 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
 
     step = 1;
     emit signalGribSendMessage (
-            tr("Downloading %1 forecast steps directly from NOAA...").arg (localTotal));
+            tr("Downloading %1 files directly from %2...")
+                .arg (localTotal).arg (sourceName));
     emit signalGribReadProgress (1, 0, 0);
     emit signalGribStartLoadData ();
 
@@ -597,10 +640,21 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
             downloadError = true;
             return;
         }
+        if (localFetched <= localCoordCount) {
+            emit signalGribLoadError (
+                    tr("No forecast fields were available for this request. "
+                       "The forecast cycle may still be publishing."));
+            downloadError = true;
+            return;
+        }
         if (arrayContent.size () < 80) {
             emit signalGribLoadError (tr("Empty file."));
             downloadError = true;
             return;
+        }
+        if (localSkipped > 0) {
+            emit signalGribSendMessage (
+                    tr("Skipped %1 unavailable field(s).").arg (localSkipped));
         }
         emit signalGribSendMessage (tr("Finish")
                 + QString (" %1 kb").arg (arrayContent.size () / 1024.0, 0, 'f', 1));
@@ -624,21 +678,27 @@ void FileLoaderGRIB::fetchNextLocalUrl ()
 
     connect (reply, SIGNAL (downloadProgress (qint64,qint64)),
              this, SLOT (slotLocalStepProgress (qint64,qint64)));
-    connect (reply, SIGNAL (error(QNetworkReply::NetworkError)),
+    connect (reply, SIGNAL (errorOccurred(QNetworkReply::NetworkError)),
              this, SLOT (slotNetworkError (QNetworkReply::NetworkError)));
     connect (reply, SIGNAL (finished()),
              this, SLOT (slotLocalStepFinished ()));
 }
 
 //-------------------------------------------------------------------------------
-void FileLoaderGRIB::slotLocalStepProgress (qint64 /*done*/, qint64 /*total*/)
+void FileLoaderGRIB::slotLocalStepProgress (qint64 done, qint64 total)
 {
     // Per-step bytes are not additive across replies the way the legacy
-    // single-file progress was, so progress is reported by step count and the
-    // accumulated size so far.
-    if (downloadError)
+    // single-file progress was. Estimate the whole download from this
+    // reply's Content-Length and the number of remaining files, which keeps
+    // the existing byte-based progress bar meaningful.
+    if (downloadError || total <= 0)
         return;
-    emit signalGribReadProgress (localDone, localDone, qMax (1, localTotal));
+    const qint64 remaining = qMax (0, localTotal - localIndex);
+    const qint64 expected = localDone + total * remaining;
+    const qint64 received = localDone + done;
+    emit signalGribReadProgress (2, (int) qMin (received, (qint64) INT_MAX),
+                                 (int) qMin (qMax (expected, received),
+                                             (qint64) INT_MAX));
 }
 
 //-------------------------------------------------------------------------------
@@ -661,6 +721,19 @@ void FileLoaderGRIB::slotLocalStepFinished ()
     localReplies.removeAll (reply);
 
     if (! looksLikeGrib (body)) {
+        // Optional fields can legitimately be absent from a step that is
+        // still being published (or a parameter may not exist for every
+        // step).  Skip those rather than aborting the whole download, but
+        // never skip the CLAT/CLON geometry the reader depends on.
+        if (httpStatus == 404 && localIndex >= localCoordCount) {
+            localSkipped++;
+            localIndex++;
+            emit signalGribSendMessage (
+                    tr("Skipped unavailable field %1 of %2...")
+                        .arg (localIndex).arg (localTotal));
+            fetchNextLocalUrl ();
+            return;
+        }
         // Not a GRIB message: an error page, a redirect body, or an empty
         // response. Report it rather than silently writing a corrupt file.
         emit signalGribLoadError (
@@ -673,9 +746,12 @@ void FileLoaderGRIB::slotLocalStepFinished ()
 
     arrayContent.append (body);
     localDone += body.size ();
+    localFetched++;
     localIndex++;
 
-    emit signalGribReadProgress (localIndex, localDone, qMax (1, localTotal));
+    emit signalGribReadProgress (2, (int) qMin (localDone, (qint64) INT_MAX),
+                                 (int) qMin (qMax (localDone, (qint64) 1),
+                                             (qint64) INT_MAX));
     fetchNextLocalUrl ();
 }
 

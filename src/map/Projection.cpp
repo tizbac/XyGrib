@@ -239,6 +239,19 @@ void Projection_ZYGRIB::screen2map (int i, int j, double *x, double *y) const
 }
 
 //--------------------------------------------------------------
+// Keep the centre latitude inside the sphere. Without this, dragging or a
+// series of window resizes can leave CY below the south pole; the projection
+// then draws only a thin band of the map and the rest looks black.
+void Projection_ZYGRIB::setMapPointInScreen (double x, double y, int pi, int pj)
+{
+    if (y < -90.0)
+        y = -90.0;
+    else if (y > 90.0)
+        y = 90.0;
+    Projection::setMapPointInScreen (x, y, pi, pj);
+}
+
+//--------------------------------------------------------------
 void Projection_ZYGRIB::setVisibleArea (double x0, double y0, double x1, double y1)
 {
     if (x1 == x0) {

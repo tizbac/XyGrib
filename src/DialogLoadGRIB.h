@@ -30,6 +30,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QPushButton>
 #include <QProgressBar>
 #include <QFileDialog>
+#include <QElapsedTimer>
 
 #include "DataDefines.h"
 #include "DialogBoxBase.h"
@@ -71,7 +72,7 @@ class DialogLoadGRIB : public DialogBoxBase
 		QString  savedFileName;
 		
         bool     loadInProgress;
-        QTime    timeLoad;
+        QElapsedTimer timeLoad;
         QCursor  oldcursor;
         
         QDoubleSpinBox *sbNorth;

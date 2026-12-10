@@ -509,7 +509,7 @@ void DialogLoadGRIB::slotAtmModelSettings()
         cbResolution->addItem("0.25");
         cbResolution->setEnabled(false);
         cbDays->clear();
-        cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4"<<"5"<<"6"<<"7"<<"8");
+        cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4"<<"5"<<"6"<<"7"<<"8"<<"9"<<"10");
         ind = Util::getSetting("downloadIndNbDays", 7).toInt();
         ind = Util::inRange(ind, 0, cbDays->count()-1);
         cbDays->setCurrentIndex(ind);
@@ -525,7 +525,9 @@ void DialogLoadGRIB::slotAtmModelSettings()
         cbRunCycle->clear();
         cbRunCycle->insertItem (ind++, tr("Last"), "last");
         cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
+        cbRunCycle->insertItem (ind++, tr("6 hr"), "06");
         cbRunCycle->insertItem (ind++, tr("12 hr"), "12");
+        cbRunCycle->insertItem (ind++, tr("18 hr"), "18");
 
         // activate what might have been off
         chkWind->setEnabled(true);
@@ -822,7 +824,7 @@ void DialogLoadGRIB::slotAtmModelSettings()
         cbResolution->addItems(QStringList()<< "0.06");
         cbResolution->setEnabled(false);
         cbDays->clear();
-        cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4"<<"5");
+        cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4"<<"5"<<"6"<<"7"<<"8"<<"9"<<"10");
         ind = Util::getSetting("downloadIndNbDays", 4).toInt();
         ind = Util::inRange(ind, 0, cbDays->count()-1);
         cbDays->setCurrentIndex(ind);
@@ -1332,14 +1334,13 @@ void DialogLoadGRIB::slotParameterUpdated ()
 
     //message if atm model selected but no parameters set
     if (atmEstimate == 0 && cbModel->currentIndex() != 0)
-        slotGribMessage(tr("Size: ≃ ") + ssz + tr(" (max 50 MB) - NOTE: No sfc. or alt. parameters are selected!"));
+        slotGribMessage(tr("Size: ≃ ") + ssz + tr(" - NOTE: No sfc. or alt. parameters are selected!"));
     else
-        slotGribMessage(tr("Size: ≃ ") + ssz + tr(" (max 50 MB)"));
+        slotGribMessage(tr("Size: ≃ ") + ssz);
     
-    if (estimate == 0 || estKB > 51200)
-        btOK->setEnabled(false);
-    else
-        btOK->setEnabled(true);
+    // No hard size cap: ICON global fields can easily exceed the old 50 MB
+    // estimate. Only reject a request with nothing selected.
+    btOK->setEnabled(estimate != 0);
 }
 //-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotBtOK()

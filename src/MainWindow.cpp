@@ -642,6 +642,24 @@ void MainWindow::initProjection()
     double cy = (double) Util::getSetting("projectionCY", 0.0).toDouble();
     double scale = (double) Util::getSetting("projectionScale", 0.5).toDouble();
 
+    // Sanitize the saved projection.  Old versions (and panning/resizing
+    // races) could store a centre latitude far outside [-90,90].  Such a
+    // state leaves the whole map off-screen (only a thin band is drawn),
+    // so recover with sane defaults instead of showing a black map.
+    if (!qIsFinite (cx))
+        cx = 0.0;
+    if (!qIsFinite (cy))
+        cy = 0.0;
+    if (!qIsFinite (scale) || scale <= 0.0)
+        scale = 0.5;
+    cx = std::fmod (cx, 360.0);
+    if (cx > 180.0)
+        cx -= 360.0;
+    else if (cx < -180.0)
+        cx += 360.0;
+    if (cy < -90.0 || cy > 90.0)
+        cy = 0.0;
+
     switch (idproj)
     {
     	case Projection::PROJ_EQU_CYL :
@@ -1939,8 +1957,8 @@ void MainWindow::slotMouseClicked(QMouseEvent * e)
 {
     statusBar_showSelectedZone();
 
-	mouseClicX = e->x();
- 	mouseClicY = e->y();
+	mouseClicX = e->position().toPoint().x();
+	mouseClicY = e->position().toPoint().y();
     switch (e->button()) {
         case Qt::LeftButton : {
 			// added by Tim Holtschneider, 05.2010
@@ -1951,8 +1969,8 @@ void MainWindow::slotMouseClicked(QMouseEvent * e)
 			}
             break;
         }
-        case Qt::MidButton :   // Centre la carte sur le point
-            proj->setCentralPixel(e->x(), e->y());
+        case Qt::MiddleButton :   // Centre la carte sur le point
+            proj->setCentralPixel(e->position().toPoint().x(), e->position().toPoint().y());
             terre->setProjection(proj);
             break;
 
@@ -2569,7 +2587,7 @@ void MainWindow::slotCheckForUpdates()
     QString page = "/getversion.php";
     QNetworkRequest request = Util::makeNetworkRequest("http://"+Util::getServerName()+page);
     reply = networkManager->get(request);
-    connect (reply, SIGNAL(error(QNetworkReply::NetworkError)),
+    connect (reply, SIGNAL(errorOccurred(QNetworkReply::NetworkError)),
                     this, SLOT(slotNetworkError (QNetworkReply::NetworkError)));
     connect (reply, SIGNAL(finished()),
              this, SLOT(slotFinished ()));

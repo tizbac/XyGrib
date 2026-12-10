@@ -4,10 +4,10 @@ matrix:
   include:
     - os: linux
       compiler: gcc
-      dist: xenial
+      dist: jammy
       sudo: required
       env:
-        - BUILD_NAME=xenial
+        - BUILD_NAME=jammy
 
     - os: osx
       compiler: clang
@@ -22,9 +22,9 @@ before_install:
 install:
     - if [[ "$TRAVIS_OS_NAME" == "linux" ]];
       then 
-          sudo apt-get install build-essential git cmake qt5-default libpng-dev libnova-dev libproj-dev zlib1g-dev libbz2-dev libopenjp2-7-dev qttools5-dev-tools qttools5-dev;
+          sudo apt-get install build-essential git cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libpng-dev libnova-dev libproj-dev zlib1g-dev libbz2-dev libopenjp2-7-dev libaec-dev;
       fi
-    - if [[ "$TRAVIS_OS_NAME" == "osx" ]]; then brew tap indilib/indi; brew install git cmake libnova openjpeg libpng qt5; export PATH="/usr/local/opt/qt5/bin:$PATH";  echo 'export PATH="/usr/local/opt/qt5/bin:$PATH"' >> ~/.bash_profile; fi
+    - if [[ "$TRAVIS_OS_NAME" == "osx" ]]; then brew tap indilib/indi; brew install git cmake libnova openjpeg libpng qt libaec; export PATH="/usr/local/opt/qt/bin:$PATH";  echo 'export PATH="/usr/local/opt/qt/bin:$PATH"' >> ~/.bash_profile; fi
 
 script:
     - mkdir build && cd build

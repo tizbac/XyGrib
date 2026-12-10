@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
+#include <algorithm>
 #include <QApplication>
 #include <QMessageBox>
 #include <QScrollBar>
@@ -62,8 +63,7 @@ DialogSelectMetar::DialogSelectMetar (QWidget *parent) : DialogBoxBase (parent)
     //----------------------------------------------------------
 	int treeoffset = Util::getSetting ("metar_tree_offset", 0).toInt();
 	treeWidget->verticalScrollBar()->setSliderPosition (treeoffset);
-	QDesktopWidget *wscr = QApplication::desktop ();
-	QRect r = wscr->availableGeometry();
+	QRect r = QGuiApplication::primaryScreen()->availableGeometry();
 	this->setMinimumWidth  (qMin(400,r.width()));
 	this->setMinimumHeight (qMin(800,r.height()));
 }
@@ -110,15 +110,15 @@ void DialogSelectMetar::make_metar_tree ()
 {
 	MetarWidgetFactory factory;
 	
-	QSet <QString> allExpanded = 
-		QSet <QString>::fromList
-			(Util::getSetting("metar_country_expanded", QStringList()).toStringList() );
-	QSet <QString> allSelected = 
-		QSet <QString>::fromList
-			(Util::getSetting("metar_selected", QStringList()).toStringList() );
+	QStringList expandedList =
+			Util::getSetting("metar_country_expanded", QStringList()).toStringList();
+	QSet <QString> allExpanded (expandedList.begin(), expandedList.end());
+	QStringList selectedList =
+			Util::getSetting("metar_selected", QStringList()).toStringList();
+	QSet <QString> allSelected (selectedList.begin(), selectedList.end());
 			 		 
 	allAirports = factory.mapAirports.values ();
-	qSort (allAirports);	// sort by country/state/name
+	std::sort (allAirports.begin(), allAirports.end ());	// sort by country/state/name
 	
 	treeWidget = new QTreeWidget ();
 	treeWidget->setColumnCount (2);
@@ -141,7 +141,7 @@ void DialogSelectMetar::make_metar_tree ()
 			assert (itemCountry);
 			itemRoot = itemCountry;
 			curState = "";
-			treeWidget->setFirstItemColumnSpanned (itemCountry, true);
+			itemCountry->setFirstColumnSpanned(true);
 			name = factory.mapCountries [curCountry];
 			if (name == "")
 				DBGQS ("Country name not found : "+curCountry);
@@ -156,7 +156,7 @@ void DialogSelectMetar::make_metar_tree ()
 				itemState = new QTreeWidgetItem (itemCountry);
 				assert (itemState);
 				itemRoot = itemState;
-				treeWidget->setFirstItemColumnSpanned (itemState, true);
+				itemState->setFirstColumnSpanned(true);
 				name = factory.mapStates [QPair<QString,QString>(curCountry,curState)];
 				if (name == "")
 					DBGQS ("State name not found : "+curState);

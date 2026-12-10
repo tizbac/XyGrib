@@ -5,6 +5,9 @@ gridtemplates.h
 pdstemplates.h
 )
 
+find_path(AEC_INCLUDE_DIR NAMES libaec.h)
+find_library(AEC_LIBRARY NAMES aec)
+
 set(G2CLIB_SRCS
 #cmplxpack.c
 #compack.c
@@ -55,8 +58,24 @@ simunpack.c
 specunpack.c
 )
 
+if (AEC_INCLUDE_DIR AND AEC_LIBRARY)
+    list(APPEND G2CLIB_SRCS aecunpack.c)
+    set(G2CLIB_AEC_FOUND TRUE)
+else ()
+    set(G2CLIB_AEC_FOUND FALSE)
+    message(WARNING
+        "libaec not found: DWD ICON CCSDS (GRIB2 data template 5.42) fields "
+        "cannot be decoded. Install libaec development headers and rebuild.")
+endif ()
+
 add_library(g2clib STATIC ${G2CLIB_SRCS})
 
 target_include_directories (g2clib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+if (G2CLIB_AEC_FOUND)
+    target_include_directories (g2clib PUBLIC ${AEC_INCLUDE_DIR})
+    target_link_libraries (g2clib PUBLIC ${AEC_LIBRARY})
+    target_compile_definitions (g2clib PUBLIC USE_AEC)
+endif ()
 
 ADD_DEFINITIONS(-DUSE_PNG -DUSE_OPENJPEG -DUSE_JPEG2000 )

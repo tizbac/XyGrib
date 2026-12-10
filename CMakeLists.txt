@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.1.0)
+cmake_minimum_required (VERSION 3.5)
 project (XyGrib)
 set(VERSION_MAJOR 1)
 set(VERSION_MINOR 2)
@@ -14,7 +14,7 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 
 # Find includes in corresponding build directories
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
-# Unfotunately cmake <3.9 is not able to handle the coding style of XyGrib and AUTOMOC misses many classes. Once the code is fixed or we can expect newer cmake everywhere, we can enable this and get rid of the QT5_WRAP_CPP() macros
+# Unfotunately cmake <3.9 is not able to handle the coding style of XyGrib and AUTOMOC misses many classes. Once the code is fixed or we can expect newer cmake everywhere, we can enable this and get rid of the QT_WRAP_CPP() macros
 ## Instruct CMake to run moc automatically when needed
 #set(CMAKE_AUTOMOC ON)
 #set(CMAKE_AUTOMOC_RELAXED_MODE TRUE)
@@ -25,7 +25,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 #set(CMAKE_AUTOUIC ON)
 #set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/src/GUI")
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
 if(UNIX AND NOT APPLE)
 add_compile_options(-Wall -fPIC)
@@ -44,17 +44,14 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_PREFIX}/cmake")
 
 set(CMAKE_FIND_FRAMEWORK LAST)
 
-# Find the QtWidgets library
-find_package(Qt5Widgets CONFIG REQUIRED)
-include_directories(${Qt5Widgets_INCLUDE_DIRS})
-find_package(Qt5Core CONFIG REQUIRED)
-find_package(Qt5Gui CONFIG REQUIRED)
-find_package(Qt5Network CONFIG REQUIRED)
-include_directories(${Qt5Network_INCLUDE_DIRS})
-find_package(Qt5PrintSupport CONFIG REQUIRED)
-include_directories(${Qt5PrintSupport_INCLUDE_DIRS})
-find_package(Qt5Xml CONFIG REQUIRED)
-include_directories(${Qt5Xml_INCLUDE_DIRS})
+# Find the Qt libraries
+find_package(Qt6 6.2 COMPONENTS Widgets Core Gui Network PrintSupport Xml REQUIRED)
+include_directories(${Qt6Widgets_INCLUDE_DIRS})
+include_directories(${Qt6Core_INCLUDE_DIRS})
+include_directories(${Qt6Gui_INCLUDE_DIRS})
+include_directories(${Qt6Network_INCLUDE_DIRS})
+include_directories(${Qt6PrintSupport_INCLUDE_DIRS})
+include_directories(${Qt6Xml_INCLUDE_DIRS})
 
 find_library(LIBNOVA_LIBRARY
      NAMES "libnova.a" "libnova.so"
@@ -116,7 +113,7 @@ find_path(OPENJPEG_INCLUDE_DIR
      /opt/local/include # DarwinPorts
      /opt/csw/include # Blastwave
      /opt/include
-     PATH_SUFFIXES openjpeg-2.3 openjpeg-2.2 openjpeg-2.1
+     PATH_SUFFIXES openjpeg-2.5 openjpeg-2.4 openjpeg-2.3 openjpeg-2.2 openjpeg-2.1
      REQUIRED
  )
 include_directories(${OPENJPEG_INCLUDE_DIR})

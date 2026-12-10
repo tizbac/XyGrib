@@ -197,6 +197,7 @@ void  GribRecord::translateDataType ()
         }
         if (idModel==1) dataCenterModel = DWD_ICON_GLOBAL;
         if (idModel==2) dataCenterModel = DWD_ICON_EU;
+        if (idModel==11) dataCenterModel = DWD_ICON;   // ICON-D2
 
 
     }

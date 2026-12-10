@@ -43,8 +43,8 @@ chmod a+x packages/org.opengribs.xygrib.core.linux/data/XyGrib.AppImage
 ## build the repository which should be empty (new one each time)
 if which repogen >/dev/null; then
   REPOGEN='repogen'
-elif [ -f /usr/local/opt/qt5/bin/repogen ]; then
-  REPOGEN='/usr/local/opt/qt5/bin/repogen'
+elif [ -f /usr/local/opt/qt/bin/repogen ]; then
+  REPOGEN='/usr/local/opt/qt/bin/repogen'
 else
   REPOGEN="$(find ~/Qt -name repogen|head -n1)"
 fi
@@ -59,8 +59,8 @@ $REPOGEN --update-new-components -v -p packages repository/linux
 ## build the repository which should be empty (new one each time)
 if which binarycreator >/dev/null; then
   BINARYCREATOR='binarycreator'
-elif [ -f /usr/local/opt/qt5/bin/binarycreator ]; then
-  BINARYCREATOR='/usr/local/opt/qt5/bin/binarycreator'
+elif [ -f /usr/local/opt/qt/bin/binarycreator ]; then
+  BINARYCREATOR='/usr/local/opt/qt/bin/binarycreator'
 else
   BINARYCREATOR="$(find ~/Qt -name binarycreator|head -n1)"
 fi

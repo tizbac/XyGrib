@@ -17,6 +17,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
 #include <cassert>
+#include <cmath>
+#include <cstring>
+#include <vector>
 
 #include "GribReader.h"
 #include "Util.h"
@@ -442,6 +445,113 @@ bool GribReader::readGribRecord(int id)
 	return eof;
 }
 //---------------------------------------------------------------------------------
+// DWD ICON native grid helpers.
+//
+// ICON ships on an unstructured icosahedral grid described by two extra
+// fields (parameter category 191, numbers 1 and 2). Values are resampled onto
+// a regular lat/lon grid and presented to the rest of the reader as a
+// synthetic GRIB2 template 0 field. The grid id is forced to 255 so the
+// existing DWD branch in GribRecord recognises the centre/model pair.
+//---------------------------------------------------------------------------------
+static bool iconCoordKind (const gribfield *gfld, int& kind)
+{
+    kind = 0;
+    if (! gfld || gfld->igdtnum != 101 || ! gfld->ipdtmpl || gfld->ipdtlen < 2)
+        return false;
+    const g2int cat = gfld->ipdtmpl[0];
+    const g2int num = gfld->ipdtmpl[1];
+    if (cat == 191 && (num == 1 || num == 2)) {
+        kind = (num == 1) ? 1 : 2;   // 1 = latitude, 2 = longitude
+        return true;
+    }
+    return false;
+}
+
+static bool iconFieldToGrid (const gribfield *gfld, const IconGrid& grid,
+                             std::vector<g2float>& out)
+{
+    const g2int *valid = (gfld->ibmap != 255) ? gfld->bmap : nullptr;
+    grid.resample (gfld->fld, valid, (int)gfld->ngrdpts, out);
+    return ! out.empty ();
+}
+
+static gribfield * makeSyntheticIconField (const gribfield *src,
+                                           const IconGrid& grid,
+                                           std::vector<g2float>& resampled)
+{
+    if (resampled.empty ())
+        return nullptr;
+
+    gribfield *g = (gribfield *)calloc (1, sizeof (gribfield));
+    if (! g)
+        return nullptr;
+
+    g->version    = src->version;
+    g->discipline = src->discipline;
+    g->ifldnum    = src->ifldnum;
+    g->griddef    = 0;
+    g->ngrdpts    = grid.Ni () * grid.Nj ();
+    g->numoct_opt = 0;
+    g->interp_opt = 0;
+    g->num_opt    = 0;
+
+    g->igdtnum = 0;
+    g->igdtlen = 19;
+    g->igdtmpl = (g2int *)calloc (19, sizeof (g2int));
+    if (! g->igdtmpl) {
+        free (g);
+        return nullptr;
+    }
+    g2int *t = g->igdtmpl;
+    t[0]  = 6;                       // spherical earth
+    t[1]  = 0;
+    t[2]  = 255;                     // DWD marker used by GribRecord
+    t[3]  = 0;
+    t[4]  = 0;
+    t[5]  = 0;
+    t[6]  = 0;
+    t[7]  = grid.Ni ();
+    t[8]  = grid.Nj ();
+    t[9]  = 0;                       // basic angle
+    t[10] = 0;                       // subdivisions -> 1e-6 degrees
+    t[11] = (g2int)llround (grid.yMin () * 1e6);
+    t[12] = (g2int)llround (grid.xMin () * 1e6);
+    t[13] = 0x30;                    // i/j increments given
+    t[14] = (g2int)llround (grid.yMax () * 1e6);
+    t[15] = (g2int)llround (grid.xMax () * 1e6);
+    t[16] = (g2int)llround (grid.Di () * 1e6);
+    t[17] = (g2int)llround (grid.Dj () * 1e6);
+    t[18] = 64;                      // south->north, west->east
+
+    g->ipdtnum = src->ipdtnum;
+    g->ipdtlen = src->ipdtlen;
+    if (src->ipdtlen > 0 && src->ipdtmpl) {
+        g->ipdtmpl = (g2int *)calloc (src->ipdtlen, sizeof (g2int));
+        if (! g->ipdtmpl) {
+            g2_free (g);
+            return nullptr;
+        }
+        memcpy (g->ipdtmpl, src->ipdtmpl, src->ipdtlen * sizeof (g2int));
+    }
+
+    g->ndpts   = g->ngrdpts;
+    g->idrtnum = 0;
+    g->idrtlen = 0;
+    g->unpacked = 1;
+    g->expanded = 1;
+    g->ibmap    = 255;               // GRIB_NOTDEF already marks missing cells
+    g->fld = (g2float *)calloc (g->ngrdpts ? g->ngrdpts : 1, sizeof (g2float));
+    if (! g->fld) {
+        g2_free (g);
+        return nullptr;
+    }
+    for (g2int i = 0; i < g->ngrdpts; i++)
+        g->fld[i] = resampled[(size_t)i];
+
+    return g;
+}
+
+//---------------------------------------------------------------------------------
 bool GribReader::readGrib2Record(int id, g2int lgrib)
 {
 	bool eof = false;
@@ -484,22 +594,65 @@ bool GribReader::readGrib2Record(int id, g2int lgrib)
 				if (ierr == 0) {
 					idrec++;
                     //DBG("LOAD FIELD idrec=%d/%d field=%ld/%ld numlocal=%ld",idrec,nbrecs, n+1,numfields, numlocal);
-                    Grib2Record *rec = new Grib2Record (gfld, idrec, idCenter, refDate, discipline);
-					if (rec->isOk() && checkAndStoreRecordInMap(rec)) {
-                        //DBG("storeRecordInMap %d", rec->getId());
-						rec = nullptr; // release ownership
-						ok = true;   // at least 1 record ok
-					}
-					else {
-						delete rec;
+                    gribfield *field = gfld;
+                    gribfield *synthetic = nullptr;
+                    bool skip = false;
+                    std::vector<g2float> resampled;
+
+                    if (gfld->igdtnum == 101) {
+                        int coordKind = 0;
+                        if (iconCoordKind (gfld, coordKind)) {
+                            // CLAT / CLON: remember the geometry, no record.
+                            std::vector<float> coord ((size_t)gfld->ngrdpts);
+                            for (g2int k = 0; k < gfld->ngrdpts; k++)
+                                coord[(size_t)k] = gfld->fld[k];
+                            if (coordKind == 1)
+                                iconGrid.setLatitudes (coord);
+                            else
+                                iconGrid.setLongitudes (coord);
+                            skip = true;
+                        }
+                        else if (iconGrid.hasCoordinates ()
+                                 && iconGrid.buildTarget ()) {
+                            if (iconFieldToGrid (gfld, iconGrid, resampled)) {
+                                synthetic = makeSyntheticIconField (
+                                                gfld, iconGrid, resampled);
+                                if (synthetic)
+                                    field = synthetic;
+                                else
+                                    skip = true;
+                            }
+                            else {
+                                skip = true;
+                            }
+                        }
+                        else {
+                            // No CLAT/CLON seen (or the grid could not be
+                            // built), so the native field cannot be placed.
+                            skip = true;
+                        }
+                    }
+
+                    if (! skip) {
+                        Grib2Record *rec = new Grib2Record (field, idrec, idCenter, refDate, discipline);
+                        if (rec->isOk() && checkAndStoreRecordInMap(rec)) {
+                            //DBG("storeRecordInMap %d", rec->getId());
+                            rec = nullptr; // release ownership
+                            ok = true;   // at least 1 record ok
+                        }
+                        else {
+                            delete rec;
 #if 0						
-						Grib2RecordMarker mark = rec->getGrib2RecordMarker();
-						if (!allUnknownRecords.contains(mark)) {
-							allUnknownRecords << mark;
-							mark.dbgRec();
-						}
+                            Grib2RecordMarker mark = rec->getGrib2RecordMarker();
+                            if (!allUnknownRecords.contains(mark)) {
+                                allUnknownRecords << mark;
+                                mark.dbgRec();
+                            }
 #endif
-					}
+                        }
+                    }
+                    if (synthetic)
+                        g2_free (synthetic);
 				}
 				if (gfld)
 					g2_free(gfld);

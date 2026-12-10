@@ -5,8 +5,8 @@
 
 if which macdeployqt >/dev/null; then
   DEPLOY='macdeployqt'
-elif [ -f /usr/local/opt/qt5/bin/macdeployqt ]; then
-  DEPLOY='/usr/local/opt/qt5/bin/macdeployqt'
+elif [ -f /usr/local/opt/qt/bin/macdeployqt ]; then
+  DEPLOY='/usr/local/opt/qt/bin/macdeployqt'
 else
   DEPLOY="$(find ~/Qt -name macdeployqt|head -n1)"
 fi

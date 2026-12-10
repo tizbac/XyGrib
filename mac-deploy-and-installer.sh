@@ -33,8 +33,8 @@ XVER="v1.2.6"
 cd deploy
 if which macdeployqt >/dev/null; then
   DEPLOY='macdeployqt'
-elif [ -f /usr/local/opt/qt5/bin/macdeployqt ]; then
-  DEPLOY='/usr/local/opt/qt5/bin/macdeployqt'
+elif [ -f /usr/local/opt/qt/bin/macdeployqt ]; then
+  DEPLOY='/usr/local/opt/qt/bin/macdeployqt'
 else
   DEPLOY="$(find ~/Qt -name macdeployqt|head -n1)"
 fi
@@ -61,8 +61,8 @@ fi
 ## build the repository which should be empty (new one each time)
 if which repogen >/dev/null; then
   REPOGEN='repogen'
-elif [ -f /usr/local/opt/qt5/bin/repogen ]; then
-  REPOGEN='/usr/local/opt/qt5/bin/repogen'
+elif [ -f /usr/local/opt/qt/bin/repogen ]; then
+  REPOGEN='/usr/local/opt/qt/bin/repogen'
 else
   REPOGEN="$(find ~/Qt -name repogen|head -n1)"
 fi
@@ -77,8 +77,8 @@ $REPOGEN --update-new-components -v -p packages repository/mac
 ## build the repository which should be empty (new one each time)
 if which binarycreator >/dev/null; then
   BINARYCREATOR='binarycreator'
-elif [ -f /usr/local/opt/qt5/bin/binarycreator ]; then
-  BINARYCREATOR='/usr/local/opt/qt5/bin/binarycreator'
+elif [ -f /usr/local/opt/qt/bin/binarycreator ]; then
+  BINARYCREATOR='/usr/local/opt/qt/bin/binarycreator'
 else
   BINARYCREATOR="$(find ~/Qt -name binarycreator|head -n1)"
 fi

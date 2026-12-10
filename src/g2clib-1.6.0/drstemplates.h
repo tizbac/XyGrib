@@ -31,7 +31,7 @@
 //
 ///////////////////////////////////////////////////////////////////////
 
-      #define MAXDRSTEMP 10              // maximum number of templates
+      #define MAXDRSTEMP 11              // maximum number of templates
       #define MAXDRSMAPLEN 200          // maximum template map length
 
       struct drstemplate
@@ -64,7 +64,9 @@
              // 5.40000: Grid point data - JPEG2000 encoding
          { 40000, 7, 0, {4,-2,-2,1,1,1,1} },
              // 5.40010: Grid point data - PNG encoding
-         { 40010, 5, 0, {4,-2,-2,1,1} }
+         { 40010, 5, 0, {4,-2,-2,1,1} },
+             // 5.42: Grid point data - CCSDS recommended lossless compression
+         { 42, 8, 0, {4,-2,-2,1,1,1,1,2} }
       } ;
 
 

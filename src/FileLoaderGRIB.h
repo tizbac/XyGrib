@@ -102,6 +102,9 @@ class FileLoaderGRIB : public QObject, FileLoader
         int                     localIndex;     // number in flight
         int                     localTotal;     // for progress
         qint64                  localDone;      // bytes accumulated
+        int                     localFetched;   // GRIB bodies accepted
+        int                     localSkipped;   // optional fields not published
+        int                     localCoordCount;// leading CLAT/CLON URLs
         QString                 localSuggested; // suggested save name
         QList<QNetworkReply *>  localReplies;   // everything outstanding
 

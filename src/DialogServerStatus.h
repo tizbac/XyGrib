@@ -26,6 +26,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QPushButton>
 #include <QtNetwork>
 #include <QBuffer>
+#include <QElapsedTimer>
 
 #include "DialogBoxBase.h"
 
@@ -59,7 +60,7 @@ class DialogServerStatus : public  DialogBoxBase
 		QNetworkReply *reply_step1;
 		bool downloadError;
         
-        QTime   timeLoad;
+        QElapsedTimer timeLoad;
         QLabel *lbResponseStatus;
 
         std::vector<QLabel* > ar_lbRunDate;

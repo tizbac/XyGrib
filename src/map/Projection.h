@@ -114,6 +114,7 @@ class Projection_ZYGRIB : public Projection
 
         virtual void screen2map(int i, int j, double *x, double *y) const;
         virtual void map2screen(double x, double y, int *i, int *j) const;
+        virtual void setMapPointInScreen(double x, double y, int pi, int pj);
         
         virtual void setVisibleArea(double x0, double y0, double x1, double y1);
         virtual void setScale(double sc);
