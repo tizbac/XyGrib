@@ -88,9 +88,16 @@ jobs:
             sed -i "s/^pkgver=.*/pkgver=$PV/" packaging/arch/PKGBUILD
           fi
           PV=$(grep '^pkgver=' packaging/arch/PKGBUILD | cut -d= -f2)
+          # Container jobs run as root, but the checkout is owned by the host
+          # runner user; git refuses to read it ("dubious ownership") unless
+          # whitelisted. The step shell has no pipefail, so a failed
+          # `git archive` would otherwise silently produce an empty tarball
+          # that makepkg extracts to nothing - verify it afterwards.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           mkdir -p /tmp/src
           cp packaging/arch/PKGBUILD /tmp/src/
           git archive --prefix="xygrib-$PV/" HEAD | gzip > "/tmp/src/xygrib-$PV.tar.gz"
+          tar -tzf "/tmp/src/xygrib-$PV.tar.gz" > /dev/null
           chown -R builder /tmp/src
           su builder -c 'cd /tmp/src && makepkg --nocheck'
           mkdir -p out
@@ -103,26 +110,47 @@ jobs:
           path: out/*.pkg.tar.zst
 
   # ------------------------------------------------------------------
-  # Windows MSI (Qt via aqtinstall, MSVC, WiX 3)
+  # Windows MSI (MSYS2 MinGW toolchain + Qt6, WiX 3)
+  #
+  # MSYS2 provides prebuilt x86_64 binaries for every dependency
+  # (libnova, proj, openjpeg2, libpng, zlib, bzip2, libaec - the last
+  # enabling CCSDS/ICON decoding here too - plus Qt6 itself). The old
+  # MSVC/aqt route had no x64 libnova available; the project's historical
+  # Windows builds were MinGW-based anyway.
   # ------------------------------------------------------------------
   windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-winpthreads
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-qt6-tools
+            mingw-w64-x86_64-libnova
+            mingw-w64-x86_64-proj
+            mingw-w64-x86_64-openjpeg2
+            mingw-w64-x86_64-libpng
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-bzip2
+            mingw-w64-x86_64-libaec
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Qt
-        run: |
-          pip install aqtinstall
-          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
-
-      - uses: ilammy/msvc-dev-cmd@v1
-
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\msvc2022_64
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/mingw64
 
       - name: Build
         run: cmake --build build
@@ -131,20 +159,30 @@ jobs:
         run: cmake --install build --prefix staging
 
       - name: Deploy Qt libraries
-        run: C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe --release --no-translations staging\XyGrib.exe
+        run: windeployqt --release --no-translations staging/XyGrib.exe
 
+      - name: Collect non-Qt runtime DLLs
+        run: bash packaging/windows/collect_dlls.sh staging
+
+      # WiX source generation and the MSI build run on the host (pwsh):
+      # generate_wxs.py embeds absolute source paths into the .wxs, and
+      # candle/light are Windows binaries that cannot parse MSYS-style
+      # (/c/...) paths.
       - name: Generate WiX source
+        shell: pwsh
         run: |
           $V = "1.2.7"
           if ("$env:GITHUB_REF" -like "refs/tags/v*") { $V = "$env:GITHUB_REF_NAME".Substring(1) }
           python packaging\windows\generate_wxs.py staging XyGrib.wxs --version $V
 
       - name: Download WiX 3
+        shell: pwsh
         run: |
           Invoke-WebRequest -Uri "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile wix.zip
           Expand-Archive wix.zip -DestinationPath wix
 
       - name: Build MSI
+        shell: pwsh
         run: |
           .\wix\candle.exe -arch x64 XyGrib.wxs
           .\wix\light.exe -arch x64 XyGrib.wixobj -o XyGrib.msi
