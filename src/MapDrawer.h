@@ -162,6 +162,10 @@ friend class Terrain;	// TODO (or not) getters setters
 
         void    addUsedDataCenterModel (const DataCode &dtc, GriddedPlotter *plotter);
         
+        GshhsReader* getGshhsReader () const {return gshhsReader.get ();}
+        QColor  getSeaColor () const {return seaColor;}
+        QColor  getLandColor () const {return landColor;}
+
         void    draw_MeteoData_Gridded 
                         ( QPainter &pnt, Projection *proj,
                         GriddedPlotter   *plotter,

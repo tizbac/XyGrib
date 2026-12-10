@@ -104,6 +104,10 @@ class GshhsReader
     public:
         GshhsReader (const QString& fpath, int quality);
         GshhsReader (const GshhsReader &model);
+
+        bool  usesRangsReader () const {return isUsingRangsReader;}
+        std::vector <GshhsPolygon*> &polygonsAtLevel (int level)
+                                            {return getList_level (level);}
         ~GshhsReader();
         
         void setUserPreferredQuality (int quality); // 5 levels: 0=low ... 4=full

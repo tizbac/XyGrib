@@ -67,6 +67,10 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // Scalar-field colormap layer (empty clears it).
         void setField (const FieldLayer& field);
 
+        // Coast fill as flat geometry: interleaved x, y, r, g, b, a per
+        // vertex (screen pixels). Empty clears the layer.
+        void setCoastFill (const std::vector<float>& verts);
+
     protected:
         void initializeGL () override;
         void paintGL () override;
@@ -87,6 +91,9 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         int          m_fieldNi = 0, m_fieldNj = 0;
         int          m_mapW = 0, m_mapH = 0;
         bool         m_hasField = false;
+        QOpenGLShaderProgram *m_coastProg = nullptr;
+        QOpenGLBuffer         m_coastVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_coastCount = 0;
         FieldLayer   m_fieldGeo;
         float                m_halfWidth = 1.0f;   // isoline half width, px
         unsigned int m_texBase   = 0;

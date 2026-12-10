@@ -119,6 +119,30 @@ static const char *kFieldFragSrc =
     "    oColor = texture(uLut, vec2(t, 0.5));\n"
     "}\n";
 
+//-------------------------------------------------------------------------------
+// Coast fill: flat-coloured triangles (land / lake levels), no texture.
+//-------------------------------------------------------------------------------
+static const char *kCoastVertSrc =
+    "#version 330 core\n"
+    "layout(location=0) in vec2 aPos;\n"
+    "layout(location=1) in vec4 aColor;\n"
+    "uniform vec2 uViewport;\n"
+    "out vec4 vColor;\n"
+    "void main() {\n"
+    "    vec2 ndc = vec2(aPos.x / uViewport.x * 2.0 - 1.0,\n"
+    "                    1.0 - aPos.y / uViewport.y * 2.0);\n"
+    "    vColor = aColor;\n"
+    "    gl_Position = vec4(ndc, 0.0, 1.0);\n"
+    "}\n";
+
+static const char *kCoastFragSrc =
+    "#version 330 core\n"
+    "in vec4 vColor;\n"
+    "out vec4 oColor;\n"
+    "void main() {\n"
+    "    oColor = vColor;\n"
+    "}\n";
+
 //===============================================================================
 MapGLCanvas::MapGLCanvas (QWidget *parent)
     : QOpenGLWidget (parent)
@@ -158,6 +182,16 @@ void MapGLCanvas::initializeGL ()
     m_vbo.bind ();
     m_vbo.setUsagePattern (QOpenGLBuffer::StaticDraw);
     m_vbo.allocate (kQuad, sizeof kQuad);
+
+    // Coast fill.
+    m_coastProg = createShaderProgram (kCoastVertSrc, kCoastFragSrc);
+    if (m_coastProg == nullptr)
+        qWarning () << "MapGLCanvas: coast shader link failed";
+    else {
+        m_coastVbo.create ();
+        m_coastVbo.bind ();
+        m_coastVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+    }
 
     // Scalar-field colormap.
     m_fieldProg = createShaderProgram (kFieldVertSrc, kFieldFragSrc);
@@ -256,6 +290,22 @@ void MapGLCanvas::setIsolines (const std::vector<float>& verts)
 }
 
 //-------------------------------------------------------------------------------
+void MapGLCanvas::setCoastFill (const std::vector<float>& verts)
+{
+    m_coastCount = static_cast<int> (verts.size () / 6);
+    if (m_glBroken || m_coastProg == nullptr)
+        return;
+    makeCurrent ();
+    m_coastVbo.bind ();
+    m_coastVbo.allocate (verts.empty () ? nullptr
+                                       : static_cast<const void*> (verts.data ()),
+                         static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
+    m_coastVbo.release ();
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
 void MapGLCanvas::setField (const FieldLayer& field)
 {
     m_hasField = !field.empty ();
@@ -315,6 +365,24 @@ void MapGLCanvas::paintGL ()
     glDisable (GL_BLEND);
     glBindTexture (GL_TEXTURE_2D, m_texBase);
     glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+
+    // Coast fill over the sea-coloured base.
+    if (m_coastCount > 0 && m_coastProg != nullptr) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        m_coastProg->bind ();
+        m_coastProg->setUniformValue (m_coastProg->uniformLocation ("uViewport"),
+                                      float (width ()), float (height ()));
+        m_coastVbo.bind ();
+        glEnableVertexAttribArray (0);
+        glEnableVertexAttribArray (1);
+        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 24, nullptr);
+        glVertexAttribPointer (1, 4, GL_FLOAT, GL_FALSE, 24,
+                               reinterpret_cast<void *> (8));
+        glDrawArrays (GL_TRIANGLES, 0, m_coastCount);
+        glDisableVertexAttribArray (0);
+        glDisableVertexAttribArray (1);
+    }
 
     // Scalar-field colormap over the base, transparent where undefined.
     if (m_hasField && m_fieldProg != nullptr && m_layerW > 0) {

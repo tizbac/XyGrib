@@ -31,6 +31,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "Font.h"
 #include "DataQString.h"
 #include "IsoLine.h"
+#include "map/EarCut.h"
+#include "map/GshhsReader.h"
+#include <QHash>
 #include "GriddedReader.h"
 #include "GriddedRecord.h"
 #include <limits>
@@ -1231,9 +1234,68 @@ void Terrain::renderLayersGL ()
     assert (p);
     p->setScreenSize (W, H);
 
+    // Coast fill as GL geometry (GSHHS path); the RANGS zoomed reader stays
+    // on the raster background. The base layer is then sea colour only -
+    // land/lake fills come from the tessellated coast geometry and the
+    // coast stroke from the foreground layer above. Layer re-renders always
+    // re-project the coastlines (a cached imgEarth belongs to the previous
+    // projection/size and would misalign coast and meteo content).
+    std::vector<float> coastVerts;
     QImage baseImg;
-    drawer->draw_Map_Background (isEarthMapValid, p);
-    baseImg = drawer->baseLayerImage ();
+    GshhsReader* gshhs = drawer->getGshhsReader ();
+    if (gshhs != nullptr && !gshhs->usesRangsReader ()) {
+        baseImg = QImage (W, H, QImage::Format_ARGB32);
+        baseImg.fill (drawer->getSeaColor ());
+        const double xmin = p->getXmin (), xmax = p->getXmax ();
+        const double ymin = p->getYmin (), ymax = p->getYmax ();
+        const QColor land = drawer->getLandColor ();
+        const QColor sea = drawer->getSeaColor ();
+        for (int level = 1; level <= 4; level++) {
+            const QColor col = (level == 1 || level == 3) ? land : sea;
+            std::vector<GshhsPolygon*>& lst = gshhs->polygonsAtLevel (level);
+            for (GshhsPolygon* pol : lst) {
+                if (pol == nullptr || !pol->isOk ())
+                    continue;
+                for (int shift = -1; shift <= 1; shift++) {
+                    const double sx = shift * 360.0;
+                    if (pol->east + sx < xmin || pol->west + sx > xmax)
+                        continue;
+                    if (pol->south > ymax || pol->north < ymin)
+                        continue;
+                    static QHash<const GshhsPolygon*,
+                                 std::vector<uint32_t>> tessCache;
+                    auto it = tessCache.constFind (pol);
+                    if (it == tessCache.constEnd ()) {
+                        std::vector<double> ring;
+                        ring.reserve (static_cast<size_t> (pol->n) * 2);
+                        for (int i = 0; i < pol->n; i++) {
+                            ring.push_back (pol->lsPoints[i]->lon);
+                            ring.push_back (pol->lsPoints[i]->lat);
+                        }
+                        it = tessCache.insert (pol, EarCut::clip (ring));
+                    }
+                    const std::vector<uint32_t>& tris = it.value ();
+                    for (size_t t = 0; t + 2 < tris.size (); t += 3) {
+                        for (int k = 0; k < 3; k++) {
+                            const GshhsPoint* pt =
+                                pol->lsPoints[tris[t + size_t (k)]];
+                            int xi = 0, yi = 0;
+                            p->map2screen (pt->lon + sx, pt->lat, &xi, &yi);
+                            coastVerts.push_back (float (xi));
+                            coastVerts.push_back (float (yi));
+                            coastVerts.push_back (col.redF ());
+                            coastVerts.push_back (col.greenF ());
+                            coastVerts.push_back (col.blueF ());
+                            coastVerts.push_back (col.alphaF ());
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        drawer->draw_Map_Background (false, p);
+        baseImg = drawer->baseLayerImage ();
+    }
 
     QImage overImg (W, H, QImage::Format_ARGB32_Premultiplied);
     overImg.fill (qRgba (0, 0, 0, 0));
@@ -1351,6 +1413,7 @@ void Terrain::renderLayersGL ()
         glCanvas->setScene (baseImg, overImg);
         glCanvas->setIsolines (isolVerts);
         glCanvas->setField (useFieldShader ? field : FieldLayer ());
+        glCanvas->setCoastFill (coastVerts);
     }
     delete p;
 }

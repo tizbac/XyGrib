@@ -49,6 +49,7 @@ LongTaskMessage.h
 LongTaskProgress.h
 MainWindow.h
 MapDrawer.h
+map/EarCut.h
 MapGLCanvas.h
 MenuBar.h
 Metar.h
@@ -105,6 +106,7 @@ LongTaskMessage.cpp
 LongTaskProgress.cpp
 MainWindow.cpp
 MapDrawer.cpp
+map/EarCut.cpp
 MapGLCanvas.cpp
 MenuBar.cpp
 Metar.cpp
