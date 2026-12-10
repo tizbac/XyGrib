@@ -348,7 +348,8 @@ void MapDrawer::draw_MeteoData_Gridded
             ( QPainter &pnt, Projection *proj,
             GriddedPlotter   *plotter,
               std::vector <IsoLine *> *isolinesOut,
-              bool skipIsolines )
+              bool skipIsolines,
+              bool skipColorMap )
 {
     // Defensive: the plotter is only created together with a loaded file.
     if (plotter == nullptr)
@@ -485,7 +486,8 @@ void MapDrawer::draw_MeteoData_Gridded
     //-------------------------------------------------------
     // draw complete colored map
     //-------------------------------------------------------
-    plotter->draw_ColoredMapPlain (colorMapData, colorMapSmooth,pnt,proj);
+    if (!skipColorMap)
+        plotter->draw_ColoredMapPlain (colorMapData, colorMapSmooth, pnt, proj);
     addUsedDataCenterModel (colorMapData, plotter);
     //-------------------------------------------------------
 

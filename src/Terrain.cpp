@@ -31,6 +31,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "Font.h"
 #include "DataQString.h"
 #include "IsoLine.h"
+#include "GriddedReader.h"
+#include "GriddedRecord.h"
+#include <limits>
 #include "MapGLCanvas.h"
 #include <QOpenGLContext>
 
@@ -1235,13 +1238,81 @@ void Terrain::renderLayersGL ()
     QImage overImg (W, H, QImage::Format_ARGB32_Premultiplied);
     overImg.fill (qRgba (0, 0, 0, 0));
     std::vector<IsoLine*> isolines;
+    FieldLayer field;
+    bool useFieldShader = false;
     if (currentFileType == DATATYPE_GRIB && griddedPlot) {
+        // Scalar colormap fields go through the fragment shader (grid +
+        // mapping + LUT textures); the multi-record variants (2D vectors,
+        // deltas, gusts) stay on the painter path.
+        const DataCode dtc = drawer->getColorMapData ();
+        if (dtc.dataType != GRB_TYPE_NOT_DEFINED
+            && griddedPlot->isScalarColorMapField (dtc)) {
+            GriddedReader* reader = griddedPlot->getReader ();
+            GriddedRecord* rec = (reader != nullptr)
+                    ? reader->getRecord (dtc, griddedPlot->getCurrentDate ())
+                    : nullptr;
+            if (rec != nullptr && rec->isRegularGrid ()
+                && rec->getNi () > 0 && rec->getNj () > 0) {
+                const int ni = rec->getNi ();
+                const int nj = rec->getNj ();
+                double lon0 = 0, lat0 = 0;
+                rec->getXY (0, 0, &lon0, &lat0);
+                field.ni = ni;
+                field.nj = nj;
+                field.lon0 = lon0;
+                field.lat0 = lat0;
+                field.dlon = rec->getDeltaX ();
+                field.dlat = rec->getDeltaY ();
+                field.values.resize (size_t (ni) * nj);
+                double vmin = 1e30, vmax = -1e30;
+                for (int j = 0; j < nj; j++) {
+                    for (int i = 0; i < ni; i++) {
+                        const double v = rec->getValueOnRegularGrid (i, j);
+                        if (GribDataIsDef (v)) {
+                            field.values[size_t (j) * ni + i] = float (v);
+                            if (v < vmin) vmin = v;
+                            if (v > vmax) vmax = v;
+                        } else {
+                            field.values[size_t (j) * ni + i] =
+                                std::numeric_limits<float>::quiet_NaN ();
+                        }
+                    }
+                }
+                if (vmin > vmax) { vmin = 0; vmax = 1; }
+                field.vmin = vmin;
+                field.vmax = vmax;
+                field.lut.resize (256 * 4);
+                for (int i = 0; i < 256; i++) {
+                    const QRgb c = griddedPlot->colorForValue (
+                            dtc, vmin + (vmax - vmin) * i / 255.0, true);
+                    field.lut[size_t (i) * 4 + 0] = qRed (c) / 255.0;
+                    field.lut[size_t (i) * 4 + 1] = qGreen (c) / 255.0;
+                    field.lut[size_t (i) * 4 + 2] = qBlue (c) / 255.0;
+                    field.lut[size_t (i) * 4 + 3] = qAlpha (c) / 255.0;
+                }
+                field.mapW = qMax (1, W / 2);
+                field.mapH = qMax (1, H / 2);
+                field.map.resize (size_t (field.mapW) * field.mapH * 2);
+                for (int y = 0; y < field.mapH; y++) {
+                    for (int x = 0; x < field.mapW; x++) {
+                        double lon = 0, lat = 0;
+                        p->screen2map (x * 2, y * 2, &lon, &lat);
+                        field.map[size_t (y) * field.mapW * 2
+                                  + size_t (x) * 2 + 0] = float (lon);
+                        field.map[size_t (y) * field.mapW * 2
+                                  + size_t (x) * 2 + 1] = float (lat);
+                    }
+                }
+                useFieldShader = true;
+            }
+        }
         QPainter po (&overImg);
         po.setRenderHint (QPainter::Antialiasing, true);
         // Isolines are drawn as GL geometry, not painter strokes: collect the
         // marching-squares segments (ownership moves to us) and skip the
         // raster strokes inside the layer.
-        drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines, true);
+        drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines, true,
+                                        !useFieldShader);
         drawer->draw_Map_Foreground (po, p);
         if (drawCartouche)
             drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
@@ -1279,6 +1350,7 @@ void Terrain::renderLayersGL ()
     if (glCanvas) {
         glCanvas->setScene (baseImg, overImg);
         glCanvas->setIsolines (isolVerts);
+        glCanvas->setField (useFieldShader ? field : FieldLayer ());
     }
     delete p;
 }

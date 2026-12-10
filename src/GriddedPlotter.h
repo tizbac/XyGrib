@@ -42,7 +42,31 @@ class GriddedPlotter :
         public DataPlotterAbstract, 
         public DataColors
 {
+
+
+
     public:
+        // GL color-field path: true when the colormap of dtc is a single
+        // record (scalar) field, i.e. renderable by the field shader. The
+        // multi-record variants (2D vectors, deltas, gusts, jet) stay on the
+        // painter path.
+        bool isScalarColorMapField (const DataCode& dtc) const {
+            switch (dtc.dataType) {
+                case GRB_PRV_WIND_XY2D:
+                case GRB_PRV_CUR_XY2D:
+                case GRB_PRV_DIFF_TEMPDEW:
+                case GRB_WIND_GUST:
+                case GRB_PRV_WIND_JET:
+                    return false;
+                default:
+                    return true;
+            }
+        }
+
+        // Color of dtc at value v through the plotter's own color function
+        // table (used to build the GL colormap LUT).
+        QRgb colorForValue (const DataCode& dtc, double v, bool smooth);
+
         GriddedPlotter ();
         virtual ~GriddedPlotter ();
         

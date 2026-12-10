@@ -23,6 +23,22 @@
  * The widget is inert: all interaction stays with the parent (Terrain), so
  * mouse events are transparent and child widgets (POIs) stack above.
  */
+// A scalar GRIB field ready for the fragment-shader colormap: the grid
+// values (NaN where undefined), the grid geometry, the value range, a 256
+// entry colormap LUT and a half-resolution per-pixel lon/lat mapping.
+struct FieldLayer
+{
+    std::vector<float> values;              // ni * nj, NaN = undefined
+    int ni = 0, nj = 0;
+    double lon0 = 0, lat0 = 0;
+    double dlon = 0, dlat = 0;
+    double vmin = 0, vmax = 0;
+    std::vector<float> lut;                // 256 * 4 floats (rgba 0..1)
+    std::vector<float> map;               // mapW * mapH * 2 (lon, lat)
+    int mapW = 0, mapH = 0;
+    bool empty () const {return values.empty ();}
+};
+
 class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
 {
     public:
@@ -48,6 +64,9 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // clears the layer.
         void setIsolines (const std::vector<float>& verts);
 
+        // Scalar-field colormap layer (empty clears it).
+        void setField (const FieldLayer& field);
+
     protected:
         void initializeGL () override;
         void paintGL () override;
@@ -62,6 +81,13 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         QOpenGLShaderProgram *m_lineProg = nullptr;
         QOpenGLBuffer         m_lineVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_isolCount = 0;
+        QOpenGLShaderProgram *m_fieldProg = nullptr;
+        QOpenGLBuffer         m_fieldVbo  { QOpenGLBuffer::VertexBuffer };
+        unsigned int m_texGrid = 0, m_texMap = 0, m_texLut = 0;
+        int          m_fieldNi = 0, m_fieldNj = 0;
+        int          m_mapW = 0, m_mapH = 0;
+        bool         m_hasField = false;
+        FieldLayer   m_fieldGeo;
         float                m_halfWidth = 1.0f;   // isoline half width, px
         unsigned int m_texBase   = 0;
         unsigned int m_texOver   = 0;

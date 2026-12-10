@@ -166,7 +166,8 @@ friend class Terrain;	// TODO (or not) getters setters
                         ( QPainter &pnt, Projection *proj,
                         GriddedPlotter   *plotter,
                       std::vector <IsoLine *> *isolinesOut = nullptr,
-                      bool skipIsolines = false );
+                      bool skipIsolines = false,
+                      bool skipColorMap = false );
 
         void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
         void	draw_Map_Foreground  (QPainter &pnt, Projection *proj);

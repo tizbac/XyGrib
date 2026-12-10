@@ -74,6 +74,51 @@ static const char *kLineFragSrc =
     "    oColor = vec4(vColor.rgb * a, vColor.a * a);\n"
     "}\n";
 
+//-------------------------------------------------------------------------------
+// Scalar-field colormap: per display pixel, read the lon/lat from the mapping
+// texture, bilinear-sample the grid values, look the colour up in the LUT.
+// Undefined cells (NaN) stay transparent so the base map shows through.
+//-------------------------------------------------------------------------------
+static const char *kFieldVertSrc =
+    "#version 330 core\n"
+    "layout(location=0) in vec2 aPos;\n"
+    "out vec2 vUv;\n"
+    "uniform vec2 uShiftUv;\n"
+    "void main() {\n"
+    "    vUv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5) + uShiftUv;\n"
+    "    gl_Position = vec4(aPos, 0.0, 1.0);\n"
+    "}\n";
+
+static const char *kFieldFragSrc =
+    "#version 330 core\n"
+    "in vec2 vUv;\n"
+    "uniform sampler2D uGrid;\n"
+    "uniform sampler2D uMap;\n"
+    "uniform sampler2D uLut;\n"
+    "uniform vec2 uGridSize;\n"
+    "uniform vec4 uGeo;\n"
+    "uniform vec2 uVRange;\n"
+    "out vec4 oColor;\n"
+    "void main() {\n"
+    "    vec2 ll = texture(uMap, vUv).xy;\n"
+    "    float gi = (ll.x - uGeo.x) / uGeo.z;\n"
+    "    float gj = (ll.y - uGeo.y) / uGeo.w;\n"
+    "    if (gi < -0.5 || gi > uGridSize.x - 0.5\n"
+    "        || gj < -0.5 || gj > uGridSize.y - 0.5) {\n"
+    "        oColor = vec4(0.0);\n"
+    "        return;\n"
+    "    }\n"
+    "    vec2 guv = vec2((gi + 0.5) / uGridSize.x,\n"
+    "                    (gj + 0.5) / uGridSize.y);\n"
+    "    float v = texture(uGrid, guv).r;\n"
+    "    if (isnan(v)) {\n"
+    "        oColor = vec4(0.0);\n"
+    "        return;\n"
+    "    }\n"
+    "    float t = clamp((v - uVRange.x) / (uVRange.y - uVRange.x), 0.0, 1.0);\n"
+    "    oColor = texture(uLut, vec2(t, 0.5));\n"
+    "}\n";
+
 //===============================================================================
 MapGLCanvas::MapGLCanvas (QWidget *parent)
     : QOpenGLWidget (parent)
@@ -113,6 +158,27 @@ void MapGLCanvas::initializeGL ()
     m_vbo.bind ();
     m_vbo.setUsagePattern (QOpenGLBuffer::StaticDraw);
     m_vbo.allocate (kQuad, sizeof kQuad);
+
+    // Scalar-field colormap.
+    m_fieldProg = createShaderProgram (kFieldVertSrc, kFieldFragSrc);
+    if (m_fieldProg == nullptr)
+        qWarning () << "MapGLCanvas: field shader link failed";
+    else {
+        glGenTextures (1, &m_texGrid);
+        glGenTextures (1, &m_texMap);
+        glGenTextures (1, &m_texLut);
+        for (unsigned int *t : { &m_texGrid, &m_texMap, &m_texLut }) {
+            glBindTexture (GL_TEXTURE_2D, *t);
+            glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
+        m_fieldVbo.create ();
+        m_fieldVbo.bind ();
+        m_fieldVbo.setUsagePattern (QOpenGLBuffer::StaticDraw);
+        m_fieldVbo.allocate (kQuad, sizeof kQuad);
+    }
 
     // Isolines as geometry.
     m_lineProg = createShaderProgram (kLineVertSrc, kLineFragSrc);
@@ -190,6 +256,33 @@ void MapGLCanvas::setIsolines (const std::vector<float>& verts)
 }
 
 //-------------------------------------------------------------------------------
+void MapGLCanvas::setField (const FieldLayer& field)
+{
+    m_hasField = !field.empty ();
+    if (m_glBroken || m_fieldProg == nullptr)
+        return;
+    makeCurrent ();
+    if (m_hasField) {
+        glBindTexture (GL_TEXTURE_2D, m_texGrid);
+        glTexImage2D (GL_TEXTURE_2D, 0, GL_R32F, field.ni, field.nj, 0,
+                      GL_RED, GL_FLOAT, field.values.data ());
+        glBindTexture (GL_TEXTURE_2D, m_texMap);
+        glTexImage2D (GL_TEXTURE_2D, 0, GL_RG32F, field.mapW, field.mapH, 0,
+                      GL_RG, GL_FLOAT, field.map.data ());
+        glBindTexture (GL_TEXTURE_2D, m_texLut);
+        glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA32F, 256, 1, 0,
+                      GL_RGBA, GL_FLOAT, field.lut.data ());
+        m_fieldNi = field.ni;
+        m_fieldNj = field.nj;
+        m_mapW = field.mapW;
+        m_mapH = field.mapH;
+        m_fieldGeo = field;
+    }
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
 void MapGLCanvas::resizeGL (int, int)
 {
     // Viewport is set per paint; nothing to reallocate (textures are
@@ -222,6 +315,38 @@ void MapGLCanvas::paintGL ()
     glDisable (GL_BLEND);
     glBindTexture (GL_TEXTURE_2D, m_texBase);
     glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+
+    // Scalar-field colormap over the base, transparent where undefined.
+    if (m_hasField && m_fieldProg != nullptr && m_layerW > 0) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        m_fieldProg->bind ();
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uShiftUv"),
+                                      float (m_shiftX / m_layerW),
+                                      float (m_shiftY / m_layerH));
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGridSize"),
+                                      float (m_fieldNi), float (m_fieldNj));
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGeo"),
+                                      float (m_fieldGeo.lon0), float (m_fieldGeo.lat0),
+                                      float (m_fieldGeo.dlon), float (m_fieldGeo.dlat));
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uVRange"),
+                                      float (m_fieldGeo.vmin), float (m_fieldGeo.vmax));
+        glActiveTexture (GL_TEXTURE0);
+        glBindTexture (GL_TEXTURE_2D, m_texGrid);
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGrid"), 0);
+        glActiveTexture (GL_TEXTURE1);
+        glBindTexture (GL_TEXTURE_2D, m_texMap);
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uMap"), 1);
+        glActiveTexture (GL_TEXTURE2);
+        glBindTexture (GL_TEXTURE_2D, m_texLut);
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uLut"), 2);
+        glActiveTexture (GL_TEXTURE0);
+        m_fieldVbo.bind ();
+        glEnableVertexAttribArray (0);
+        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+        glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+        glDisableVertexAttribArray (0);
+    }
 
     // Overlay layer: premultiplied alpha over the base.
     glEnable (GL_BLEND);

@@ -980,3 +980,11 @@ bool GriddedPlotter::hasWaveDataType (int dataType)  const
 
     return getReader()->hasWaveDataType (dataType);
 }
+
+//-------------------------------------------------------------------------------
+QRgb GriddedPlotter::colorForValue (const DataCode& dtc, double v,
+                                    bool smooth)
+{
+    DataColors::setColorDataTypeFunction (dtc);
+    return (this->*function_getColor) (v, smooth);
+}
