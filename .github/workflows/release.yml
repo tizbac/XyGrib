@@ -185,7 +185,9 @@ jobs:
         shell: pwsh
         run: |
           .\wix\candle.exe -arch x64 XyGrib.wxs
-          .\wix\light.exe -arch x64 XyGrib.wixobj -o XyGrib.msi
+          # No -arch here: WiX 3 light has no such option (it would parse
+          # "x64" as an input file); the architecture comes from the .wixobj.
+          .\wix\light.exe XyGrib.wixobj -o XyGrib.msi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
