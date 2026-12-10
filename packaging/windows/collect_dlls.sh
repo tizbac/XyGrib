@@ -6,16 +6,17 @@
 # non-Qt dependencies (PROJ drags in curl/sqlite/tiff/..., the C++ runtime
 # needs libstdc++/libgcc/winpthread, ...). This walks the PE import tables
 # of everything staged and copies each referenced DLL that resolves inside
-# /mingw64/bin - Windows system DLLs (kernel32 & friends) are not there and
-# are skipped automatically.
+# the MSYS2 flavor's bin directory - Windows system DLLs (kernel32 &
+# friends) are not there and are skipped automatically.
 #
 # Usage: collect_dlls.sh <staging-dir>
 #-----------------------------------------------------------------------------
 set -euo pipefail
 
 STAGING=$(cd "${1:?usage: collect_dlls.sh <staging-dir>}" && pwd)
-MINGW_BIN=/mingw64/bin
-[ -d "$MINGW_BIN" ] || { echo "error: $MINGW_BIN not found (not an MSYS2 MINGW64 shell?)" >&2; exit 1; }
+# MSYS2 flavor prefix (MINGW64 -> /mingw64, UCRT64 -> /ucrt64, ...).
+MINGW_BIN="${MSYSTEM_PREFIX:-/mingw64}/bin"
+[ -d "$MINGW_BIN" ] || { echo "error: $MINGW_BIN not found (not an MSYS2 shell?)" >&2; exit 1; }
 
 declare -A seen=()
 queue=()
