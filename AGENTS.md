@@ -1,0 +1,188 @@
+# AGENTS.md
+
+Guidance for AI agents (and humans) working on this XyGrib fork. Read this before
+making changes; it captures the non-obvious structure of the codebase.
+
+## What this is
+
+XyGrib is a Qt6/C++17 GRIB file viewer and forecaster (a fork of zyGrib 8.0.1 /
+XyGrib 1.2.7). This fork (`tizbac/XyGrib`) has two defining changes versus upstream:
+
+1. **Qt6 + C++17.** The tree was migrated off Qt5. Do not reintroduce Qt5-only APIs.
+2. **Direct download only.** The legacy OpenGribs broker (`grbsrv.opengribs.org`) is
+   gone and has been **removed from the code entirely**. All GRIB data is fetched
+   straight from upstream providers. There is no broker fallback and no
+   `XYGRIB_LOCAL_DOWNLOAD` toggle any more.
+
+## Remotes & branches
+
+- `origin` → `https://github.com/jfarid27/XyGrib.git` (a fork; not the push target)
+- `tizbac` → `git@github.com:tizbac/XyGrib.git` (**the working remote**; `master` tracks it)
+- Work happens on `master`. Push with `git push tizbac master`.
+
+## Building
+
+Dependencies (Debian/Ubuntu):
+
+```
+sudo apt-get install -y cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
+    libproj-dev libnova-dev libopenjp2-7-dev libbz2-dev libaec-dev zlib1g-dev libpng-dev
+```
+
+Arch: `base-devel cmake qt6-base qt6-tools libaec proj libnova openjpeg2 bzip2 zlib libpng`.
+
+Configure and build:
+
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+```
+
+Key CMake options: `GNU_PACKAGE` (OFF; ON installs into GNU dirs + desktop/png),
+`GEN_TRANSLATIONS` (ON; set OFF to skip Qt Linguist if `qt6-tools-dev` is missing),
+`ENABLE_SANITIZER` (clang only).
+
+Notes:
+- Qt **>= 6.2** is required (`find_package(Qt6 6.2 COMPONENTS Widgets Core Gui Network
+  PrintSupport Xml REQUIRED)`).
+- **libaec is optional but load-bearing**: without it, `aecunpack.c` is dropped and DWD
+  ICON files (CCSDS / GRIB2 data template 5.42) cannot be decoded. The build only
+  *warns*. Always install libaec; CI should assert on it.
+- AUTOMOC/AUTOUIC are **deliberately disabled**; moc/uic run via explicit
+  `qt_wrap_cpp()` / `qt_wrap_ui()` driven by header/`.ui` lists. **When you add a
+  QObject-derived class or a `.ui`, register it in the right `CMakeLists.txt` list**
+  (`src/CMakeLists.txt` `XYGRIB_HDRS`/`XYGRIB_SRCS`, `src/GUI/CMakeLists.txt` `GUI_UI`).
+- `Version.h` is generated from `cmake/Version.h.in`.
+
+### Verify a change actually compiles
+
+The in-repo `build/` directory may hold a stale cache from another machine. For a clean
+check, configure a throwaway build dir:
+
+```
+cmake -S . -B /tmp/opencode/xygrib-build -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/opencode/xygrib-build -j"$(nproc)"
+```
+
+A headless smoke test catches Qt string-based `connect()` mismatches (which do **not**
+fail the compile):
+
+```
+cd /tmp/opencode/xygrib-build/src && QT_QPA_PLATFORM=offscreen timeout 8 ./XyGrib 2>&1 \
+  | grep -iE "connect|signal|slot"
+```
+
+No output = connections resolved. (rc=124 is just the timeout killing the GUI.)
+
+## Architecture
+
+- `src/main.cpp` — app bootstrap; resolves the data dir, loads translations, starts the
+  update check.
+- `src/MainWindow.*` — main window, map, projection, menus/toolbar.
+- `src/DialogLoadGRIB.*` — the **download dialog**: model/parameter selectors, the two
+  progress bars, and the drive of `FileLoaderGRIB`.
+- `src/FileLoaderGRIB.*` — the download engine (direct-provider path only).
+- `src/GribProvider.h` — the provider interface + `GribRequestParams` struct.
+- `src/NoaaNomadsProvider.*`, `src/IconProvider.*` — concrete providers.
+- `src/IconGrid.*` — resamples DWD ICON's unstructured icosahedral grid to regular
+  lat/lon (nearest-neighbour), fed by CLAT/CLON fields.
+- `src/GribReader.*`, `src/Grib2Record.*`, `src/GribRecord.*` — read GRIB into the
+  viewer's data model. `GribRecord` maps (center, model, grid) IDs to display names
+  (see `DataDefines.h` `DATA_CENTER_MODEL`, `DataQString.cpp`).
+- `src/g2clib-1.6.0/` — bundled GRIB2 decoding. `aecunpack.c` adds CCSDS (template
+  5.42) via system libaec.
+- `src/util/`, `src/map/`, `src/GUI/` — helpers, map/projection, generated UI dialogs.
+  These are separate static libs.
+
+### App data / resource paths
+
+There is **no `.qrc`**; everything is loaded from disk at runtime via `Util::pathImg()`
+etc., rooted at `GLOB_AppDataDir` (resolved in `src/util/Settings.cpp`
+`findAppDataDir()`). This matters for packaging: an AppImage/DMG that bundles `data/`
+must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
+
+## Direct download / provider system
+
+This is the actively-developed area. How it works:
+
+1. `DialogLoadGRIB::slotBtOK()` calls `FileLoaderGRIB::getGribFile(...)` with the
+   dialog's model string and parameter booleans.
+2. `getGribFile` → `buildLocalParams` (translates widget flags into
+   `GribRequestParams`: `model`, `waveModel`, `cycle`, bbox, `resolution`, `interval`,
+   `days`, and the legacy single-letter `atmParams` / `waveParams` alphabet) →
+   `startLocalDownload`.
+3. `startLocalDownload` asks a provider for the list of URLs, then `fetchNextLocalUrl`
+   fetches them **one at a time, sequentially**, concatenating GRIB2 bodies (a GRIB2
+   file is a sequence of self-contained messages, so byte-concatenation is valid).
+4. `slotLocalStepFinished` is **404-tolerant**: a missing optional field is skipped,
+   not fatal (but the leading CLAT/CLON geometry for ICON is never skipped).
+5. Progress is emitted via `signalGribDownloadProgress(fileDone, fileTotal,
+   fileBytesDone, fileBytesTotal, allBytesDone)` → two bars in the dialog:
+   - **Overall** = files done / files total (stable denominator, never goes backwards).
+   - **This file** = bytes of the file in flight.
+   The old single byte-based bar jumped backwards at every file boundary; do not
+   reintroduce a bytes-received/bytes-expected bar with an unstable denominator.
+
+### Provider contract (`src/GribProvider.h`)
+
+A provider implements four pure virtuals: `name()`, `buildUrls(p)` (one URL per step;
+**empty list ⇒ "cannot serve"**), `suggestedFileName(p)`, `waveModelFor(p)`. By
+convention (not enforced) it also exposes statics `supportedModels()`,
+`supports(model, waveModel)`, and a `resolveCycle/resolveRun` for publication-lag
+handling. `FileLoaderGRIB::startLocalDownload` dispatches on `IconProvider::supportsModel`
+vs. `NoaaNomadsProvider`; **a third provider needs a real dispatch table there**, not an
+`if/else` extension.
+
+### Upstream sources — current feasibility
+
+| Model | Source | Status |
+|---|---|---|
+| GFS, NAM CONUS/CACBN/Pacific | NOAA NOMADS GRIB filter (server-side crop) | done |
+| WW3, GWAM | NOAA NOMADS (`filter_gfswave.pl`, `filter_gwam.pl`) | done |
+| ICON, ICON-EU | DWD open data `v1` native-icosahedral (+ libaec) | done |
+| **ECMWF** | ECMWF open data `data.ecmwf.int/forecasts/...` | **todo** — only `0p25`; files are full-global (~98 MB/step) with **no server-side crop**. Bandwidth-efficient fetching needs the per-field `.index` + HTTP **byte-range** requests, which the current fixed-URL-list fetch model does not support yet (needs a dynamic/task-based extension). |
+| **Arpege, Arpege-EU, Arome** | Météo-France API (`portail-api.meteofrance.fr`) | **todo** — API is "open with account": requires a Bearer token. Needs a settings entry for the user's credentials. |
+| **EWAM** | DWD model (center 78, model 202) | **blocked/unknown** — DWD's open `v1` tree carries only ICON atmosphere, no wave models. No live public source found yet. |
+
+Note the all-or-nothing hazard in `supports()`: selecting e.g. GFS + EWAM currently
+fails the whole request because EWAM has no provider.
+
+## Conventions
+
+- C++17, Qt6. Prefer `QString::asprintf` over `QString::sprintf`;
+  `QFontMetrics::horizontalAdvance` over `width`; `Qt::MiddleButton` over `MidButton`;
+  `QNetworkReply::errorOccurred` over `error`; `QMouseEvent::position()` over `x()/y()`.
+- Network requests go through `Util::makeNetworkRequest(url)` (sets the User-Agent).
+- Match the surrounding indentation exactly (the tree mixes tabs and spaces; edit tools
+  require byte-exact `oldString`).
+- Commit messages: imperative subject ≤ ~72 chars, then a blank line and a body that
+  explains *why*. Group related work; keep each commit buildable.
+- Translations live in `data/tr/*.ts` (+ committed `.qm`). Stale contexts for removed
+  code are harmless; regenerate with the `translations_update` target if needed. The
+  `GEN_TRANSLATIONS` glob only covers `src/`, not `src/GUI|map|util`.
+
+## Packaging / CI status
+
+- **No `.github/workflows/` yet.** Goal: GitHub Actions producing **deb, Windows MSI,
+  Arch package, and AppImage**, then an RC release via `gh`.
+- Existing packaging is standalone and partly **Qt5-era / stale**: `debian/` (uses
+  undeclared `cdbs`; changelog says 1.2.6 vs CMake 1.2.7), `linux-create-installer.sh`
+  + `linux_online_installer/` (Qt Installer Framework, `repogen`/`binarycreator`),
+  `linux_build_appimage.sh` (uses `linuxdeployqt`, which is **Qt5-only** — Qt6 needs
+  `linuxdeploy` + plugins), `win_online_installer/` + `win-deploy-and-installer.sh`
+  (no Authenticode signing), `mac-*` (no codesign/notarize), `appveyor.yml` (dead,
+  Qt5/MSVC2015).
+- There is **no CPack** and **no code signing** anywhere. `MACOSX_BUNDLE_GUI_IDENTIFIER`
+  is just `XyGrib` (not reverse-DNS), which will matter for notarization.
+- The old installers point at `opengribs.org/repository/...`, which is dead.
+
+## Gotchas
+
+- `main.cpp` sets organization `openGribs` / domain `opengribs.org`; changing it moves
+  users' settings INI path. Leave it alone unless intentional.
+- The update check now hits `api.github.com/repos/tizbac/XyGrib/releases/latest`
+  (pre-release suffixes stripped). It runs at startup; failures are swallowed.
+- `data/img/Thumbs.db` and `src/GUI/GribLoadDialog.ui` (unreferenced) are checked in but
+  dead.
+- The in-repo `build/` dir is gitignored (`build*`) and may be stale; use a `/tmp` build
+  dir for clean verification.
