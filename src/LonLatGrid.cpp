@@ -183,3 +183,52 @@ void LonLatGrid::drawLabel(QPainter &pnt,
 
 
 
+
+//-------------------------------------------------------------------------------
+void LonLatGrid::segments (Projection *proj, std::vector<float>& segs)
+{
+    static const float kT[6] = { 0, 1, 1, 0, 1, 0 };
+    static const float kS[6] = { -1, -1, 1, -1, 1, 1 };
+    const float cr = 40 / 255.0f, cg = 40 / 255.0f, cb = 40 / 255.0f, ca = 1.0f;
+    auto push = [&] (int x0, int y0, int x1, int y1) {
+        for (int v = 0; v < 6; v++) {
+            segs.push_back (float (x0));
+            segs.push_back (float (y0));
+            segs.push_back (float (x1));
+            segs.push_back (float (y1));
+            segs.push_back (kS[v]);
+            segs.push_back (kT[v]);
+            segs.push_back (cr);
+            segs.push_back (cg);
+            segs.push_back (cb);
+            segs.push_back (ca);
+        }
+    };
+
+    {
+        int  min = (int) floor (proj->getXmin());
+        int  max = (int) ceil  (proj->getXmax());
+        double pixperdeg = (int)(proj->getW()/std::abs(max-min));
+        double delta = computeDeltaGrid(&min, pixperdeg);
+        double x;
+        int i, j0, j1;
+        for (x=min; x<=max; x += delta) {
+            proj->map2screen(x, floor(proj->getYmin()), &i, &j0);
+            proj->map2screen(x, ceil (proj->getYmax()), &i, &j1);
+            push (i, j0, i, j1);
+        }
+    }
+    {
+        int  min = (int) floor (proj->getYmin());
+        int  max = (int) ceil  (proj->getYmax());
+        double pixperdeg = (int)(proj->getW()/std::abs(max-min));
+        double delta = computeDeltaGrid(&min, pixperdeg);
+        double y;
+        int i0, i1, j;
+        for (y=min; y<=max; y += delta) {
+            proj->map2screen( floor(proj->getXmin()), y, &i0, &j);
+            proj->map2screen( ceil (proj->getXmax()), y, &i1, &j);
+            push (i0, j, i1, j);
+        }
+    }
+}

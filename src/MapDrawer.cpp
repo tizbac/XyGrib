@@ -236,7 +236,7 @@ void MapDrawer::draw_Map_Background(bool isEarthMapValid, Projection *proj)
 }
 //----------------------------------------------------------------------
 void MapDrawer::draw_Map_Foreground(QPainter &pnt, Projection *proj,
-                                    bool skipLines)
+                                    bool skipLines, bool skipGrid)
 {
     if (!skipLines && gshhsReader.get() != nullptr)
     {
@@ -252,7 +252,7 @@ void MapDrawer::draw_Map_Foreground(QPainter &pnt, Projection *proj,
             gshhsReader.get()->drawRivers(pnt, proj);
         }
     }
-    if (showLonLatGrid) {
+    if (showLonLatGrid && !skipGrid) {
         LonLatGrid gr;
         gr.drawLonLatGrid(pnt, proj);
     }
@@ -351,7 +351,8 @@ void MapDrawer::draw_MeteoData_Gridded
               std::vector <IsoLine *> *isolinesOut,
               bool skipIsolines,
               bool skipColorMap,
-              bool skipLines )
+              bool skipLines,
+              bool skipGrid )
 {
     // Defensive: the plotter is only created together with a loaded file.
     if (plotter == nullptr)

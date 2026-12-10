@@ -177,11 +177,13 @@ friend class Terrain;	// TODO (or not) getters setters
                       std::vector <IsoLine *> *isolinesOut = nullptr,
                       bool skipIsolines = false,
                       bool skipColorMap = false,
-                      bool skipLines = false );
+                      bool skipLines = false,
+                      bool skipGrid = false );
 
         void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
         void    draw_Map_Foreground (QPainter &pnt, Projection *proj,
-                             bool skipLines = false);
+                             bool skipLines = false,
+                             bool skipGrid = false);
 };
 
 

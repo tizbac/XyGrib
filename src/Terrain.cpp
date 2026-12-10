@@ -32,6 +32,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "DataQString.h"
 #include "IsoLine.h"
 #include "map/EarCut.h"
+#include "LonLatGrid.h"
 #include "map/GshhsReader.h"
 #include <QHash>
 #include "GriddedReader.h"
@@ -1354,7 +1355,13 @@ void Terrain::renderLayersGL ()
                         drawer->getBoundariesPen ());
         if (drawer->getShowRivers ())
             strokeList (gshhs->polygonsRivers (), drawer->getRiversPen ());
-    } else {
+    }
+    if (glCanvas) {
+        // Lon/lat grid as GL strokes (raster path keeps its own copy).
+        LonLatGrid grid;
+        grid.segments (p, strokeVerts);
+    }
+    if (!gshhs || gshhs->usesRangsReader ()) {
         drawer->draw_Map_Background (false, p);
         baseImg = drawer->baseLayerImage ();
     }
@@ -1444,7 +1451,7 @@ void Terrain::renderLayersGL ()
             QPainter po (&overFore);
             po.setRenderHint (QPainter::Antialiasing, true);
             // Strokes (coast/borders/rivers) are GL geometry now.
-            drawer->draw_Map_Foreground (po, p, true);
+            drawer->draw_Map_Foreground (po, p, true, true);
             if (drawCartouche)
                 drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
         }
