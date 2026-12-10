@@ -1234,17 +1234,52 @@ void Terrain::renderLayersGL ()
 
     QImage overImg (W, H, QImage::Format_ARGB32_Premultiplied);
     overImg.fill (qRgba (0, 0, 0, 0));
+    std::vector<IsoLine*> isolines;
     if (currentFileType == DATATYPE_GRIB && griddedPlot) {
         QPainter po (&overImg);
         po.setRenderHint (QPainter::Antialiasing, true);
-        drawer->draw_MeteoData_Gridded (po, p, griddedPlot);
+        // Isolines are drawn as GL geometry, not painter strokes: collect the
+        // marching-squares segments (ownership moves to us) and skip the
+        // raster strokes inside the layer.
+        drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines, true);
         drawer->draw_Map_Foreground (po, p);
         if (drawCartouche)
             drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
     }
 
-    if (glCanvas)
+    // Project the isoline segments to screen space and hand them to the
+    // canvas as expanded-line geometry (two triangles per segment).
+    std::vector<float> isolVerts;
+    for (IsoLine* iso : isolines) {
+        const QColor col = iso->isoColor ();
+        const float cr = col.redF (), cg = col.greenF ();
+        const float cb = col.blueF (), ca = col.alphaF ();
+        for (Segment* s : iso->segments ()) {
+            int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+            p->map2screen (s->px1, s->py1, &x0, &y0);
+            p->map2screen (s->px2, s->py2, &x1, &y1);
+            static const float kT[6] = { 0, 1, 1, 0, 1, 0 };
+            static const float kS[6] = { -1, -1, 1, -1, 1, 1 };
+            for (int v = 0; v < 6; v++) {
+                isolVerts.push_back (float (x0));
+                isolVerts.push_back (float (y0));
+                isolVerts.push_back (float (x1));
+                isolVerts.push_back (float (y1));
+                isolVerts.push_back (kS[v]);
+                isolVerts.push_back (kT[v]);
+                isolVerts.push_back (cr);
+                isolVerts.push_back (cg);
+                isolVerts.push_back (cb);
+                isolVerts.push_back (ca);
+            }
+        }
+    }
+    qDeleteAll (isolines);
+
+    if (glCanvas) {
         glCanvas->setScene (baseImg, overImg);
+        glCanvas->setIsolines (isolVerts);
+    }
     delete p;
 }
 
