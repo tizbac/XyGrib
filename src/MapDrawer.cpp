@@ -346,8 +346,13 @@ void MapDrawer::addUsedDataCenterModel (const DataCode &dtc, GriddedPlotter *plo
 //===================================================================
 void MapDrawer::draw_MeteoData_Gridded 
             ( QPainter &pnt, Projection *proj,
-            GriddedPlotter   *plotter )
+            GriddedPlotter   *plotter,
+              std::vector <IsoLine *> *isolinesOut,
+              bool skipIsolines )
 {
+    // Defensive: the plotter is only created together with a loaded file.
+    if (plotter == nullptr)
+        return;
     setUsedDataCenters.clear ();
     plotter->draw_CoveredZone (pnt, proj);
     
@@ -507,7 +512,16 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listIsobars, dtc,
                            84000, 112000, isobarsStep*100, proj);
-        plotter->draw_listIsolines (listIsobars, pnt,proj);
+        if (skipIsolines && isolinesOut)
+        {
+            // GL mode: hand the marching-squares segments over
+            // (caller owns and deletes them); no painter strokes.
+            isolinesOut->insert (isolinesOut->end (), listIsobars.begin (), listIsobars.end ());
+        }
+        else
+        {
+            plotter->draw_listIsolines (listIsobars, pnt, proj);
+        }
     }
 
     if (showIsotherms0) {
@@ -516,7 +530,16 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listIsotherms0, dtc,
                            0, 15000, isotherms0Step, proj);
-        plotter->draw_listIsolines (listIsotherms0, pnt,proj);
+        if (skipIsolines && isolinesOut)
+        {
+            // GL mode: hand the marching-squares segments over
+            // (caller owns and deletes them); no painter strokes.
+            isolinesOut->insert (isolinesOut->end (), listIsotherms0.begin (), listIsotherms0.end ());
+        }
+        else
+        {
+            plotter->draw_listIsolines (listIsotherms0, pnt, proj);
+        }
     }
 
     if (showGeopotential) {
@@ -525,7 +548,16 @@ void MapDrawer::draw_MeteoData_Gridded
         plotter->complete_listIsolines (&listGeopotential,
                            geopotentialData,
                            geopotentialMin, geopotentialMax, geopotentialStep, proj);
-        plotter->draw_listIsolines (listGeopotential, pnt,proj);
+        if (skipIsolines && isolinesOut)
+        {
+            // GL mode: hand the marching-squares segments over
+            // (caller owns and deletes them); no painter strokes.
+            isolinesOut->insert (isolinesOut->end (), listGeopotential.begin (), listGeopotential.end ());
+        }
+        else
+        {
+            plotter->draw_listIsolines (listGeopotential, pnt, proj);
+        }
     }
     
     if (showIsotherms) {
@@ -534,7 +566,16 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listIsotherms, dtc,
                            -140+273.15, 80+273.15, isotherms_Step, proj);
-        plotter->draw_listIsolines (listIsotherms, pnt,proj);
+        if (skipIsolines && isolinesOut)
+        {
+            // GL mode: hand the marching-squares segments over
+            // (caller owns and deletes them); no painter strokes.
+            isolinesOut->insert (isolinesOut->end (), listIsotherms.begin (), listIsotherms.end ());
+        }
+        else
+        {
+            plotter->draw_listIsolines (listIsotherms, pnt, proj);
+        }
     }
     
     if (showLinesThetaE) {
@@ -543,7 +584,16 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listLinesThetaE, dtc,
                            -80+273.15, 140+273.15, linesThetaE_Step, proj);
-        plotter->draw_listIsolines (listLinesThetaE, pnt,proj);
+        if (skipIsolines && isolinesOut)
+        {
+            // GL mode: hand the marching-squares segments over
+            // (caller owns and deletes them); no painter strokes.
+            isolinesOut->insert (isolinesOut->end (), listLinesThetaE.begin (), listLinesThetaE.end ());
+        }
+        else
+        {
+            plotter->draw_listIsolines (listLinesThetaE, pnt, proj);
+        }
     }
 
     if (showWaveArrowsType != GRB_TYPE_NOT_DEFINED && hasWaveForArrows) {

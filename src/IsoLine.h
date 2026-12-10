@@ -83,6 +83,12 @@ class IsoLine
 
         int getNbSegments()     {return trace.size();}
 
+        // GL renderer access: the marching-squares segments (endpoints in
+        // longitude/latitude) and the line colour, so isolines can be drawn
+        // as geometry instead of painter strokes.
+        const std::vector <Segment *> &segments () const {return trace;}
+        QColor isoColor () const {return isoLineColor;}
+
     private:
         double value;
         int    W, H;     // taille de la grille

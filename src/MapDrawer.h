@@ -164,7 +164,9 @@ friend class Terrain;	// TODO (or not) getters setters
         
         void    draw_MeteoData_Gridded 
                         ( QPainter &pnt, Projection *proj,
-                        GriddedPlotter   *plotter );
+                        GriddedPlotter   *plotter,
+                      std::vector <IsoLine *> *isolinesOut = nullptr,
+                      bool skipIsolines = false );
 
         void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
         void	draw_Map_Foreground  (QPainter &pnt, Projection *proj);

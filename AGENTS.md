@@ -104,6 +104,27 @@ etc., rooted at `GLOB_AppDataDir` (resolved in `src/util/Settings.cpp`
 `findAppDataDir()`). This matters for packaging: an AppImage/DMG that bundles `data/`
 must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
 
+### Map rendering (GL canvas)
+
+- `Terrain` keeps all input/projection logic; when a GL context exists it
+  delegates painting to `MapGLCanvas` (QOpenGLWidget): two cached scene
+  layers (base map; meteo vectors/foreground/cartouche) are composited per
+  frame by a shader program, and isolines are drawn as GL line geometry
+  (segments expanded to triangles, width + AA in the fragment shader).
+- Panning on cylindrical projections is a pure GPU shift-blit of the
+  margin-cached layers: the shader samples at `uv + shift`, and the shift
+  accumulates the **negated** screen delta of a map point (sign error =
+  dragging moves the map opposite to the cursor).
+- Layer re-renders always re-project the coastlines
+  (`draw_Map_Background(false, …)` — the cached `imgEarth` belongs to the
+  previous projection/size).
+- Fallbacks: startup context probe + a 2.5 s watchdog that flips to the
+  classic raster `paintEvent`; `QT_XYGRIB_NO_GL=1` forces raster.
+- Known issue: intermittent startup SIGSEGV on the **offscreen** QPA on some
+  hosts (does not reproduce under gdb or ASan; CI's xcb smoke tests are
+  unaffected). Guard added (`draw_MeteoData_Gridded` refuses a null
+  plotter); still under investigation.
+
 ## Direct download / provider system
 
 This is the actively-developed area. How it works:
