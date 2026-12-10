@@ -1,4 +1,4 @@
-build*
+/build*
 src/GUI/ui_*
 *.o
 *.a
