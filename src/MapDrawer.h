@@ -63,8 +63,9 @@ friend class Terrain;	// TODO (or not) getters setters
         
         // Cartouche : dates de la prévision courante + infos générales
         void draw_Cartouche_Gridded (
-                    QPainter &pnt, const Projection *proj, 
-                    GriddedPlotter *gribPlot );
+                QPainter &pnt, const Projection *proj,
+                GriddedPlotter *plotter,
+                int offsetX = 0, int offsetY = 0);
                         
         DataCode getColorMapData () {return colorMapData;}
         void setColorMapData (const DataCode &dtc) {colorMapData = dtc;}

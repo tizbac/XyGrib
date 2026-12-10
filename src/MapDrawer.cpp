@@ -686,7 +686,8 @@ void MapDrawer::draw_MeteoData_Gridded
 // Cartouche : dates de la prévision courante + infos générales
 //-------------------------------------------------------------
 void MapDrawer::draw_Cartouche_Gridded 
-        (QPainter &pnt, const Projection *proj, GriddedPlotter *plotter)
+        (QPainter &pnt, const Projection *proj, GriddedPlotter *plotter,
+         int offsetX, int offsetY)
 {
     if (plotter == nullptr)
         return;
@@ -806,8 +807,8 @@ void MapDrawer::draw_Cartouche_Gridded
         dy = fontbig.pointSize()+1;
         h = n*dy+8;
         // A. Degwerth [Cassidian] added support of Arabic language
-        x = QApplication::isRightToLeft() ? proj->getW() - w : 0;
-        y = 0;
+        x = (QApplication::isRightToLeft() ? proj->getW() - w : 0) + offsetX;
+        y = offsetY;
         pnt.setPen(transpcolor);
         pnt.drawRect(x,y,w,h);
         pnt.setPen(textcolor);
@@ -846,8 +847,8 @@ void MapDrawer::draw_Cartouche_Gridded
             dy = fontdate.pointSize()+2;
             h = n*dy+2;
             // A. Degwerth [Cassidian] added support of Arabic language
-            x = QApplication::isRightToLeft() ? proj->getW() - w : 0;
-            y = proj->getH() - h;
+            x = (QApplication::isRightToLeft() ? proj->getW() - w : 0) + offsetX;
+            y = proj->getH() - h + offsetY;
             pnt.setPen(transpcolor);
             pnt.drawRect(x,y,w,h);
             pnt.setPen(textcolor);

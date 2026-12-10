@@ -14,10 +14,13 @@ static const char *kVertSrc =
     "#version 330 core\n"
     "in vec2 aPos;\n"
     "out vec2 vUv;\n"
-    "uniform vec2 uShiftUv;\n"
+    "// The layer texture is the widget plus a margin on every side: map the\n"
+    "// widget's 0..1 uv onto the layer sub-rect [margin+shift, margin+shift+w].\n"
+    "uniform vec2 uUvScale;\n"
+    "uniform vec2 uUvBias;\n"
     "void main() {\n"
     "    vec2 uv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5);\n"
-    "    vUv = uv + uShiftUv;\n"
+    "    vUv = uv * uUvScale + uUvBias;\n"
     "    gl_Position = vec4(aPos, 0.0, 1.0);\n"
     "}\n";
 
@@ -47,6 +50,7 @@ static const char *kLineVertSrc =
     "layout(location=4) in vec4 aColor;\n"
     "uniform vec2 uViewport;\n"
     "uniform float uHalfWidth;\n"
+    "uniform vec2 uOffsetPx;\n"
     "out float vDist;\n"
     "out vec4 vColor;\n"
     "void main() {\n"
@@ -54,7 +58,8 @@ static const char *kLineVertSrc =
     "    float len = length(dir);\n"
     "    dir = (len > 0.0) ? dir / len : vec2(1.0, 0.0);\n"
     "    vec2 perp = vec2(-dir.y, dir.x);\n"
-    "    vec2 pos = mix(aP0, aP1, aT) + perp * (aSide * uHalfWidth);\n"
+    "    vec2 pos = mix(aP0, aP1, aT) - uOffsetPx\n"
+    "             + perp * (aSide * uHalfWidth);\n"
     "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
     "                    1.0 - pos.y / uViewport.y * 2.0);\n"
     "    vDist = aSide * uHalfWidth;\n"
@@ -83,9 +88,11 @@ static const char *kFieldVertSrc =
     "#version 330 core\n"
     "layout(location=0) in vec2 aPos;\n"
     "out vec2 vUv;\n"
-    "uniform vec2 uShiftUv;\n"
+    "uniform vec2 uUvScale;\n"
+    "uniform vec2 uUvBias;\n"
     "void main() {\n"
-    "    vUv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5) + uShiftUv;\n"
+    "    vec2 uv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5);\n"
+    "    vUv = uv * uUvScale + uUvBias;\n"
     "    gl_Position = vec4(aPos, 0.0, 1.0);\n"
     "}\n";
 
@@ -127,10 +134,12 @@ static const char *kCoastVertSrc =
     "layout(location=0) in vec2 aPos;\n"
     "layout(location=1) in vec4 aColor;\n"
     "uniform vec2 uViewport;\n"
+    "uniform vec2 uOffsetPx;\n"
     "out vec4 vColor;\n"
     "void main() {\n"
-    "    vec2 ndc = vec2(aPos.x / uViewport.x * 2.0 - 1.0,\n"
-    "                    1.0 - aPos.y / uViewport.y * 2.0);\n"
+    "    vec2 pos = aPos - uOffsetPx;\n"
+    "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
+    "                    1.0 - pos.y / uViewport.y * 2.0);\n"
     "    vColor = aColor;\n"
     "    gl_Position = vec4(ndc, 0.0, 1.0);\n"
     "}\n";
@@ -256,7 +265,7 @@ void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img)
 
 //-------------------------------------------------------------------------------
 void MapGLCanvas::setScene (const QImage& base, const QImage& meteo,
-                             const QImage& fore)
+                             const QImage& fore, int marginPx)
 {
     if (m_glBroken || m_progOwn == nullptr)
         return;
@@ -266,6 +275,7 @@ void MapGLCanvas::setScene (const QImage& base, const QImage& meteo,
     uploadLayer (m_texFore, fore);
     m_layerW = base.width ();
     m_layerH = base.height ();
+    m_margin = marginPx;
     m_shiftX = m_shiftY = 0.0;
     m_hasScene = true;
     doneCurrent ();
@@ -371,22 +381,35 @@ void MapGLCanvas::paintGL ()
     glClearColor (0.0f, 0.0f, 0.0f, 0.0f);
     glClear (GL_COLOR_BUFFER_BIT);
 
-    m_progOwn->bind ();
-    m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uTex"), 0);
-    m_progOwn->setAttributeValue ("aPos", 0);
-    m_vbo.bind ();
-    glEnableVertexAttribArray (0);
-    glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+    // Widget window inside the margin-padded layer: uv*widget/layer plus
+    // the margin and the pan shift, both in layer pixels.
+    const float lw = float (m_layerW), lh = float (m_layerH);
+    const double biasX = double (m_margin) + m_shiftX;
+    const double biasY = double (m_margin) + m_shiftY;
 
-    const double su = m_layerW > 0 ? m_shiftX / m_layerW : 0.0;
-    const double sv = m_layerH > 0 ? m_shiftY / m_layerH : 0.0;
-    m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uShiftUv"),
-                                float (su), float (sv));
+    // Textured layer: every draw must re-bind the composite program and the
+    // quad VBO, because the geometry blocks below leave their own program
+    // and attribute layout bound. Uniforms are set under the bind (glUniform
+    // applies to the currently bound program).
+    auto drawTexLayer = [&] (unsigned int tex) {
+        m_progOwn->bind ();
+        m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uTex"), 0);
+        m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uUvScale"),
+                                    float (width ()) / lw,
+                                    float (height ()) / lh);
+        m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uUvBias"),
+                                    float (biasX) / lw, float (biasY) / lh);
+        m_progOwn->setAttributeValue ("aPos", 0);
+        m_vbo.bind ();
+        glEnableVertexAttribArray (0);
+        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+        glBindTexture (GL_TEXTURE_2D, tex);
+        glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+    };
 
     // Base layer: opaque, no blending.
     glDisable (GL_BLEND);
-    glBindTexture (GL_TEXTURE_2D, m_texBase);
-    glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+    drawTexLayer (m_texBase);
 
     // Coast fill over the sea-coloured base.
     if (m_coastCount > 0 && m_coastProg != nullptr) {
@@ -395,6 +418,8 @@ void MapGLCanvas::paintGL ()
         m_coastProg->bind ();
         m_coastProg->setUniformValue (m_coastProg->uniformLocation ("uViewport"),
                                       float (width ()), float (height ()));
+        m_coastProg->setUniformValue (m_coastProg->uniformLocation ("uOffsetPx"),
+                                      float (biasX), float (biasY));
         m_coastVbo.bind ();
         glEnableVertexAttribArray (0);
         glEnableVertexAttribArray (1);
@@ -411,9 +436,10 @@ void MapGLCanvas::paintGL ()
         glEnable (GL_BLEND);
         glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         m_fieldProg->bind ();
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uShiftUv"),
-                                      float (m_shiftX / m_layerW),
-                                      float (m_shiftY / m_layerH));
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uUvScale"),
+                                      float (width ()) / lw, float (height ()) / lh);
+        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uUvBias"),
+                                      float (biasX) / lw, float (biasY) / lh);
         m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGridSize"),
                                       float (m_fieldNi), float (m_fieldNj));
         m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGeo"),
@@ -440,11 +466,15 @@ void MapGLCanvas::paintGL ()
 
     // Isolines: GL line geometry (below the meteo layer, as in raster).
     if (m_isolCount > 0 && m_lineProg != nullptr) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         m_lineProg->bind ();
         m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uViewport"),
                                      float (width ()), float (height ()));
         m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uHalfWidth"),
                                      m_halfWidth);
+        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uOffsetPx"),
+                                     float (biasX), float (biasY));
         m_lineVbo.bind ();
         for (unsigned int a = 0; a <= 4; a++)
             glEnableVertexAttribArray (a);
@@ -465,8 +495,7 @@ void MapGLCanvas::paintGL ()
     // Meteo layer (colormap vectors, arrows): premultiplied alpha.
     glEnable (GL_BLEND);
     glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glBindTexture (GL_TEXTURE_2D, m_texMeteo);
-    glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+    drawTexLayer (m_texMeteo);
 
     // Strokes (coast outlines, borders, rivers) above the meteo layer.
     if (m_strokeCount > 0 && m_lineProg != nullptr) {
@@ -475,6 +504,8 @@ void MapGLCanvas::paintGL ()
                                      float (width ()), float (height ()));
         m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uHalfWidth"),
                                      m_halfWidth);
+        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uOffsetPx"),
+                                     float (biasX), float (biasY));
         m_strokeVbo.bind ();
         for (unsigned int a = 0; a <= 4; a++)
             glEnableVertexAttribArray (a);
@@ -494,11 +525,11 @@ void MapGLCanvas::paintGL ()
 
     glDisableVertexAttribArray (0);
 
-    // Foreground texture (lon/lat grid, names, cartouche) on top.
+    // Foreground texture (names, cartouche) on top.
     glEnable (GL_BLEND);
     glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glBindTexture (GL_TEXTURE_2D, m_texFore);
-    glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
+    drawTexLayer (m_texFore);
+    glDisableVertexAttribArray (0);
 
     m_painted = true;
 }

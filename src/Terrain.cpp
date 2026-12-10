@@ -287,13 +287,17 @@ void Terrain::setProjection(Projection *proj)
             // Pan: on a cylindrical projection every map point moves by the
             // same screen delta, so the cached layers just get re-sampled
             // with an offset on the GPU - no CPU re-render at all.
+            // Content displacement since the cached render: d = n - o.
+            // The shader draws layer pixel c at screen c - margin - shift,
+            // so shift = -d makes the content follow the cursor exactly
+            // (and it is absolute, not accumulated per mouse event).
             const double clon = lastGLProj->getCX ();
             const double clat = lastGLProj->getCY ();
             int ox = 0, oy = 0, nx = 0, ny = 0;
             lastGLProj->map2screen (clon, clat, &ox, &oy);
             proj->map2screen (clon, clat, &nx, &ny);
-            glShiftX += nx - ox;
-            glShiftY += ny - oy;
+            glShiftX = ox - nx;
+            glShiftY = oy - ny;
             if (qFabs (glShiftX) <= kGLMargin && qFabs (glShiftY) <= kGLMargin) {
                 glCanvas->setShift (glShiftX, glShiftY);
                 glCanvas->update ();
@@ -1235,7 +1239,10 @@ void Terrain::renderLayersGL ()
 
     Projection *p = proj->clone ();
     assert (p);
-    p->setScreenSize (W, H);
+    // The layer spans the widget plus a margin on every side, i.e. more than
+    // 360 degrees of longitude at world zoom. Keep the window centered on the
+    // widget view: the normal setScreenSize() would normalize it by -360.
+    p->setScreenSizeLayer (W, H);
 
     // Coast fill as GL geometry (GSHHS path); the RANGS zoomed reader stays
     // on the raster background. The base layer is then sea colour only -
@@ -1455,7 +1462,7 @@ void Terrain::renderLayersGL ()
             // Strokes (coast/borders/rivers) are GL geometry now.
             drawer->draw_Map_Foreground (po, p, true, true);
             if (drawCartouche)
-                drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
+                drawer->draw_Cartouche_Gridded (po, proj, griddedPlot, M, M);
         }
     }
 
@@ -1489,7 +1496,7 @@ void Terrain::renderLayersGL ()
     qDeleteAll (isolines);
 
     if (glCanvas) {
-        glCanvas->setScene (baseImg, overMeteo, overFore);
+        glCanvas->setScene (baseImg, overMeteo, overFore, int (kGLMargin));
         glCanvas->setIsolines (isolVerts);
         glCanvas->setField (useFieldShader ? field : FieldLayer ());
         glCanvas->setCoastFill (coastVerts);

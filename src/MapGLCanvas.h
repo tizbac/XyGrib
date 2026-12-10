@@ -45,9 +45,11 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         explicit MapGLCanvas (QWidget *parent = nullptr);
 
         // Upload the layer images (ARGB32, converted to premultiplied here).
-        // Both must have the same size. Clears the shift.
+        // All must have the same size: the widget plus marginPx on every
+        // side (the margin is real map area around the viewport, so pans
+        // can be done on the GPU without re-rendering). Clears the shift.
         void setScene (const QImage& base, const QImage& meteo,
-                       const QImage& fore);
+                       const QImage& fore, int marginPx);
 
         // Pan offset in pixels applied at sample time (widget pixel (x,y)
         // reads layer pixel (x+dx, y+dy)).
@@ -108,6 +110,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         unsigned int m_texFore  = 0;
         int          m_layerW = 0;
         int          m_layerH = 0;
+        int          m_margin = 0;      // layer extends this far past widget
         double       m_shiftX = 0.0;   // pixels
         double       m_shiftY = 0.0;
         bool         m_hasScene = false;

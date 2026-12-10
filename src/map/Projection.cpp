@@ -58,15 +58,17 @@ void Projection::updateBoundaries () {
     double ofs{360.};
     double dec{360.};
 
-    if (xmax > ofs) {
-        xmax -= dec;
-        xmin -= dec;
-        CX -= dec;
-    }
-    else if (xmin < -ofs) {
-        xmax += dec;
-        xmin += dec;
-        CX += dec;
+    if (wrapLongitude) {
+        if (xmax > ofs) {
+            xmax -= dec;
+            xmin -= dec;
+            CX -= dec;
+        }
+        else if (xmin < -ofs) {
+            xmax += dec;
+            xmin += dec;
+            CX += dec;
+        }
     }
 
     if (y0 < y1) {

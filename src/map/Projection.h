@@ -44,6 +44,16 @@ Q_OBJECT
         
         virtual void setScale (double sc)  = 0;
         virtual void setScreenSize (int w, int h);
+        // Layer rendering: the offscreen layer legitimately spans more than
+        // 360 degrees (widget plus a pan margin). Disable the anti-meridian
+        // normalization of updateBoundaries() so the window stays centered
+        // on the widget's view instead of being shifted by 360 degrees.
+        void setWrapLongitude (bool b) {wrapLongitude = b;}
+        virtual void setScreenSizeLayer (int w, int h) {
+            wrapLongitude = false;
+            setScreenSize (w, h);
+            wrapLongitude = true;
+        }
         virtual void setVisibleArea (double x0, double y0, double x1, double y1) = 0;
         virtual void setVisibleAreaEarth () 	{setVisibleArea(-180,-85, 180,85);}
         
@@ -95,6 +105,7 @@ Q_OBJECT
         double scalemax;    	// échelle maxi
         double coefremp;		// Coefficient de remplissage (surface_visible/pixels)
         bool   cylindrical;		// projection cylindrique (axes orthonormaux) ?
+        bool   wrapLongitude = true;	// normalize the window into [-360,360]
         
         virtual void updateBoundaries();
     
