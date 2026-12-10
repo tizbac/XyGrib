@@ -12,7 +12,7 @@ usr-
    | lib - empty - deploytool will copy stuff needed from the release build
    | plugins - empty - deploytool will copy stuff needed from the release build
    | share     - create
-		| doc  - empty - deploy tool will copy stuff needed from the release build
+        | doc  - empty - deploy tool will copy stuff needed from the release build
 		| applications
 			XyGrib.desktop (* see contents below)
 		| icons

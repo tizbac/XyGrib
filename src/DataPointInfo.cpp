@@ -32,7 +32,7 @@ static float polar_dir(float vx, float vy)
 }
 
 DataPointInfo::DataPointInfo (GriddedReader *reader,
-					double x, double y, time_t  date )
+                    double x, double y, time_t  date )
 {
 	this->x = x;
 	this->y = y;
@@ -41,13 +41,13 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 	
 	// Prefered temperature altitude : 2m. If not found try altitude 0m.
 	temp = getValue(DataCode(GRB_TEMP,LV_ABOV_GND,2));
-	if (GribDataIsDef(temp)) {
+    if (GribDataIsDef(temp)) {
 		tempAltitude = Altitude (LV_ABOV_GND,2);
 	}
 	else {
 		temp = getValue(DataCode(GRB_TEMP,LV_GND_SURF,0));
-		if (GribDataIsDef(temp))
-			tempAltitude = Altitude (LV_GND_SURF,0);
+        if (GribDataIsDef(temp))
+            tempAltitude = Altitude (LV_GND_SURF,0);
 		else
 			tempAltitude = Altitude (LV_TYPE_NOT_DEFINED,0);
 	}
@@ -55,10 +55,10 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 	tempMin = getValue(DataCode(GRB_TMIN,LV_ABOV_GND,2));
 	tempMax = getValue(DataCode(GRB_TMAX,LV_ABOV_GND,2));
 	rain    = getValue(DataCode(GRB_PRECIP_TOT,LV_GND_SURF,0));
-	if ( ! GribDataIsDef(rain )) // try for precipitation rate
-		rain = getValue(DataCode(GRB_PRECIP_RATE,LV_GND_SURF,0));
+    if ( ! GribDataIsDef(rain )) // try for precipitation rate
+        rain = getValue(DataCode(GRB_PRECIP_RATE,LV_GND_SURF,0));
 
-	pressureMSL = getValue(DataCode(GRB_PRESSURE_MSL,LV_MSL,0));
+    pressureMSL = getValue(DataCode(GRB_PRESSURE_MSL,LV_MSL,0));
 	//----------------------------------------
 	// Waves
 	//----------------------------------------
@@ -97,20 +97,20 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 	cloudMid =  getPercentValue(DataCode(GRB_CLOUD_TOT,LV_CLOUD_MID_LAYER,0));
 	cloudHigh = getPercentValue(DataCode(GRB_CLOUD_TOT,LV_CLOUD_HIG_LAYER,0));
 			
-	hasCloudLayers = GribDataIsDef(cloudLow) || GribDataIsDef(cloudMid) || GribDataIsDef(cloudHigh);
+    hasCloudLayers = GribDataIsDef(cloudLow) || GribDataIsDef(cloudMid) || GribDataIsDef(cloudHigh);
 
-	cloudLowTop = cloudLow<0.5f ? GRIB_NOTDEF
+    cloudLowTop = cloudLow<0.5f ? GRIB_NOTDEF
 			: getPercentValue(DataCode(GRB_PRESSURE,LV_CLOUD_LOW_TOP,0));
-	cloudMidTop = cloudMid<0.5f ? GRIB_NOTDEF
+    cloudMidTop = cloudMid<0.5f ? GRIB_NOTDEF
 			: getPercentValue(DataCode(GRB_PRESSURE,LV_CLOUD_MID_TOP,0));
-	cloudHighTop = cloudHigh<0.5f ? GRIB_NOTDEF
+    cloudHighTop = cloudHigh<0.5f ? GRIB_NOTDEF
 			: getPercentValue(DataCode(GRB_PRESSURE,LV_CLOUD_HIG_TOP,0));
 	
-	cloudLowBottom = cloudLow<0.5f ? GRIB_NOTDEF
+    cloudLowBottom = cloudLow<0.5f ? GRIB_NOTDEF
 			: getPercentValue(DataCode(GRB_PRESSURE,LV_CLOUD_LOW_BOTTOM,0));
-	cloudMidBottom = cloudMid<0.5f ? GRIB_NOTDEF
-			: getPercentValue (DataCode(GRB_PRESSURE,LV_CLOUD_MID_BOTTOM,0));
-	cloudHighBottom = cloudHigh<0.5f ? GRIB_NOTDEF
+    cloudMidBottom = cloudMid<0.5f ? GRIB_NOTDEF
+            : getPercentValue (DataCode(GRB_PRESSURE,LV_CLOUD_MID_BOTTOM,0));
+    cloudHighBottom = cloudHigh<0.5f ? GRIB_NOTDEF
 			: getPercentValue (DataCode(GRB_PRESSURE,LV_CLOUD_HIG_BOTTOM,0));
 	
 	//----------------------------------------
@@ -123,20 +123,20 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 	snowCateg    = getValue(DataCode(GRB_SNOW_CATEG,LV_GND_SURF,0));
 	frzRainCateg = getValue(DataCode(GRB_FRZRAIN_CATEG,LV_GND_SURF,0));
 	CAPEsfc = getValue(DataCode(GRB_CAPE,LV_GND_SURF,0));
-	CINsfc = getValue(DataCode(GRB_CIN,LV_GND_SURF,0));
-	// added by david
-	compReflect = getValue(DataCode(GRB_COMP_REFL,LV_ATMOS_ALL,0));
-	GUSTsfc = getValue(DataCode(GRB_WIND_GUST,LV_GND_SURF,0));
-	// added by david to enable gust fields both sfc and at 10m assuming that only one
-	// option exists in grib file
-	if (! GribDataIsDef( GUSTsfc )) // gust at sfc not found - try at 10m
-		GUSTsfc = getValue(DataCode(GRB_WIND_GUST,LV_ABOV_GND,10));
-	//-----------------------------------------
+    CINsfc = getValue(DataCode(GRB_CIN,LV_GND_SURF,0));
+    // added by david
+    compReflect = getValue(DataCode(GRB_COMP_REFL,LV_ATMOS_ALL,0));
+    GUSTsfc = getValue(DataCode(GRB_WIND_GUST,LV_GND_SURF,0));
+    // added by david to enable gust fields both sfc and at 10m assuming that only one
+    // option exists in grib file
+    if (! GribDataIsDef( GUSTsfc )) // gust at sfc not found - try at 10m
+        GUSTsfc = getValue(DataCode(GRB_WIND_GUST,LV_ABOV_GND,10));
+    //-----------------------------------------
 	// Wind 10m
 	//-----------------------------------------
 	vx_10m = getValue(DataCode(GRB_WIND_VX,LV_ABOV_GND,10));
 	vy_10m = getValue(DataCode(GRB_WIND_VY,LV_ABOV_GND,10));
-	if (GribDataIsDef(vx_10m) && GribDataIsDef(vy_10m)) {
+    if (GribDataIsDef(vx_10m) && GribDataIsDef(vy_10m)) {
 		windSpeed_10m = std::sqrt (vx_10m*vx_10m + vy_10m*vy_10m);
 		windDir_10m = polar_dir(vx_10m, vy_10m);
 	}
@@ -155,7 +155,7 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 	//-----------------------------------------
 	vx_gnd = getValue(DataCode(GRB_WIND_VX,LV_GND_SURF,0));
 	vy_gnd = getValue(DataCode(GRB_WIND_VY,LV_GND_SURF,0));
-	if (GribDataIsDef(vx_gnd) && GribDataIsDef(vy_gnd)) {
+    if (GribDataIsDef(vx_gnd) && GribDataIsDef(vy_gnd)) {
 		windSpeed_gnd = std::sqrt (vx_gnd*vx_gnd + vy_gnd*vy_gnd);
 		windDir_gnd = polar_dir(vx_gnd, vy_gnd);
 	}
@@ -170,25 +170,25 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 		}
 	}
 	//-----------------------------------------
-	// Current
+    // Current
 	//-----------------------------------------
-	cx = getValue(DataCode(GRB_CUR_VX,LV_GND_SURF,0));
-	if (!GribDataIsDef(cx)) // if not at surface try at -1m
-		cx = getValue(DataCode(GRB_CUR_VX,LV_BLW_SURF,1));
-	if (!GribDataIsDef(cx)) // if not at surface try at -2m
-		cx = getValue(DataCode(GRB_CUR_VX,LV_BLW_SURF,2));
-	if (!GribDataIsDef(cx)) // if not at surface try at -3m
-		cx = getValue(DataCode(GRB_CUR_VX,LV_BLW_SURF,3));
+    cx = getValue(DataCode(GRB_CUR_VX,LV_GND_SURF,0));
+    if (!GribDataIsDef(cx)) // if not at surface try at -1m
+        cx = getValue(DataCode(GRB_CUR_VX,LV_BLW_SURF,1));
+    if (!GribDataIsDef(cx)) // if not at surface try at -2m
+        cx = getValue(DataCode(GRB_CUR_VX,LV_BLW_SURF,2));
+    if (!GribDataIsDef(cx)) // if not at surface try at -3m
+        cx = getValue(DataCode(GRB_CUR_VX,LV_BLW_SURF,3));
 
-	cy = getValue(DataCode(GRB_CUR_VY,LV_GND_SURF,0));
-	if (!GribDataIsDef(cy)) // if not at surface try at -1m
-		cy = getValue(DataCode(GRB_CUR_VY,LV_BLW_SURF,1));
-	if (!GribDataIsDef(cy)) // if not at surface try at -2m
-		cy = getValue(DataCode(GRB_CUR_VY,LV_BLW_SURF,2));
-	if (!GribDataIsDef(cy)) // if not at surface try at -3m
-		cy = getValue(DataCode(GRB_CUR_VY,LV_BLW_SURF,3));
+    cy = getValue(DataCode(GRB_CUR_VY,LV_GND_SURF,0));
+    if (!GribDataIsDef(cy)) // if not at surface try at -1m
+        cy = getValue(DataCode(GRB_CUR_VY,LV_BLW_SURF,1));
+    if (!GribDataIsDef(cy)) // if not at surface try at -2m
+        cy = getValue(DataCode(GRB_CUR_VY,LV_BLW_SURF,2));
+    if (!GribDataIsDef(cy)) // if not at surface try at -3m
+        cy = getValue(DataCode(GRB_CUR_VY,LV_BLW_SURF,3));
 
-	if (GribDataIsDef(cx) && GribDataIsDef(cy)) {
+    if (GribDataIsDef(cx) && GribDataIsDef(cy)) {
 		currentSpeed = std::sqrt (cx*cx + cy*cy);
 		// unlike wind current direction is to X not from X
 		currentDir = polar_dir(-cx, -cy);
@@ -231,7 +231,7 @@ DataPointInfo::DataPointInfo (GriddedReader *reader,
 
 			hVx [i] = reader->getDateInterpolatedValue (DataCode(GRB_WIND_VX,LV_ISOBARIC,P), x,y,date);
 			hVy [i] = reader->getDateInterpolatedValue (DataCode(GRB_WIND_VY,LV_ISOBARIC,P), x,y,date);
-			if (GribDataIsDef(hVx[i]) && GribDataIsDef(hVy[i])) {
+            if (GribDataIsDef(hVx[i]) && GribDataIsDef(hVy[i])) {
 				hWindSpeed[i] = std::sqrt (hVx[i]*hVx[i] + hVy[i]*hVy[i]);
 				hWindDir[i]   = -std::atan2 (-hVx[i], hVy[i]) *180.0/M_PI + 180;
 				if (hWindDir[i] < 0)    hWindDir[i] += 360.0;
@@ -266,20 +266,20 @@ float DataPointInfo::getDataValue (const DataCode &dtc) const
 	switch (dtc.dataType) {
 		case GRB_CAPE 		  : 
 			return CAPEsfc;
-		case GRB_CIN 		  :
-			return CINsfc;
-		// added by david
-		case GRB_COMP_REFL 		  :
-			return compReflect;
-		case GRB_WIND_GUST	  :
+        case GRB_CIN 		  :
+            return CINsfc;
+        // added by david
+        case GRB_COMP_REFL 		  :
+            return compReflect;
+        case GRB_WIND_GUST	  :
 			return GUSTsfc;
 		case GRB_SNOW_DEPTH   : 
 			return snowDepth;
 		case GRB_PRESSURE_MSL : 
 			return pressureMSL;
 		case GRB_PRECIP_TOT   : 
-		case GRB_PRECIP_RATE  :
-			return rain;
+        case GRB_PRECIP_RATE  :
+            return rain;
 		case GRB_CLOUD_TOT    : 
 			return cloudTotal;
 		case GRB_SNOW_CATEG   : 
@@ -430,7 +430,7 @@ bool DataPointInfo::getWaveValues (int prvtype,
 			*per = GRIB_NOTDEF;
 			return false;
 	}
-	return GribDataIsDef(*ht) || GribDataIsDef(*dir) || GribDataIsDef(*per);
+    return GribDataIsDef(*ht) || GribDataIsDef(*dir) || GribDataIsDef(*per);
 }
 //--------------------------------------------------------
 void DataPointInfo::getWaveWxWy (int prvtype, float *wx, float *wy)  const
@@ -460,25 +460,25 @@ float DataPointInfo::getWaveData (int type)  const
 //--------------------------------------------------------
 bool DataPointInfo::hasWaveData (int type)  const
 {	
-	return GribDataIsDef(getWaveData (type));
+    return GribDataIsDef(getWaveData (type));
 }
 //--------------------------------------------------------
 bool DataPointInfo::hasWind (const Altitude &alt)  const
 {	
 	if (alt.levelType == LV_ISOBARIC) {
 		int i = alt.index();
-		return i>=0 && GribDataIsDef(hVx[i]) && GribDataIsDef(hVy[i]);
+        return i>=0 && GribDataIsDef(hVx[i]) && GribDataIsDef(hVy[i]);
 	} 
 	else if (alt.levelType == LV_GND_SURF) {
-		return GribDataIsDef(windDir_gnd) && GribDataIsDef(windSpeed_gnd);
+        return GribDataIsDef(windDir_gnd) && GribDataIsDef(windSpeed_gnd);
 	} 
 	else
-		return GribDataIsDef(windDir_10m) && GribDataIsDef(windSpeed_10m);
+        return GribDataIsDef(windDir_10m) && GribDataIsDef(windSpeed_10m);
 }
 //--------------------------------------------------------
 bool DataPointInfo::hasCurrent ()  const
 {	
-	return GribDataIsDef(currentDir) && GribDataIsDef(currentSpeed);
+    return GribDataIsDef(currentDir) && GribDataIsDef(currentSpeed);
 }
 //--------------------------------------------------------
 bool DataPointInfo::getWindValues 
@@ -552,7 +552,7 @@ void  DataPointInfo::getCurrentCxCy (const Altitude &alt, float *vx, float*vy) c
 		*vy = GRIB_NOTDEF;
 		return;
 	}
-	if (alt.levelType == LV_GND_SURF) {
+    if (alt.levelType == LV_GND_SURF) {
 		*vx = cx;
 		*vy = cy;
 	} 

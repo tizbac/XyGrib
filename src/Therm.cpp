@@ -132,11 +132,11 @@ double Therm::thetaEfromHS (double tempK, double hpa, double hs)
 double  Therm::latentHeatWater (double tempC)    // J/kg
 {
 	// http://en.wikipedia.org/wiki/Latent_heat
-	const double A = -6.14342e-5;
-	const double B = 1.58927e-3;
-	const double C = -2.36418;
-	const double D = 2500.79;
-	return 1000.0 * (A*tempC*tempC*tempC + B*tempC*tempC + C*tempC + D);
+    const double A = -6.14342e-5;
+    const double B = 1.58927e-3;
+    const double C = -2.36418;
+    const double D = 2500.79;
+    return 1000.0 * (A*tempC*tempC*tempC + B*tempC*tempC + C*tempC + D);
 }
 //------------------------------------------------------
 double Therm::gammaSaturatedAdiabatic (double tempC, double hpa)
@@ -150,8 +150,8 @@ double Therm::gammaSaturatedAdiabatic (double tempC, double hpa)
 	double Hv = latentHeatWater (tempC);
 	double T = tempC + 273.15;
 	double r = mixingRatio (tempC, hpa);
-	return g * (1.0+r)*(1.0+Hv*r/(Rsd*T))
-		  / (Cpd + r*Cpv + Hv*Hv*r*(eps+r)/(Rsd*T*T));
+ 	return g * (1.0+r)*(1.0+Hv*r/(Rsd*T))
+ 		  / (Cpd + r*Cpv + Hv*Hv*r*(eps+r)/(Rsd*T*T));
 }
 //------------------------------------------------------
 double Therm::saturated_dT_dP (double tempC, double hpa)
@@ -262,7 +262,7 @@ double Sounding::hpaMax ()
 	if (!allSounds.empty())
 		return allSounds[allSounds.size()-1].hpa;
 	
-	return GRIB_NOTDEF;
+    return GRIB_NOTDEF;
 }
 //------------------------------------------------------
 double Sounding::hpaMin ()
@@ -270,13 +270,13 @@ double Sounding::hpaMin ()
 	if (!allSounds.empty())
 		return allSounds[0].hpa;
 	
-	return GRIB_NOTDEF;
+    return GRIB_NOTDEF;
 }
 //------------------------------------------------------
 SoundingPointWind Sounding::getWindByAlt (double hpa)
 {
 	for (auto pw : allSoundsWind) {
-		if (pw.hpa == hpa) {
+        if (pw.hpa == hpa) {
 			return pw;
 		}
 	}

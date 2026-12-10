@@ -34,15 +34,15 @@ Dessin des données GRIB (avec QT)
 //===============================================================
 class GribPlot : public RegularGridPlot
 {
-	public:
-		GribPlot ();
-		GribPlot (const GribPlot &);
-		virtual ~GribPlot ();
-		
+    public:
+        GribPlot ();
+        GribPlot (const GribPlot &);
+        virtual ~GribPlot ();
+        
 		virtual void  loadFile (const QString &fileName,
 						LongTaskProgress *taskProgress=NULL, int nbrecs=0);
 		
-		GribReader *getReader()  const  {return gribReader != nullptr && gribReader->isOk()? gribReader: nullptr;}
+        GribReader *getReader()  const  {return gribReader != nullptr && gribReader->isOk()? gribReader: nullptr;}
 
 		virtual void  setCurrentDate (time_t t);
 
@@ -78,20 +78,20 @@ class GribPlot : public RegularGridPlot
 
 		//-----------------------------------------------------        
 		// draw a mark a each grid vertex
-		virtual void draw_GridPoints (
+        virtual void draw_GridPoints (
 						const DataCode &dtc,
 						QPainter &pnt, const Projection *proj );
-	
-	protected:
+    
+    protected:
 		void  loadGrib (LongTaskProgress *taskProgress, int nbrecs);
 
-		void       	initNewGribPlot (
+        void       	initNewGribPlot (
 						bool interpolateValues=true, 
 						bool windArrowsOnGribGrid=true,
 						bool currentArrowsOnGribGrid=true );
-		
+        
 		GribReader 	*gribReader;        
-		QString 	fileName;
+        QString 	fileName;
 };
 
 #endif

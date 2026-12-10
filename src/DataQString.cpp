@@ -22,42 +22,42 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 QString DataCodeStr::toString (const DataCenterModel &dcm)
 {
 	switch (dcm) {
-		case NOAA_GFS :          return "NOAA-GFS";
-		case NOAA_GFS_ENSEMBLE : return "NOAA-GFS-ENSEMBLE";
-		case NOAA_NAM :          return "NOAA-NAM";
-		case NOAA_NCEP_SST:      return "NOAA-NCEP-SST";
-		case NOAA_NCEP_WW3 :     return "NOAA-NCEP-WW3";
-		case METEOBLUE_NMM4 :    return "METEOBLUE-NMM4";
-		case FNMOC_WW3_GLB :     return "FNMOC-WW3-GLOBAL";
-		case FNMOC_WW3_MED :     return "FNMOC-WW3-MEDIT";
-		case FNMOC_WW3_EQAM :    return "FNMOC-WW3-EQAM";
-		case NORWAY_METNO :      return "NORWAY-MET";
-		case SKIRON :            return "OPENSKIRON";
-		case DWD_ICON_GLOBAL :   return "DWD-ICON-Global";
-		case DWD_ICON_EU :       return "DWD-ICON-EU Nest";
-		case DWD_GWAM :          return "DWD-GWAM";
-		case DWD_EWAM :          return "DWD-EWAM";
-		case DWD_CWAM :          return "DWD-CWAM";
-		case DWD_ICON :          return "DWD-ICON";
-		case ECMWF :             return "ECMWF";
-		case ECMWF_WAVE :        return "ECMWF-WAVE";
-		case ECMWF_ERA5:         return "ECMWF-ERA5";
-		case MF_ARPEGE_GLOBAL :  return "Arpege-Global";
-		case MF_ARPEGE_EU :      return "Arpege-EU nest";
-		case MF_ARPEGE :         return "Arpege";
-		case MF_AROME :          return "Arome";
-		case MF_WAM :            return "MF-WAM";
-		case NMC :               return "Belgium-NMC";
-		case COAMPS_EUR :        return "COAMPS-EU";
-		case COAMPS_W_ATL :      return "COAMPS-W-ATL";
-		case COAMPS_E_PAC :      return "COAMPS-E-PAC";
-		case COAMPS_C_AM :       return "COAMPS-C-AM";
-		case COAMPS :            return "COAMPS";
-		case NCOM :              return "NCOM";
-		case NOGAPS :            return "NOGAPS";
-		case KNMI_HIRLAM :       return "KNMI HIRLAM";
-		case KNMI_HARMONIE_AROME : return "KNMI HARMONIE-AROME";
-		case OTHER_DATA_CENTER : return "";
+        case NOAA_GFS :          return "NOAA-GFS";
+        case NOAA_GFS_ENSEMBLE : return "NOAA-GFS-ENSEMBLE";
+        case NOAA_NAM :          return "NOAA-NAM";
+        case NOAA_NCEP_SST:      return "NOAA-NCEP-SST";
+        case NOAA_NCEP_WW3 :     return "NOAA-NCEP-WW3";
+        case METEOBLUE_NMM4 :    return "METEOBLUE-NMM4";
+        case FNMOC_WW3_GLB :     return "FNMOC-WW3-GLOBAL";
+        case FNMOC_WW3_MED :     return "FNMOC-WW3-MEDIT";
+        case FNMOC_WW3_EQAM :    return "FNMOC-WW3-EQAM";
+        case NORWAY_METNO :      return "NORWAY-MET";
+        case SKIRON :            return "OPENSKIRON";
+        case DWD_ICON_GLOBAL :   return "DWD-ICON-Global";
+        case DWD_ICON_EU :       return "DWD-ICON-EU Nest";
+        case DWD_GWAM :          return "DWD-GWAM";
+        case DWD_EWAM :          return "DWD-EWAM";
+        case DWD_CWAM :          return "DWD-CWAM";
+        case DWD_ICON :          return "DWD-ICON";
+        case ECMWF :             return "ECMWF";
+        case ECMWF_WAVE :        return "ECMWF-WAVE";
+        case ECMWF_ERA5:         return "ECMWF-ERA5";
+        case MF_ARPEGE_GLOBAL :  return "Arpege-Global";
+        case MF_ARPEGE_EU :      return "Arpege-EU nest";
+        case MF_ARPEGE :         return "Arpege";
+        case MF_AROME :          return "Arome";
+        case MF_WAM :            return "MF-WAM";
+        case NMC :               return "Belgium-NMC";
+        case COAMPS_EUR :        return "COAMPS-EU";
+        case COAMPS_W_ATL :      return "COAMPS-W-ATL";
+        case COAMPS_E_PAC :      return "COAMPS-E-PAC";
+        case COAMPS_C_AM :       return "COAMPS-C-AM";
+        case COAMPS :            return "COAMPS";
+        case NCOM :              return "NCOM";
+        case NOGAPS :            return "NOGAPS";
+        case KNMI_HIRLAM :       return "KNMI HIRLAM";
+        case KNMI_HARMONIE_AROME : return "KNMI HARMONIE-AROME";
+        case OTHER_DATA_CENTER : return "";
 	}
 	return "";
 }
@@ -139,9 +139,9 @@ QString AltitudeStr::toStringShort (const Altitude &alt)
 			else
 				res = tr("%1 m ab.MSL").arg(alt.levelValue);
 			break;
-		case  LV_BLW_SURF:
-			res = tr("-%1 m").arg(alt.levelValue);
-			break;
+        case  LV_BLW_SURF:
+            res = tr("-%1 m").arg(alt.levelValue);
+            break;
 		case  LV_ABOV_GND:
 			if (alt.levelValue == 0)
 				res = tr("sfc");
@@ -180,7 +180,7 @@ QString DataCodeStr::toString_name (const DataCode &dtc)
 	switch (dtc.dataType) {
 		case GRB_PRESSURE     : return tr("Pressure");
 		case GRB_PRESSURE_MSL : return tr("Pressure")+" "+tr("MSL");
-		case GRB_GEOPOT_HGT   : return tr("Geopotential height");
+        case GRB_GEOPOT_HGT   : return tr("Geopotential height");
 		case GRB_WTMP         : return tr("Water Temperature");
 		case GRB_TEMP         : return tr("Temperature");
 		case GRB_TEMP_POT     : return tr("Potential temperature");
@@ -208,16 +208,16 @@ QString DataCodeStr::toString_name (const DataCode &dtc)
 		case GRB_SNOW_CATEG   : return tr("Snowfall possible");
 		case GRB_CAPE 		  : return tr("CAPE");
 		case GRB_CIN 		  : return tr("CIN");
-		// added by david
-		case GRB_COMP_REFL    : return tr("Composite Reflectivity");
+        // added by david
+        case GRB_COMP_REFL    : return tr("Composite Reflectivity");
 
 		case GRB_PRV_WIND_XY2D    : return tr("Wind");
 		case GRB_PRV_WIND_JET     : return tr("Wind (jet stream)");
 		case GRB_PRV_DIFF_TEMPDEW : return tr("Gap temperature-dew point");
 		case GRB_PRV_THETA_E      : return tr("Theta-e");
-		case GRB_WIND_GUST    :
-			if (Util::getSetting("useAbsoluteGustSpeed", true).toBool())
-				return tr("Absolute wind gust");
+        case GRB_WIND_GUST    :
+            if (Util::getSetting("useAbsoluteGustSpeed", true).toBool())
+                return tr("Absolute wind gust");
 			return tr("Relative wind gust");
 		case GRB_WIND_GUST_VX : return tr("Wind gust (Vx)");
 		case GRB_WIND_GUST_VY : return tr("Wind gust (VY)");
@@ -265,9 +265,9 @@ QString DataCodeStr::toString (const DataCode &dtc)
 	QString name = toString_name (dtc);
 	QString level = toString_level (dtc);
 	if (level != "")
-			return name+" (" +level+ ")";
+            return name+" (" +level+ ")";
 
-	return name;
+    return name;
 }
 //-------------------------------------------------
 QString DataCodeStr::toString_levelShort (const DataCode &dtc)
@@ -275,9 +275,9 @@ QString DataCodeStr::toString_levelShort (const DataCode &dtc)
 	QString name = toString_name (dtc);
 	QString level = AltitudeStr::toStringShort (dtc.getAltitude());
 	if (level != "")
-			return name+" (" +level+ ")";
+            return name+" (" +level+ ")";
 
-	return name;
+    return name;
 }
 
 //-------------------------------------------------

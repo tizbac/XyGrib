@@ -5,9 +5,9 @@
 
 //=================================================================================
 AngleConverterWidget::AngleConverterWidget( QWidget *parent, double angle)
-	: QWidget(parent)
+    : QWidget(parent)
 {
-	setupUi(this);
+    setupUi(this);
 	displayValue(angle, this);
 	connect(dddmmss_deg, SIGNAL(valueChanged(int)), this, SLOT(slotValueChanged()));
 	connect(dddmmss_min, SIGNAL(valueChanged(int)), this, SLOT(slotValueChanged()));
@@ -84,9 +84,9 @@ void AngleConverterWidget::displayValue(double angledeg, QObject *objsender)
 	if (objsender!=dddmmss_deg) dddmmss_deg->setValue ((int) (degint) );
 	if (objsender!=dddmmss_min) dddmmss_min->setValue ((int) (minint));
 	if (objsender!=dddmmss_sec) dddmmss_sec->setValue (secondes);
-	
-	if (objsender!=dddmm_deg) dddmm_deg->setValue ((int)degint);
-	if (objsender!=dddmm_min) dddmm_min->setValue (minutes);
+ 	
+ 	if (objsender!=dddmm_deg) dddmm_deg->setValue ((int)degint);
+ 	if (objsender!=dddmm_min) dddmm_min->setValue (minutes);
 	
 	if (objsender!=ddd_deg)  ddd_deg->setValue(angledeg);
 	if (objsender!=ddd_rad)  ddd_rad->setValue(angledeg*M_PI/180.0);

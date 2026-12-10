@@ -30,7 +30,7 @@ IrregularGridPlot::IrregularGridPlot ()
 //----------------------------------------------------
 void IrregularGridPlot::setCurrentDate(time_t t)
 {
-	currentDate = t;
+    currentDate = t;
 }
 
 

@@ -28,8 +28,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 DateChooserPopup::DateChooserPopup (QWidget *parent)
 		: QWidget (parent, Qt::ToolTip)
 {	
-	QVBoxLayout *lay = new QVBoxLayout();
-	assert (lay);
+    QVBoxLayout *lay = new QVBoxLayout();
+    assert (lay);
 	lay->setContentsMargins (16,8,16,8);
 	this->setLayout(lay);
 	lay->addWidget (&label);
@@ -46,18 +46,18 @@ void DateChooserPopup::setText (const QString& txt)
 //=====================================================================
 DateChooser::DateChooser ()
 {	
-	tabDates = nullptr;
+    tabDates = nullptr;
 	nbDates  = 0;
 	currentDate = 0;
-	plotter  = nullptr;
+    plotter  = nullptr;
 	markToday = true;
 	
-	QVBoxLayout *lay = new QVBoxLayout();
-	assert (lay);
+    QVBoxLayout *lay = new QVBoxLayout();
+    assert (lay);
 	lay->setContentsMargins (0,3,0,0);
 	
 	slider = new QSlider (Qt::Horizontal, this);
-	assert (slider);
+    assert (slider);
 	slider->setRange (0, 0);
 	slider->setTickInterval (1);
 	slider->setTickPosition (QSlider::TicksAbove);
@@ -65,8 +65,8 @@ DateChooser::DateChooser ()
 	slider->setSingleStep (0);	// ignore keyboard events
 	slider->setPageStep (0);
 	
-	popup = new DateChooserPopup (nullptr);
-	assert (popup);
+    popup = new DateChooserPopup (nullptr);
+    assert (popup);
 	popup->setVisible (false);
 	popup->raise ();
 	
@@ -80,7 +80,7 @@ DateChooser::DateChooser ()
 //------------------------------------------------------------------------
 DateChooser::~DateChooser ()
 {	
-	delete [] tabDates;
+    delete [] tabDates;
 }
 
 //------------------------------------------------------------------------
@@ -128,7 +128,7 @@ void DateChooser::reset ()
 {
 	if (tabDates) {
 		delete [] tabDates;
-		tabDates = nullptr;
+        tabDates = nullptr;
 	}
 	nbDates = 0;
 	currentDate = 0;
@@ -153,7 +153,7 @@ void DateChooser::setListDates (std::set<time_t> * setDates,
 {
 	if (tabDates) {
 		delete [] tabDates;
-		tabDates = nullptr;
+        tabDates = nullptr;
 	}
 	nbDates = 0;
 	this->currentDate = currentDate;
@@ -178,7 +178,7 @@ void DateChooser::setListDates (std::set<time_t> * setDates,
 //------------------------------------------------------------------------
 void DateChooser::paintEvent(QPaintEvent */*event*/)
 {
-	QPainter pnt(this); 
+    QPainter pnt(this); 
 	int W = width();
 	int H = height();
 

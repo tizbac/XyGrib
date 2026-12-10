@@ -32,12 +32,12 @@ function Component()
 
 Component.prototype.createOperationsForArchive = function(archive)
 {
-	// don't use the default operation
-	// component.createOperationsForArchive(archive);
+    // don't use the default operation
+    // component.createOperationsForArchive(archive);
 
-	// add an extract operation with a modified path
+    // add an extract operation with a modified path
 	var linuxfolder = "@HomeDir@/.local/share/openGribs/XyGrib";
-	component.addOperation("Extract", archive, linuxfolder);
+    component.addOperation("Extract", archive, linuxfolder);
 	
 	// get user name and chown the static data section
 	var uname = installer.environmentVariable("USER");

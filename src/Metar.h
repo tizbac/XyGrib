@@ -33,7 +33,7 @@ class MetarWidgetFactory;
 
 //---------------------------------------
 class Airport {
-	public:
+    public:
 		QString icao;
 		QString country, state;
 		float   lon, lat;
@@ -53,7 +53,7 @@ class MetarWidget : public QLabel
 		
 	private:
 		// Constructor is private, so only factory can construct item
-		MetarWidget (const Airport &airport, Projection *proj, QWidget *parent);
+        MetarWidget (const Airport &airport, Projection *proj, QWidget *parent);
 		
 		Airport airport;
 		Projection *proj;
@@ -61,7 +61,7 @@ class MetarWidget : public QLabel
 		void adjustGeometry ();
 		
 		// Events
-		QCursor   enterCursor;
+    	QCursor   enterCursor;
 		
 		void  enterEvent (QEvent * e);
 		void  leaveEvent (QEvent * e);

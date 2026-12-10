@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Installer>
-	<Name>XyGrib</Name>
-	<Version>1.2.6</Version>
-	<Title>XyGrib</Title>
-	<Publisher>OpenGribs.org</Publisher>
+    <Name>XyGrib</Name>
+    <Version>1.2.6</Version>
+    <Title>XyGrib</Title>
+    <Publisher>OpenGribs.org</Publisher>
 	<ProductUrl>https://opengribs.org/en/xygrib</ProductUrl>
 	<StartMenuDir>XyGrib</StartMenuDir>
-	<TargetDir>@ApplicationsDir@/XyGrib</TargetDir>
+    <TargetDir>@ApplicationsDir@/XyGrib</TargetDir>
 	<RunProgram>@ApplicationsDirX86@/XyGrib/XyGrib.AppImage</RunProgram>
 	<MaintenanceToolName>XyGribMaintenanceTool</MaintenanceToolName>
 	<WizardStyle>Modern</WizardStyle>
@@ -19,6 +19,6 @@
 	<Repository>
 		<Url>https://opengribs.org/repository/linux</Url>
 	</Repository>
-	</RemoteRepositories>
+    </RemoteRepositories>
 
 </Installer>

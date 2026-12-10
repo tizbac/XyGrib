@@ -43,20 +43,20 @@ class POI_Editor :
 		private Ui_PoiEditorDialog
 {
 Q_OBJECT
-	public:
-	
-		// Constructor for edit an existing POI
-		POI_Editor(POI *poi, QWidget *parent);
-		
-		// Constructor for edit and create a new POI
-		POI_Editor(uint code, double lon, double lat,
-					Projection *proj, QWidget *ownerMeteotable, QWidget *parentWindow);
-		
-		~POI_Editor();
-	
-	private:
-		POI   *poi;
-		bool  modeCreation;
+    public:
+    
+    	// Constructor for edit an existing POI
+        POI_Editor(POI *poi, QWidget *parent);
+        
+        // Constructor for edit and create a new POI
+        POI_Editor(uint code, double lon, double lat,
+        			Projection *proj, QWidget *ownerMeteotable, QWidget *parentWindow);
+        
+        ~POI_Editor();
+    
+    private:
+    	POI   *poi;
+    	bool  modeCreation;
 		
 		void updateInterface();
 	

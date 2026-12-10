@@ -50,43 +50,43 @@ void Settings::initializeSettingsDir ()
 	QDir dir;
 	
 	if (path == "")
-	{	// first option is to locate setting files in user application settings area
-		// this should be OK for all systems
-		dir = QDir(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation));
-		if (! dir.exists()) {
-			// create a directory in user home if it don't exists
-			dir.mkpath(dir.absolutePath());
-		}
-		if (Util::isDirWritable(dir)) {
-			path = dir.absolutePath();
-		}
+    {	// first option is to locate setting files in user application settings area
+        // this should be OK for all systems
+        dir = QDir(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation));
+        if (! dir.exists()) {
+            // create a directory in user home if it don't exists
+            dir.mkpath(dir.absolutePath());
+        }
+        if (Util::isDirWritable(dir)) {
+            path = dir.absolutePath();
+        }
 	}
 //    DBGQS("Settings path is: "+path);
 //    DBGQS("Colors path is currently (appDataDir not yet set): "+Util::pathColors());
 
-	if (path == "")
-	{	// second option is to locate setting files under application current directory
-		dir = QDir::current();
-		if ( dir.exists(Util::pathGshhs())
-					&& dir.exists(Util::pathGis()) )
-		{   // seem's zygrib directory, try yo write a file
-			if (Util::isDirWritable(dir))
-			{
-				QString path2 = dir.absolutePath()+"/"+Util::pathConfig();
-				QDir dir2 = QDir (path2);
-				if (! dir2.exists()) {
-					// try to create the directory
-					dir2.mkpath(dir2.absolutePath());
-				}
-				if (Util::isDirWritable(dir2)) {
-					path = path2;
-				}
-			}
-		}
-	}
+    if (path == "")
+    {	// second option is to locate setting files under application current directory
+        dir = QDir::current();
+        if ( dir.exists(Util::pathGshhs())
+                    && dir.exists(Util::pathGis()) )
+        {   // seem's zygrib directory, try yo write a file
+            if (Util::isDirWritable(dir))
+            {
+                QString path2 = dir.absolutePath()+"/"+Util::pathConfig();
+                QDir dir2 = QDir (path2);
+                if (! dir2.exists()) {
+                    // try to create the directory
+                    dir2.mkpath(dir2.absolutePath());
+                }
+                if (Util::isDirWritable(dir2)) {
+                    path = path2;
+                }
+            }
+        }
+    }
 
-	if (path == "")
-	{	// third option is to use temp directory
+    if (path == "")
+    {	// third option is to use temp directory
 		dir = QDir::temp();
 		if (Util::isDirWritable(dir)) {
 			path = dir.absolutePath();
@@ -95,27 +95,27 @@ void Settings::initializeSettingsDir ()
 
 	if (path != "") {
 		GLOB_SettingsDir = path;
-		GLOB_SettingsFilename	 	= GLOB_SettingsDir + "/xygrib.ini";
-		GLOB_SettingsFilename_POI	= GLOB_SettingsDir + "/xygrib_poi.ini";
+        GLOB_SettingsFilename	 	= GLOB_SettingsDir + "/xygrib.ini";
+        GLOB_SettingsFilename_POI	= GLOB_SettingsDir + "/xygrib_poi.ini";
 
 		// A. Degwerth [Cassidian] added to make sure that the user dir contains an updated .ini file
 
-		// TODO remove as there is no default ini file. David
-		// TODO methods can also be removed
+        // TODO remove as there is no default ini file. David
+        // TODO methods can also be removed
 //        Settings::checkAndCopyDefaultIni(GLOB_SettingsFilename, QDir::current().absolutePath() + "/" + Util::pathConfig() + "/xygrib.ini");
 //        Settings::checkAndCopyDefaultIni(GLOB_SettingsFilename_POI, QDir::current().absolutePath() + "/" + Util::pathConfig() + "/xygrib_poi.ini");
 
-		GLOB_IniSettings     = new QSettings (GLOB_SettingsFilename, QSettings::IniFormat);
-		GLOB_IniSettings_POI = new QSettings (GLOB_SettingsFilename_POI, QSettings::IniFormat);
-	}
+        GLOB_IniSettings     = new QSettings (GLOB_SettingsFilename, QSettings::IniFormat);
+        GLOB_IniSettings_POI = new QSettings (GLOB_SettingsFilename_POI, QSettings::IniFormat);
+    }
 	else {
 		GLOB_SettingsDir = "";
 		GLOB_SettingsFilename	  = "";
 		GLOB_SettingsFilename_POI = "";
-		GLOB_IniSettings     = nullptr;
-		GLOB_IniSettings_POI = nullptr;
+        GLOB_IniSettings     = nullptr;
+        GLOB_IniSettings_POI = nullptr;
 	}
-	GLOB_NatSettings = new QSettings ("xyGrib");
+    GLOB_NatSettings = new QSettings ("xyGrib");
 			
 }
 
@@ -153,17 +153,17 @@ void Settings::setApplicationNativeSetting
 }
 //---------------------------------------------------------------------
 QVariant Settings::getApplicationNativeSetting
-			(const QString &group, const QString &key, const QVariant &defaultValue)
+            (const QString &group, const QString &key, const QVariant &defaultValue)
 {
-	QVariant val;
-	if (GLOB_NatSettings != nullptr)
-	{
-		GLOB_NatSettings->beginGroup (group);
-		val = GLOB_NatSettings->value (key, defaultValue);
-		GLOB_NatSettings->endGroup();
-		GLOB_NatSettings->sync();
-	}
-	return val;
+    QVariant val;
+    if (GLOB_NatSettings != nullptr)
+    {
+        GLOB_NatSettings->beginGroup (group);
+        val = GLOB_NatSettings->value (key, defaultValue);
+        GLOB_NatSettings->endGroup();
+        GLOB_NatSettings->sync();
+    }
+    return val;
 }
 
 
@@ -207,7 +207,7 @@ void Settings::setUserSetting (const QString &key, const QVariant &value, bool s
 QVariant Settings::getUserSetting (const QString &key, const QVariant &defaultValue)
 {
 	QVariant val;
-	if (GLOB_IniSettings != nullptr)
+    if (GLOB_IniSettings != nullptr)
 	{
 		GLOB_IniSettings->beginGroup("main");
 		val = GLOB_IniSettings->value(key, defaultValue);
@@ -226,13 +226,13 @@ QVariant Settings::getUserSetting (const QString &key, const QVariant &defaultVa
 QStringList Settings::getAllKeys()
 {
 	QStringList list;
-	if (GLOB_IniSettings != nullptr)
+    if (GLOB_IniSettings != nullptr)
 	{
 		GLOB_IniSettings->beginGroup ("main");
 		list = GLOB_IniSettings->allKeys();
 		GLOB_IniSettings->endGroup();
 	}
-	else if (GLOB_NatSettings != nullptr)
+    else if (GLOB_NatSettings != nullptr)
 	{
 		GLOB_NatSettings->beginGroup ("main");
 		list = GLOB_NatSettings->allKeys();
@@ -243,13 +243,13 @@ QStringList Settings::getAllKeys()
 //---------------------------------------------------------------------
 void Settings::removeUserSetting (const QString &key)
 {
-	if (GLOB_IniSettings != nullptr)
+    if (GLOB_IniSettings != nullptr)
 	{
 		GLOB_IniSettings->beginGroup ("main");
 		GLOB_IniSettings->remove(key);
 		GLOB_IniSettings->endGroup();
 	}
-	else if (GLOB_NatSettings != nullptr)
+    else if (GLOB_NatSettings != nullptr)
 	{
 		GLOB_NatSettings->beginGroup ("main");
 		GLOB_NatSettings->remove(key);
@@ -268,7 +268,7 @@ QVariant Settings::getSettingPOI
 	QString poikey = QString::number(code)+"/"+key;
 	QVariant val;
 	if ( ! fromOldNativeSettings
-		&&  GLOB_IniSettings_POI != nullptr)
+        &&  GLOB_IniSettings_POI != nullptr)
 	{
 		GLOB_IniSettings_POI->beginGroup("poi");
 		val = GLOB_IniSettings_POI->value(poikey, defaultValue);
@@ -321,7 +321,7 @@ QList<uint> Settings::getSettingAllCodesPOIs()
 	}
 	else
 	{	// try to load from native settings
-		QSettings settings("xyGrib");
+        QSettings settings("xyGrib");
 		settings.beginGroup("poi");
 		QString poicode;
 		QStringList slist = settings.childGroups();
@@ -339,7 +339,7 @@ QList<uint> Settings::getSettingAllCodesPOIs()
 //---------------------------------------------------------------------
 void Settings::deleteSettingsPOI(uint code)
 {
-	QSettings natSettings("xyGrib");
+    QSettings natSettings("xyGrib");
 	natSettings.beginGroup("poi");
 	QStringList allgroups = natSettings.childGroups(); // pois are in groups
 	QStringListIterator it(allgroups);
@@ -367,26 +367,26 @@ void Settings::deleteSettingsPOI(uint code)
 		}
 	}
 }
-	
+    
 //---------------------------------------------------------------------
 uint Settings::getNewCodePOI()
 {
-	QSettings settings("xyGrib");
+    QSettings settings("xyGrib");
 	settings.beginGroup("poi");
 	uint v, max = 0;
 	QStringList slist = settings.childGroups();
-	for (int i=0; i<slist.size(); ++i)
-	{
+ 	for (int i=0; i<slist.size(); ++i)
+ 	{
 		bool ok;
-		const QString& poicode = slist.at(i);
-		v = poicode.toUInt (&ok);
-		if (ok  && v > max)
-			max = v;
+  		const QString& poicode = slist.at(i);
+  		v = poicode.toUInt (&ok);
+  		if (ok  && v > max)
+  			max = v;
 	}
 	settings.endGroup();
 	return max+1;
 }
-	
+    
 //============================================================================
 void Settings::initializeGribFilesDir ()
 {
@@ -400,13 +400,13 @@ void Settings::initializeGribFilesDir ()
 		if (Util::isDirWritable(dir)) {
 			return;			// ok, nothing to do
 		}
-		path = "";
+        path = "";
 	}
 	if (path == "")
-	{	// try xygrib_directory/grib
+    {	// try xygrib_directory/grib
 		dir = QDir::current();
 		if ( dir.exists("maps") && dir.exists("img") )
-		{   // seem's xygrib directory, try yo write a file
+        {   // seem's xygrib directory, try yo write a file
 			if (Util::isDirWritable(dir))
 			{
 				QString path2 = dir.absolutePath()+"/grib";
@@ -425,9 +425,9 @@ void Settings::initializeGribFilesDir ()
 	if (path == "")
 	{	// try user directory
 		#ifdef Q_OS_WIN32
-			dir = QDir( QDir::homePath()+"/xygrib/grib" );
+            dir = QDir( QDir::homePath()+"/xygrib/grib" );
 		#else
-			dir = QDir( QDir::homePath()+"/.xygrib/grib" );
+            dir = QDir( QDir::homePath()+"/.xygrib/grib" );
 		#endif
 		if (! dir.exists()) {
 			// create a directory in user home if it don't exists
@@ -500,124 +500,124 @@ void Settings::initializeGribFilesDir ()
 //---------------------------------------------------------------------
 bool Settings::findAppDataDir ()
 {
-	QString appDataPathSetting;
-	QString path="";
-	QDir dir;
-	QStringList slist;
-	bool retval = true;
+    QString appDataPathSetting;
+    QString path="";
+    QDir dir;
+    QStringList slist;
+    bool retval = true;
 
-	// ----------------------------------------------------
-	// before all let's check for valid appDataDir ini setting
-	// ----------------------------------------------------
-	appDataPathSetting = Settings::getUserSetting("appDataDir", "").toString();
+    // ----------------------------------------------------
+    // before all let's check for valid appDataDir ini setting
+    // ----------------------------------------------------
+    appDataPathSetting = Settings::getUserSetting("appDataDir", "").toString();
 //    DBGQS ("Ini setting is: " + appDataPathSetting);
-	if (appDataPathSetting != ""){
-		// set dir to ini settings value
-		dir = QDir(appDataPathSetting);
-		QDir maps = QDir(dir.absolutePath() + "/data/maps");
-		QDir gis = QDir(dir.absolutePath() + "/data/gis");
+    if (appDataPathSetting != ""){
+        // set dir to ini settings value
+        dir = QDir(appDataPathSetting);
+        QDir maps = QDir(dir.absolutePath() + "/data/maps");
+        QDir gis = QDir(dir.absolutePath() + "/data/gis");
 
-		if (maps.exists() && gis.exists()) { // we have the location
-			path = dir.absolutePath();
+        if (maps.exists() && gis.exists()) { // we have the location
+            path = dir.absolutePath();
 //            DBGQS("Ini setting was good and is: " + path);
-		}
-	}
+        }
+    }
 
 
-	// ----------------------------------------------------
-	// no path to appDataDir - let's look for it
-	// ----------------------------------------------------
-	// ----------------------------------------------------
-	// next: next to the executable. System packages install data to
-	// <prefix>/share/openGribs/XyGrib and AppImages mount theirs at
-	// $APPDIR/usr/..., both reachable from the binary's own directory;
-	// portable Windows installs keep data/ beside the exe.
-	// ----------------------------------------------------
-	if (path == "")
-	{
-		const QString exeDir = QCoreApplication::applicationDirPath ();
-		const QStringList candidates = QStringList ()
-				<< exeDir + "/../share/openGribs/XyGrib"
-				<< exeDir + "/../share/xygrib"
-				<< exeDir + "/data";
-		foreach (const QString& cand, candidates)
-		{
-			QDir d (cand);
-			QDir maps = QDir(d.absolutePath() + "/data/maps");
-			QDir gis = QDir(d.absolutePath() + "/data/gis");
+    // ----------------------------------------------------
+    // no path to appDataDir - let's look for it
+    // ----------------------------------------------------
+    // ----------------------------------------------------
+    // next: next to the executable. System packages install data to
+    // <prefix>/share/openGribs/XyGrib and AppImages mount theirs at
+    // $APPDIR/usr/..., both reachable from the binary's own directory;
+    // portable Windows installs keep data/ beside the exe.
+    // ----------------------------------------------------
+    if (path == "")
+    {
+        const QString exeDir = QCoreApplication::applicationDirPath ();
+        const QStringList candidates = QStringList ()
+                << exeDir + "/../share/openGribs/XyGrib"
+                << exeDir + "/../share/xygrib"
+                << exeDir + "/data";
+        foreach (const QString& cand, candidates)
+        {
+            QDir d (cand);
+            QDir maps = QDir(d.absolutePath() + "/data/maps");
+            QDir gis = QDir(d.absolutePath() + "/data/gis");
 
-			DBGQS("Searching next to executable: " + d.absolutePath());
-			if (maps.exists() && gis.exists()) { // we have the location
-				path = d.absolutePath();
-				Settings::setUserSetting("appDataDir", path); // store the location in settings
-				DBGQS("Executable-relative search was good and is: " + path);
-				break;
-			}
-		}
-	}
+            DBGQS("Searching next to executable: " + d.absolutePath());
+            if (maps.exists() && gis.exists()) { // we have the location
+                path = d.absolutePath();
+                Settings::setUserSetting("appDataDir", path); // store the location in settings
+                DBGQS("Executable-relative search was good and is: " + path);
+                break;
+            }
+        }
+    }
 
-	if (path == "")
-	{	// first search option is to locate setting files in user application data area
-		// this should be OK for all systems
-		// This puts app data in ~/.local/share/<app> on Linux and
-		// c:/users/<user>/AppData/Roaming/<app> on Windows.
-		dir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
-		QDir maps = QDir(dir.absolutePath() + "/data/maps");
-		QDir gis = QDir(dir.absolutePath() + "/data/gis");
+    if (path == "")
+    {	// first search option is to locate setting files in user application data area
+        // this should be OK for all systems
+        // This puts app data in ~/.local/share/<app> on Linux and
+        // c:/users/<user>/AppData/Roaming/<app> on Windows.
+        dir = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+        QDir maps = QDir(dir.absolutePath() + "/data/maps");
+        QDir gis = QDir(dir.absolutePath() + "/data/gis");
 
-		DBGQS("Searching in: " + dir.absolutePath());
-		if (maps.exists() && gis.exists()) { // we have the location
-			path = dir.absolutePath();
-			Settings::setUserSetting("appDataDir", path); // store the location in settings
-			DBGQS("Writable location search was good and is: " + path);
-		}
-	}
+        DBGQS("Searching in: " + dir.absolutePath());
+        if (maps.exists() && gis.exists()) { // we have the location
+            path = dir.absolutePath();
+            Settings::setUserSetting("appDataDir", path); // store the location in settings
+            DBGQS("Writable location search was good and is: " + path);
+        }
+    }
 
-	if (path == "")
-	{	// second option is to locate app data files in shared area
+    if (path == "")
+    {	// second option is to locate app data files in shared area
 
-		slist = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
-		foreach (QString str, slist)
-		{
-			DBGQS("Searching in: " + str);
+        slist = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
+        foreach (QString str, slist)
+        {
+            DBGQS("Searching in: " + str);
 
-			dir = QDir(str);
-			QDir maps = QDir(dir.absolutePath() + "/data/maps");
-			QDir gis = QDir(dir.absolutePath() + "/data/gis");
+            dir = QDir(str);
+            QDir maps = QDir(dir.absolutePath() + "/data/maps");
+            QDir gis = QDir(dir.absolutePath() + "/data/gis");
 
-			if (maps.exists() && gis.exists()) { // we have the location
-				path = dir.absolutePath();
-				Settings::setUserSetting("appDataDir", path); // store the location in settings
-				DBGQS("Shared location search was good and is: " + path);
-				break;
-			}
-		}
-	}
+            if (maps.exists() && gis.exists()) { // we have the location
+                path = dir.absolutePath();
+                Settings::setUserSetting("appDataDir", path); // store the location in settings
+                DBGQS("Shared location search was good and is: " + path);
+                break;
+            }
+        }
+    }
 
-	if (path == "")
-	{	// third option is to look under application current directory
-		dir = QDir::current();
-		DBGQS("Searching in current dir: " + dir.absolutePath());
-		QDir maps = QDir(dir.absolutePath() + "/data/maps");
-		QDir gis = QDir(dir.absolutePath() + "/data/gis");
+    if (path == "")
+    {	// third option is to look under application current directory
+        dir = QDir::current();
+        DBGQS("Searching in current dir: " + dir.absolutePath());
+        QDir maps = QDir(dir.absolutePath() + "/data/maps");
+        QDir gis = QDir(dir.absolutePath() + "/data/gis");
 
-		if (maps.exists() && gis.exists()) { // we have the location
-			path = dir.absolutePath();
-			Settings::setUserSetting("appDataDir", path); // store the location in settings
-			DBGQS("Current dir search was good and is: " + path);
-		 }
+        if (maps.exists() && gis.exists()) { // we have the location
+            path = dir.absolutePath();
+            Settings::setUserSetting("appDataDir", path); // store the location in settings
+            DBGQS("Current dir search was good and is: " + path);
+         }
 
-	}
+    }
 
-	if (path != "") {
-		GLOB_AppDataDir = path;
-	}
-	else {
-		// error message
-		retval = false;
-	}
+    if (path != "") {
+        GLOB_AppDataDir = path;
+    }
+    else {
+        // error message
+        retval = false;
+    }
 //    DBGQS("Final AppDataPath is: "+path);
 //    DBGQS("For sanity: Colors path is: "+Util::pathColors());
-	return retval;
+    return retval;
  }
 

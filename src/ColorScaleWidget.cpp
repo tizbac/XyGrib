@@ -44,7 +44,7 @@ void ColorScaleGraph::setColorScale (DataColors *datacolors, const DataCode& dtc
 void ColorScaleGraph::paintEvent (QPaintEvent *)
 {
 	int W=width(), H=height();		
-	QPainter pnt(this);
+    QPainter pnt(this);
 	QColor bgcolor, fgcolor;
 	int dh = 16;
 	pnt.fillRect (0,0,W,dh, QColor(210,210,255));
@@ -101,8 +101,8 @@ QString ColorScaleGraph::formatValue (double v)
 		case GRB_CLOUD_TOT : 
 			return Util::formatPercentValue (v, false);
 		case GRB_PRECIP_TOT :
-		case GRB_PRECIP_RATE  :
-			return QString("%1").arg(v,0,'f',2);
+        case GRB_PRECIP_RATE  :
+            return QString("%1").arg(v,0,'f',2);
 		case GRB_HUMID_REL :
 			return Util::formatPercentValue (v, false);
 		case GRB_WTMP :
@@ -131,7 +131,7 @@ QString ColorScaleGraph::formatValue (double v)
 
 //================================================================
 ColorScaleWidget::ColorScaleWidget (QWidget *parent)
-	: QDockWidget(parent)
+    : QDockWidget(parent)
 {
 	this->setObjectName ("ColorScaleWidget");
 	this->setAllowedAreas (Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
@@ -140,7 +140,7 @@ ColorScaleWidget::ColorScaleWidget (QWidget *parent)
 	setMaximumWidth (40);
 	
 	graph = new ColorScaleGraph (this);
-	assert(graph);
+    assert(graph);
 	setWidget (graph);
 	
 	setVisible (true);

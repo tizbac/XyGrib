@@ -95,8 +95,8 @@ class BoardPanel : public QDockWidget
 		BoardPanelCell *cellIsotherm0;
 		BoardPanelCell *cellSnowDepth;
 		BoardPanelCell *cellCAPECIN;
-		// added by david
-		BoardPanelCell *cellReflect;
+        // added by david
+        BoardPanelCell *cellReflect;
 		BoardPanelCell *cellAltitude;
 
 		BoardPanelCell *cellWaterTemp;
@@ -124,8 +124,8 @@ class BoardPanel : public QDockWidget
 		QLabel     lbSnowCateg;
 		QLabel     lbCAPEsfc;
 		QLabel     lbCINsfc;
-		// added by david
-		QLabel     lbReflect;
+        // added by david
+        QLabel     lbReflect;
 		QLabel     lbGUSTsfc;
 		
 		QLabel     lbWindTitle;
@@ -150,7 +150,7 @@ class BoardPanel : public QDockWidget
 		//QLabel     lbWaves_pek;	
 		QLabel     lbWaves_wcap;	
 		
-		QString  formatWave (const QString &title, float ht, float dir, float per);
+        QString  formatWave (const QString &title, float ht, float dir, float per);
 		Altitude lastDefinedTempAltitude;
 };
 

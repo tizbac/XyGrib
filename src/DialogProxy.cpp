@@ -30,44 +30,44 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 DialogProxy::DialogProxy (QWidget *parent) : DialogBoxBase (parent)
 {
-	QLabel *label;
-	QFrame *ftmp;
-	frameGui = createFrameGui(this);
+    QLabel *label;
+    QFrame *ftmp;
+    frameGui = createFrameGui(this);
+    
+    layout = new QGridLayout(this);
+    int lig=0;
+    //-------------------------
+    lig ++;
+    QFont font;
+    font.setBold(true);
+    label = new QLabel(tr("Type of internet connection"), this);
+    label->setFont(font);
+    layout->addWidget( label,    lig,0, 1,-1, Qt::AlignCenter);
+    lig ++;
+    ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
+    //-------------------------
+    lig ++;
+    layout->addWidget( frameGui,  lig,0,   1, 2);
+    //-------------------------
+    lig ++;
+    ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
+    //-------------------------
+    lig ++;
+    btOK     = new QPushButton(tr("Ok"), this);
+    btCancel = new QPushButton(tr("Cancel"), this);
+    layout->addWidget( btOK,    lig,0);
+    layout->addWidget( btCancel, lig,1);
+    
+    //===============================================================
+    lineProxyHostname->setText (Util::decode(Util::getSetting("httpProxyHostname", "").toString()));
+    lineProxyPort->setText (Util::getSetting("httpProxyPort", "").toString());
+    lineProxyUserName->setText (Util::decode(Util::getSetting("httpProxyUsername", "").toString()));
+    lineProxyUserPassword->setText (Util::decode(Util::getSetting("httpProxyUserPassword", "").toString()));
 	
-	layout = new QGridLayout(this);
-	int lig=0;
-	//-------------------------
-	lig ++;
-	QFont font;
-	font.setBold(true);
-	label = new QLabel(tr("Type of internet connection"), this);
-	label->setFont(font);
-	layout->addWidget( label,    lig,0, 1,-1, Qt::AlignCenter);
-	lig ++;
-	ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
-	//-------------------------
-	lig ++;
-	layout->addWidget( frameGui,  lig,0,   1, 2);
-	//-------------------------
-	lig ++;
-	ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
-	//-------------------------
-	lig ++;
-	btOK     = new QPushButton(tr("Ok"), this);
-	btCancel = new QPushButton(tr("Cancel"), this);
-	layout->addWidget( btOK,    lig,0);
-	layout->addWidget( btCancel, lig,1);
-	
-	//===============================================================
-	lineProxyHostname->setText (Util::decode(Util::getSetting("httpProxyHostname", "").toString()));
-	lineProxyPort->setText (Util::getSetting("httpProxyPort", "").toString());
-	lineProxyUserName->setText (Util::decode(Util::getSetting("httpProxyUsername", "").toString()));
-	lineProxyUserPassword->setText (Util::decode(Util::getSetting("httpProxyUserPassword", "").toString()));
-	
-	bool usep = Util::getSetting ("httpUseProxy", false).toBool(); 
-	btUseProxy->setChecked (usep);
-	btDontUseProxy->setChecked (!usep);
-	slotUseProxyChanged ();
+    bool usep = Util::getSetting ("httpUseProxy", false).toBool(); 
+    btUseProxy->setChecked (usep);
+    btDontUseProxy->setChecked (!usep);
+    slotUseProxyChanged ();
 
 //    lineZygribForumUserName->setText (Util::decode(Util::getSetting("zyGribForumUserName", "").toString()));
 //    lineZygribForumUserPassword->setText (Util::decode(Util::getSetting("zyGribForumUserPassword", "").toString()));
@@ -78,23 +78,23 @@ DialogProxy::DialogProxy (QWidget *parent) : DialogBoxBase (parent)
 //    slotTrueHttpDownloadChanged ();
 
 	//===============================================================
-	connect(btUseProxy,     SIGNAL(clicked()), this, SLOT(slotUseProxyChanged()));
-	connect(btDontUseProxy, SIGNAL(clicked()), this, SLOT(slotUseProxyChanged()));
+    connect(btUseProxy,     SIGNAL(clicked()), this, SLOT(slotUseProxyChanged()));
+    connect(btDontUseProxy, SIGNAL(clicked()), this, SLOT(slotUseProxyChanged()));
 //    connect(btStandardDownload, SIGNAL(clicked()), this, SLOT(slotTrueHttpDownloadChanged()));
 //    connect(btStrictHttpDownload, SIGNAL(clicked()), this, SLOT(slotTrueHttpDownloadChanged()));
-	connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
-	connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
+    connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
+    connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
 }
 
 //-------------------------------------------------------------------------------
 void DialogProxy::slotUseProxyChanged ()
 {
-	bool usep = btUseProxy->isChecked();
-	lineProxyHostname->setEnabled (usep);
-	lineProxyPort->setEnabled (usep);
-	lineProxyUserName->setEnabled (usep);
-	lineProxyUserPassword->setEnabled (usep);
-	cbProxyType->setEnabled (usep);
+    bool usep = btUseProxy->isChecked();
+    lineProxyHostname->setEnabled (usep);
+    lineProxyPort->setEnabled (usep);
+    lineProxyUserName->setEnabled (usep);
+    lineProxyUserPassword->setEnabled (usep);
+    cbProxyType->setEnabled (usep);
 	for (auto & listProxyLabel : listProxyLabels) {
 		listProxyLabel->setEnabled (usep);
 	}
@@ -113,12 +113,12 @@ void DialogProxy::slotUseProxyChanged ()
 //-------------------------------------------------------------------------------
 void DialogProxy::slotBtOK()
 {
-	Util::setSetting("httpUseProxy", btUseProxy->isChecked(), false);
-	Util::setSetting("httpProxyHostname", Util::encode(lineProxyHostname->text()), false);
-	Util::setSetting("httpProxyPort", lineProxyPort->text(), false);
-	Util::setSetting("httpProxyUsername", Util::encode(lineProxyUserName->text()), false);
-	Util::setSetting("httpProxyUserPassword", Util::encode(lineProxyUserPassword->text()), false);
-	Util::setSetting("httpProxyType", 
+    Util::setSetting("httpUseProxy", btUseProxy->isChecked(), false);
+    Util::setSetting("httpProxyHostname", Util::encode(lineProxyHostname->text()), false);
+    Util::setSetting("httpProxyPort", lineProxyPort->text(), false);
+    Util::setSetting("httpProxyUsername", Util::encode(lineProxyUserName->text()), false);
+    Util::setSetting("httpProxyUserPassword", Util::encode(lineProxyUserPassword->text()), false);
+    Util::setSetting("httpProxyType", 
 					 cbProxyType->itemData (cbProxyType->currentIndex() ).toInt(), false );
 	Util::setApplicationProxy ();
 
@@ -126,12 +126,12 @@ void DialogProxy::slotBtOK()
 //    Util::setSetting("zyGribForumUserName", Util::encode(lineZygribForumUserName->text()));
 //    Util::setSetting("zyGribForumUserPassword", Util::encode(lineZygribForumUserPassword->text()));
 	
-	accept();
+    accept();
 }
 //-------------------------------------------------------------------------------
 void DialogProxy::slotBtCancel()
 {
-	reject();
+    reject();
 }
 
 //=============================================================================
@@ -139,81 +139,81 @@ void DialogProxy::slotBtCancel()
 //=============================================================================
 QFrame *DialogProxy::createFrameGui(QWidget *parent)
 {
-	QFrame * frm = new QFrame(parent);
+    QFrame * frm = new QFrame(parent);
 //    QFrame * ftmp;
-	QLabel * label;
-	QGridLayout  *lay = new QGridLayout(frm);
+    QLabel * label;
+    QGridLayout  *lay = new QGridLayout(frm);
 	lay->setContentsMargins (0,0,0,0);
-	int lig=0;
-	//-------------------------------------------
+    int lig=0;
+    //-------------------------------------------
 	// Proxy or not proxy
-	//-------------------------------------------
-	QButtonGroup *grp = new QButtonGroup(frm);
-	btDontUseProxy    = new QRadioButton(tr("Direct connection to internet"), frm);
-	grp->addButton(btDontUseProxy);
-	btUseProxy     = new QRadioButton(tr("Connection with a proxy"), frm);
-	grp->addButton(btUseProxy);
-	QHBoxLayout  *ltmp = new QHBoxLayout ();
+    //-------------------------------------------
+    QButtonGroup *grp = new QButtonGroup(frm);
+    btDontUseProxy    = new QRadioButton(tr("Direct connection to internet"), frm);
+    grp->addButton(btDontUseProxy);
+    btUseProxy     = new QRadioButton(tr("Connection with a proxy"), frm);
+    grp->addButton(btUseProxy);
+    QHBoxLayout  *ltmp = new QHBoxLayout ();
 	ltmp->addWidget (btDontUseProxy);
 	ltmp->addWidget (btUseProxy);
-	lig ++;
-	lay->addLayout (ltmp, lig,0,   1, 2);	
-	//-------------------------
-	lig ++;
-	label = new QLabel (tr("Proxy type: "), frm);
+    lig ++;
+    lay->addLayout (ltmp, lig,0,   1, 2);	
+    //-------------------------
+    lig ++;
+    label = new QLabel (tr("Proxy type: "), frm);
 	listProxyLabels.push_back (label);
-	lay->addWidget (label,    lig,0, Qt::AlignRight);
+    lay->addWidget (label,    lig,0, Qt::AlignRight);
 	cbProxyType = new QComboBox (frm);
 	cbProxyType->addItem (tr("System default proxy"), (int) QNetworkProxy::DefaultProxy);
 	cbProxyType->addItem (tr("HTTP proxy"), (int) QNetworkProxy::HttpProxy);
 	cbProxyType->addItem (tr("SOCKS5 proxy"), (int) QNetworkProxy::Socks5Proxy);
-	lay->addWidget (cbProxyType, lig,1, Qt::AlignLeft);
+    lay->addWidget (cbProxyType, lig,1, Qt::AlignLeft);
 
-	int pval = Util::getSetting ("httpProxyType", QNetworkProxy::HttpProxy).toInt();
-	int ind = cbProxyType->findData (pval);
-	cbProxyType->setCurrentIndex (ind);
-	//-------------------------
-	lig ++;
-	label = new QLabel(tr("Proxy server: "), frm);
+    int pval = Util::getSetting ("httpProxyType", QNetworkProxy::HttpProxy).toInt();
+    int ind = cbProxyType->findData (pval);
+    cbProxyType->setCurrentIndex (ind);
+    //-------------------------
+    lig ++;
+    label = new QLabel(tr("Proxy server: "), frm);
 	listProxyLabels.push_back (label);
-	lay->addWidget( label,    lig,0, Qt::AlignRight);
-	lineProxyHostname = new QLineEdit(frm);
-	lineProxyHostname->setFixedWidth(320);
-	lay->addWidget( lineProxyHostname, lig,1, Qt::AlignLeft);
-	//-------------------------
-	lig ++;
-	label = new QLabel(tr("Port number :"), frm);
+    lay->addWidget( label,    lig,0, Qt::AlignRight);
+    lineProxyHostname = new QLineEdit(frm);
+    lineProxyHostname->setFixedWidth(320);
+    lay->addWidget( lineProxyHostname, lig,1, Qt::AlignLeft);
+    //-------------------------
+    lig ++;
+    label = new QLabel(tr("Port number :"), frm);
 	listProxyLabels.push_back (label);
-	lay->addWidget( label,    lig,0, Qt::AlignRight);
-	lineProxyPort = new QLineEdit(frm);
-	lineProxyPort->setFixedWidth(60);
+    lay->addWidget( label,    lig,0, Qt::AlignRight);
+    lineProxyPort = new QLineEdit(frm);
+    lineProxyPort->setFixedWidth(60);
+    
+    lineProxyPort->setValidator(new QIntValidator(0,65536, this));
+    lay->addWidget( lineProxyPort, lig,1, Qt::AlignLeft);
+    //-------------------------
+    lig ++;
+    label = new QLabel(tr("User * :"), frm);
+	listProxyLabels.push_back (label);
+    lay->addWidget( label,    lig,0, Qt::AlignRight);
+    lineProxyUserName = new QLineEdit(frm);
+    lineProxyUserName->setFixedWidth(320);
+    lay->addWidget( lineProxyUserName, lig,1, Qt::AlignLeft);
+    lig ++;
+    label = new QLabel(tr("Password * :"), frm);
+	listProxyLabels.push_back (label);
+    lay->addWidget( label,    lig,0, Qt::AlignRight);
+    lineProxyUserPassword = new QLineEdit(frm);
+    lineProxyUserPassword->setFixedWidth(320);
+    lineProxyUserPassword->setEchoMode(QLineEdit::Password);
+    lay->addWidget( lineProxyUserPassword, lig,1, Qt::AlignLeft);
+    lig ++;
+    label = new QLabel(tr("(* if needed)"), frm);
+	listProxyLabels.push_back (label);
+    lay->addWidget( label,    lig,0, 1,2, Qt::AlignLeft);
 	
-	lineProxyPort->setValidator(new QIntValidator(0,65536, this));
-	lay->addWidget( lineProxyPort, lig,1, Qt::AlignLeft);
-	//-------------------------
-	lig ++;
-	label = new QLabel(tr("User * :"), frm);
-	listProxyLabels.push_back (label);
-	lay->addWidget( label,    lig,0, Qt::AlignRight);
-	lineProxyUserName = new QLineEdit(frm);
-	lineProxyUserName->setFixedWidth(320);
-	lay->addWidget( lineProxyUserName, lig,1, Qt::AlignLeft);
-	lig ++;
-	label = new QLabel(tr("Password * :"), frm);
-	listProxyLabels.push_back (label);
-	lay->addWidget( label,    lig,0, Qt::AlignRight);
-	lineProxyUserPassword = new QLineEdit(frm);
-	lineProxyUserPassword->setFixedWidth(320);
-	lineProxyUserPassword->setEchoMode(QLineEdit::Password);
-	lay->addWidget( lineProxyUserPassword, lig,1, Qt::AlignLeft);
-	lig ++;
-	label = new QLabel(tr("(* if needed)"), frm);
-	listProxyLabels.push_back (label);
-	lay->addWidget( label,    lig,0, 1,2, Qt::AlignLeft);
-	
-	//-------------------------------------------
+    //-------------------------------------------
 	// Strict HTTP Connection or standard
-	//-------------------------------------------
+    //-------------------------------------------
 //    lig ++;
 //    ftmp = new QFrame(frm); ftmp->setFrameShape(QFrame::HLine); lay->addWidget( ftmp, lig,0, 1, -1);
 //    //-------------------------
@@ -248,7 +248,7 @@ QFrame *DialogProxy::createFrameGui(QWidget *parent)
 //	listDownloadLabels.push_back (label);
 //    lay->addWidget( label,    lig,0, 1,2, Qt::AlignLeft);
 	
-	return frm;
+    return frm;
 }
 
 

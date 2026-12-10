@@ -25,7 +25,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class SylkFile
 {
-	public:
+    public:
 		SylkFile (QString filename, QString author) {
 			file.setFileName (filename);
 			ok = file.open (QIODevice::WriteOnly);
@@ -61,7 +61,7 @@ class SylkFile
 			out << "C;Y" << row << ";X" << col << ";K" << val << "\n";
 		}
 			
-	private:
+    private:
 		QFile file;
 		bool ok;
 		QTextStream out;

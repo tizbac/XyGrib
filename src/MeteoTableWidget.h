@@ -36,18 +36,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===================================================================
 class TableCell : public QWidget
 { Q_OBJECT
-	public:
-		TableCell (QWidget *parent, const QString& txt="", bool bold=false,
-					const QColor &bgcolor=QColor(200,200,255),
-					Qt::Alignment alignment=Qt::AlignHCenter|Qt::AlignBottom
-			);
+    public:
+        TableCell (QWidget *parent, const QString& txt="", bool bold=false,
+                    const QColor &bgcolor=QColor(200,200,255),
+                    Qt::Alignment alignment=Qt::AlignHCenter|Qt::AlignBottom
+            );
 		
 		void setBorders (int lig, int col);
-		QLabel  *label;
+	    QLabel  *label;
 
-	protected:
-		void  	paintEvent(QPaintEvent *event);
-		void    setContrastedTextColor(const QColor &bgColor);
+    protected:
+	    void  	paintEvent(QPaintEvent *event);
+        void    setContrastedTextColor(const QColor &bgColor);
 		
 		static const uint none  = 0;
 		static const uint north = 1;
@@ -58,25 +58,25 @@ class TableCell : public QWidget
 		
 		void setBorders (int num) { borders=num; }
 		
-		QColor  bgcolor, bordercolor;
-		int     borders;
+	    QColor  bgcolor, bordercolor;
+	    int     borders;
 };
 
 //===================================================================
 class TableCell_SkewT : public TableCell
 { Q_OBJECT
-	public:
-		TableCell_SkewT (QWidget *parent,
-						 double lon, double lat, const QString &locationName,
-						 time_t date,
-						 GriddedReader *reader);
-	protected:
+    public:
+        TableCell_SkewT (QWidget *parent,
+                         double lon, double lat, const QString &locationName,
+                         time_t date,
+                         GriddedReader *reader);
+    protected:
 		QPixmap pixmap;
 		double lon, lat;
 		QString locationName;
 		time_t date;
 		GriddedReader *reader;
-		void  paintEvent (QPaintEvent *event);
+	    void  paintEvent (QPaintEvent *event);
 		void  enterEvent (QEvent *);
 		void  leaveEvent (QEvent *);
 		void  mouseReleaseEvent (QMouseEvent *);
@@ -85,74 +85,74 @@ class TableCell_SkewT : public TableCell
 //===================================================================
 class TableCell_Wind : public TableCell
 { Q_OBJECT
-	public:
-		TableCell_Wind(
-					double vx, double vy, bool south,
-					GriddedPlotter  *plotter,
-					QWidget *parent, const QString &txt, bool bold,
-					const QColor &bgcolor
+    public:
+        TableCell_Wind(
+        			double vx, double vy, bool south,
+        	 		GriddedPlotter  *plotter,
+        			QWidget *parent, const QString &txt, bool bold,
+        			const QColor &bgcolor
 				);
-	protected:
-		QColor    windArrowsColor;
-		double 	  vx, vy;
-		bool	  south;
-		bool	  showWindArrows;
-		GriddedPlotter *plotter;
-		void  	paintEvent(QPaintEvent *event);
+    protected:
+    	QColor    windArrowsColor;
+    	double 	  vx, vy;
+    	bool	  south;
+    	bool	  showWindArrows;
+    	GriddedPlotter *plotter;
+	    void  	paintEvent(QPaintEvent *event);
 };
 
 //===================================================================
 class TableCell_Current : public TableCell
 { Q_OBJECT
-	public:
-		TableCell_Current(
-					double cx, double cy, bool south,
-					GriddedPlotter  *plotter,
-					QWidget *parent, const QString& txt, bool bold,
-					const QColor& bgcolor
+    public:
+        TableCell_Current(
+        			double cx, double cy, bool south,
+        			GriddedPlotter  *plotter,
+        			QWidget *parent, const QString& txt, bool bold,
+        			const QColor& bgcolor
 				);
-	protected:
-		QColor    currentArrowsColor;
-		double 	  cx, cy;
-		bool	  south;
-		bool	  showCurrentArrows;
-		GriddedPlotter *plotter;
-		void  	paintEvent(QPaintEvent *event);
+    protected:
+    	QColor    currentArrowsColor;
+    	double 	  cx, cy;
+    	bool	  south;
+    	bool	  showCurrentArrows;
+    	GriddedPlotter *plotter;
+	    void  	paintEvent(QPaintEvent *event);
 };
 
 //===================================================================
 class TableCell_Wave : public TableCell
 { Q_OBJECT
-	public:
-		TableCell_Wave(
-					double cx, double cy, bool south,
-					GriddedPlotter  *plotter,
-					QWidget *parent, const QString& txt, bool bold,
-					const QColor& bgcolor
+    public:
+        TableCell_Wave(
+        			double cx, double cy, bool south,
+        			GriddedPlotter  *plotter,
+        			QWidget *parent, const QString& txt, bool bold,
+        			const QColor& bgcolor
 				);
-	protected:
-		QColor    waveArrowsColor;
-		double 	  cx, cy;
-		bool	  south;
-		bool	  showWaveArrows;
-		GriddedPlotter *plotter;
-		void  	paintEvent(QPaintEvent *event);
+    protected:
+    	QColor    waveArrowsColor;
+    	double 	  cx, cy;
+    	bool	  south;
+    	bool	  showWaveArrows;
+    	GriddedPlotter *plotter;
+	    void  	paintEvent(QPaintEvent *event);
 };
 
 //===================================================================
 class TableCell_Clouds : public TableCell
 { Q_OBJECT
-	public:
-		TableCell_Clouds (
-					double val,
-					GriddedPlotter *plotter,
-					QWidget *parent, const QString& txt, bool bold,
-					const QColor& bgcolor
+    public:
+        TableCell_Clouds (
+        			double val,
+        			GriddedPlotter *plotter,
+        			QWidget *parent, const QString& txt, bool bold,
+        			const QColor& bgcolor
 				);
-	protected:
-		GriddedPlotter *plotter;
-		double   val;
-		void  	 paintEvent(QPaintEvent *event);
+    protected:
+    	GriddedPlotter *plotter;
+    	double   val;
+	    void  	 paintEvent(QPaintEvent *event);
 };
 
 //===================================================================
@@ -177,11 +177,11 @@ class MTGribData {
 //===================================================================
 class MeteoTableWidget : public QWidget
 { Q_OBJECT
-	public:
-		MeteoTableWidget (GriddedPlotter *plotter,
-						  double lon, double lat,
-						  const QString &locationName, QWidget *parent);
-		~MeteoTableWidget();
+    public:
+        MeteoTableWidget (GriddedPlotter *plotter,
+                          double lon, double lat,
+                          const QString &locationName, QWidget *parent);
+        ~MeteoTableWidget();
 		QList <MTGribData *> & getListVisibleData() 
 									{ return listVisibleData; }
 		
@@ -191,10 +191,10 @@ class MeteoTableWidget : public QWidget
 		QWidget *getDataHeaders (); 
 		
 	private:
-		double          lon, lat;
+        double          lon, lat;
 		QString         locationName;
-		GriddedPlotter  *plotter;
-		GriddedReader   *reader;
+        GriddedPlotter  *plotter;
+        GriddedReader   *reader;
 		QGridLayout     *layout;
 		
 		QWidget         *parent;
@@ -221,10 +221,10 @@ class MeteoTableWidget : public QWidget
 		void  addLine_DeltaTemperature (const Altitude &alt, uchar type, int lig);
 		void  addLine_Categorical 	   (uchar type, int lig);
 		void  addLine_CAPEsfc    (int lig);
-		void  addLine_CINsfc     (int lig);
-		// added by david
-		void  addLine_Reflectivity     (int lig);
-		void  addLine_SkewT      (int lig);
+        void  addLine_CINsfc     (int lig);
+        // added by david
+        void  addLine_Reflectivity     (int lig);
+        void  addLine_SkewT      (int lig);
 		void  addLine_GUSTsfc    (int lig);
 		void  addLine_Isotherm0Height  (int lig);
 		void  addLine_GeopotentialAltitude  (const Altitude &alt, int lig);

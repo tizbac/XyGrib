@@ -52,8 +52,8 @@ class ImageWriterDialog : public DialogBoxColumn
 		QCheckBox *cbShowDateCursor;
 		QCheckBox *cbShowColorScale;
 		
-	public slots:
-		void slotUpdateWidgets ();
+    public slots:
+        void slotUpdateWidgets ();
 		
 	private:
 		int Winit, Hinit;

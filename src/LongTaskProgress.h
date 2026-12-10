@@ -39,15 +39,15 @@ Q_OBJECT
 		bool continueDownload;
 
 public slots:
-		void setValue(int value);
-		void setMessage(LongTaskMessage::LongTaskMessageType msgtype);
+    	void setValue(int value);
+    	void setMessage(LongTaskMessage::LongTaskMessageType msgtype);
 
-		void downloadCanceled();
+    	void downloadCanceled();
 
 signals:
-		void newMessage(LongTaskMessage::LongTaskMessageType msgtype);
-		void valueChanged(int newValue);
-		void canceled();
+    	void newMessage(LongTaskMessage::LongTaskMessageType msgtype);
+    	void valueChanged(int newValue);
+    	void canceled();
 };
 
 #endif

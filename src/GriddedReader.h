@@ -47,31 +47,31 @@ class GriddedReader : public DataReaderAbstract
 		/// Give the englobing rectangle of all data.
 		virtual bool getZoneExtension 
 					(double *x0,double *y0, double *x1,double *y1) = 0;
-		virtual double  getXmin () const {return xmin;}
-		virtual double  getXmax () const {return xmax;}
-		virtual double  getYmin () const {return ymin;}
-		virtual double  getYmax () const {return ymax;}
+        virtual double  getXmin () const {return xmin;}
+        virtual double  getXmax () const {return xmax;}
+        virtual double  getYmin () const {return ymin;}
+        virtual double  getYmax () const {return ymax;}
 
 		virtual bool isPointInMap(double x, double y) const;
 
 		/// Value at point(px,py) for a particuliar date.
-		virtual double  getDateInterpolatedValue (
+        virtual double  getDateInterpolatedValue (
 					DataCode dtc, double px, double py, time_t date) = 0;
-		
-		virtual std::set<time_t>  getListDates()   {return setAllDates;}
-		virtual int     getNumberOfDates()   {return setAllDates.size();}
-		virtual time_t  getFirstDate()       {return setAllDates.size()>0 ?
+        
+        virtual std::set<time_t>  getListDates()   {return setAllDates;}
+        virtual int     getNumberOfDates()   {return setAllDates.size();}
+        virtual time_t  getFirstDate()       {return setAllDates.size()>0 ?
 												 *setAllDates.begin() : 0;}
 												 
-		virtual time_t  getFirstRefDate () = 0;
-		virtual time_t  getRefDateForData (const DataCode &dtc) = 0;
+        virtual time_t  getFirstRefDate () = 0;
+        virtual time_t  getRefDateForData (const DataCode &dtc) = 0;
 		virtual time_t  getRefDateForDataCenter (const DataCenterModel &dcm) = 0;
 
 		std::set<DataCenterModel>  getAllDataCenterModel () 
 										{return setAllDataCenterModel;}
 
 		virtual time_t  getClosestDateFromDate (time_t date);
-		virtual time_t  getClosestDateFromNow ();
+        virtual time_t  getClosestDateFromNow ();
 													 
 		virtual GriddedRecord *getFirstRecord() = 0;
 		virtual GriddedRecord *getRecord (DataCode dtc, time_t date) = 0;
@@ -88,13 +88,13 @@ class GriddedReader : public DataReaderAbstract
 		virtual bool hasAmbiguousHeader () {return false;}
 		
 	protected:
-		bool   ok;
-		QString fileName;
-		long    fileSize;
+        bool   ok;
+        QString fileName;
+        long    fileSize;
 		double xmin,xmax, ymin,ymax;
 
-		std::set<time_t>   setAllDates;
-		std::set<DataCode> setAllDataCode;
+        std::set<time_t>   setAllDates;
+        std::set<DataCode> setAllDataCode;
 		std::set<DataCenterModel>  setAllDataCenterModel;
 };
 

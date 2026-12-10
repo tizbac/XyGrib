@@ -41,19 +41,19 @@ talked to no longer exists.
 
 class FileLoaderGRIB : public QObject, FileLoader
 { Q_OBJECT
-	public:
-		FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent);
-		~FileLoaderGRIB();
+    public:
+        FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent);
+        ~FileLoaderGRIB();
 
-		void getGribFile( const QString& atmModel,
+        void getGribFile( const QString& atmModel,
 				float x0, float y0, float x1, float y1,
 				float resolution, int interval, int days,
-				const QString& cycle,
+                const QString& cycle,
 				bool wind, bool pressure, bool rain,
 				bool cloud, bool temp, bool humid, bool isotherm0,
-				bool snowDepth,
+                bool snowDepth,
 				bool snowCateg, bool frzRainCateg,
-				bool CAPEsfc, bool CINsfc, bool reflectivity,
+                bool CAPEsfc, bool CINsfc, bool reflectivity,
 				bool altitudeData200,
 				bool altitudeData300,
 				bool altitudeData400,
@@ -64,96 +64,96 @@ class FileLoaderGRIB : public QObject, FileLoader
 				bool altitudeData925,
 				bool skewTData,
 				bool GUSTsfc,
-				const QString& wvModel,
-				bool sgwh,
-				bool swell,
-				bool wwav
-			);
-		void stop();
-		void abort();
+                const QString& wvModel,
+                bool sgwh,
+                bool swell,
+                bool wwav
+            );
+        void stop();
+        void abort();
 
-	private:
+    private:
 		QByteArray arrayContent;
-		QWidget *parent;
+        QWidget *parent;
 
-		bool downloadError;
+        bool downloadError;
 
-		//--- direct-provider download state ---
-		QList<GribRangeTask>    localTasks;     // files (or byte ranges) to fetch
-		int                     localIndex;     // number of tasks done / in flight
-		int                     localTotal;     // task count, for progress
-		qint64                  localDone;      // bytes accumulated
-		int                     localFetched;   // GRIB bodies accepted
-		int                     localSkipped;   // optional fields not published
-		int                     localCoordCount;// leading CLAT/CLON URLs
-		QString                 localSuggested; // suggested save name
-		QString                 localSourceName;// provider label for messages
-		QList<QNetworkReply *>  localReplies;   // everything outstanding
+        //--- direct-provider download state ---
+        QList<GribRangeTask>    localTasks;     // files (or byte ranges) to fetch
+        int                     localIndex;     // number of tasks done / in flight
+        int                     localTotal;     // task count, for progress
+        qint64                  localDone;      // bytes accumulated
+        int                     localFetched;   // GRIB bodies accepted
+        int                     localSkipped;   // optional fields not published
+        int                     localCoordCount;// leading CLAT/CLON URLs
+        QString                 localSuggested; // suggested save name
+        QString                 localSourceName;// provider label for messages
+        QList<QNetworkReply *>  localReplies;   // everything outstanding
 
-		//--- index-based providers (ECMWF open data) ---
-		// Descriptor files are fetched first, one at a time, and expanded
-		// into byte-range tasks; the download phase then walks localTasks.
-		struct IndexRequest
-		{
-			QString              url;
-			const GribProvider*  provider;
-			GribRequestParams    params;
-		};
-		QList<IndexRequest> localIndexQueue;     // descriptors not fetched yet
-		bool                localResolving;      // true during the resolve phase
-		bool                localCurrentIsIndex; // in-flight reply is a descriptor
-		IndexRequest        localCurrentIndex;   // the descriptor in flight
+        //--- index-based providers (ECMWF open data) ---
+        // Descriptor files are fetched first, one at a time, and expanded
+        // into byte-range tasks; the download phase then walks localTasks.
+        struct IndexRequest
+        {
+            QString              url;
+            const GribProvider*  provider;
+            GribRequestParams    params;
+        };
+        QList<IndexRequest> localIndexQueue;     // descriptors not fetched yet
+        bool                localResolving;      // true during the resolve phase
+        bool                localCurrentIsIndex; // in-flight reply is a descriptor
+        IndexRequest        localCurrentIndex;   // the descriptor in flight
 
-		// Progress of the file in flight. Overall progress is the task count
-		// (localIndex / localTotal); the per-file bar is these byte counts.
-		qint64                  localCurDone;
-		qint64                  localCurTotal;
+        // Progress of the file in flight. Overall progress is the task count
+        // (localIndex / localTotal); the per-file bar is these byte counts.
+        qint64                  localCurDone;
+        qint64                  localCurTotal;
 
-		// Automatic retry counter for the step currently in flight.
-		int                     localAttempt;
+        // Automatic retry counter for the step currently in flight.
+        int                     localAttempt;
 
-		void startLocalDownload (const GribRequestParams& p);
-		void fetchNextLocalUrl ();
-		void startFetch (const QString& url, qint64 begin, qint64 end);
-		void retryCurrentStep ();
-		void scheduleRetry (const QString& why);
-		void askUserRetry (const QString& why);
-		GribRequestParams buildLocalParams (const QString& atmModel,
-							   float x0, float y0, float x1, float y1,
-							   float resolution, int interval, int days,
-							   const QString& cycle,
-							   bool wind, bool pressure, bool rain,
-							   bool cloud, bool temp, bool humid,
-							   bool isotherm0, bool snowDepth,
-							   bool snowCateg, bool frzRainCateg,
-							   bool CAPEsfc, bool CINsfc,
-							   bool reflectivity,
-							   bool altitudeData200, bool altitudeData300,
-							   bool altitudeData400, bool altitudeData500,
-							   bool altitudeData600, bool altitudeData700,
-							   bool altitudeData850, bool altitudeData925,
-							   bool skewTData, bool GUSTsfc,
-							   const QString& wvModel,
-							   bool sgwh, bool swell, bool wwav);
-		static bool looksLikeGrib (const QByteArray& data);
-		void emitDownloadProgress ();
+        void startLocalDownload (const GribRequestParams& p);
+        void fetchNextLocalUrl ();
+        void startFetch (const QString& url, qint64 begin, qint64 end);
+        void retryCurrentStep ();
+        void scheduleRetry (const QString& why);
+        void askUserRetry (const QString& why);
+        GribRequestParams buildLocalParams (const QString& atmModel,
+                               float x0, float y0, float x1, float y1,
+                               float resolution, int interval, int days,
+                               const QString& cycle,
+                               bool wind, bool pressure, bool rain,
+                               bool cloud, bool temp, bool humid,
+                               bool isotherm0, bool snowDepth,
+                               bool snowCateg, bool frzRainCateg,
+                               bool CAPEsfc, bool CINsfc,
+                               bool reflectivity,
+                               bool altitudeData200, bool altitudeData300,
+                               bool altitudeData400, bool altitudeData500,
+                               bool altitudeData600, bool altitudeData700,
+                               bool altitudeData850, bool altitudeData925,
+                               bool skewTData, bool GUSTsfc,
+                               const QString& wvModel,
+                               bool sgwh, bool swell, bool wwav);
+        static bool looksLikeGrib (const QByteArray& data);
+        void emitDownloadProgress ();
 
-	public slots:
-		void slotNetworkError (QNetworkReply::NetworkError);
-		void slotLocalStepFinished ();
-		void slotLocalStepProgress (qint64 done, qint64 total);
+    public slots:
+        void slotNetworkError (QNetworkReply::NetworkError);
+        void slotLocalStepFinished ();
+        void slotLocalStepProgress (qint64 done, qint64 total);
 
-	signals:
-		void signalGribDataReceived (QByteArray *content, QString);
-		// Two-bar download progress:
-		//   fileDone/fileTotal   overall completion, counted in files
-		//   fileBytesDone/Total  current file, in bytes (total <= 0 while unknown)
-		//   allBytesDone         bytes received over the whole download, for the speed display
-		void signalGribDownloadProgress (int fileDone, int fileTotal,
-				qint64 fileBytesDone, qint64 fileBytesTotal, qint64 allBytesDone);
-		void signalGribSendMessage (QString msg);
-		void signalGribStartLoadData ();
-		void signalGribLoadError (QString msg);
+    signals:
+        void signalGribDataReceived (QByteArray *content, QString);
+        // Two-bar download progress:
+        //   fileDone/fileTotal   overall completion, counted in files
+        //   fileBytesDone/Total  current file, in bytes (total <= 0 while unknown)
+        //   allBytesDone         bytes received over the whole download, for the speed display
+        void signalGribDownloadProgress (int fileDone, int fileTotal,
+                qint64 fileBytesDone, qint64 fileBytesTotal, qint64 allBytesDone);
+        void signalGribSendMessage (QString msg);
+        void signalGribStartLoadData ();
+        void signalGribLoadError (QString msg);
 };
 
 

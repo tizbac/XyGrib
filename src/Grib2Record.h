@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define GRIB2RECORD_H
 
 extern "C" {
-	#include <grib2.h>
+    #include <grib2.h>
 }
 
 #include "GribRecord.h"
@@ -59,14 +59,14 @@ class Grib2Record : public GribRecord
 {
 	public:
 		Grib2Record () = default;
-		// changed by david for discipline
-		Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate, int dscpl);
+        // changed by david for discipline
+        Grib2Record (gribfield  *gfld, int id, int idCenter, time_t refDate, int dscpl);
 		~Grib2Record () = default;
 		
 		Grib2RecordMarker getGrib2RecordMarker ()
 			{ return Grib2RecordMarker(id, pdtnum, paramcat, paramnumber,levelType,levelValue); }
 
-		virtual void  print (const char *title);
+        virtual void  print (const char *title);
 	
 	private:
 		//gribfield  *gfld;
@@ -77,8 +77,8 @@ class Grib2Record : public GribRecord
 		int pdtnum;      // = Product Definition Template Number(see Code Table 4.0)
 		int paramcat;    // Parameter category (see Code table 4.1)
 		int paramnumber; //Parameter number (see Code table 4.2)
-		// added by david
-		int discipline;   //Discipline (see Code table 0.0
+        // added by david
+        int discipline;   //Discipline (see Code table 0.0
 
 };
 

@@ -149,8 +149,8 @@ bool Font::loadFontFamily(const QString& fname)
 			//printf("%s\n", qPrintable(lst.at(i)));
 		}
 		return true;
-	}
-	return false;
+    }
+    return false;
 }
 
 //----------------------------------------------------------

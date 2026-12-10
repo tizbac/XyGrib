@@ -99,12 +99,12 @@ void POI_Editor::reject()
 //---------------------------------------
 void POI_Editor::btOkClicked()
 {
-	QString name = (inputName->text()).trimmed();
-	if (name == "") {
+ 	QString name = (inputName->text()).trimmed();
+ 	if (name == "") {
 		QMessageBox::critical (this,
 					tr("POI"),  tr("Error: name is required.") );
 		return;
-	}
+ 	}
 	poi->setName(name);
 	
 	poi->setLongitude(inputPosition->getLongitude());

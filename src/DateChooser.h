@@ -35,7 +35,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //--------------------------------------------------
 class DateChooserPopup : public QWidget
 {
-	Q_OBJECT
+    Q_OBJECT
 	public:
 		DateChooserPopup (QWidget *parent);
 		void setDate (time_t date);
@@ -48,7 +48,7 @@ class DateChooserPopup : public QWidget
 //--------------------------------------------------
 class DateChooser : public QWidget
 {
-	Q_OBJECT
+    Q_OBJECT
 	public:
 		DateChooser ();
 		~DateChooser ();
@@ -76,7 +76,7 @@ class DateChooser : public QWidget
 		QSlider *slider;
 		DateChooserPopup *popup;
 		
-		void setListDates (std::set<time_t> * listDates, 
+        void setListDates (std::set<time_t> * listDates, 
 						   time_t currentDate );
 		
 		void  paintEvent(QPaintEvent *ev);

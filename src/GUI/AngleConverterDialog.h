@@ -29,11 +29,11 @@ class AngleConverterDialog :
 		public  QDialog
 {
 Q_OBJECT
-	public:
-		AngleConverterDialog (QWidget *parentWindow);
-		~AngleConverterDialog();
-	
-	private:
+    public:
+        AngleConverterDialog (QWidget *parentWindow);
+        ~AngleConverterDialog();
+    
+    private:
 		AngleConverterWidget * angleConverterWidget;
 		QPushButton  		 * btClose;
 			

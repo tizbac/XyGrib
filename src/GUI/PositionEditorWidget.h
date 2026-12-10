@@ -10,16 +10,16 @@ class /*QDESIGNER_WIDGET_EXPORT*/ PositionEditorWidget
 		: public  QWidget,
 		  private Ui::PositionEditorWidget
 {
-	Q_OBJECT
+    Q_OBJECT
 
 public:
-	PositionEditorWidget
-					(QWidget *parent = 0,
-					  double lat = 0,
-					  double lon = 0,
-					  const QString &userOrient_lat="Auto",  /* "Auto" "North+" "South+" */
-					  const QString &userOrient_lon="Auto"   /* "Auto" "East+" "West+"   */
-					);
+    PositionEditorWidget
+                    (QWidget *parent = 0,
+                      double lat = 0,
+                      double lon = 0,
+                      const QString &userOrient_lat="Auto",  /* "Auto" "North+" "South+" */
+                      const QString &userOrient_lon="Auto"   /* "Auto" "East+" "West+"   */
+                    );
 	
 	void setLatitude (double val);
 	void setLongitude(double val);
@@ -29,7 +29,7 @@ public:
 				  setLongitude (lon); }
 
 	double getLatitude();
-	double getLongitude();
+    double getLongitude();
 
 private:
 	QString   orientLon, orientLat;

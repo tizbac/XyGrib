@@ -37,19 +37,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class DialogSelectMetar : public DialogBoxBase
 { Q_OBJECT
-	public:
-		DialogSelectMetar (QWidget *parent=NULL);
-	
-	public slots:
-		void slotBtOK();
+    public:
+        DialogSelectMetar (QWidget *parent=NULL);
+    
+    public slots:
+        void slotBtOK();
 		
 	signals:
 		void metarListChanged ();
 		
-	private:
-		QFrame *frameGui;
-		QGridLayout *layout;        
-		QPushButton *btOK;
+    private:
+        QFrame *frameGui;
+        QGridLayout *layout;        
+        QPushButton *btOK;
 		
 		QList <Airport> allAirports;
 		QMap <QString, QString> mapCountries;
@@ -59,7 +59,7 @@ class DialogSelectMetar : public DialogBoxBase
 		
 		void make_metar_tree ();
 
-		QFrame * createFrameGui(QWidget *parent);
+        QFrame * createFrameGui(QWidget *parent);
 };
 
 

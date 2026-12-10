@@ -39,19 +39,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //==============================================================================
 class Terrain : public QWidget
 {
-	Q_OBJECT
+    Q_OBJECT
 
 public:
-	Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader> gshhsReader);
-	~Terrain ();
+    Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader> gshhsReader);
+    ~Terrain ();
 
 	void    setCurrentDate (time_t t);
 	time_t  getCurrentDate ();
-	
-	MapDrawer   *getDrawer()      {return drawer;}
-	Projection  *getProjection()  {return proj;}
-	
-	FileDataType  loadMeteoDataFile (const QString& fileName, bool zoom);
+    
+    MapDrawer   *getDrawer()      {return drawer;}
+    Projection  *getProjection()  {return proj;}
+    
+    FileDataType  loadMeteoDataFile (const QString& fileName, bool zoom);
 	FileDataType  getMeteoFileType()  {return currentFileType;}
 
 	void  closeMeteoDataFile();
@@ -60,103 +60,103 @@ public:
 	GriddedPlotter  *getGriddedPlotter ();
 	//--------------------------------------------------------
 	
-	void  indicateWaitingMap();    // Affiche un message d'attente
-	
-	bool  isSelectingZone()      {return isSelectionZoneEnCours;}
-	
-	void  getLastMousePosition (int *x, int *y) { *x = lastMouseX;
+    void  indicateWaitingMap();    // Affiche un message d'attente
+    
+    bool  isSelectingZone()      {return isSelectionZoneEnCours;}
+    
+    void  getLastMousePosition (int *x, int *y) { *x = lastMouseX;
 												  *y = lastMouseY; }
 
-	void  setMouseLeftSelect(bool isSelect);
+    void  setMouseLeftSelect(bool isSelect);
 	
-	void  zoomOnZone      (double x0, double y0, double x1, double y1);
-	void  setSpecialZone  (double x0, double y0, double x1, double y1);
+    void  zoomOnZone      (double x0, double y0, double x1, double y1);
+    void  setSpecialZone  (double x0, double y0, double x1, double y1);
 	void  showSpecialZone (bool b);
-	
-	
-	bool  getSelectedRectangle (double *x0, double *y0, double *x1, double *y1);
-	bool  getSelectedLine      (double *x0, double *y0, double *x1, double *y1);
-	bool  getGribFileRectangle (double *x0, double *y0, double *x1, double *y1);
-	
+    
+    
+    bool  getSelectedRectangle (double *x0, double *y0, double *x1, double *y1);
+    bool  getSelectedLine      (double *x0, double *y0, double *x1, double *y1);
+    bool  getGribFileRectangle (double *x0, double *y0, double *x1, double *y1);
+    
 	QList<POI*> getListPOIs() { return findChildren <POI*>(); }
 	
 	void     setColorMapData (const DataCode &dtc);
 	DataCode getColorMapData ();
 					
 	QPixmap * createPixmap (time_t date, int width, int height);
-	
+    
 public slots :
-	// Map
-	void setProjection (Projection *);
-	void setDrawRivers (bool);
-	void setDrawLonLatGrid (bool);
-	void setDrawCountriesBorders (bool);
-	void setDrawOrthodromie (bool);
-	void setCountriesNames  (bool);
-	void slotTemperatureLabels (bool);
-	void setMapQuality (int q);
+    // Map
+    void setProjection (Projection *);
+    void setDrawRivers (bool);
+    void setDrawLonLatGrid (bool);
+    void setDrawCountriesBorders (bool);
+    void setDrawOrthodromie (bool);
+    void setCountriesNames  (bool);
+    void slotTemperatureLabels (bool);
+    void setMapQuality (int q);
 	
-	void slot_Zoom_In  ();
-	void slot_Zoom_Out ();
-	void slot_Zoom_Sel ();
-	void slot_Zoom_All ();
-	void slot_Go_Left  ();
-	void slot_Go_Right ();
-	void slot_Go_Up   ();
-	void slot_Go_Down ();
-	
-	void setShowPOIs (bool);
-	void updateGraphicsParameters ();
-	
-	void setColorMapSmooth 	  (bool);
-	void setInterpolateMissingRecords(bool);
-	void setDuplicateFirstCumulativeRecord 	  (bool);
-	void setDuplicateMissingWaveRecords 	  (bool);
-	void setInterpolateValues 	  (bool);
-	void setWindArrowsOnGribGrid  (bool);
-	void setDrawWindArrows    (bool);
-	void setCurrentArrowsOnGribGrid  (bool);
-	void setDrawCurrentArrows    (bool);
-	void setBarbules          (bool);
-	void setThinArrows        (bool);
+    void slot_Zoom_In  ();
+    void slot_Zoom_Out ();
+    void slot_Zoom_Sel ();
+    void slot_Zoom_All ();
+    void slot_Go_Left  ();
+    void slot_Go_Right ();
+    void slot_Go_Up   ();
+    void slot_Go_Down ();
+    
+    void setShowPOIs (bool);
+    void updateGraphicsParameters ();
+    
+    void setColorMapSmooth 	  (bool);
+    void setInterpolateMissingRecords(bool);
+    void setDuplicateFirstCumulativeRecord 	  (bool);
+    void setDuplicateMissingWaveRecords 	  (bool);
+    void setInterpolateValues 	  (bool);
+    void setWindArrowsOnGribGrid  (bool);
+    void setDrawWindArrows    (bool);
+    void setCurrentArrowsOnGribGrid  (bool);
+    void setDrawCurrentArrows    (bool);
+    void setBarbules          (bool);
+    void setThinArrows        (bool);
 
-	void setGribGrid          (bool);
-	void setCitiesNamesLevel  (int level);
+    void setGribGrid          (bool);
+    void setCitiesNamesLevel  (int level);
 	void setWaveArrowsType    (int type);
-	
-	void setDrawIsobars       (bool);
-	void setDrawIsobarsLabels (bool);    
-	void setIsobarsStep		  (double step);
-	void setPressureMinMax    (bool);
+    
+    void setDrawIsobars       (bool);
+    void setDrawIsobarsLabels (bool);    
+    void setIsobarsStep		  (double step);
+    void setPressureMinMax    (bool);
 
 	void setGeopotentialData	   (const DataCode &dtc);
-	void setDrawGeopotential       (bool);
-	void setDrawGeopotentialLabels (bool);    
-	void setGeopotentialStep       (int);    
+    void setDrawGeopotential       (bool);
+    void setDrawGeopotentialLabels (bool);    
+    void setGeopotentialStep       (int);    
 	
-	void setDrawIsotherms0       (bool);
-	void setDrawIsotherms0Labels (bool);
-	void setIsotherms0Step	     (double step);
+    void setDrawIsotherms0       (bool);
+    void setDrawIsotherms0Labels (bool);
+    void setIsotherms0Step	     (double step);
+    
+    void setDrawIsotherms       (bool);
+    void setDrawIsotherms_Labels (bool);
+    void setIsotherms_Step	      (double step);
+    void setIsotherms_Altitude   (Altitude alt);
+    
+    void setDrawLinesThetaE       (bool);
+    void setDrawLinesThetaE_Labels (bool);
+    void setLinesThetaE_Step	    (double step);
+    void setLinesThetaE_Altitude   (Altitude alt);
 	
-	void setDrawIsotherms       (bool);
-	void setDrawIsotherms_Labels (bool);
-	void setIsotherms_Step	      (double step);
-	void setIsotherms_Altitude   (Altitude alt);
-	
-	void setDrawLinesThetaE       (bool);
-	void setDrawLinesThetaE_Labels (bool);
-	void setLinesThetaE_Step	    (double step);
-	void setLinesThetaE_Altitude   (Altitude alt);
-	
-	void slotTimerResize();
-	void slotTimerZoomWheel();
-	void slotMustRedraw();
-	
+    void slotTimerResize();
+    void slotTimerZoomWheel();
+    void slotMustRedraw();
+    
 signals:
-	void selectionOK  (double x0, double y0, double x1, double y1);
-	void mouseClicked (QMouseEvent * e);
-	void mouseMoved   (QMouseEvent * e);
-	void mouseLeave   (QEvent * e);
+    void selectionOK  (double x0, double y0, double x1, double y1);
+    void mouseClicked (QMouseEvent * e);
+    void mouseMoved   (QMouseEvent * e);
+    void mouseLeave   (QEvent * e);
 
 
 private:
@@ -164,95 +164,95 @@ private:
 	FileDataType  currentFileType;
 
 	//-----------------------------------------------
-	Projection  *proj;
-	GisReader   *gisReader;
+    Projection  *proj;
+    GisReader   *gisReader;
 
-	GriddedPlotter  *griddedPlot;
-	
-	bool        isEarthMapValid;
-	bool        mustRedraw;
+    GriddedPlotter  *griddedPlot;
+    
+    bool        isEarthMapValid;
+    bool        mustRedraw;
 
-	// GPU canvas mode: a QOpenGLWidget composites cached scene layers
-	// through a shader program; panning re-samples them on the GPU.
-	// Falls back to the classic raster paintEvent without a GL context.
-	bool        glMode;
-	class MapGLCanvas  *glCanvas;
-	class SelectOverlay *selOverlay;
-	class Projection *lastGLProj;      // clone of the projection layers were rendered with
-	double      glShiftX, glShiftY;   // pending pan offset in pixels (GL mode)
-	QTimer     *glWatchdog = nullptr;
-	bool        glWatchdogArmed = false;
-	void        renderLayersGL ();
-	void        drawOverlay (QPainter &pnt);
-	bool    	isResizing;
-	bool    	firstDrawingIsDone;
+    // GPU canvas mode: a QOpenGLWidget composites cached scene layers
+    // through a shader program; panning re-samples them on the GPU.
+    // Falls back to the classic raster paintEvent without a GL context.
+    bool        glMode;
+    class MapGLCanvas  *glCanvas;
+    class SelectOverlay *selOverlay;
+    class Projection *lastGLProj;      // clone of the projection layers were rendered with
+    double      glShiftX, glShiftY;   // pending pan offset in pixels (GL mode)
+    QTimer     *glWatchdog = nullptr;
+    bool        glWatchdogArmed = false;
+    void        renderLayersGL ();
+    void        drawOverlay (QPainter &pnt);
+    bool    	isResizing;
+    bool    	firstDrawingIsDone;
 	int 		lastMouseX, lastMouseY;
 	
 	LongTaskProgress *taskProgress;
 
-	QTimer      *timerResize;
-	QTimer      *timerZoomWheel;
-	QCursor		myCrossCursor;
-	QCursor     enterCursor;
+    QTimer      *timerResize;
+    QTimer      *timerZoomWheel;
+    QCursor		myCrossCursor;
+    QCursor     enterCursor;
 
-	QCursor     primaryCursor;
-	QCursor     primaryCursorClick;
-	QCursor     controlCursor;
-	QCursor     controlCursorClick;
-	QCursor     shiftCursor;
-	QCursor     shiftCursorClick;
+    QCursor     primaryCursor;
+    QCursor     primaryCursorClick;
+    QCursor     controlCursor;
+    QCursor     controlCursorClick;
+    QCursor     shiftCursor;
+    QCursor     shiftCursorClick;
 
 	double 		deltaZoomWheel;
-		
-	void  draw_OrthodromieSegment
-			(QPainter &pnt, double x0,double y0, double x1,double y1, int recurs=0);
-	
-	//-----------------------------------------------
-	void  paintEvent(QPaintEvent *e);
-	void  resizeEvent (QResizeEvent *e);
-	
-	void  keyPressEvent (QKeyEvent *e);
-	void  keyReleaseEvent (QKeyEvent *e);
-	
-	void  mousePressEvent (QMouseEvent * e);
-	void  mouseReleaseEvent (QMouseEvent * e);
-	void  mouseMoveEvent (QMouseEvent * e);
-	void  enterEvent (QEvent * e);
-	void  leaveEvent (QEvent * e);
-	void  wheelEvent(QWheelEvent * e) ;
-	void  zoomOnFileZone();
+        
+    void  draw_OrthodromieSegment
+            (QPainter &pnt, double x0,double y0, double x1,double y1, int recurs=0);
+    
+    //-----------------------------------------------
+    void  paintEvent(QPaintEvent *e);
+    void  resizeEvent (QResizeEvent *e);
+    
+    void  keyPressEvent (QKeyEvent *e);
+    void  keyReleaseEvent (QKeyEvent *e);
+    
+    void  mousePressEvent (QMouseEvent * e);
+    void  mouseReleaseEvent (QMouseEvent * e);
+    void  mouseMoveEvent (QMouseEvent * e);
+    void  enterEvent (QEvent * e);
+    void  leaveEvent (QEvent * e);
+    void  wheelEvent(QWheelEvent * e) ;
+    void  zoomOnFileZone();
 
 
 	//-----------------------------------------------
-	bool     isMouseLeftSelect; // true -> mouseleft=select, mouseleft+control=pan, false -> mouseleft=pan, mouselef+control=select
-	bool     isSelectionZoneEnCours;
-	bool     isDraggingMapEnCours;
-	double   selX0, selY0, selX1, selY1;   // sélection de zone (repère carte)
-	double   globalX0, globalY0;		// global position of the mouse
-	double   specialZoneX0, specialZoneY0, specialZoneX1, specialZoneY1;   // special zone
-	bool     mustShowSpecialZone;
-	
+    bool     isMouseLeftSelect; // true -> mouseleft=select, mouseleft+control=pan, false -> mouseleft=pan, mouselef+control=select
+    bool     isSelectionZoneEnCours;
+    bool     isDraggingMapEnCours;
+    double   selX0, selY0, selX1, selY1;   // sélection de zone (repère carte)
+    double   globalX0, globalY0;		// global position of the mouse
+    double   specialZoneX0, specialZoneY0, specialZoneX1, specialZoneY1;   // special zone
+    bool     mustShowSpecialZone;
+    
 	QColor  selectColor;
 	Qt::KeyboardModifiers keyModifiers;
 
-	int     quality;
-	
-	//-----------------------------------------------
-	// Flags indiquant les éléments à dessiner
-	//-----------------------------------------------
-	bool  showOrthodromie;
-	bool  interpolateMissingRecords;
-	bool  duplicateFirstCumulativeRecord;
+    int     quality;
+    
+    //-----------------------------------------------
+    // Flags indiquant les éléments à dessiner
+    //-----------------------------------------------
+    bool  showOrthodromie;
+    bool  interpolateMissingRecords;
+    bool  duplicateFirstCumulativeRecord;
 	bool  duplicateMissingWaveRecords;
-	bool  interpolateValues;
-	bool  windArrowsOnGribGrid;
-	bool  currentArrowsOnGribGrid;
+    bool  interpolateValues;
+    bool  windArrowsOnGribGrid;
+    bool  currentArrowsOnGribGrid;
 	bool  drawCartouche;
-	
-	//-----------------------------------------------
-	void  draw_Orthodromie(QPainter &painter);
+    
+    //-----------------------------------------------
+    void  draw_Orthodromie(QPainter &painter);
 	void createCrossCursor ();
-	bool pleaseWait;     // long task in progress
+    bool pleaseWait;     // long task in progress
 
 };
 

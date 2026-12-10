@@ -11,7 +11,7 @@ class  AngleConverterWidget
 	 : public QWidget,
 	   private Ui::AngleConverterWidget
 {
-	Q_OBJECT
+    Q_OBJECT
 	public:
 		AngleConverterWidget (QWidget *parent = 0, double angle=0);
 

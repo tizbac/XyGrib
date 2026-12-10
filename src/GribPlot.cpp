@@ -32,20 +32,20 @@ GribPlot::GribPlot (const GribPlot &model)
 	: RegularGridPlot ()
 {
 	initNewGribPlot (model.mustInterpolateValues, model.drawWindArrowsOnGrid, model.drawCurrentArrowsOnGrid);	
-	GribPlot::loadFile (model.fileName);
-	GribPlot::interpolateMissingRecords (model.mustInterpolateMissingRecords);
-	GribPlot::duplicateFirstCumulativeRecord (model.mustDuplicateFirstCumulativeRecord);
-	GribPlot::duplicateMissingWaveRecords (model.mustDuplicateMissingWaveRecords);
+    GribPlot::loadFile (model.fileName);
+    GribPlot::interpolateMissingRecords (model.mustInterpolateMissingRecords);
+    GribPlot::duplicateFirstCumulativeRecord (model.mustDuplicateFirstCumulativeRecord);
+    GribPlot::duplicateMissingWaveRecords (model.mustDuplicateMissingWaveRecords);
 }
 //----------------------------------------------------
 GribPlot::~GribPlot() {
-	delete gribReader;
+    delete gribReader;
 }
 //----------------------------------------------------
 void GribPlot::initNewGribPlot(bool interpolateValues, bool windArrowsOnGribGrid, bool currentArrowsOnGribGrid)
 {
-	gribReader = nullptr;
-	
+    gribReader = nullptr;
+    
 	this->mustInterpolateValues = interpolateValues;
 	this->drawWindArrowsOnGrid = windArrowsOnGribGrid;
 	this->drawCurrentArrowsOnGrid = currentArrowsOnGribGrid;
@@ -54,30 +54,30 @@ void GribPlot::initNewGribPlot(bool interpolateValues, bool windArrowsOnGribGrid
 void GribPlot::loadGrib (LongTaskProgress * taskProgress, int nbrecs)
 {
 	listDates.clear();
-	
+    
 	if (taskProgress != nullptr) 
 	{
-		QObject::connect(gribReader, &LongTaskMessage::valueChanged,
-				taskProgress, &LongTaskProgress::setValue);
+	    QObject::connect(gribReader, &LongTaskMessage::valueChanged,
+	            taskProgress, &LongTaskProgress::setValue);
 
-		QObject::connect(gribReader, &LongTaskMessage::newMessage,
-				taskProgress, &LongTaskProgress::setMessage);
+	    QObject::connect(gribReader, &LongTaskMessage::newMessage,
+	            taskProgress, &LongTaskProgress::setMessage);
 
-		QObject::connect(taskProgress,   &LongTaskProgress::canceled,
-				gribReader, &LongTaskMessage::cancel);
-	}
-	gribReader->openFile (fileName, nbrecs);
-	if (gribReader->isOk())
-	{
-		listDates = gribReader->getListDates();
-		setCurrentDate ( !listDates.empty() ? *(listDates.begin()) : 0);
-	}
+	    QObject::connect(taskProgress,   &LongTaskProgress::canceled,
+	    		gribReader, &LongTaskMessage::cancel);
+    }
+    gribReader->openFile (fileName, nbrecs);
+    if (gribReader->isOk())
+    {
+        listDates = gribReader->getListDates();
+        setCurrentDate ( !listDates.empty() ? *(listDates.begin()) : 0);
+    }
 }
 //----------------------------------------------------
 void GribPlot::loadFile (const QString &fileName, LongTaskProgress * taskProgress, int nbrecs)
 {
 	this->fileName = fileName;
-	delete gribReader;
+    delete gribReader;
 	gribReader = new GribReader ();
 	loadGrib(taskProgress, nbrecs);
 	if (isReaderOk())
@@ -88,8 +88,8 @@ void GribPlot::loadFile (const QString &fileName, LongTaskProgress * taskProgres
 void GribPlot::duplicateFirstCumulativeRecord ( bool mustDuplicate )
 {
 	mustDuplicateFirstCumulativeRecord = mustDuplicate;
-	if (isReaderOk())
-	{
+    if (isReaderOk())
+    {
 		if (mustDuplicate) {
 			gribReader->copyFirstCumulativeRecord ();
 		}
@@ -103,8 +103,8 @@ void GribPlot::duplicateFirstCumulativeRecord ( bool mustDuplicate )
 void GribPlot::duplicateMissingWaveRecords ( bool mustDuplicate )
 {
 	mustDuplicateMissingWaveRecords = mustDuplicate;
-	if (isReaderOk())
-	{
+    if (isReaderOk())
+    {
 		if (mustDuplicate) {
 			gribReader->copyMissingWaveRecords ();
 		}
@@ -118,8 +118,8 @@ void GribPlot::duplicateMissingWaveRecords ( bool mustDuplicate )
 void GribPlot::interpolateMissingRecords ( bool mustInterpolate )
 {
 	mustInterpolateMissingRecords = mustInterpolate;
-	if (isReaderOk())
-	{
+    if (isReaderOk())
+    {
 		if (mustInterpolate) {
 			gribReader->interpolateMissingRecords ();
 		}
@@ -132,7 +132,7 @@ void GribPlot::interpolateMissingRecords ( bool mustInterpolate )
 //----------------------------------------------------
 void GribPlot::setCurrentDate (time_t t)
 {
-	currentDate = t;
+    currentDate = t;
 }
  
 
@@ -140,42 +140,42 @@ void GribPlot::setCurrentDate (time_t t)
 // Grille GRIB
 void GribPlot::draw_GridPoints (const DataCode &dtc, QPainter &pnt, const Projection *proj)
 {
-	if (!isReaderOk()) {
-		return;
-	}
+    if (!isReaderOk()) {
+        return;
+    }
 //     GribRecord *rec = gribReader->getFirstGribRecord ();
 	DataCode dd;
 	int type = gribReader->getDataTypeAlias(dtc.dataType);
 
 	dd = DataCode (type, dtc.levelType, dtc.levelValue);
 		
-	GribRecord *rec = gribReader->getRecord (dd, getCurrentDate());
+    GribRecord *rec = gribReader->getRecord (dd, getCurrentDate());
 	if (! rec)
 		return;
 
-	const int dl=2;
+    const int dl=2;
 	if (! analyseVisibleGridDensity(proj, rec, dl*4)) {
-		// XXX display a warning
+	  	// XXX display a warning
 		return;
 	}
 
 	int deltaI, deltaJ;
 	analyseVisibleGridDensity (proj, rec, 6, &deltaI, &deltaJ);
 	for (int j=0; j<rec->getNj(); j+=deltaJ) {
-		for (int i=0; i<rec->getNi(); i+=deltaI) {
-			if (rec->hasValue(i,j))
-			{
-				double lon, lat;
-				int px,py;
-				rec->getXY(i, j, &lon , &lat);
-				proj->map2screen(lon, lat, &px,&py);
-				pnt.drawLine(px-dl,py, px+dl,py);
-				pnt.drawLine(px,py-dl, px,py+dl);
-				proj->map2screen(lon -360.0, lat, &px,&py);
-				pnt.drawLine(px-dl,py, px+dl,py);
-				pnt.drawLine(px,py-dl, px,py+dl);
-			}
-		}
+    	for (int i=0; i<rec->getNi(); i+=deltaI) {
+            if (rec->hasValue(i,j))
+            {
+                double lon, lat;
+                int px,py;
+                rec->getXY(i, j, &lon , &lat);
+                proj->map2screen(lon, lat, &px,&py);
+                pnt.drawLine(px-dl,py, px+dl,py);
+                pnt.drawLine(px,py-dl, px,py+dl);
+                proj->map2screen(lon -360.0, lat, &px,&py);
+                pnt.drawLine(px-dl,py, px+dl,py);
+                pnt.drawLine(px,py-dl, px,py+dl);
+            }
+        }
 	}
 }
 
@@ -188,72 +188,72 @@ void GribPlot::draw_WIND_Arrows (
 				bool barbules, QColor arrowsColor, 
 				QPainter &pnt, const Projection *proj )
 {
-	if (!isReaderOk()) {
-		return;
-	}
+    if (!isReaderOk()) {
+        return;
+    }
 	windAltitude = altitude;
-	windArrowColor = arrowsColor;
-	GribRecord *recx = gribReader->getRecord
+    windArrowColor = arrowsColor;
+    GribRecord *recx = gribReader->getRecord
 								(DataCode(GRB_WIND_VX,altitude),currentDate);
-	GribRecord *recy = gribReader->getRecord 
+    GribRecord *recy = gribReader->getRecord 
 								(DataCode(GRB_WIND_VY,altitude),currentDate);
 
 	bool polar = false;
-	if (recx == nullptr || recy == nullptr) {
-		polar = true;
-		recx = gribReader->getRecord
+    if (recx == nullptr || recy == nullptr) {
+    	polar = true;
+    	recx = gribReader->getRecord
 								(DataCode(GRB_WIND_SPEED,altitude),currentDate);
 		recy = gribReader->getRecord 
 								(DataCode(GRB_WIND_DIR,altitude),currentDate);
-	}
+    }
 
-	if (recx == nullptr || recy == nullptr)
-		return;        
+    if (recx == nullptr || recy == nullptr)
+        return;        
 	
-	int i, j;
-	double lon, lat;
+    int i, j;
+    double lon, lat;
 
 	auto draw_wind_arrow = [&] {
 		if (recx->isPointInMap(lon, lat)) {
-			double vx = recx->getInterpolatedValue(lon, lat, mustInterpolateValues);
-			double vy = recy->getInterpolatedValue(lon, lat, mustInterpolateValues);
-			if (GribDataIsDef(vx) && GribDataIsDef(vy)) {
-				if (polar) {
-					// vx speed, vy angle
-					double ang = vy/180.0*M_PI;
-					double si=vx*sin(ang),  co=vx*cos(ang);
-					vx = -si;
-					vy = -co;
-				}
-				if (barbules)
-					drawWindArrowWithBarbs(pnt, i,j, vx,vy, (lat<0), arrowsColor);
-				else
-					drawWindArrow(pnt, i,j, vx,vy);
+            double vx = recx->getInterpolatedValue(lon, lat, mustInterpolateValues);
+            double vy = recy->getInterpolatedValue(lon, lat, mustInterpolateValues);
+            if (GribDataIsDef(vx) && GribDataIsDef(vy)) {
+            	if (polar) {
+                    // vx speed, vy angle
+                    double ang = vy/180.0*M_PI;
+                    double si=vx*sin(ang),  co=vx*cos(ang);
+                    vx = -si;
+                    vy = -co;
+            	}
+                if (barbules)
+                    drawWindArrowWithBarbs(pnt, i,j, vx,vy, (lat<0), arrowsColor);
+                else
+                    drawWindArrow(pnt, i,j, vx,vy);
 			}
 		}
 	};
 
 	int space;
 	if (barbules)
-		space =  drawWindArrowsOnGrid ? windBarbuleSpaceOnGrid : windBarbuleSpace;
-	else
-		space =  drawWindArrowsOnGrid ? windArrowSpaceOnGrid : windArrowSpace;
+	    space =  drawWindArrowsOnGrid ? windBarbuleSpaceOnGrid : windBarbuleSpace;
+    else
+	    space =  drawWindArrowsOnGrid ? windArrowSpaceOnGrid : windArrowSpace;
 
 	bool draw_on_grid = drawWindArrowsOnGrid;
 	if (draw_on_grid && ! analyseVisibleGridDensity(proj, recx, space/2)) {
 		draw_on_grid = false;
-		space =  barbules ? windBarbuleSpace:windArrowSpace;
+	    space =  barbules ? windBarbuleSpace:windArrowSpace;
 	}
-	
-	int W = proj->getW();
-	int H = proj->getH();
-	if (draw_on_grid)
-	{	// Flèches uniquement sur les points de la grille
+    
+    int W = proj->getW();
+    int H = proj->getH();
+    if (draw_on_grid)
+    {	// Flèches uniquement sur les points de la grille
 		for (int gj=0; gj<recx->getNj(); gj++) {
 			for (int gi=0; gi<recx->getNi(); gi++) {
 				recx->getXY(gi, gj, &lon, &lat);
-				if (! recx->isXInMap(lon))
-					lon += 360.0;   // tour du monde ?
+                if (! recx->isXInMap(lon))
+                    lon += 360.0;   // tour du monde ?
 
 				proj->map2screen(lon, lat, &i,&j);
 				if (i > W)
@@ -261,10 +261,10 @@ void GribPlot::draw_WIND_Arrows (
 
 				draw_wind_arrow();
 			}
-		}
-	}
-	else
-	{	// Flèches uniformément réparties sur l'écran
+    	}
+    }
+    else
+    {	// Flèches uniformément réparties sur l'écran
 		for (j= 0; j<H; j+=space) {
 			for (i= 0; i< W; i+=space) {
 				proj->screen2map(i,j, &lon,&lat);
@@ -286,30 +286,30 @@ void GribPlot::draw_CURRENT_Arrows (
 				QColor arrowsColor, 
 				QPainter &pnt, const Projection *proj )
 {
-	if (!isReaderOk()) {
-		return;
-	}
+    if (!isReaderOk()) {
+        return;
+    }
 	currentAltitude = altitude;
-	currentArrowColor = arrowsColor;
+    currentArrowColor = arrowsColor;
 
-	GribRecord *recx = gribReader->getRecord
+    GribRecord *recx = gribReader->getRecord
 								(DataCode(GRB_CUR_VX,altitude),currentDate);
-	GribRecord *recy = gribReader->getRecord 
+    GribRecord *recy = gribReader->getRecord 
 								(DataCode(GRB_CUR_VY,altitude),currentDate);
 	bool polar = false;
-	if (recx == nullptr || recy == nullptr) {
-		polar = true;
-		recx = gribReader->getRecord
+    if (recx == nullptr || recy == nullptr) {
+    	polar = true;
+    	recx = gribReader->getRecord
 								(DataCode(GRB_CUR_SPEED,altitude),currentDate);
 		recy = gribReader->getRecord 
 								(DataCode(GRB_CUR_DIR,altitude),currentDate);
-	}
+    }
 
-	if (recx == nullptr || recy == nullptr)
-		return;        
+    if (recx == nullptr || recy == nullptr)
+        return;        
 
-	int i, j;
-	double lon, lat;
+    int i, j;
+    double lon, lat;
 
 	bool draw_on_grid = drawCurrentArrowsOnGrid;
 	if (draw_on_grid && ! analyseVisibleGridDensity(proj, recx, currentArrowSpaceOnGrid/2)) {
@@ -332,10 +332,10 @@ void GribPlot::draw_CURRENT_Arrows (
 		}
 	};
 
-	int W = proj->getW();
-	int H = proj->getH();
-	if (draw_on_grid)
-	{	// Flèches uniquement sur les points de la grille
+    int W = proj->getW();
+    int H = proj->getH();
+    if (draw_on_grid)
+    {	// Flèches uniquement sur les points de la grille
 		for (int gj=0; gj<recx->getNj(); gj++) {
 			for (int gi=0; gi<recx->getNi(); gi++) {
 				recx->getXY(gi, gj, &lon, &lat);
@@ -348,11 +348,11 @@ void GribPlot::draw_CURRENT_Arrows (
 
 				draw_current_arrow();
 			}
-		}
-	}
-	else 
-	{	// Flèches uniformément réparties sur l'écran
-		int space = currentArrowSpace;
+    	}
+    }
+    else 
+    {	// Flèches uniformément réparties sur l'écran
+    	int space = currentArrowSpace;
 		for (j=0; j<H; j+=space) {
 			for (i=0; i<W; i+=space) {
 				proj->screen2map(i,j, &lon, &lat);
@@ -372,10 +372,10 @@ void GribPlot::draw_ColoredMapPlain (
 						QPainter &pnt, 
 						const Projection *proj)
 {
-	if (!isReaderOk())
-		return;
+    if (!isReaderOk())
+        return;
 
-	if (dtc.dataType == GRB_PRV_WIND_JET) {
+    if (dtc.dataType == GRB_PRV_WIND_JET) {
 		dtc.dataType = GRB_PRV_WIND_XY2D;
 	}
 	DataCode dtc2 = dtc;
@@ -428,8 +428,8 @@ void GribPlot::draw_ColoredMapPlain (
 		case GRB_TEMP :
 		case GRB_CLOUD_TOT : 
 		case GRB_PRECIP_TOT :
-		case GRB_PRECIP_RATE :
-		case GRB_HUMID_REL :
+        case GRB_PRECIP_RATE :
+        case GRB_HUMID_REL :
 		case GRB_TEMP_POT :
 		case GRB_DEWPOINT :
 		case GRB_SNOW_DEPTH :
@@ -437,8 +437,8 @@ void GribPlot::draw_ColoredMapPlain (
 		case GRB_FRZRAIN_CATEG :
 		case GRB_CAPE :
 		case GRB_CIN :
-		// added by david
-		case GRB_COMP_REFL :
+        // added by david
+        case GRB_COMP_REFL :
 		case GRB_PRV_THETA_E :
 		case GRB_WAV_SIG_HT :
 		case GRB_WAV_MAX_HT :
@@ -459,13 +459,13 @@ void GribPlot::draw_WAVES_Arrows (
 				const DataCode &dtc,
 				QPainter &pnt, const Projection *proj )
 {
-	if (!isReaderOk() || dtc.dataType == GRB_TYPE_NOT_DEFINED)
-		return;
-	QColor waveArrowColor (0,0,0);
-	GribRecord *recDir, *recPer, *recHt;
-	recDir = nullptr;
-	recPer = nullptr;
-	recHt  = nullptr;
+    if (!isReaderOk() || dtc.dataType == GRB_TYPE_NOT_DEFINED)
+        return;
+    QColor waveArrowColor (0,0,0);
+    GribRecord *recDir, *recPer, *recHt;
+    recDir = nullptr;
+    recPer = nullptr;
+    recHt  = nullptr;
 
 	if (dtc.dataType == GRB_PRV_WAV_SIG) {
 		recDir = gribReader->getRecord (DataCode(GRB_WAV_DIR,LV_GND_SURF,0), currentDate);
@@ -496,13 +496,13 @@ void GribPlot::draw_WAVES_Arrows (
 		recHt   = gribReader->getRecord (DataCode(GRB_WAV_WND_HT,LV_GND_SURF,0), currentDate);
 	}
 //    if (recDir==NULL || recPer==NULL)
-	if (recDir==nullptr)
-		return;
+    if (recDir==nullptr)
+        return;
 	
-	int i, j;
-	double lon, lat;
+    int i, j;
+    double lon, lat;
 
-	auto draw_wave_arrow = [&] {
+    auto draw_wave_arrow = [&] {
 		if (recDir->isPointInMap(lon, lat)) {
 			double vxy = recDir->getInterpolatedValue(lon, lat, mustInterpolateValues);
 			if (GribDataIsDef(vxy)) {
@@ -515,16 +515,16 @@ void GribPlot::draw_WAVES_Arrows (
 		}
 	};
 
-	int W = proj->getW();
-	int H = proj->getH();
+    int W = proj->getW();
+    int H = proj->getH();
 
 	bool draw_on_grid = drawWindArrowsOnGrid;
 	if (draw_on_grid && !analyseVisibleGridDensity(proj, recDir, currentArrowSpaceOnGrid/2)) {
 		draw_on_grid = false;
 	}
-	
-	if (draw_on_grid)
-	{	// Flèches uniquement sur les points de la grille
+    
+    if (draw_on_grid)
+    {	// Flèches uniquement sur les points de la grille
 		for (int gj=0; gj<recDir->getNj(); gj++) {
 			for (int gi=0; gi<recDir->getNi(); gi++) {
 				recDir->getXY(gi, gj, &lon, &lat);
@@ -537,11 +537,11 @@ void GribPlot::draw_WAVES_Arrows (
 
 				draw_wave_arrow();
 			}
-		}
-	}
-	else
-	{	// Flèches uniformément réparties sur l'écran
-		int space = currentArrowSpace;
+    	}
+    }
+    else
+    {	// Flèches uniformément réparties sur l'écran
+    	int space = currentArrowSpace;
 		for (j=0; j<H; j+=space) {
 			for (i=0; i<W; i+=space) {
 				proj->screen2map(i,j, &lon, &lat);

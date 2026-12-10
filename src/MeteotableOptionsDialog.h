@@ -53,7 +53,7 @@ class MeteotableOptionItem
 
 		
 		static bool lessThan_byPos (MeteotableOptionItem* &a,
-									MeteotableOptionItem* &b)
+								    MeteotableOptionItem* &b)
 					{ return a->pos < b->pos; }
 		static bool lessThan_byName (MeteotableOptionItem* &a,
 									 MeteotableOptionItem* &b)
@@ -65,47 +65,47 @@ class DialogMeteotableOptions
 		: public  DialogBoxBase,
 		  private Ui_MeteotableOptionsDialog
 { Q_OBJECT
-	public:
-		DialogMeteotableOptions ();
-		~DialogMeteotableOptions ();
+    public:
+        DialogMeteotableOptions ();
+        ~DialogMeteotableOptions ();
+    
+    public slots:
+        void slotBtOK ();
+        void slotBtCancel ();
+        void slotChangeVisibleItems ();
 	
-	public slots:
-		void slotBtOK ();
-		void slotBtCancel ();
-		void slotChangeVisibleItems ();
-	
-	private:
+    private:
 		QList <MeteotableOptionItem *> listAllOptionItems;
 		void  updateListWidgetsItems ();
 		int   nbOptionItems (bool visibility);
 		MeteotableOptionItem * getOptionItemByCode (int interncode);
 		
 		// setting (bool) : data visible or not in meteotable
-		QString getSettingName_vis(uint gribCode) {
+        QString getSettingName_vis(uint gribCode) {
 			return QString("MTableData_vis_%1").arg(gribCode,8,16,QLatin1Char('0'));
-		}
+        }
 		// setting (int) : vertical position in meteotable
-		QString getSettingName_pos(uint gribCode) {
+        QString getSettingName_pos(uint gribCode) {
 			return QString("MTableData_pos_%1").arg(gribCode,8,16,QLatin1Char('0'));
-		}
-		
-		void initInterface ();
-		void createDataLists ();
-		//void addItemInDataList (QString name, int code, bool isVisible, int position);
-		
+        }
+        
+        void initInterface ();
+        void createDataLists ();
+        //void addItemInDataList (QString name, int code, bool isVisible, int position);
+        
 		int  currentItemCode;
-		void addData (const QString &title,
-					uchar grbtype, uchar leveltype, uint level,
-					bool defaultvis, int defaultpos );
+        void addData (const QString &title,
+                    uchar grbtype, uchar leveltype, uint level,
+                    bool defaultvis, int defaultpos );
 
-		QString dmoStyleSheet =
-				"QDialog, QFrame, QScrollBar {color: #dddddd; background-color: #666666;} "
-				"QPushButton {background-color: #666666; border-style: outset; border-width: 2px;"
-							"border-color: #777777; padding: 6px;min-width: 6em; color: #ffffff;}"
-				"QPushButton:pressed {border-width: 2px; border-style: inset;}"
-				"QListView {background-color: #777777;}"
-				"QCheckBox, QRadioButton{color: #ffffff; background-color: #666666}"
-				;
+        QString dmoStyleSheet =
+                "QDialog, QFrame, QScrollBar {color: #dddddd; background-color: #666666;} "
+                "QPushButton {background-color: #666666; border-style: outset; border-width: 2px;"
+                            "border-color: #777777; padding: 6px;min-width: 6em; color: #ffffff;}"
+                "QPushButton:pressed {border-width: 2px; border-style: inset;}"
+                "QListView {background-color: #777777;}"
+                "QCheckBox, QRadioButton{color: #ffffff; background-color: #666666}"
+                ;
 
 
 };

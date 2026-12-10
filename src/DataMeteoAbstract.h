@@ -40,8 +40,8 @@ class DataRecordAbstract
 		DataRecordAbstract () {}
 		virtual ~DataRecordAbstract () {}
 
-		virtual time_t getRecordRefDate () const = 0;
-		virtual time_t getRecordCurrentDate () const = 0;
+        virtual time_t getRecordRefDate () const = 0;
+        virtual time_t getRecordCurrentDate () const = 0;
 
 		/** Return a timestamp in the UTC timezone.
 		*/

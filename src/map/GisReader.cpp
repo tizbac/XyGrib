@@ -54,61 +54,61 @@ GisCity::GisCity (const QString &country, const QString &name, int pop, float lo
 //==========================================================
 GisReader::GisReader()
 {
-	QString lang = Util::getSetting("appLanguage", "none").toString();
-	
-	QString fname;
-	bool ok1, ok2, ok3;
-	char *buf;
-	GisCountry *country;
-	GisCity    *city;
-	long szmax = 32000000;
-	buf = new char[szmax];
-	assert(buf);
-	ZUFILE *f;
-	
-	//------------------------------------
-	// Read countries file
-	//------------------------------------
-	fname = (lang == "fr") ?
-			 Util::pathGis()+"countries_fr.txt.gz" : Util::pathGis()+"countries_en.txt.gz";
+    QString lang = Util::getSetting("appLanguage", "none").toString();
+    
+    QString fname;
+    bool ok1, ok2, ok3;
+    char *buf;
+    GisCountry *country;
+    GisCity    *city;
+    long szmax = 32000000;
+    buf = new char[szmax];
+    assert(buf);
+    ZUFILE *f;
+    
+    //------------------------------------
+    // Read countries file
+    //------------------------------------
+    fname = (lang == "fr") ?
+             Util::pathGis()+"countries_fr.txt.gz" : Util::pathGis()+"countries_en.txt.gz";
 			
-	f = zu_open (qPrintable(fname), "rb");
-	if (f != nullptr) {
-		long sz = zu_read(f, buf, szmax);
-		QByteArray barr(buf, sz);
-		QList<QByteArray> blist = barr.split('\n');
-		for (const auto & bline : blist)
-		{
-			QList<QByteArray> bwords = bline.split(';');
-			if (bwords.size() == 4) {
-				country = new GisCountry(
-							bwords.at(0).trimmed(),
-							bwords.at(1).trimmed(),
-							bwords.at(3).toFloat(&ok1),
-							bwords.at(2).toFloat(&ok2)
-						);
-				if (ok1 && ok2) {
-					assert(country);
-					lsCountries.push_back(country);
-				}
-				else
-					delete country;
-			}
-		}
-		zu_close(f);
-	}
-	//------------------------------------
-	// Read cities files
-	//------------------------------------
-	QDir dir (Util::pathGis());
+    f = zu_open (qPrintable(fname), "rb");
+    if (f != nullptr) {
+        long sz = zu_read(f, buf, szmax);
+        QByteArray barr(buf, sz);
+        QList<QByteArray> blist = barr.split('\n');
+        for (const auto & bline : blist)
+        {
+            QList<QByteArray> bwords = bline.split(';');
+            if (bwords.size() == 4) {
+                country = new GisCountry(
+                            bwords.at(0).trimmed(),
+                            bwords.at(1).trimmed(),
+                            bwords.at(3).toFloat(&ok1),
+                            bwords.at(2).toFloat(&ok2)
+                        );
+                if (ok1 && ok2) {
+                    assert(country);
+                    lsCountries.push_back(country);
+                }
+                else
+                	delete country;
+            }
+        }
+        zu_close(f);
+    }
+    //------------------------------------
+    // Read cities files
+    //------------------------------------
+    QDir dir (Util::pathGis());
 	dir.setFilter(QDir::Files | QDir::Hidden | QDir::NoSymLinks);
 	QFileInfoList list = dir.entryInfoList();
-	for (const auto & fileInfo : list) {
-		fname = fileInfo.fileName();
+    for (const auto & fileInfo : list) {
+        fname = fileInfo.fileName();
 		if (fname.indexOf ("cities",0,Qt::CaseInsensitive) == 0) {
 			// DBGQS(fname);
 			f = zu_open( qPrintable(Util::pathGis()+fname), "rb");
-			if (f != nullptr) {
+            if (f != nullptr) {
 				long sz = zu_read(f, buf, szmax);
 				QByteArray barr(buf, sz);
 				// barr.replace("\n","\r\n");
@@ -139,26 +139,26 @@ GisReader::GisReader()
 		}
 	}
 	
-	delete [] buf;
+    delete [] buf;
 }
 
 //-----------------------------------------------------------------------
 // Destructeur
 GisReader::~GisReader() {
-	clearLists();
+    clearLists();
 }
 
 //------------------------------------------------------
 void GisReader::clearLists() {
-	for (auto & lsCountrie : lsCountries) {
-		delete lsCountrie;
-	}
-	lsCountries.clear();
-	
-	for (auto & lsCitie : lsCities) {
-		delete lsCitie;
-	}
-	lsCities.clear();
+    for (auto & lsCountrie : lsCountries) {
+        delete lsCountrie;
+    }
+    lsCountries.clear();
+    
+    for (auto & lsCitie : lsCities) {
+        delete lsCitie;
+    }
+    lsCities.clear();
 }
 
 
@@ -169,34 +169,34 @@ void GisPoint::draw(QPainter */*img*/, Projection */*proj*/)
 //-----------------------------------------------------------------------
 void GisCountry::draw(QPainter *pnt, Projection *proj)
 {
-	int x0, y0;
-	if (proj->isPointVisible(x,y)) {
-		proj->map2screen(x, y, &x0, &y0);
-		pnt->drawText(QRect(x0,y0,1,1), Qt::AlignCenter|Qt::TextDontClip, name);
-	}
+    int x0, y0;
+    if (proj->isPointVisible(x,y)) {
+        proj->map2screen(x, y, &x0, &y0);
+        pnt->drawText(QRect(x0,y0,1,1), Qt::AlignCenter|Qt::TextDontClip, name);
+    }
 }
 
 //-----------------------------------------------------------------------
 void GisReader::drawCountriesNames(QPainter &pnt, Projection *proj)
 {
-	pnt.setPen(QColor(120,100,60));
-	pnt.setFont(Font::getFont(FONT_MapCountry));
-	for (auto & lsCountrie : lsCountries) {
-		lsCountrie->draw(&pnt, proj);
-	}
+    pnt.setPen(QColor(120,100,60));
+    pnt.setFont(Font::getFont(FONT_MapCountry));
+    for (auto & lsCountrie : lsCountries) {
+        lsCountrie->draw(&pnt, proj);
+    }
 }
 
 //-----------------------------------------------------------------------
 void GisCity::draw(QPainter *pnt, Projection *proj, int popmin)
 {
-	if (population < popmin)
-		return;
-	int x0, y0;
+    if (population < popmin)
+        return;
+    int x0, y0;
 	if (proj->isPointVisible(x,y)) {
-		proj->map2screen(x, y, &x0, &y0);
-		pnt->drawEllipse(x0-2,y0-2, 5,5);
-		pnt->drawText(QRect(x0,y0-7,1,1), Qt::AlignCenter|Qt::TextDontClip, name);
-	}
+        proj->map2screen(x, y, &x0, &y0);
+        pnt->drawEllipse(x0-2,y0-2, 5,5);
+        pnt->drawText(QRect(x0,y0-7,1,1), Qt::AlignCenter|Qt::TextDontClip, name);
+    }
 }
 //-----------------------------------------------------------------------
 void GisCity::drawCityName (QPainter *pnt, QRect *rectName)
@@ -227,21 +227,21 @@ bool compareCities_sup(GisCity *a, GisCity *b)
 //-----------------------------------------------------------------------
 void GisReader::drawCitiesNames (QPainter &pnt, Projection *proj, int level)
 {
-	pnt.setPen(QColor(40,40,40));
-	pnt.setBrush(QColor(0,0,0));
+    pnt.setPen(QColor(40,40,40));
+    pnt.setBrush(QColor(0,0,0));
 	
-	std::vector <GisCity*> lsVisibleCities;
+    std::vector <GisCity*> lsVisibleCities;
 
 	std::vector <QRect*> lsZonesOccupees;
 	std::vector <QRect*>::iterator itz;
 
 	for (auto p : lsCities) {
-		if (  (p->level <= level)
+        if (  (p->level <= level)
 			&&  proj->isPointVisible(p->x, p->y) ) 
 		{
 			lsVisibleCities.push_back(p);
 		}
-	}
+    }
 
 	// sort by population
 	//lsVisibleCities.sort (compareCities_sup);
@@ -249,7 +249,7 @@ void GisReader::drawCitiesNames (QPainter &pnt, Projection *proj, int level)
 
 	// draw if place is free
 	bool freePlace;
-	for (auto city : lsVisibleCities) {
+    for (auto city : lsVisibleCities) {
 			QRect *rect = new QRect();
 		city->getRectName  (&pnt, proj, rect);
 		freePlace = true;
@@ -266,7 +266,7 @@ void GisReader::drawCitiesNames (QPainter &pnt, Projection *proj, int level)
 		else {
 			delete rect;
 		}
-	}	
+    }	
 	
 	Util::cleanVectorPointers(lsZonesOccupees);
 	lsVisibleCities.clear();

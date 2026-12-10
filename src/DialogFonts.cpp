@@ -67,11 +67,11 @@ void FontSelector::btfontClicked()
 {
 	bool ok;
  #if defined (Q_OS_MACOS)
-	QFont newfont = QFontDialog::getFont (&ok, font, this, tr("Choose a font"),QFontDialog::DontUseNativeDialog);
+    QFont newfont = QFontDialog::getFont (&ok, font, this, tr("Choose a font"),QFontDialog::DontUseNativeDialog);
 #else
-	QFont newfont = QFontDialog::getFont (&ok, font, this, tr("Choose a font"));
+    QFont newfont = QFontDialog::getFont (&ok, font, this, tr("Choose a font"));
 #endif
-	if (ok) {
+    if (ok) {
 		font = newfont;
 		QString txt = font.family()+ QString(" %1"). arg(font.pointSize());
 		btfont->setFont (font);
@@ -83,51 +83,51 @@ void FontSelector::btfontClicked()
 //==============================================================================
 DialogFonts::DialogFonts (QWidget *parent) : DialogBoxBase (parent)
 {
-	setWindowTitle(tr("Fonts"));
-	QFrame *ftmp;
-	QLabel *label;
-	frameGui = createFrameGui(this);
-	
-	layout = new QGridLayout(this);
-	int lig=0;
-	//-------------------------
-	lig ++;
-	QFont font;
-	font.setBold(true);
-	label = new QLabel(tr("Choice of fonts"), this);
-	label->setFont(font);
-	layout->addWidget( label,    lig,0, 1,-1, Qt::AlignCenter);
-	lig ++;
-	ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
+    setWindowTitle(tr("Fonts"));
+    QFrame *ftmp;
+    QLabel *label;
+    frameGui = createFrameGui(this);
+    
+    layout = new QGridLayout(this);
+    int lig=0;
+    //-------------------------
+    lig ++;
+    QFont font;
+    font.setBold(true);
+    label = new QLabel(tr("Choice of fonts"), this);
+    label->setFont(font);
+    layout->addWidget( label,    lig,0, 1,-1, Qt::AlignCenter);
+    lig ++;
+    ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
 
-	lig ++;
-	layout->addWidget( frameGui,    lig,0, 1,-1, Qt::AlignCenter);
+    lig ++;
+    layout->addWidget( frameGui,    lig,0, 1,-1, Qt::AlignCenter);
 	
 	
 	//-------------------------
-	lig ++;
-	ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
-	lig ++;
-	btOK     = new QPushButton(tr("Ok"), this);
-	btCancel = new QPushButton(tr("Cancel"), this);
-	layout->addWidget( btOK,    lig,0);
-	layout->addWidget( btCancel, lig,1);
-	
+    lig ++;
+    ftmp = new QFrame(this); ftmp->setFrameShape(QFrame::HLine); layout->addWidget( ftmp, lig,0, 1, -1);
+    lig ++;
+    btOK     = new QPushButton(tr("Ok"), this);
+    btCancel = new QPushButton(tr("Cancel"), this);
+    layout->addWidget( btOK,    lig,0);
+    layout->addWidget( btCancel, lig,1);
+    
 
-	//===============================================================
-	connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
-	connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
+    //===============================================================
+    connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
+    connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
 }
 
 //-------------------------------------------------------------------------------
 void DialogFonts::slotBtOK()
 {
-	accept();
+    accept();
 }
 //-------------------------------------------------------------------------------
 void DialogFonts::slotBtCancel()
 {
-	reject();
+    reject();
 }
 //-------------------------------------------------------------------
 QFont DialogFonts::getFontItem (FontCode code) {
@@ -140,7 +140,7 @@ QFont DialogFonts::getFontItem (FontCode code) {
 //=============================================================================
 QFrame *DialogFonts::createFrameGui(QWidget *parent)
 {
-	QFrame * frm = new QFrame(parent);
+    QFrame * frm = new QFrame(parent);
 	int lig, col;
 	FontSelector *fontsel;
 	FontCode code;
@@ -151,83 +151,83 @@ QFrame *DialogFonts::createFrameGui(QWidget *parent)
 	//-------------------------
 	// Colonne 1
 	//-------------------------
-	lig = 1;
+    lig = 1;
 	col = 0;
 	code = FONT_Default;
-	fontsel = new FontSelector(code, tr("Main font"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Main font"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_ComboBox;
 	fontsel = new FontSelector(code, tr("Dates list"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_MenuBar;
-	fontsel = new FontSelector(code, tr("Menus"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Menus"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_StatusBar;
-	fontsel = new FontSelector(code, tr("Status bar"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Status bar"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_GRIB_Temp;
-	fontsel = new FontSelector(code, tr("Temperature"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Temperature"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_IsolineLabel;
-	fontsel = new FontSelector(code, tr("Isobars"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Isobars"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_GRIB_PressHL;
-	fontsel = new FontSelector(code, tr("Pressure H/L"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Pressure H/L"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	
 	//-------------------------
 	// Colonne 2
 	//-------------------------
-	lig = 1;
+    lig = 1;
 	col = 1;
 	code = FONT_MapCity_1;
-	fontsel = new FontSelector(code, tr("Cities (level 1)"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Cities (level 1)"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_MapCity_2;
-	fontsel = new FontSelector(code, tr("Cities (level 2)"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Cities (level 2)"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_MapCity_3;
-	fontsel = new FontSelector(code, tr("Cities (level 3)"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Cities (level 3)"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_MapCity_4;
-	fontsel = new FontSelector(code, tr("Cities (level 4)"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Cities (level 4)"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_MapCity_5;
-	fontsel = new FontSelector(code, tr("Cities (level 5)"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Cities (level 5)"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 	code = FONT_MapCountry;
-	fontsel = new FontSelector(code, tr("Countries names"), frm);
-	lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
+    fontsel = new FontSelector(code, tr("Countries names"), frm);
+    lay->addWidget( fontsel,    lig,col, Qt::AlignRight);
 	hashFontSelectors.insert (code, fontsel);
-	lig ++;
+    lig ++;
 
 	//-------------------------
 
-	return frm;
+    return frm;
 }
 
 

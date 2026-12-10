@@ -33,90 +33,90 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------------------------------------
 class GshhsRangsPoint 
 {
-	public :
-		GshhsRangsPoint(double x=0, double y=0, bool isCellBorder=false) {
-			this->x = x;
-			this->y = y;
-			this->isCellBorder = isCellBorder;
-		}
-		
-		double x, y;
-		bool  isCellBorder;
+    public :
+        GshhsRangsPoint(double x=0, double y=0, bool isCellBorder=false) {
+            this->x = x;
+            this->y = y;
+            this->isCellBorder = isCellBorder;
+        }
+        
+        double x, y;
+        bool  isCellBorder;
 };
 
 //-------------------------------------------------------------------------
 class GshhsRangsPolygon 
 {
-	public :
-		~GshhsRangsPolygon() {
-				Util::cleanVectorPointers(lsPoints);
-			}
+    public :
+        ~GshhsRangsPolygon() {
+                Util::cleanVectorPointers(lsPoints);
+            }
    
-		std::vector <GshhsRangsPoint *> lsPoints;
-		int interior;
-		int dataType;
+        std::vector <GshhsRangsPoint *> lsPoints;
+        int interior;
+        int dataType;
 /*            Interior =  0 inside is ocean
-						1 inside is land
-						2 inside is lake on land
-						3 inside is island in lake
-						4 inside is pond on island*/
+                        1 inside is land
+                        2 inside is lake on land
+                        3 inside is island in lake
+                        4 inside is pond on island*/
 };
 
 //==========================================================================
 class GshhsRangsCell
 {
-	public:
+    public:
 
-		 GshhsRangsCell(FILE *fcat, FILE *fcel, FILE *frim, int x0, int y0);
-		~GshhsRangsCell() {
-				Util::cleanVectorPointers(lsPolygons);
-			}
-		
-		void  drawMapPlain(QPainter &pnt, double dx, QPoint *pts, Projection *proj,
-					const QColor& seaColor, const QColor& landColor );
+         GshhsRangsCell(FILE *fcat, FILE *fcel, FILE *frim, int x0, int y0);
+        ~GshhsRangsCell() {
+                Util::cleanVectorPointers(lsPolygons);
+            }
+        
+        void  drawMapPlain(QPainter &pnt, double dx, QPoint *pts, Projection *proj,
+                    const QColor& seaColor, const QColor& landColor );
 
-		void  drawSeaBorderLines(QPainter &pnt, double dx, Projection *proj);
+        void  drawSeaBorderLines(QPainter &pnt, double dx, Projection *proj);
 		
 		uint  getPoligonSizeMax() {return poligonSizeMax;}
-	
-	private:
-		int nbpoints;
-		int x0cell, y0cell;
-		// int x0debug, y0debug;
-		int poligonSizeMax;
-		
-		FILE *fcat, *fcel, *frim;
-		std::vector <GshhsRangsPolygon *> lsPolygons;
+    
+    private:
+        int nbpoints;
+        int x0cell, y0cell;
+        // int x0debug, y0debug;
+        int poligonSizeMax;
+        
+        FILE *fcat, *fcel, *frim;
+        std::vector <GshhsRangsPolygon *> lsPolygons;
 
-		inline int readInt1(FILE *f);
-		inline int readInt2(FILE *f);
-		inline int readInt4(FILE *f);
+        inline int readInt1(FILE *f);
+        inline int readInt2(FILE *f);
+        inline int readInt4(FILE *f);
 
-		bool readPolygonList();
-		int  readSegmentLoop();
-		void readSegmentRim(int RimAddress, int RimLength, GshhsRangsPolygon *polygon);
+        bool readPolygonList();
+        int  readSegmentLoop();
+        void readSegmentRim(int RimAddress, int RimLength, GshhsRangsPolygon *polygon);
 
 };
 
 //==========================================================================
 class GshhsRangsReader
 {
-	public:
-		GshhsRangsReader(const QString &path_);
-		~GshhsRangsReader();
+    public:
+        GshhsRangsReader(const QString &path_);
+        ~GshhsRangsReader();
 
-		void drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
-					const QColor& seaColor, const QColor& landColor );
-		
-		void drawGshhsRangsMapSeaBorders( QPainter &pnt, Projection *proj);
-		
-		void setQuality(int quality); // 5 levels: 0=low ... 4=full
+        void drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
+                    const QColor& seaColor, const QColor& landColor );
+        
+        void drawGshhsRangsMapSeaBorders( QPainter &pnt, Projection *proj);
+        
+        void setQuality(int quality); // 5 levels: 0=low ... 4=full
 
-	private:
-		int currentQuality;
-		QString path;
-		FILE *fcat{}, *fcel{}, *frim{};
-		GshhsRangsCell * allCells[360][180]{};
+    private:
+    	int currentQuality;
+        QString path;
+        FILE *fcat{}, *fcel{}, *frim{};
+        GshhsRangsCell * allCells[360][180]{};
 };
 
 
@@ -126,27 +126,27 @@ class GshhsRangsReader
 //======================================================================
 inline int GshhsRangsCell::readInt1(FILE *f)
 {
-	unsigned char  buf;
-	if (fread(&buf, 1, 1, f) == 1)
-		return buf;
+    unsigned char  buf;
+    if (fread(&buf, 1, 1, f) == 1)
+    	return buf;
 	else
 		return 0;
 }
 //--------------------------------------------------------
 inline int GshhsRangsCell::readInt2(FILE *f)
 {
-	unsigned char buf[2];
-	if (fread(buf, 1, 2, f) == 2)
-		return (buf[1]<<8) + (buf[0]);
+    unsigned char buf[2];
+    if (fread(buf, 1, 2, f) == 2)
+    	return (buf[1]<<8) + (buf[0]);
 	else
 		return 0;
 }
 //--------------------------------------------------------
 inline int GshhsRangsCell::readInt4(FILE *f)
 {
-	unsigned char buf[4];
-	if (fread(buf, 1, 4, f) == 4)
-		return (buf[3]<<24) + (buf[2]<<16) + (buf[1]<<8) + (buf[0]);
+    unsigned char buf[4];
+    if (fread(buf, 1, 4, f) == 4)
+    	return (buf[3]<<24) + (buf[2]<<16) + (buf[1]<<8) + (buf[0]);
 	else
 		return 0;
 }

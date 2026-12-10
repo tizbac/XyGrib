@@ -28,22 +28,22 @@
 
 function Component()
 {
-	// default constructor
+    // default constructor
 }
 
 Component.prototype.createOperations = function()
 {
-	// 
-	component.createOperations();
+    // 
+    component.createOperations();
 
-	if (systemInfo.productType === "windows") {
-		component.addOperation("CreateShortcut", "@TargetDir@/XyGrib.exe", "@StartMenuDir@/XyGrib.lnk",
-			"workingDirectory=@TargetDir@", "iconPath=@TargetDir@/XyGrib.exe", "IconID=1",
-			 "description=Run XyGrib Weather Visualization");
+    if (systemInfo.productType === "windows") {
+        component.addOperation("CreateShortcut", "@TargetDir@/XyGrib.exe", "@StartMenuDir@/XyGrib.lnk",
+            "workingDirectory=@TargetDir@", "iconPath=@TargetDir@/XyGrib.exe", "IconID=1",
+             "description=Run XyGrib Weather Visualization");
  
 		component.addOperation("CreateShortcut", "@TargetDir@/XyGribMaintenanceTool.exe", "@StartMenuDir@/XyGribMaintenanceTool.lnk",
-			"workingDirectory=@TargetDir@", "iconPath=@TargetDir@/XyGrib.exe", "IconID=1",
-			 "description=Run XyGrib Weather Visualization");
+            "workingDirectory=@TargetDir@", "iconPath=@TargetDir@/XyGrib.exe", "IconID=1",
+             "description=Run XyGrib Weather Visualization");
 			 
 		if (installer.isInstaller()) {
 			 
@@ -71,8 +71,8 @@ Component.prototype.createOperations = function()
 						   "@TargetDir@\\XyGrib.exe",
 						   "ProgId=XyGrib.grb");
 		}
-										   
-	}
+					   					   
+    }
 }
 
 

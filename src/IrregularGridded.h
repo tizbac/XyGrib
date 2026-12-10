@@ -36,26 +36,26 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===============================================================
 class IrregularGridRecord : public GriddedRecord
 {
-	public:
-		IrregularGridRecord () {};
-		virtual ~IrregularGridRecord () {};
+    public:
+        IrregularGridRecord () {};
+        virtual ~IrregularGridRecord () {};
 		virtual bool isRegularGrid () const 	{ return false; }
 };
 
 //===============================================================
 class IrregularGridReader : public GriddedReader
 {
-	public:
-		IrregularGridReader () {};
-		virtual ~IrregularGridReader () {};
+    public:
+        IrregularGridReader () {};
+        virtual ~IrregularGridReader () {};
 };
 
 //===============================================================
 class IrregularGridPlot : public GriddedPlotter
 {
-	public:
-		IrregularGridPlot ();
-		virtual ~IrregularGridPlot() {};
+    public:
+        IrregularGridPlot ();
+        virtual ~IrregularGridPlot() {};
 
 		virtual void  setCurrentDate (time_t t);
 

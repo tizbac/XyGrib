@@ -6,11 +6,11 @@
 SkewTWindow::SkewTWindow (SkewT *skewt)
 {
 	this->skewt = skewt;
-	//dark skin?
-	if (Util::getSetting("showDarkSkin", true).toBool())
-		this->setStyleSheet(stStyleSheet);
+    //dark skin?
+    if (Util::getSetting("showDarkSkin", true).toBool())
+        this->setStyleSheet(stStyleSheet);
 
-	createToolBar ();
+    createToolBar ();
 	
 	QScrollArea *scrollarea = new QScrollArea (this);
 	scrollarea->setWidget (skewt);
@@ -29,19 +29,19 @@ SkewTWindow::SkewTWindow (SkewT *skewt)
 	
 	skewt->setFocus (Qt::PopupFocusReason);
 	setWindowTitle ("SkewT - "+skewt->getLocation());
-	setWindowIcon (QIcon (Util::pathImg("xyGrib_32.xpm")));
+    setWindowIcon (QIcon (Util::pathImg("xyGrib_32.xpm")));
 
 }
 //------------------------------------------------------
 SkewTWindow::~SkewTWindow ()
 {
-	delete skewt;
+    delete skewt;
 }
 //------------------------------------------------------
 void SkewTWindow::closeEvent (QCloseEvent *)
 {
-	delete skewt;
-	skewt = nullptr;
+    delete skewt;
+    skewt = nullptr;
 }
 //------------------------------------------------------
 void SkewTWindow::resizeEvent (QResizeEvent *)
@@ -52,34 +52,34 @@ void SkewTWindow::resizeEvent (QResizeEvent *)
 void SkewTWindow::createToolBar ()
 {
 	QToolBar *toolBar = addToolBar (tr("skewt"));
-	toolBar->setFloatable(false);
-	toolBar->setMovable(false);
+    toolBar->setFloatable(false);
+    toolBar->setMovable(false);
 	//------------------------------------
-	acExit = new QAction (this);
-	acExit->setToolTip (tr("Close the window"));
+    acExit = new QAction (this);
+    acExit->setToolTip (tr("Close the window"));
 	acExit->setIcon(QIcon(Util::pathImg("exit.png")));
 	connect(acExit, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 	toolBar->addAction (acExit);
 	
-	acPrint = new QAction (this);
-	acPrint->setToolTip (tr("Print the diagram"));
+    acPrint = new QAction (this);
+    acPrint->setToolTip (tr("Print the diagram"));
 	acPrint->setIcon(QIcon(Util::pathImg("printer.png")));
 	connect(acPrint, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 	toolBar->addAction (acPrint);
 	
-	acSaveImage = new QAction (this);
-	acSaveImage->setToolTip (tr("Save current image"));
+    acSaveImage = new QAction (this);
+    acSaveImage->setToolTip (tr("Save current image"));
 	acSaveImage->setIcon(QIcon(Util::pathImg("media-floppy.png")));
 	connect(acSaveImage, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 	toolBar->addAction (acSaveImage);
 	
-	acExportData = new QAction (this);
-	acExportData->setToolTip (tr("Export data (spreadsheet file)"));
+    acExportData = new QAction (this);
+    acExportData->setToolTip (tr("Export data (spreadsheet file)"));
 	acExportData->setIcon(QIcon(Util::pathImg("spreadsheet.png")));
 	connect(acExportData, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 	toolBar->addAction (acExportData);
 	
-	toolBar->addSeparator();
+    toolBar->addSeparator();
 	//------------------------------------
 	toolBar->addWidget (new QLabel (tr("T max: ")));
 	cbTempMax = new QComboBox (this);
@@ -118,7 +118,7 @@ void SkewTWindow::createToolBar ()
 	cbSizeH->setCurrentIndex (cbSizeH->findData (sz));
 	toolBar->addWidget (cbSizeH);
 	
-	toolBar->addSeparator();
+    toolBar->addSeparator();
 	//------------------------------------
 	chkShowConv = new QCheckBox (tr("Base: "),this);
 	chkShowConv->setChecked (Util::getSetting ("skewt_showConvectiveCurves",true).toBool());
@@ -165,7 +165,7 @@ void SkewTWindow::actionsCommonSlot ()
 		this->destroy ();
 		if (skewt) {
 			delete skewt;
-			skewt = nullptr;
+            skewt = nullptr;
 		}
 	}	
 	else if (send == cbTempMax) {
@@ -254,7 +254,7 @@ void SkewTWindow::actionsCommonSlot ()
 		{
 			if (! fileName.endsWith(".slk", Qt::CaseInsensitive))
 				fileName += ".slk";
-			SylkFile slk (fileName, "XyGrib");
+            SylkFile slk (fileName, "XyGrib");
 			if (slk.isOk()) {
 				Util::setSetting("slkFilePath", slk.getFileInfo().absolutePath() );
 				saveFileSYLK (slk);
@@ -273,7 +273,7 @@ void SkewTWindow::saveFileSYLK (SylkFile &slk)
 {
 	int lig, col;
 	lig = 1;
-	slk.addCell (lig++, 1, "XyGrib - SkewT data");
+    slk.addCell (lig++, 1, "XyGrib - SkewT data");
 	if (! skewt) {
 		slk.addCell (lig++, 1, "No data");
 		return;

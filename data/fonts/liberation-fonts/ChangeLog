@@ -83,7 +83,7 @@
 
 * Fri May 02 2008 Caius Chance <cchance@redhat.com>
 - Imported into fedorahosted.org repository and be hosted.
-	https://fedorahosted.org/liberation-fonts/
+    https://fedorahosted.org/liberation-fonts/
 - Modified source root directory name definition in Makefile.
 - Created 'dist' target for binary TTF tarball and 'src' for source tarball.
 - Corrected Regular fonts filenames.

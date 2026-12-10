@@ -30,9 +30,9 @@ void ColorTestZone::paintEvent(QPaintEvent *)
 
 //=================================================================================
 ColorEditorWidget::ColorEditorWidget( QWidget *parent, const QColor &color, const QColor &defaultColor)
-	: QWidget(parent)
+    : QWidget(parent)
 {
-	setupUi(this);
+    setupUi(this);
 	this->defaultColor = defaultColor;
 	testZone->setColor(color);
 	connect(resetButton, SIGNAL(clicked()), this, SLOT(slotRaz()));

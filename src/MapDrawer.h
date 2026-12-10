@@ -79,12 +79,12 @@ friend class Terrain;	// TODO (or not) getters setters
 						Projection *proj,
 						const QList<POI*>& lspois );
 
-		void	initGraphicsParameters  ();
+        void	initGraphicsParameters  ();
 					
-		// Base layer (background + coastlines) as an image, for the GL
-		// canvas composite.
-		QImage baseLayerImage () const
-			{ return imgAll ? imgAll->toImage () : QImage (); }
+        // Base layer (background + coastlines) as an image, for the GL
+        // canvas composite.
+        QImage baseLayerImage () const
+            { return imgAll ? imgAll->toImage () : QImage (); }
 
 	private:
 		QPixmap     *imgEarth;   // images précalculées pour accélérer l'affichage
@@ -164,9 +164,7 @@ friend class Terrain;	// TODO (or not) getters setters
 		
 		void    draw_MeteoData_Gridded 
 						( QPainter &pnt, Projection *proj,
-						GriddedPlotter   *plotter,
-						  std::vector <IsoLine *> *isolinesOut = nullptr,
-						  bool skipIsolines = false );
+						GriddedPlotter   *plotter );
 
 		void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
 		void	draw_Map_Foreground  (QPainter &pnt, Projection *proj);

@@ -34,38 +34,38 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class DialogUnits : public DialogBoxBase
 { Q_OBJECT
-	public:
-		DialogUnits (QWidget *parent=NULL);
-	
-	public slots:
-		void slotBtOK();
-		void slotBtCancel();
-		void slotTimeZoneChanged(int index);
+    public:
+        DialogUnits (QWidget *parent=NULL);
+    
+    public slots:
+        void slotBtOK();
+        void slotBtCancel();
+        void slotTimeZoneChanged(int index);
 	signals:
 		void signalTimeZoneChanged();
-	
-	private:
-		QFrame *frameGui;
-		QGridLayout *layout;
-		
-		QPushButton *btOK;
-		QPushButton *btCancel;
+    
+    private:
+        QFrame *frameGui;
+        QGridLayout *layout;
+        
+        QPushButton *btOK;
+        QPushButton *btCancel;
 
-		QComboBox *cbWindSpeedUnit;
-		QComboBox *cbCurrentSpeedUnit;
-		QComboBox *cbTempUnit;
-		QComboBox *cbPositionUnit;
-		QComboBox *cbDistanceUnit;
-		
-		QComboBox *cbLongitude;
-		QComboBox *cbLatitude;
-		QComboBox *cbAltitude;
-		QComboBox *cbIsotherme0;
+        QComboBox *cbWindSpeedUnit;
+        QComboBox *cbCurrentSpeedUnit;
+        QComboBox *cbTempUnit;
+        QComboBox *cbPositionUnit;
+        QComboBox *cbDistanceUnit;
+        
+        QComboBox *cbLongitude;
+        QComboBox *cbLatitude;
+        QComboBox *cbAltitude;
+        QComboBox *cbIsotherme0;
 
-		QComboBox *cbTimeZone;
-		bool      isTimeZoneChanged;
-		
-		QFrame * createFrameGui(QWidget *parent);
+        QComboBox *cbTimeZone;
+        bool      isTimeZoneChanged;
+        
+        QFrame * createFrameGui(QWidget *parent);
 };
 
 
