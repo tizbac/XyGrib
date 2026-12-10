@@ -61,6 +61,10 @@ class DialogDownloadMaps : public QDialog
         void onFileError ();
 
     private:
+        void issueRequest ();
+        void retryCurrentFile ();
+
+    private:
         QNetworkAccessManager *nam;
         QNetworkReply *reply = nullptr;
         QStringList files;           // target file names
@@ -68,6 +72,7 @@ class DialogDownloadMaps : public QDialog
         int index = -1;
         QByteArray buffer;
         quint64 doneBytes = 0;
+        int attempts = 0;            // retries for the current file
         bool cancelled = false;
 
         QLabel *info = nullptr;

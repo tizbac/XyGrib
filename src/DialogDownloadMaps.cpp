@@ -26,6 +26,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QTimer>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -196,10 +197,20 @@ void DialogDownloadMaps::startNextFile ()
         emit downloadFinished ();
         return;
     }
+    attempts = 0;
+    buffer.clear ();
+    issueRequest ();
+}
+
+//-------------------------------------------------------------------------------
+// Issue the GET for files.at(index). Split out so a failed transfer can be
+// re-issued for the same file without advancing.
+//-------------------------------------------------------------------------------
+void DialogDownloadMaps::issueRequest ()
+{
     const QString name = files.at (index);
     info->setText (tr("Downloading %1 (%2 of %3)...")
                            .arg (name).arg (index + 1).arg (files.size ()));
-    buffer.clear ();
     reply = nam->get (QNetworkRequest (QUrl (QString::fromLatin1 (kMapDataUrl)
                                              + name + ".bz2")));
     connect (reply, &QNetworkReply::readyRead, this, [&] { buffer += reply->readAll (); });
@@ -210,6 +221,19 @@ void DialogDownloadMaps::startNextFile ()
 }
 
 //-------------------------------------------------------------------------------
+// Re-issue the current file from scratch (simple and safe: a resumed
+// transfer that the server answers with 200 instead of 206 would
+// otherwise duplicate the prefix).
+//-------------------------------------------------------------------------------
+void DialogDownloadMaps::retryCurrentFile ()
+{
+    if (cancelled || index < 0 || index >= files.size ())
+        return;
+    buffer.clear ();
+    issueRequest ();
+}
+
+//-------------------------------------------------------------------------------
 void DialogDownloadMaps::onFileError ()
 {
     if (cancelled || reply == nullptr)
@@ -217,6 +241,17 @@ void DialogDownloadMaps::onFileError ()
     const QString err = reply->errorString ();
     reply->deleteLater ();
     reply = nullptr;
+    // Transient transport failures (HTTP/2 stream resets, connection
+    // closed mid-transfer) are common on long downloads: retry the same
+    // file with exponential backoff before giving up.
+    if (attempts < 5) {
+        attempts++;
+        const int waitMs = qMin (1000 * (1 << (attempts - 1)), 15000);
+        info->setText (tr("Connection problem (%1) - retry %2 of 5 in %3 s...")
+                               .arg (err).arg (attempts).arg (waitMs / 1000));
+        QTimer::singleShot (waitMs, this, [&] { retryCurrentFile (); });
+        return;
+    }
     btHigh->setEnabled (true);
     btFull->setEnabled (true);
     btClose->setText (tr("Not now"));
