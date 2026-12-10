@@ -73,12 +73,13 @@ jobs:
           test -f squashfs-root/usr/plugins/tls/libqopensslbackend.so
           test -f squashfs-root/usr/lib/libssl.so.3
           test -f squashfs-root/usr/lib/libcrypto.so.3
-          v_ssl=$(strings squashfs-root/usr/lib/libssl.so.3 | grep -oE "^OpenSSL 3\.[0-9.]+" | head -1)
-          v_cry=$(strings squashfs-root/usr/lib/libcrypto.so.3 | grep -oE "^OpenSSL 3\.[0-9.]+" | head -1)
-          test -n "$v_ssl"
-          test "$v_ssl" = "$v_cry"
+          # libssl must link against the bundled libcrypto (that is the
+          # matched pair the backend dlopens); libcrypto carries the version
+          # banner. (libssl itself has no "OpenSSL x.y.z" string - don't
+          # try to compare banners across the two.)
+          readelf -d squashfs-root/usr/lib/libssl.so.3 | grep -q "libcrypto.so.3"
+          strings squashfs-root/usr/lib/libcrypto.so.3 | grep -qE "^OpenSSL 3\."
           cd ..
-          echo "AppImage TLS backend pair: $v_ssl"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
