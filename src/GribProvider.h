@@ -111,6 +111,12 @@ class GribProvider
             return QList<GribRangeTask> ();
         }
 
+        // Optional human-readable explanation of why this provider cannot
+        // serve the request (e.g. missing credentials). The loader appends
+        // it to its error when the provider comes back empty.
+        virtual QString unavailableReason (const GribRequestParams& p) const
+        { Q_UNUSED (p); return QString (); }
+
     protected:
         // Shared helper: is this provider able to serve (model, waveModel)?
         static bool isKnownModel (const QString& model, const QStringList& known)

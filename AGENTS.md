@@ -161,7 +161,7 @@ Data notes:
 | ICON, ICON-EU, ICON-D2 | DWD open data `v1` native-icosahedral (+ libaec) | done — D2 runs 3-hourly, no 925 hPa |
 | EWAM, CWAM | DWD open data `weather/maritime/wave_models/` (`.grib2.bz2`) | done — `DwdWaveProvider`; bzip2 unpacked in `FileLoaderGRIB` |
 | ECMWF | ECMWF open data `data.ecmwf.int/forecasts/...` | done — `EcmwfProvider`: 0.25 deg only; per-step files (~100 MB, all params) are pulled field-by-field via `.index` + HTTP byte ranges (two-phase resolve in `FileLoaderGRIB`); CCSDS via libaec; ECMWF-local parameter codes mapped centre-98-only in `Grib2Record` with unit rescaling (precip m→kg/m², cloud fraction→%) |
-| **Arpege, Arpege-EU, Arome** | Météo-France API (`portail-api.meteofrance.fr`, free account) | **todo** — OAuth2 client-credentials Bearer token; needs a settings field for the user's credentials. Package API serves parameter/step-selectable GRIB2. |
+| Arpege, Arpege-EU, Arome 0.025° | Météo-France "API Ciblée" WCS (`public-api.meteofrance.fr`) | done — `MeteoFranceProvider`: free-account API key entered via the download dialog's **API keys...** button (setting `mfApiKey`, sent as `apikey` query param). Catalogue-driven: `GetCapabilities` is the index; only coverage ids that exist are requested, so name-vocabulary drift degrades to skipped fields, not 404s. **Untested against a live authenticated response** — first real download with a valid key is the acceptance test; pressure-subset unit (Pa vs hPa) is the most likely fix point. |
 
 The old all-or-nothing `supports()` hazard is gone: with atm/wave resolved
 independently, GFS + EWAM fetches NOMADS atmosphere + DWD waves. A part with

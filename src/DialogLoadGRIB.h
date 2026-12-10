@@ -51,6 +51,7 @@ class DialogLoadGRIB : public DialogBoxBase
         void slotBtOK();
         void slotBtCancel();
         void slotBtProxy();
+        void slotBtApiKeys();
         void slotGribDataReceived(QByteArray *content, QString fileName);
         void slotGribDownloadProgress(int fileDone, int fileTotal,
                 qint64 fileBytesDone, qint64 fileBytesTotal, qint64 allBytesDone);
@@ -126,6 +127,7 @@ class DialogLoadGRIB : public DialogBoxBase
         QPushButton *btOK;
         QPushButton *btCancel;
         QPushButton *btProxy;
+        QPushButton *btApiKeys;
 
         QProgressBar *progressBar;          // bytes of the file in flight
         QProgressBar *progressBarOverall;  // files done out of files total

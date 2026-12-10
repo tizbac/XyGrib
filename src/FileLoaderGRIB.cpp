@@ -25,6 +25,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "IconProvider.h"
 #include "DwdWaveProvider.h"
 #include "EcmwfProvider.h"
+#include "MeteoFranceProvider.h"
 #include "Util.h"
 
 //===============================================================================
@@ -49,13 +50,16 @@ static GribProvider* atmosphericProviderFor (const QString& model)
     static IconProvider icon;
     static NoaaNomadsProvider noaa;
     static EcmwfProvider ecmwf;
+    static MeteoFranceProvider meteofrance;
     if (IconProvider::supportsModel (model))
         return &icon;
     if (EcmwfProvider::supportsModel (model))
         return &ecmwf;
+    if (MeteoFranceProvider::supportsModel (model))
+        return &meteofrance;
     if (NoaaNomadsProvider::supportedModels ().contains (model))
         return &noaa;
-    return nullptr;    // Météo-France providers register here
+    return nullptr;
 }
 
 //-------------------------------------------------------------------------------
@@ -356,10 +360,13 @@ void FileLoaderGRIB::startLocalDownload (const GribRequestParams& p)
         else {
             const QStringList u = prov->buildUrls (atm);
             if (u.isEmpty ()) {
+                const QString why = prov->unavailableReason (atm);
                 emit signalGribLoadError (
                         tr("%1 returned no files for model %2 with the selected "
-                           "parameters.")
-                            .arg (prov->name (), p.model));
+                           "parameters.%3")
+                            .arg (prov->name (), p.model,
+                                  why.isEmpty () ? QString ()
+                                                 : QString (" %1").arg (why)));
                 downloadError = true;
                 return;
             }

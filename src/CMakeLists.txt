@@ -23,6 +23,7 @@ DialogLoadGRIB.h
 DialogProxy.h
 DialogSelectMetar.h
 DialogUnits.h
+DialogApiKeys.h
 FileLoader.h
 FileLoaderGRIB.h
 GribProvider.h
@@ -31,6 +32,7 @@ IconProvider.h
 IconGrid.h
 DwdWaveProvider.h
 EcmwfProvider.h
+MeteoFranceProvider.h
 Grib2Record.h
 GribAnimator.h
 GribPlot.h
@@ -78,12 +80,14 @@ DialogLoadGRIB.cpp
 DialogProxy.cpp
 DialogSelectMetar.cpp
 DialogUnits.cpp
+DialogApiKeys.cpp
 FileLoaderGRIB.cpp
 NoaaNomadsProvider.cpp
 IconProvider.cpp
 IconGrid.cpp
 DwdWaveProvider.cpp
 EcmwfProvider.cpp
+MeteoFranceProvider.cpp
 Grib2Record.cpp
 GribAnimator.cpp
 GribPlot.cpp

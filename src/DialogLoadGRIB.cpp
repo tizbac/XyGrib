@@ -25,6 +25,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include "DialogLoadGRIB.h"
 #include "DialogProxy.h"
+#include "DialogApiKeys.h"
 #include "Util.h"
 
 DialogLoadGRIB *globalDial;
@@ -99,6 +100,7 @@ DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *pare
     connect(btCancel, SIGNAL(clicked()), this, SLOT(slotBtCancel()));
     connect(btOK, SIGNAL(clicked()), this, SLOT(slotBtOK()));
     connect(btProxy, SIGNAL(clicked()), this, SLOT(slotBtProxy()));
+    connect(btApiKeys, SIGNAL(clicked()), this, SLOT(slotBtApiKeys()));
 
     //------------------------------------------------------
     connect(sbNorth, SIGNAL(valueChanged(double)), this,  SLOT(slotParameterUpdated()));
@@ -1498,6 +1500,12 @@ void DialogLoadGRIB::slotBtProxy ()
     dial.exec ();
 }
 //-------------------------------------------------------------------------------
+void DialogLoadGRIB::slotBtApiKeys ()
+{
+    DialogApiKeys dial (this);
+    dial.exec ();
+}
+//-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotBtCancel()
 {
 	setCursor(oldcursor);
@@ -1762,6 +1770,8 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert(btOK);
     btProxy = new QPushButton(tr("Connection"), this);
     assert(btProxy);
+    btApiKeys = new QPushButton(tr("API keys..."), this);
+    assert(btApiKeys);
     btCancel = new QPushButton(tr("Cancel"), this);
     assert(btCancel);
 
@@ -1970,6 +1980,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 	tlay->setContentsMargins (0,0,0,0);
 		tlay->addWidget (btOK);
 		tlay->addWidget (btProxy);
+		tlay->addWidget (btApiKeys);
 		tlay->addWidget (btCancel);
     lay->addWidget( ftmp);
 

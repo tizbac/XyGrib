@@ -50,7 +50,7 @@ bytes of the file currently in flight.
 | EWAM | yes | DWD open-data waves, Europe 0.05x0.1 deg, runs 00/12Z, hourly to +78 h |
 | CWAM | yes | DWD open-data waves, German Bight ~900 m, runs 00/12Z, hourly to +78 h |
 | ECMWF | yes | ECMWF open data 0.25 deg, runs 00/06/12/18Z; per-step files hold every public parameter (~100 MB), so fields are pulled individually via the `.index` byte-range descriptors |
-| Arpege, Arpege-EU, Arome | planned | Météo-France API (free account token; settings field to come) |
+| Arpege 0.25, Arpege-EU 0.1, Arome 0.025 | yes, needs a free API key | Météo-France "API Ciblée" WCS: server-side bbox crop, one GRIB2 per field/step. Register at portail-api.meteofrance.fr, subscribe to the model APIs, paste the key via the download dialog's **API keys...** button |
 
 DWD wave files are bzip2-compressed (`.grib2.bz2`); the downloader decompresses
 them in memory (libbz2) before concatenation, so saved files stay plain GRIB.
