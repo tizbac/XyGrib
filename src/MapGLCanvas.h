@@ -8,6 +8,7 @@
 #include <QImage>
 #include <QPainter>
 #include <functional>
+#include <vector>
 
 /**
  * GPU canvas for the map: composites cached scene layers with a shader
@@ -42,6 +43,11 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // to fall back to the raster path when the GL canvas never paints.
         bool hasPainted () const { return m_painted; }
 
+        // Isolines as GL line geometry: interleaved floats, 10 per vertex
+        // (p0 xy, p1 xy, side, t, rgba), six vertices per segment. Empty
+        // clears the layer.
+        void setIsolines (const std::vector<float>& verts);
+
     protected:
         void initializeGL () override;
         void paintGL () override;
@@ -53,6 +59,10 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
 
         QOpenGLShaderProgram *m_progOwn = nullptr;
         QOpenGLBuffer         m_vbo     { QOpenGLBuffer::VertexBuffer };
+        QOpenGLShaderProgram *m_lineProg = nullptr;
+        QOpenGLBuffer         m_lineVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_isolCount = 0;
+        float                m_halfWidth = 1.0f;   // isoline half width, px
         unsigned int m_prog   = 0;
         unsigned int m_texBase   = 0;
         unsigned int m_texOver   = 0;

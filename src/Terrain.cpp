@@ -30,6 +30,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "Orthodromie.h"
 #include "Font.h"
 #include "DataQString.h"
+#include "IsoLine.h"
 #include "MapGLCanvas.h"
 #include <QOpenGLContext>
 

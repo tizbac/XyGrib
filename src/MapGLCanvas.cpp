@@ -32,6 +32,48 @@ static const char *kFragSrc =
 
 static const float kQuad[8] = { -1,-1,  1,-1,  -1,1,  1,1 };
 
+//-------------------------------------------------------------------------------
+// Isolines as geometry: each segment becomes two triangles expanded around
+// the segment axis in screen space, so width and antialiasing are done in the
+// shader (the painter path needed AA strokes per segment). Premultiplied
+// output matches the composite blend function.
+//-------------------------------------------------------------------------------
+static const char *kLineVertSrc =
+    "#version 330 core\n"
+    "layout(location=0) in vec2 aP0;\n"
+    "layout(location=1) in vec2 aP1;\n"
+    "layout(location=2) in float aSide;\n"
+    "layout(location=3) in float aT;\n"
+    "layout(location=4) in vec4 aColor;\n"
+    "uniform vec2 uViewport;\n"
+    "uniform float uHalfWidth;\n"
+    "out float vDist;\n"
+    "out vec4 vColor;\n"
+    "void main() {\n"
+    "    vec2 dir = aP1 - aP0;\n"
+    "    float len = length(dir);\n"
+    "    dir = (len > 0.0) ? dir / len : vec2(1.0, 0.0);\n"
+    "    vec2 perp = vec2(-dir.y, dir.x);\n"
+    "    vec2 pos = mix(aP0, aP1, aT) + perp * (aSide * uHalfWidth);\n"
+    "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
+    "                    1.0 - pos.y / uViewport.y * 2.0);\n"
+    "    vDist = aSide * uHalfWidth;\n"
+    "    vColor = aColor;\n"
+    "    gl_Position = vec4(ndc, 0.0, 1.0);\n"
+    "}\n";
+
+static const char *kLineFragSrc =
+    "#version 330 core\n"
+    "in float vDist;\n"
+    "in vec4 vColor;\n"
+    "uniform float uHalfWidth;\n"
+    "out vec4 oColor;\n"
+    "void main() {\n"
+    "    float d = abs(vDist);\n"
+    "    float a = clamp(uHalfWidth + 0.5 - d, 0.0, 1.0);\n"
+    "    oColor = vec4(vColor.rgb * a, vColor.a * a);\n"
+    "}\n";
+
 //===============================================================================
 MapGLCanvas::MapGLCanvas (QWidget *parent)
     : QOpenGLWidget (parent)
@@ -71,6 +113,16 @@ void MapGLCanvas::initializeGL ()
     m_vbo.bind ();
     m_vbo.setUsagePattern (QOpenGLBuffer::StaticDraw);
     m_vbo.allocate (kQuad, sizeof kQuad);
+
+    // Isolines as geometry.
+    m_lineProg = createShaderProgram (kLineVertSrc, kLineFragSrc);
+    if (m_lineProg == 0)
+        qWarning () << "MapGLCanvas: isoline shader link failed";
+    else {
+        m_lineVbo.create ();
+        m_lineVbo.bind ();
+        m_lineVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+    }
 }
 
 //-------------------------------------------------------------------------------
@@ -123,6 +175,22 @@ void MapGLCanvas::setShift (double dxPx, double dyPx)
 }
 
 //-------------------------------------------------------------------------------
+void MapGLCanvas::setIsolines (const std::vector<float>& verts)
+{
+    m_isolCount = static_cast<int> (verts.size () / 10);
+    if (m_glBroken || m_lineProg == nullptr)
+        return;
+    makeCurrent ();
+    m_lineVbo.bind ();
+    m_lineVbo.allocate (verts.empty () ? nullptr
+                                       : static_cast<const void*> (verts.data ()),
+                        static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
+    m_lineVbo.release ();
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
 void MapGLCanvas::resizeGL (int, int)
 {
     // Viewport is set per paint; nothing to reallocate (textures are
@@ -163,6 +231,31 @@ void MapGLCanvas::paintGL ()
     glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
 
     glDisableVertexAttribArray (0);
+
+    // Isolines: GL line geometry over the composited layers.
+    if (m_isolCount > 0 && m_lineProg != nullptr) {
+        m_lineProg->bind ();
+        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uViewport"),
+                                     float (width ()), float (height ()));
+        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uHalfWidth"),
+                                     m_halfWidth);
+        m_lineVbo.bind ();
+        for (unsigned int a = 0; a <= 4; a++)
+            glEnableVertexAttribArray (a);
+        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 40, nullptr);
+        glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (8));
+        glVertexAttribPointer (2, 1, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (16));
+        glVertexAttribPointer (3, 1, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (20));
+        glVertexAttribPointer (4, 4, GL_FLOAT, GL_FALSE, 40,
+                               reinterpret_cast<void *> (24));
+        glDrawArrays (GL_TRIANGLES, 0, m_isolCount);
+        for (unsigned int a = 0; a <= 4; a++)
+            glDisableVertexAttribArray (a);
+    }
+
     m_painted = true;
 }
 
