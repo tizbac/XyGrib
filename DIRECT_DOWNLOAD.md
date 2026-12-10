@@ -46,15 +46,23 @@ bytes of the file currently in flight.
 | WW3, GWAM | yes | wave fields, same host |
 | ICON (global) | yes | DWD open data, hourly; +180 h on 00/12Z runs, +120 h on 06/18Z runs |
 | ICON-EU | yes | DWD open data, hourly to +120 h |
-| ICON-D2 | reader support | not offered in the download dialog |
-| ECMWF | in progress | ECMWF open data |
-| Arpege, Arpege-EU, Arome | planned | Météo-France API (needs an account token) |
-| EWAM | planned | source under investigation |
+| ICON-D2 | yes | DWD open data, 2.2 km central Europe, runs every 3 h, hourly to +48 h; no 925 hPa level |
+| EWAM | yes | DWD open-data waves, Europe 0.05x0.1 deg, runs 00/12Z, hourly to +78 h |
+| CWAM | yes | DWD open-data waves, German Bight ~900 m, runs 00/12Z, hourly to +78 h |
+| ECMWF | in progress | ECMWF open data (0.25 deg, per-field byte-range fetches via `.index`) |
+| Arpege, Arpege-EU, Arome | planned | Météo-France API (free account token; settings field to come) |
 
-A model with no provider yet reports "No direct download source is available" rather
-than silently failing. The requested forecast horizon is not artificially capped: ICON
-steps beyond a run's published range simply return 404 and are skipped, so the rest of
-the download still completes.
+DWD wave files are bzip2-compressed (`.grib2.bz2`); the downloader decompresses
+them in memory (libbz2) before concatenation, so saved files stay plain GRIB.
+
+The atmospheric and the wave component of a request are resolved independently,
+so e.g. GFS + EWAM (NOMADS + DWD) or ICON-D2 + WW3 (DWD + NOMADS) both work.
+A combination with no provider for one part reports a clear error instead of
+half-downloading.
+
+The requested forecast horizon is not artificially capped: ICON steps beyond a
+run's published range simply return 404 and are skipped, so the rest of the
+download still completes.
 
 ## Why this works without a broker
 

@@ -127,11 +127,24 @@ This is the actively-developed area. How it works:
 
 A provider implements four pure virtuals: `name()`, `buildUrls(p)` (one URL per step;
 **empty list ⇒ "cannot serve"**), `suggestedFileName(p)`, `waveModelFor(p)`. By
-convention (not enforced) it also exposes statics `supportedModels()`,
-`supports(model, waveModel)`, and a `resolveCycle/resolveRun` for publication-lag
-handling. `FileLoaderGRIB::startLocalDownload` dispatches on `IconProvider::supportsModel`
-vs. `NoaaNomadsProvider`; **a third provider needs a real dispatch table there**, not an
-`if/else` extension.
+convention (not enforced) it also exposes statics `supportedModels()` /
+`supportedWaveModels()`, and a `resolveCycle/resolveRun` for publication-lag
+handling.
+
+`FileLoaderGRIB::startLocalDownload` resolves the **atmospheric** and the
+**wave** component independently via `atmosphericProviderFor()` /
+`waveProviderFor()` (function-local singletons in `FileLoaderGRIB.cpp`).
+A new atmospheric provider registers in `atmosphericProviderFor`, a new wave
+provider in `waveProviderFor` — no other wiring needed.
+
+Data notes:
+- DWD wave files are bzip2-compressed; `FileLoaderGRIB::slotLocalStepFinished`
+  detects the `BZh` magic and unpacks via libbz2 before concatenation.
+- `GribRecord` labels DWD wave models by centre 78 + local model id
+  (199=GWAM, 202=EWAM, 203=CWAM), checked **before** the generic
+  `idCenter==78 && idGrid==255` ICON branch — raw open-data files carry an
+  "unspecified" grid marker (`igdtmpl[2] == 0xFFFFFFFF`), not 255, so the
+  old `idGrid==255` conditions were dead code.
 
 ### Upstream sources — current feasibility
 
@@ -139,10 +152,10 @@ vs. `NoaaNomadsProvider`; **a third provider needs a real dispatch table there**
 |---|---|---|
 | GFS, NAM CONUS/CACBN/Pacific | NOAA NOMADS GRIB filter (server-side crop) | done |
 | WW3, GWAM | NOAA NOMADS (`filter_gfswave.pl`, `filter_gwam.pl`) | done |
-| ICON, ICON-EU | DWD open data `v1` native-icosahedral (+ libaec) | done |
-| **ECMWF** | ECMWF open data `data.ecmwf.int/forecasts/...` | **todo** — only `0p25`; files are full-global (~98 MB/step) with **no server-side crop**. Bandwidth-efficient fetching needs the per-field `.index` + HTTP **byte-range** requests, which the current fixed-URL-list fetch model does not support yet (needs a dynamic/task-based extension). |
-| **Arpege, Arpege-EU, Arome** | Météo-France API (`portail-api.meteofrance.fr`) | **todo** — API is "open with account": requires a Bearer token. Needs a settings entry for the user's credentials. |
-| **EWAM** | DWD model (center 78, model 202) | **blocked/unknown** — DWD's open `v1` tree carries only ICON atmosphere, no wave models. No live public source found yet. |
+| ICON, ICON-EU, ICON-D2 | DWD open data `v1` native-icosahedral (+ libaec) | done — D2 runs 3-hourly, no 925 hPa |
+| EWAM, CWAM | DWD open data `weather/maritime/wave_models/` (`.grib2.bz2`) | done — `DwdWaveProvider`; bzip2 unpacked in `FileLoaderGRIB` |
+| **ECMWF** | ECMWF open data `data.ecmwf.int/forecasts/...` | **todo** — only `0p25`; files are full-global (~98 MB/step) with **no server-side crop**. Bandwidth-efficient fetching needs the per-field `.index` + HTTP **byte-range** requests: a resolve-then-download phase in `FileLoaderGRIB` (providers grow optional `buildIndexUrls`/`expandIndexTasks`). |
+| **Arpege, Arpege-EU, Arome** | Météo-France API (`portail-api.meteofrance.fr`, free account) | **todo** — OAuth2 client-credentials Bearer token; needs a settings field for the user's credentials. Package API serves parameter/step-selectable GRIB2. |
 
 Note the all-or-nothing hazard in `supports()`: selecting e.g. GFS + EWAM currently
 fails the whole request because EWAM has no provider.
