@@ -16,6 +16,12 @@ set -euo pipefail
 
 BUILD=${1:?usage: build-appimage.sh <build-dir> <output-dir>}
 OUT=${2:?}
+# Resolve to absolute paths before anything else: we `cd` into $OUT below,
+# and linuxdeploy must be handed the same AppDir path we created (a relative
+# --appdir would silently resolve to $OUT/$OUT/AppDir after the cd).
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+BUILD="$(cd "$BUILD" && pwd)"
 APPDIR="$OUT/AppDir"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
