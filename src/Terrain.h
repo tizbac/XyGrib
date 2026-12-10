@@ -43,6 +43,7 @@ class Terrain : public QWidget
 
 public:
     Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader> gshhsReader);
+    ~Terrain ();
 
 	void    setCurrentDate (time_t t);
 	time_t  getCurrentDate ();
@@ -170,6 +171,19 @@ private:
     
     bool        isEarthMapValid;
     bool        mustRedraw;
+
+    // GPU canvas mode: a QOpenGLWidget composites cached scene layers
+    // through a shader program; panning re-samples them on the GPU.
+    // Falls back to the classic raster paintEvent without a GL context.
+    bool        glMode;
+    class MapGLCanvas  *glCanvas;
+    class SelectOverlay *selOverlay;
+    class Projection *lastGLProj;      // clone of the projection layers were rendered with
+    double      glShiftX, glShiftY;   // pending pan offset in pixels (GL mode)
+    QTimer     *glWatchdog = nullptr;
+    bool        glWatchdogArmed = false;
+    void        renderLayersGL ();
+    void        drawOverlay (QPainter &pnt);
     bool    	isResizing;
     bool    	firstDrawingIsDone;
 	int 		lastMouseX, lastMouseY;

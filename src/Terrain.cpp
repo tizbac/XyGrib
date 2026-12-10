@@ -30,6 +30,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "Orthodromie.h"
 #include "Font.h"
 #include "DataQString.h"
+#include "MapGLCanvas.h"
+#include <QOpenGLContext>
+
+// Margin (pixels) around the widget that the GL layer cache carries, so a
+// pan can shift-blit the cached textures before a full re-render is needed.
+static const double kGLMargin = 384.0;
 
 //---------------------------------------------------------
 // Constructeur
@@ -47,6 +53,26 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
 	lastMouseY = -1;
     setAutoFillBackground (false);
 	drawCartouche = true;
+
+    // GPU canvas when a GL context is available; otherwise the classic
+    // raster paintEvent keeps working (headless/CI, missing drivers).
+    // QT_XYGRIB_NO_GL=1 forces the raster path.
+    glMode = false;
+    glCanvas = nullptr;
+    selOverlay = nullptr;
+    lastGLProj = nullptr;
+    glShiftX = glShiftY = 0.0;
+    if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")) {
+        QOpenGLContext probe;
+        glMode = probe.create ();
+    }
+    if (glMode) {
+        glCanvas = new MapGLCanvas (this);
+        glCanvas->setGeometry (rect ());
+        selOverlay = new SelectOverlay (this);
+        selOverlay->setGeometry (rect ());
+        selOverlay->drawFn = [this] (QPainter &pnt) { drawOverlay (pnt); };
+    }
 	
     timerResize = new QTimer(this);
     assert(timerResize);
@@ -222,6 +248,14 @@ void Terrain::indicateWaitingMap()
 }
 
 //-------------------------------------------------------
+//-------------------------------------------------------------------------------
+Terrain::~Terrain ()
+{
+    delete lastGLProj;
+    lastGLProj = nullptr;
+}
+
+//-------------------------------------------------------------------------------
 void Terrain::setProjection(Projection *proj)
 { 
     indicateWaitingMap();
@@ -236,7 +270,34 @@ void Terrain::setProjection(Projection *proj)
 	for (auto lpoi : lpois) {
 		lpoi->setProjection(proj);
 	}
-    isEarthMapValid = false;
+
+    if (glMode && glCanvas && glCanvas->hasScene () && lastGLProj) {
+        const bool scaleChanged =
+                !qFuzzyCompare (1.0 + lastGLProj->getScale (),
+                                1.0 + proj->getScale ());
+        if (!scaleChanged && proj->isCylindrical ()) {
+            // Pan: on a cylindrical projection every map point moves by the
+            // same screen delta, so the cached layers just get re-sampled
+            // with an offset on the GPU - no CPU re-render at all.
+            const double clon = lastGLProj->getCX ();
+            const double clat = lastGLProj->getCY ();
+            int ox = 0, oy = 0, nx = 0, ny = 0;
+            lastGLProj->map2screen (clon, clat, &ox, &oy);
+            proj->map2screen (clon, clat, &nx, &ny);
+            glShiftX += nx - ox;
+            glShiftY += ny - oy;
+            if (qFabs (glShiftX) <= kGLMargin && qFabs (glShiftY) <= kGLMargin) {
+                glCanvas->setShift (glShiftX, glShiftY);
+                glCanvas->update ();
+                return;
+            }
+            glShiftX = glShiftY = 0.0;   // out of margin: re-render recenters
+        } else {
+            isEarthMapValid = false;     // zoom/quality change or non-cylindrical
+        }
+    } else {
+        isEarthMapValid = false;
+    }
 	mustRedraw = true;
     update();
 }
@@ -1000,6 +1061,8 @@ void Terrain::mouseReleaseEvent (QMouseEvent * e) {
     if (isSelectionZoneEnCours)
     {
         isSelectionZoneEnCours = false;
+        if (selOverlay)
+            selOverlay->update ();
         proj->screen2map(e->position().toPoint().x(),e->position().toPoint().y(), &selX1, &selY1);
         if (getSelectedRectangle(&x0,&y0, &x1,&y1))
         {
@@ -1036,6 +1099,8 @@ void Terrain::mouseMoveEvent (QMouseEvent * e)
     {
 		proj->screen2map (e->position().toPoint().x(),e->position().toPoint().y(), &selX1, &selY1);
 		update();	// draw selection rectangle
+		if (selOverlay)
+			selOverlay->update ();
     }
     
 	lastMouseX = e->position().toPoint().x();
@@ -1077,6 +1142,10 @@ void Terrain::resizeEvent (QResizeEvent * /*e*/)
     if (cpt > 1) {   // pas de repositionnement lors de l'ouverture (1er resize)
     	proj->setMapPointInScreen(x,y, 0,0); // coin haut-gauche fixe
     }
+    if (glCanvas) {
+        glCanvas->setGeometry (0, 0, W, H);
+        selOverlay->setGeometry (0, 0, W, H);
+    }
     isResizing = true;
 	
 	// Le timer évite les multiples update() pendant les changements de taille
@@ -1093,14 +1162,132 @@ void Terrain::slotTimerResize () {
     }
 }
 
+//-------------------------------------------------------------------------------
+// Everything drawn on top of the map scene: zone selection rectangle,
+// orthodrome line, special-zone highlight and the "please wait" box. Drawn
+// by the SelectOverlay child in both GL and raster modes, so none of it ever
+// forces a map re-render.
+//-------------------------------------------------------------------------------
+void Terrain::drawOverlay (QPainter &pnt)
+{
+    if (selX0 != selX1 && selY0 != selY1) {
+        pnt.setPen (selectColor);
+        pnt.setBrush (QColor (100, 100, 100, 80));
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        proj->map2screen (selX0, selY0, &x0, &y0);
+        proj->map2screen (selX1, selY1, &x1, &y1);
+        pnt.drawRect (x0, y0, x1 - x0, y1 - y0);
+        if (showOrthodromie) {
+            QPen penLine (Qt::white);
+            penLine.setWidthF (1.6);
+            pnt.setPen (penLine);
+            draw_Orthodromie (pnt);
+        }
+    }
+
+    if (mustShowSpecialZone
+        && specialZoneX0 != specialZoneX1 && specialZoneY0 != specialZoneY1) {
+        pnt.setPen (QColor (Qt::white));
+        pnt.setBrush (QColor (80, 80, 80, 50));
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        proj->map2screen (specialZoneX0, specialZoneY0, &x0, &y0);
+        proj->map2screen (specialZoneX1, specialZoneY1, &x1, &y1);
+        pnt.drawRect (x0, y0, x1 - x0, y1 - y0);
+    }
+
+    if (pleaseWait) {
+        // Write the message "please wait..." on the map
+        QFont fontWait = Font::getFont (FONT_MapWait);
+        QFontMetrics fmet (fontWait);
+        pnt.setPen (QColor (Qt::white));
+        pnt.setFont (fontWait);
+        pnt.setBrush (QColor (80, 80, 80, 80));
+        const QString txt = tr ("  Please wait...  ");
+        QRect rect = fmet.boundingRect (txt);
+        rect.moveTo (20, 20);
+        pnt.drawRect (rect);
+        pnt.drawText (rect, Qt::AlignHCenter | Qt::AlignVCenter, txt);
+    }
+}
+
+//-------------------------------------------------------------------------------
+// Renders the two cached scene layers (base map / meteo+foreground+
+// cartouche) at widget size plus a margin, for the GL canvas. Uses the
+// existing QPainter drawing code unchanged - only the paint device differs.
+//-------------------------------------------------------------------------------
+void Terrain::renderLayersGL ()
+{
+    const int M = int (kGLMargin);
+    const int W = width ()  + 2 * M;
+    const int H = height () + 2 * M;
+    if (W <= 0 || H <= 0 || !drawer)
+        return;
+
+    Projection *p = proj->clone ();
+    assert (p);
+    p->setScreenSize (W, H);
+
+    QImage baseImg;
+    drawer->draw_Map_Background (isEarthMapValid, p);
+    baseImg = drawer->baseLayerImage ();
+
+    QImage overImg (W, H, QImage::Format_ARGB32_Premultiplied);
+    overImg.fill (qRgba (0, 0, 0, 0));
+    if (currentFileType == DATATYPE_GRIB && griddedPlot) {
+        QPainter po (&overImg);
+        po.setRenderHint (QPainter::Antialiasing, true);
+        drawer->draw_MeteoData_Gridded (po, p, griddedPlot);
+        drawer->draw_Map_Foreground (po, p);
+        if (drawCartouche)
+            drawer->draw_Cartouche_Gridded (po, p, griddedPlot);
+    }
+
+    if (glCanvas)
+        glCanvas->setScene (baseImg, overImg);
+    delete p;
+}
+
 //---------------------------------------------------------
 // paintEvent
 //---------------------------------------------------------
 void Terrain::paintEvent(QPaintEvent *)
 {
+    if (glMode) {
+        // The GL canvas owns the scene; rebuild the cached layers only when
+        // something actually changed. Selection/route live in the overlay.
+        if (mustRedraw || !glCanvas->hasScene ()) {
+            renderLayersGL ();
+            delete lastGLProj;
+            lastGLProj = proj->clone ();
+            glShiftX = glShiftY = 0.0;
+            mustRedraw = false;
+            isEarthMapValid = true;
+            pleaseWait = false;
+            if (!glWatchdogArmed) {
+                // If the GL canvas never paints (broken driver / platform),
+                // fall back to the raster path instead of showing a blank map.
+                glWatchdogArmed = true;
+                glWatchdog = new QTimer (this);
+                glWatchdog->setSingleShot (true);
+                connect (glWatchdog, &QTimer::timeout, this, [this] () {
+                    if (glCanvas && !glCanvas->hasPainted ()) {
+                        qWarning () << "MapGLCanvas never painted; "
+                                       "falling back to the raster renderer.";
+                        glMode = false;
+                        glCanvas->hide ();
+                        mustRedraw = true;
+                        update ();
+                    }
+                });
+                glWatchdog->start (2500);
+            }
+        }
+        if (selOverlay)
+            selOverlay->update ();
+        return;
+    }
+
     QPainter pnt (this);
-    QColor transp;
-    int r = 100;
     if (!isResizing || !firstDrawingIsDone)
     {
 		firstDrawingIsDone = true;
@@ -1121,25 +1308,6 @@ void Terrain::paintEvent(QPaintEvent *)
 		isEarthMapValid = true;
 		mustRedraw = false;
 		pleaseWait = false;
-        
-        if (selX0!=selX1 && selY0!=selY1) {
-            // Draw the rectangle of the selected zone
-            pnt.setPen(selectColor);
-            transp = QColor(r,r,r, 80);
-            pnt.setBrush(transp);
-            int x0,y0, x1,y1;
-            proj->map2screen(selX0, selY0, &x0, &y0);
-            proj->map2screen(selX1, selY1, &x1, &y1);
-            pnt.drawRect(x0, y0, x1-x0, y1-y0);
-            
-            if (showOrthodromie)
-            {
-                QPen penLine(Qt::white);
-                penLine.setWidthF(1.6);
-                pnt.setPen(penLine);
-                draw_Orthodromie(pnt);
-            }
-        }
     }
     else {
         switch (currentFileType) {
@@ -1151,36 +1319,6 @@ void Terrain::paintEvent(QPaintEvent *)
 				drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
         }
 	}
-    
-    if (mustShowSpecialZone) {
-		if (specialZoneX0!=specialZoneX1 && specialZoneY0!=specialZoneY1) {
-			pnt.setPen(QColor(Qt::white));
-			r = 80;
-			transp = QColor(r,r,r, 50);
-			pnt.setBrush(transp);
-			int x0,y0, x1,y1;
-			proj->map2screen(specialZoneX0, specialZoneY0, &x0, &y0);
-			proj->map2screen(specialZoneX1, specialZoneY1, &x1, &y1);
-			pnt.drawRect(x0, y0, x1-x0, y1-y0);
-		}
-    }
-    
-    if (pleaseWait) {
-        // Write the message "please wait..." on the map
-        QFont fontWait = Font::getFont(FONT_MapWait);
-        QFontMetrics fmet(fontWait);
-        pnt.setPen(QColor(Qt::white));
-        r = 80;
-        transp = QColor(r,r,r, 80);
-        pnt.setFont(fontWait);
-        pnt.setBrush(transp);
-        QString txt = tr("  Please wait...  ");
-        QRect rect = fmet.boundingRect(txt);
-
-        rect.moveTo(20,20);
-        pnt.drawRect(rect);
-        pnt.drawText(rect, Qt::AlignHCenter|Qt::AlignVCenter , txt);
-    }
 }
 //------------------------------------------------------------------
 time_t Terrain::getCurrentDate()

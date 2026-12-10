@@ -45,7 +45,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_PREFIX}/cmake")
 set(CMAKE_FIND_FRAMEWORK LAST)
 
 # Find the Qt libraries
-find_package(Qt6 6.2 COMPONENTS Widgets Core Gui Network PrintSupport Xml REQUIRED)
+find_package(Qt6 6.2 COMPONENTS Widgets Core Gui Network PrintSupport Xml OpenGL OpenGLWidgets REQUIRED)
 include_directories(${Qt6Widgets_INCLUDE_DIRS})
 include_directories(${Qt6Core_INCLUDE_DIRS})
 include_directories(${Qt6Gui_INCLUDE_DIRS})

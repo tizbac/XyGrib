@@ -21,6 +21,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <QWidget>
 #include <QBitmap>
+#include <QImage>
 
 #include <memory>
 
@@ -80,6 +81,11 @@ friend class Terrain;	// TODO (or not) getters setters
 
         void	initGraphicsParameters  ();
 					
+        // Base layer (background + coastlines) as an image, for the GL
+        // canvas composite.
+        QImage baseLayerImage () const
+            { return imgAll ? imgAll->toImage () : QImage (); }
+
 	private:
 		QPixmap     *imgEarth;   // images précalculées pour accélérer l'affichage
 		QPixmap     *imgAll;
