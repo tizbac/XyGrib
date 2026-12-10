@@ -8,7 +8,9 @@ Changes in version 1.3.0 (release candidate)
   entirely. All GRIB downloads now go directly to upstream providers:
   - GFS, NAM (CONUS / CACBN / Pacific), WW3, GWAM: NOAA NOMADS
   - ICON, ICON-EU, ICON-D2: DWD open data (native icosahedral grids are
-    resampled client-side onto regular lat/lon)
+    resampled client-side onto regular lat/lon). Note: DWD throttles
+    long-running ICON downloads to around 320 kbit/s after a while — that
+    is server-side, so large areas or long horizons simply take longer.
   - EWAM, CWAM: DWD open-data wave models (bzip2-compressed, unpacked on
     the fly)
   - ECMWF: the ECMWF open-data archive; only the requested fields are
@@ -18,6 +20,9 @@ Changes in version 1.3.0 (release candidate)
     "API keys..." button
 - Download progress is now two bars: overall (file count, never jumps
   backwards) and the current file (bytes). The old single bar oscillated.
+- Transient download failures (connection closed, timeout, DNS blip) are
+  retried up to 10 times with exponential backoff; if a request still fails,
+  a dialog offers to retry it manually or abort.
 - The update check queries GitHub releases instead of the dead server.
 - Data files are located relative to the executable, so system packages,
   AppImages and portable installs all find them.

@@ -458,8 +458,24 @@ void DialogLoadGRIB::updateParameters ()
 
 //-------------------------------------------------------------------------------
 // sets allowed meta data values in dialog and activates relevent parameter choices
+//-------------------------------------------------------------------------------
+// Shows the source-specific note for the selected atmospheric model. DWD
+// throttles long-running ICON downloads server-side (~320 kbit/s after a
+// while); research in 2026-12 found no unthrottled GRIB mirror of ICON to
+// offer instead (see AGENTS.md), so the note is the honest answer.
+//-------------------------------------------------------------------------------
+void DialogLoadGRIB::updateSourceNote ()
+{
+    if (! lblSourceNote)
+        return;
+    const QString m = cbModel->currentText ();
+    lblSourceNote->setVisible (m == "ICON" || m == "ICON-EU" || m == "ICON-D2");
+}
+
+//-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotAtmModelSettings()
 {
+    updateSourceNote ();
     QString amod = cbModel->currentText();
     int ind = 0;
 
@@ -1956,6 +1972,17 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 
     tabWidget->addTab (tabbox, tr("Wave Data"));
 	
+    //-------------------------
+    // Context note for the selected atmospheric model (see
+    // updateSourceNote()): DWD throttles long-running ICON downloads
+    // server-side, which users otherwise mistake for a broken download.
+    //-------------------------
+    lblSourceNote = new QLabel();
+    assert(lblSourceNote);
+    lblSourceNote->setWordWrap(true);
+    lblSourceNote->setText(tr("Note: DWD throttles ICON downloads to about 320 kbit/s after a while - large areas or long horizons simply take longer."));
+    lblSourceNote->setVisible(false);
+    lay->addWidget(lblSourceNote);
     //-------------------------
     addSeparator (lay, 'H');
     //-------------------------

@@ -59,6 +59,7 @@ class DialogLoadGRIB : public DialogBoxBase
         void slotGribMessage(const QString& msg);
         void slotGribStartLoadData();
         void slotAtmModelSettings();
+        void updateSourceNote ();
         void slotWaveModelSettings();
         void slotParameterUpdated();
         void slotAltitude_All ();
@@ -132,6 +133,8 @@ class DialogLoadGRIB : public DialogBoxBase
         QProgressBar *progressBar;          // bytes of the file in flight
         QProgressBar *progressBarOverall;  // files done out of files total
         QLabel       *labelMsg;
+        // Context note shown for models whose upstream throttles (ICON).
+        QLabel       *lblSourceNote;
         
         QFrame *createFrameButtonsZone(QWidget *parent);
         void resetProgressBars ();

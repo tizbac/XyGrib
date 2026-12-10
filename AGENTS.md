@@ -175,6 +175,20 @@ Data notes:
 | ECMWF | ECMWF open data `data.ecmwf.int/forecasts/...` | done — `EcmwfProvider`: 0.25 deg only; per-step files (~100 MB, all params) are pulled field-by-field via `.index` + HTTP byte ranges (two-phase resolve in `FileLoaderGRIB`); CCSDS via libaec; ECMWF-local parameter codes mapped centre-98-only in `Grib2Record` with unit rescaling (precip m→kg/m², cloud fraction→%) |
 | Arpege, Arpege-EU, Arome 0.025° | Météo-France "API Ciblée" WCS (`public-api.meteofrance.fr`) | done — `MeteoFranceProvider`: free-account API key entered via the download dialog's **API keys...** button (setting `mfApiKey`, sent as `apikey` query param). Catalogue-driven: `GetCapabilities` is the index; only coverage ids that exist are requested, so name-vocabulary drift degrades to skipped fields, not 404s. **Untested against a live authenticated response** — first real download with a valid key is the acceptance test; pressure-subset unit (Pa vs hPa) is the most likely fix point. |
 
+**ICON mirrors (researched 2026-12): none usable — do not re-add a mirror
+selector without a live raw-GRIB source.** dynamical.org / Source Cooperative
+(`data.source.coop/dynamical/dwd-icon-grib`) archived raw GRIB2 (bzip2, copied
+unmodified from DWD, ICON-EU regular-lat-lon, 00/06/12/18Z runs, no pressure
+levels) and claimed four updates per day — but the archive **froze at
+2026-12-03**, when DWD retired that legacy feed (the old
+`/weather/nwp/icon-eu/grib/` tree is gone; only the v1 native tree remains).
+dynamical's live ICON-EU product is Icechunk/UGrid **Zarr**
+(`stac.dynamical.org`), which XyGrib cannot read; Open Climate Fix's
+Hugging Face copy is Zarr too; Open-Meteo is a JSON API. No other service
+redistributes operational ICON as GRIB2 files (checked against the IEA Wind
+Task 51 free-NWP list). DWD's ~320 kbit/s throttle on long runs is therefore
+server-side and unavoidable client-side; the download dialog and README say so.
+
 The old all-or-nothing `supports()` hazard is gone: with atm/wave resolved
 independently, GFS + EWAM fetches NOMADS atmosphere + DWD waves. A part with
 no provider (e.g. ECMWF atmosphere today) aborts the request with a clear
