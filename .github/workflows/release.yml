@@ -219,7 +219,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/linux/* dist/arch/* dist/windows/* \
+          # The artifacts keep their workspace-relative layout (e.g.
+          # dist/linux/build/*.deb, dist/linux/release-out/*.AppImage), so
+          # collect actual files - a plain glob would also match the
+          # intermediate directories and gh would try to upload those.
+          mapfile -t ASSETS < <(find dist -type f | sort)
+          gh release create "$GITHUB_REF_NAME" "${ASSETS[@]}" \
             --title "$GITHUB_REF_NAME" \
             --prerelease \
             --generate-notes
