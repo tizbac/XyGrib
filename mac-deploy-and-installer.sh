@@ -54,8 +54,8 @@ cd ../mac_online_installer
 ## copy the .icns file to the Resource folder
 cp icns/xyGrib.icns packages/org.opengribs.xygrib.core.mac/data/XyGrib.app/Contents/Resources
 if [ -z "packages/org.opengribs.xygrib.core.mac/data/XyGrib.app/Contents/Resources/xyGrib.icns" ]; then
-	echo "icns file not copied. Fix it please and rerun"
-	exit 1
+    echo "icns file not copied. Fix it please and rerun"
+    exit 1
 fi
 
 ## build the repository which should be empty (new one each time)

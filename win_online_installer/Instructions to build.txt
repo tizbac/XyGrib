@@ -18,18 +18,18 @@ Edit the installer version number in config\config.xml
 Now prepare the repository updates
 ---------------------------------
 Prepare org.opengribs.xygrib.core.win
-	Copy the release folder contents to the primary package data folder in the win_intaller structure 
-	Also include 'LICENCE' and 'README.md' in the primary package data folder
-	Create an icons folder and add the xyGrib_32.ico to this folder if missing
-	Edit the meta\package.xml file and set version number and release date
+    Copy the release folder contents to the primary package data folder in the win_intaller structure 
+    Also include 'LICENCE' and 'README.md' in the primary package data folder
+    Create an icons folder and add the xyGrib_32.ico to this folder if missing
+    Edit the meta\package.xml file and set version number and release date
 ----------------------------------------------------------------------------------
 Prepare org.opengribs.xygrib.data
-	Copy the "data" structure to the second package data folder in the installer structure
-	Edit the meta\package.xml file and set version number and release date
+    Copy the "data" structure to the second package data folder in the installer structure
+    Edit the meta\package.xml file and set version number and release date
 -------------------------------------------------------------------------------------------
 Prepare org.opengribs.xygrib.maps
-	Copy the "data" structure for the high resolution maps to the third package data folder in the installer structure
-	Most likely no changes to the meta\package.xml
+    Copy the "data" structure for the high resolution maps to the third package data folder in the installer structure
+    Most likely no changes to the meta\package.xml
 -------------------------------------------------------------------------------------------
 
 Build the repository

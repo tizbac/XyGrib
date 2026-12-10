@@ -47,8 +47,8 @@ class Segment
         Segment ( int I, int J,
                   char c1, char c2, char c3, char c4,
                   GriddedRecord *rec, double value,
-				  int deltaI, int deltaJ
-				);
+                  int deltaI, int deltaJ
+                );
 
         int   i,j,  k,l;   // arête 1
         double px1,  py1;   // Coordonées de l'intersection (i,j)-(k,l)
@@ -56,14 +56,14 @@ class Segment
         double px2,  py2;   // Coordonées de l'intersection (m,n)-(o,p)
 
     private:
-		int deltaI, deltaJ;
-		
+        int deltaI, deltaJ;
+        
         void traduitCode(int I, int J, char c1, int &i, int &j);
 
         void intersectionAreteGrille ( 
-					int i,int j, int k,int l,
-					double *x, double *y,
-					GriddedRecord *rec, double value);
+                    int i,int j, int k,int l,
+                    double *x, double *y,
+                    GriddedRecord *rec, double value);
 };
 
 //===============================================================
@@ -71,8 +71,8 @@ class IsoLine
 {
     public:
         IsoLine ( double val,
-				  GriddedRecord *rec,
-				  int deltaI, int deltaJ);  
+                  GriddedRecord *rec,
+                  int deltaI, int deltaJ);  
         ~IsoLine();
 
 
@@ -92,7 +92,7 @@ class IsoLine
         std::vector <Segment *> trace;
 
         void intersectionAreteGrille (
-						int i,int j, int k,int l, double *x, double *y,
+                        int i,int j, int k,int l, double *x, double *y,
                         GriddedRecord *rec);
 
         //-----------------------------------------------------------------------

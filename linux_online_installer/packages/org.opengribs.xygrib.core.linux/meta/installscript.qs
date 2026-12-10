@@ -36,15 +36,15 @@ Component.prototype.createOperations = function()
     // 
     component.createOperations();
 
-	 component.addOperation("CreateDesktopEntry", 
-							"xygrib.desktop",
-							"Type=Application\nTerminal=false\nExec=@TargetDir@/XyGrib.AppImage\nName=XyGrib\nIcon=@TargetDir@/icons/xyGrib_32.ico\nCategories=Education;");
-							
-	 component.addOperation("CreateDesktopEntry", 
-							"xygribmaintenancetool.desktop",
-							"Type=Application\nTerminal=false\nExec=@TargetDir@/XyGribMaintenanceTool\nName=XyGribMaintenanceTool\nIcon=@TargetDir@/icons/xyGrib_32.ico");
-							
-		 
+     component.addOperation("CreateDesktopEntry", 
+                            "xygrib.desktop",
+                            "Type=Application\nTerminal=false\nExec=@TargetDir@/XyGrib.AppImage\nName=XyGrib\nIcon=@TargetDir@/icons/xyGrib_32.ico\nCategories=Education;");
+                            
+     component.addOperation("CreateDesktopEntry", 
+                            "xygribmaintenancetool.desktop",
+                            "Type=Application\nTerminal=false\nExec=@TargetDir@/XyGribMaintenanceTool\nName=XyGribMaintenanceTool\nIcon=@TargetDir@/icons/xyGrib_32.ico");
+                            
+         
 }
 
 

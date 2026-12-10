@@ -44,7 +44,7 @@ class DialogProxy : public DialogBoxBase
     private slots:
         void slotUseProxyChanged();
 //        void slotTrueHttpDownloadChanged();
-		
+        
     private:
         QFrame *frameGui;
         QGridLayout *layout;
@@ -54,19 +54,19 @@ class DialogProxy : public DialogBoxBase
         
         QRadioButton *btUseProxy;
         QRadioButton *btDontUseProxy;
-		
-		QComboBox    *cbProxyType;
+        
+        QComboBox    *cbProxyType;
         QLineEdit    *lineProxyHostname;
         QLineEdit    *lineProxyPort;
         QLineEdit    *lineProxyUserName;
         QLineEdit    *lineProxyUserPassword;
-		
+        
 //        QRadioButton *btStandardDownload;
 //        QRadioButton *btStrictHttpDownload;
 //        QLineEdit    *lineZygribForumUserName;
 //        QLineEdit    *lineZygribForumUserPassword;
-		
-		QList <QLabel*> listProxyLabels;
+        
+        QList <QLabel*> listProxyLabels;
 //		QList <QLabel*> listDownloadLabels;
 
         QFrame * createFrameGui(QWidget *parent);

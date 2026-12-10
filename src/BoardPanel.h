@@ -37,121 +37,121 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //----------------------------------------------------------
 class BoardPanelCell : public QFrame
 {
-	public:
-		BoardPanelCell (QWidget *parent, QLayout *lay);
-		
-		void setVisible (bool b) {visible=b; QFrame::setVisible(b);}
-		bool isVisible ()        {return visible;}
-		
-	private:
-		bool visible;
+    public:
+        BoardPanelCell (QWidget *parent, QLayout *lay);
+        
+        void setVisible (bool b) {visible=b; QFrame::setVisible(b);}
+        bool isVisible ()        {return visible;}
+        
+    private:
+        bool visible;
 };
 
 //----------------------------------------------------------
 class BoardPanel : public QDockWidget
 { Q_OBJECT
-	public:
-		BoardPanel(QWidget *parent);
-		
-		void showDataPointInfo (const DataPointInfo &pf, const Altitude &windAlt);
-		void showPosition (double x, double y);
-		void clearPosition ();
-		void updateLabelsSizes ();
+    public:
+        BoardPanel(QWidget *parent);
+        
+        void showDataPointInfo (const DataPointInfo &pf, const Altitude &windAlt);
+        void showPosition (double x, double y);
+        void clearPosition ();
+        void updateLabelsSizes ();
 
-	public slots:
-		void actionTriggered (bool b);
-		
-	//------------------------------------------------------------------------
-	private:        
-		void     createInterface ();
-		void     addWidget (QWidget *widget);
-		
-		void mouseReleaseEvent (QMouseEvent *);
-		void createMenuPopup ();
-		void addAction (const QString& title,	const QString& settingName, 
-							BoardPanelCell *cell);
-		
-		QHash <QAction*,QString>  hashActionSettingName;
-		QHash <QAction*,BoardPanelCell*>  hashActionBoardPanelCell;
-		
-		QHBoxLayout * newQHBoxLayout ();
-		QVBoxLayout * newQVBoxLayout ();
-		
-		QWidget    *mainFrame;
-		QVBoxLayout *mainFrameLay;
-		QScrollArea *scrollarea;
-		
-		BoardPanelCell *cellPosition;
-		BoardPanelCell *cellWind;
-		BoardPanelCell *cellCurrent;
-		BoardPanelCell *cellGust;
-		BoardPanelCell *cellPressure;
-		BoardPanelCell *cellTemp;
-		BoardPanelCell *cellDewPoint;
-		BoardPanelCell *cellTempMinMax;
-		BoardPanelCell *cellRain;
-		BoardPanelCell *cellClouds;
-		BoardPanelCell *cellHumidRel;
-		BoardPanelCell *cellIsotherm0;
-		BoardPanelCell *cellSnowDepth;
-		BoardPanelCell *cellCAPECIN;
+    public slots:
+        void actionTriggered (bool b);
+        
+    //------------------------------------------------------------------------
+    private:        
+        void     createInterface ();
+        void     addWidget (QWidget *widget);
+        
+        void mouseReleaseEvent (QMouseEvent *);
+        void createMenuPopup ();
+        void addAction (const QString& title,	const QString& settingName, 
+                            BoardPanelCell *cell);
+        
+        QHash <QAction*,QString>  hashActionSettingName;
+        QHash <QAction*,BoardPanelCell*>  hashActionBoardPanelCell;
+        
+        QHBoxLayout * newQHBoxLayout ();
+        QVBoxLayout * newQVBoxLayout ();
+        
+        QWidget    *mainFrame;
+        QVBoxLayout *mainFrameLay;
+        QScrollArea *scrollarea;
+        
+        BoardPanelCell *cellPosition;
+        BoardPanelCell *cellWind;
+        BoardPanelCell *cellCurrent;
+        BoardPanelCell *cellGust;
+        BoardPanelCell *cellPressure;
+        BoardPanelCell *cellTemp;
+        BoardPanelCell *cellDewPoint;
+        BoardPanelCell *cellTempMinMax;
+        BoardPanelCell *cellRain;
+        BoardPanelCell *cellClouds;
+        BoardPanelCell *cellHumidRel;
+        BoardPanelCell *cellIsotherm0;
+        BoardPanelCell *cellSnowDepth;
+        BoardPanelCell *cellCAPECIN;
         // added by david
         BoardPanelCell *cellReflect;
-		BoardPanelCell *cellAltitude;
+        BoardPanelCell *cellAltitude;
 
-		BoardPanelCell *cellWaterTemp;
-		BoardPanelCell *cellWaves;
+        BoardPanelCell *cellWaterTemp;
+        BoardPanelCell *cellWaves;
 
-		QMenu    *menuPopup;
-		
-		QLabel     lbLon;
-		QLabel     lbLat;
-		QLabel     lbPres;
-		QLabel     lbTemp;
-		QLabel     lbTempMin;
-		QLabel     lbTempMax;
-		QLabel     lbWindDir;
-		QLabel     lbWindBf;
-		QLabel     lbWindSpeed;
-		QLabel     lbCurrentDir;
-		QLabel     lbCurrentSpeed;
-		QLabel     lbRain;
-		QLabel     lbCloud;
-		QLabel     lbHumid;
-		QLabel     lbDewPoint;
-		QLabel     lbIsotherm0HGT;
-		QLabel     lbSnowDepth;
-		QLabel     lbSnowCateg;
-		QLabel     lbCAPEsfc;
-		QLabel     lbCINsfc;
+        QMenu    *menuPopup;
+        
+        QLabel     lbLon;
+        QLabel     lbLat;
+        QLabel     lbPres;
+        QLabel     lbTemp;
+        QLabel     lbTempMin;
+        QLabel     lbTempMax;
+        QLabel     lbWindDir;
+        QLabel     lbWindBf;
+        QLabel     lbWindSpeed;
+        QLabel     lbCurrentDir;
+        QLabel     lbCurrentSpeed;
+        QLabel     lbRain;
+        QLabel     lbCloud;
+        QLabel     lbHumid;
+        QLabel     lbDewPoint;
+        QLabel     lbIsotherm0HGT;
+        QLabel     lbSnowDepth;
+        QLabel     lbSnowCateg;
+        QLabel     lbCAPEsfc;
+        QLabel     lbCINsfc;
         // added by david
         QLabel     lbReflect;
-		QLabel     lbGUSTsfc;
-		
-		QLabel     lbWindTitle;
-		QLabel     lbTempTitle;
-		QLabel     lbAltTitle;
-		QLabel     lb925;
-		QLabel     lb850;
-		QLabel     lb700;
-		QLabel     lb600;
-		QLabel     lb500;
-		QLabel     lb400;
-		QLabel     lb300;	
-		QLabel     lb200;	
-		
-		QLabel     lbWaterTemp;
-		QLabel     lbWaves_sig;	
-		QLabel     lbWaves_max;	
-		QLabel     lbWaves_swl;	
-		QLabel     lbWaves_wnd;	
-		QLabel     lbWaves_pri;	
-		QLabel     lbWaves_sec;	
-		//QLabel     lbWaves_pek;	
-		QLabel     lbWaves_wcap;	
-		
+        QLabel     lbGUSTsfc;
+        
+        QLabel     lbWindTitle;
+        QLabel     lbTempTitle;
+        QLabel     lbAltTitle;
+        QLabel     lb925;
+        QLabel     lb850;
+        QLabel     lb700;
+        QLabel     lb600;
+        QLabel     lb500;
+        QLabel     lb400;
+        QLabel     lb300;	
+        QLabel     lb200;	
+        
+        QLabel     lbWaterTemp;
+        QLabel     lbWaves_sig;	
+        QLabel     lbWaves_max;	
+        QLabel     lbWaves_swl;	
+        QLabel     lbWaves_wnd;	
+        QLabel     lbWaves_pri;	
+        QLabel     lbWaves_sec;	
+        //QLabel     lbWaves_pek;	
+        QLabel     lbWaves_wcap;	
+        
         QString  formatWave (const QString &title, float ht, float dir, float per);
-		Altitude lastDefinedTempAltitude;
+        Altitude lastDefinedTempAltitude;
 };
 
 #endif

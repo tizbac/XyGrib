@@ -27,8 +27,8 @@ using data_t = float;
 template <typename T> inline bool GribDataIsDef(T n) { return n != GRIB_NOTDEF;}
 
 enum DataCenterModel {
-	NOAA_GFS,
-	NOAA_GFS_ENSEMBLE,
+    NOAA_GFS,
+    NOAA_GFS_ENSEMBLE,
     NOAA_NAM,
     NOAA_NCEP_SST,
     NOAA_NCEP_WW3,
@@ -47,14 +47,14 @@ enum DataCenterModel {
     MF_ARPEGE,
     MF_AROME,
     MF_WAM,
-	NORWAY_METNO,
-	COAMPS_EUR,
-	COAMPS_W_ATL,
-	COAMPS_E_PAC,
-	COAMPS_C_AM,
+    NORWAY_METNO,
+    COAMPS_EUR,
+    COAMPS_W_ATL,
+    COAMPS_E_PAC,
+    COAMPS_C_AM,
     COAMPS,
-	NOGAPS,
-	SKIRON,
+    NOGAPS,
+    SKIRON,
     ECMWF,
     ECMWF_WAVE,
     ECMWF_ERA5,
@@ -62,7 +62,7 @@ enum DataCenterModel {
     NCOM,
     KNMI_HIRLAM,
     KNMI_HARMONIE_AROME,
-	OTHER_DATA_CENTER
+    OTHER_DATA_CENTER
 };
 //--------------------------------------------------------
 // dataTypes      cf. GribRecord::translateDataType()
@@ -194,90 +194,90 @@ enum {
 //--------------------------------------------------------
 class Altitude
 {
-	public:
-		Altitude (int levelType=-1, int levelValue=-1)
-			{  this->levelType  = levelType; 
-			   this->levelValue = levelValue;  }
-			
-		int levelType;
-		int levelValue;
-		
-		void set (int levelType=-1, int levelValue=-1)
-			{  this->levelType  = levelType; 
-			   this->levelValue = levelValue;  }
-			   
-		int index () const  { if (levelType==LV_ISOBARIC) 
-								return GEOPOTidx(levelValue);
-							  else return -1; }
-			
-		bool equals (int levelType, int levelValue) const
-			{  return this->levelType==levelType && 
-					  this->levelValue==levelValue;  }
-		bool operator== (const Altitude &alt) const
-			{ return alt.levelType==levelType
-						&& alt.levelValue==levelValue; }
-		bool operator!= (const Altitude &alt) const
-			{ return alt.levelType!=levelType
-						|| alt.levelValue!=levelValue; }
-		bool operator< (const Altitude &alt) const
-			{ return alt.levelType<levelType
-						|| 
-					(alt.levelType==levelType && alt.levelValue<levelValue); }
+    public:
+        Altitude (int levelType=-1, int levelValue=-1)
+            {  this->levelType  = levelType; 
+               this->levelValue = levelValue;  }
+            
+        int levelType;
+        int levelValue;
+        
+        void set (int levelType=-1, int levelValue=-1)
+            {  this->levelType  = levelType; 
+               this->levelValue = levelValue;  }
+               
+        int index () const  { if (levelType==LV_ISOBARIC) 
+                                return GEOPOTidx(levelValue);
+                              else return -1; }
+            
+        bool equals (int levelType, int levelValue) const
+            {  return this->levelType==levelType && 
+                      this->levelValue==levelValue;  }
+        bool operator== (const Altitude &alt) const
+            { return alt.levelType==levelType
+                        && alt.levelValue==levelValue; }
+        bool operator!= (const Altitude &alt) const
+            { return alt.levelType!=levelType
+                        || alt.levelValue!=levelValue; }
+        bool operator< (const Altitude &alt) const
+            { return alt.levelType<levelType
+                        || 
+                    (alt.levelType==levelType && alt.levelValue<levelValue); }
 };
 //--------------------------------------------------------
 class DataCode
 {
-	public:
-		DataCode (int dataType=GRB_TYPE_NOT_DEFINED, int levelType=-1, int levelValue=-1)
-			{  this->dataType   = dataType; 
-			   this->levelType  = levelType; 
-			   this->levelValue = levelValue;  }
-			
-		DataCode (int dataType, const Altitude &alt)
-			{  this->dataType   = dataType; 
-			   this->levelType  = alt.levelType; 
-			   this->levelValue = alt.levelValue;  }
-			
-		DataCode (uint32_t v)   { fromInt32 (v); }
-			
-		int dataType;
-		int levelType;
-		int levelValue;
-		
-		// int32 = #aabbccdd    aabb=levelValue cc=levelType dd=dataCode
-		uint32_t toInt32 () const {
-			return ((levelValue&0xFFFF)<<16)+((levelType&0xFF)<<8)+(dataType&0xFF);
-		}
-		void fromInt32 (uint32_t v) {
-			levelValue = (v>>16) & 0xFFFF;
-			levelType  = (v>>8) & 0xFF;
-			dataType   =  v     & 0xFF;
-		}
-		
-		void set (int dataType=GRB_TYPE_NOT_DEFINED, int levelType=-1, int levelValue=-1)
-			{  this->dataType   = dataType; 
-			   this->levelType  = levelType; 
-			   this->levelValue = levelValue;  }
-			   
-		Altitude getAltitude () const
-			{ return Altitude(levelType, levelValue); }
-			
-		bool equals (int dataType, int levelType, int levelValue) const
-			{  return this->dataType==dataType && 
-			          this->levelType==levelType && 
-					  this->levelValue==levelValue;  }
-		bool operator== (const DataCode &dtc) const
-			{ return dtc.dataType==dataType 
-						&& dtc.levelType==levelType
-						&& dtc.levelValue==levelValue; }
-		bool operator!= (const DataCode &dtc) const
-			{ return dtc.dataType!=dataType 
-						|| dtc.levelType!=levelType
-						|| dtc.levelValue!=levelValue; }
-		bool operator< (const DataCode &dtc) const
-			{ return dataType<dtc.dataType
-						|| 
-					(dtc.dataType==dataType && getAltitude()<dtc.getAltitude()); }
+    public:
+        DataCode (int dataType=GRB_TYPE_NOT_DEFINED, int levelType=-1, int levelValue=-1)
+            {  this->dataType   = dataType; 
+               this->levelType  = levelType; 
+               this->levelValue = levelValue;  }
+            
+        DataCode (int dataType, const Altitude &alt)
+            {  this->dataType   = dataType; 
+               this->levelType  = alt.levelType; 
+               this->levelValue = alt.levelValue;  }
+            
+        DataCode (uint32_t v)   { fromInt32 (v); }
+            
+        int dataType;
+        int levelType;
+        int levelValue;
+        
+        // int32 = #aabbccdd    aabb=levelValue cc=levelType dd=dataCode
+        uint32_t toInt32 () const {
+            return ((levelValue&0xFFFF)<<16)+((levelType&0xFF)<<8)+(dataType&0xFF);
+        }
+        void fromInt32 (uint32_t v) {
+            levelValue = (v>>16) & 0xFFFF;
+            levelType  = (v>>8) & 0xFF;
+            dataType   =  v     & 0xFF;
+        }
+        
+        void set (int dataType=GRB_TYPE_NOT_DEFINED, int levelType=-1, int levelValue=-1)
+            {  this->dataType   = dataType; 
+               this->levelType  = levelType; 
+               this->levelValue = levelValue;  }
+               
+        Altitude getAltitude () const
+            { return Altitude(levelType, levelValue); }
+            
+        bool equals (int dataType, int levelType, int levelValue) const
+            {  return this->dataType==dataType && 
+                      this->levelType==levelType && 
+                      this->levelValue==levelValue;  }
+        bool operator== (const DataCode &dtc) const
+            { return dtc.dataType==dataType 
+                        && dtc.levelType==levelType
+                        && dtc.levelValue==levelValue; }
+        bool operator!= (const DataCode &dtc) const
+            { return dtc.dataType!=dataType 
+                        || dtc.levelType!=levelType
+                        || dtc.levelValue!=levelValue; }
+        bool operator< (const DataCode &dtc) const
+            { return dataType<dtc.dataType
+                        || 
+                    (dtc.dataType==dataType && getAltitude()<dtc.getAltitude()); }
 };
 
 #endif

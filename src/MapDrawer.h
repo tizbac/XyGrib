@@ -40,134 +40,134 @@ class MapDrawer : public QObject
 
 friend class Terrain;	// TODO (or not) getters setters
 
-	public:
-		MapDrawer(std::shared_ptr<GshhsReader>  gshhsReader);
-		MapDrawer(const MapDrawer &model);
-		~MapDrawer();
+    public:
+        MapDrawer(std::shared_ptr<GshhsReader>  gshhsReader);
+        MapDrawer(const MapDrawer &model);
+        ~MapDrawer();
 
-		void draw_GSHHS_and_GriddedData (
-				QPainter &pntGlobal,
-				bool mustRedraw,
-				bool isEarthMapValid,
-				Projection     *proj,
-				GriddedPlotter *plotter,
-				bool drawCartouche = true
-			);
-		
-		void draw_GSHHS (
-				QPainter &pntGlobal,
-				bool mustRedraw,
-				bool isEarthMapValid,
-				Projection *proj
-			);
-		
-		// Cartouche : dates de la prévision courante + infos générales
-		void draw_Cartouche_Gridded (
-					QPainter &pnt, const Projection *proj, 
-					GriddedPlotter *gribPlot );
-						
-		DataCode getColorMapData () {return colorMapData;}
-		void setColorMapData (const DataCode &dtc) {colorMapData = dtc;}
-		
-		void setGeopotentialData (const DataCode &dtc);
-		DataCode getGeopotentialData () {return geopotentialData;}
-		
-		QPixmap * createPixmap_GriddedData ( 
-						time_t date, 
-						bool isEarthMapValid, 
-						GriddedPlotter *plotter,
-						Projection *proj,
-						const QList<POI*>& lspois );
+        void draw_GSHHS_and_GriddedData (
+                QPainter &pntGlobal,
+                bool mustRedraw,
+                bool isEarthMapValid,
+                Projection     *proj,
+                GriddedPlotter *plotter,
+                bool drawCartouche = true
+            );
+        
+        void draw_GSHHS (
+                QPainter &pntGlobal,
+                bool mustRedraw,
+                bool isEarthMapValid,
+                Projection *proj
+            );
+        
+        // Cartouche : dates de la prévision courante + infos générales
+        void draw_Cartouche_Gridded (
+                    QPainter &pnt, const Projection *proj, 
+                    GriddedPlotter *gribPlot );
+                        
+        DataCode getColorMapData () {return colorMapData;}
+        void setColorMapData (const DataCode &dtc) {colorMapData = dtc;}
+        
+        void setGeopotentialData (const DataCode &dtc);
+        DataCode getGeopotentialData () {return geopotentialData;}
+        
+        QPixmap * createPixmap_GriddedData ( 
+                        time_t date, 
+                        bool isEarthMapValid, 
+                        GriddedPlotter *plotter,
+                        Projection *proj,
+                        const QList<POI*>& lspois );
 
         void	initGraphicsParameters  ();
-					
+                    
         // Base layer (background + coastlines) as an image, for the GL
         // canvas composite.
         QImage baseLayerImage () const
             { return imgAll ? imgAll->toImage () : QImage (); }
 
-	private:
-		QPixmap     *imgEarth;   // images précalculées pour accélérer l'affichage
-		QPixmap     *imgAll;
-		
-		std::shared_ptr<GshhsReader> gshhsReader;
-		
-		std::shared_ptr<GisReader> gisReader;
-		
-		int   showCitiesNamesLevel;
-		bool  showCountriesNames;
-		bool  showCountriesBorders;
-		bool  showRivers;
-		bool  showLonLatGrid;
-		
-		std::set<DataCenterModel> setUsedDataCenters;
-		DataCode  colorMapData;
-		bool      colorMapSmooth;
-		
-		Altitude  temperatureLabelsAlt;
-		bool  showTemperatureLabels;
-		
-		double isobarsStep;
-		bool   showIsobars;
-		bool   showIsobarsLabels;
-		bool   showPressureMinMax;
+    private:
+        QPixmap     *imgEarth;   // images précalculées pour accélérer l'affichage
+        QPixmap     *imgAll;
+        
+        std::shared_ptr<GshhsReader> gshhsReader;
+        
+        std::shared_ptr<GisReader> gisReader;
+        
+        int   showCitiesNamesLevel;
+        bool  showCountriesNames;
+        bool  showCountriesBorders;
+        bool  showRivers;
+        bool  showLonLatGrid;
+        
+        std::set<DataCenterModel> setUsedDataCenters;
+        DataCode  colorMapData;
+        bool      colorMapSmooth;
+        
+        Altitude  temperatureLabelsAlt;
+        bool  showTemperatureLabels;
+        
+        double isobarsStep;
+        bool   showIsobars;
+        bool   showIsobarsLabels;
+        bool   showPressureMinMax;
 
-		DataCode geopotentialData;
-		bool     showGeopotential;
-		bool     showGeopotentialLabels;
-		int      geopotentialStep;
-		int      geopotentialMin;
-		int      geopotentialMax;
+        DataCode geopotentialData;
+        bool     showGeopotential;
+        bool     showGeopotentialLabels;
+        int      geopotentialStep;
+        int      geopotentialMin;
+        int      geopotentialMax;
 
-		double 	isotherms0Step;
-		bool   	showIsotherms0;
-		bool   	showIsotherms0Labels;
+        double 	isotherms0Step;
+        bool   	showIsotherms0;
+        bool   	showIsotherms0Labels;
 
-		double 	isotherms_Step;
-		bool 	showIsotherms;
-		bool 	showIsotherms_Labels;
-		Altitude isothermsAltitude;
+        double 	isotherms_Step;
+        bool 	showIsotherms;
+        bool 	showIsotherms_Labels;
+        Altitude isothermsAltitude;
 
-		double 	linesThetaE_Step;
-		bool 	showLinesThetaE;
-		bool 	showLinesThetaE_Labels;
-		Altitude linesThetaEAltitude;
-		
-		bool  showWindArrows;
-		bool  hasWindForArrows;
-		Altitude windArrowsAltitude;
-		bool  showGribGrid;
-		bool  showBarbules;
+        double 	linesThetaE_Step;
+        bool 	showLinesThetaE;
+        bool 	showLinesThetaE_Labels;
+        Altitude linesThetaEAltitude;
+        
+        bool  showWindArrows;
+        bool  hasWindForArrows;
+        Altitude windArrowsAltitude;
+        bool  showGribGrid;
+        bool  showBarbules;
 
-		bool  showCurrentArrows;
-		bool  hasCurrentForArrows;
-		int   showWaveArrowsType;
-		bool  hasWaveForArrows;
-		
-		Altitude currentArrowsAltitude;
-		
-		QColor  seaColor, landColor, backgroundColor;
-		QColor  windArrowsColor;	
-		QColor  currentArrowsColor;	
-		QPen	isobarsPen;
-		QPen	geopotentialsPen;
-		QPen	isotherms0Pen;
-		QPen	isotherms_Pen;
-		QPen	linesThetaE_Pen;
-		QPen	seaBordersPen;
-		QPen	boundariesPen;
-		QPen	riversPen;
+        bool  showCurrentArrows;
+        bool  hasCurrentForArrows;
+        int   showWaveArrowsType;
+        bool  hasWaveForArrows;
+        
+        Altitude currentArrowsAltitude;
+        
+        QColor  seaColor, landColor, backgroundColor;
+        QColor  windArrowsColor;	
+        QColor  currentArrowsColor;	
+        QPen	isobarsPen;
+        QPen	geopotentialsPen;
+        QPen	isotherms0Pen;
+        QPen	isotherms_Pen;
+        QPen	linesThetaE_Pen;
+        QPen	seaBordersPen;
+        QPen	boundariesPen;
+        QPen	riversPen;
 
-		void	updateGraphicsParameters();
+        void	updateGraphicsParameters();
 
-		void    addUsedDataCenterModel (const DataCode &dtc, GriddedPlotter *plotter);
-		
-		void    draw_MeteoData_Gridded 
-						( QPainter &pnt, Projection *proj,
-						GriddedPlotter   *plotter );
+        void    addUsedDataCenterModel (const DataCode &dtc, GriddedPlotter *plotter);
+        
+        void    draw_MeteoData_Gridded 
+                        ( QPainter &pnt, Projection *proj,
+                        GriddedPlotter   *plotter );
 
-		void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
-		void	draw_Map_Foreground  (QPainter &pnt, Projection *proj);
+        void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
+        void	draw_Map_Foreground  (QPainter &pnt, Projection *proj);
 };
 
 

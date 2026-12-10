@@ -89,12 +89,12 @@ void MapGLCanvas::initializeGL ()
 {
     initializeOpenGLFunctions ();
 
-    m_prog = createShaderProgram (kVertSrc, kFragSrc);
-    if (m_prog == 0) {
+    m_progOwn = createShaderProgram (kVertSrc, kFragSrc);
+    if (m_progOwn == nullptr) {
         m_glBroken = true;
         return;
     }
-    qInfo () << "MapGLCanvas: GL init ok, prog" << m_prog
+    qInfo () << "MapGLCanvas: GL init ok, prog" << m_progOwn->programId ()
              << "version" << (const char*) glGetString (GL_VERSION)
              << "renderer" << (const char*) glGetString (GL_RENDERER);
 
@@ -126,7 +126,7 @@ void MapGLCanvas::initializeGL ()
 }
 
 //-------------------------------------------------------------------------------
-unsigned int MapGLCanvas::createShaderProgram (const char *vert, const char *frag)
+QOpenGLShaderProgram *MapGLCanvas::createShaderProgram (const char *vert, const char *frag)
 {
     QOpenGLShaderProgram *prog = new QOpenGLShaderProgram (this);
     if (!prog->addShaderFromSourceCode (QOpenGLShader::Vertex, vert)
@@ -134,10 +134,9 @@ unsigned int MapGLCanvas::createShaderProgram (const char *vert, const char *fra
         || !prog->link ()) {
         qWarning () << "MapGLCanvas: shader link failed:" << prog->log ();
         delete prog;
-        return 0;
+        return nullptr;
     }
-    m_progOwn = prog;
-    return prog->programId ();
+    return prog;
 }
 
 //-------------------------------------------------------------------------------
@@ -154,7 +153,7 @@ void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img)
 //-------------------------------------------------------------------------------
 void MapGLCanvas::setScene (const QImage& base, const QImage& overlay)
 {
-    if (m_glBroken || m_prog == 0)
+    if (m_glBroken || m_progOwn == nullptr)
         return;
     makeCurrent ();
     uploadLayer (m_texBase, base);
@@ -200,7 +199,7 @@ void MapGLCanvas::resizeGL (int, int)
 //-------------------------------------------------------------------------------
 void MapGLCanvas::paintGL ()
 {
-    if (m_glBroken || m_prog == 0 || m_layerW <= 0)
+    if (m_glBroken || m_progOwn == nullptr || m_layerW <= 0)
         return;
 
     glViewport (0, 0, width (), height ());

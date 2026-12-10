@@ -36,8 +36,8 @@ Component.prototype.createOperationsForArchive = function(archive)
     // component.createOperationsForArchive(archive);
 
     // add an extract operation with a modified path
-	var winfolder = installer.environmentVariable("APPDATA") + "/openGribs/XyGrib"
+    var winfolder = installer.environmentVariable("APPDATA") + "/openGribs/XyGrib"
     component.addOperation("Extract", archive, winfolder);
-	
-	
+    
+    
 }

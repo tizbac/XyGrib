@@ -26,56 +26,56 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------------------------------------------
 void  GribRecord::translateDataType ()
 {
-	this->knownData = true;
+    this->knownData = true;
     if (dataType == GRB_PRECIP_RATE) {
-     	// mm/s -> mm/h
+        // mm/s -> mm/h
         multiplyAllData( 3600.0 );
     }
 
-	//------------------------
-	// NOAA GFS
-	//------------------------
-	if (   idCenter==7
-		&& (idModel==96 || idModel==81)		// NOAA
-		&& (idGrid==0|| idGrid==3|| idGrid==4 || idGrid==255))	// Saildocs, Ocens
-	{
-		dataCenterModel = NOAA_GFS;
-		// NOAA GFS product table differs from NCEP WW3 product table
-		// data: http://nomads.ncdc.noaa.gov/data/gfsanl/
-		if (idModel==81 && idGrid==3) {
-			if (   dataType==GRB_WAV_MAX_DIR
-				|| dataType==GRB_WAV_MAX_PER
-				|| dataType==GRB_WAV_MAX_HT
-			)
-				dataType = GRB_TYPE_NOT_DEFINED;
-		}
-		else if (dataType == GRB_TEMP            //gfs Water surface Temperature
+    //------------------------
+    // NOAA GFS
+    //------------------------
+    if (   idCenter==7
+        && (idModel==96 || idModel==81)		// NOAA
+        && (idGrid==0|| idGrid==3|| idGrid==4 || idGrid==255))	// Saildocs, Ocens
+    {
+        dataCenterModel = NOAA_GFS;
+        // NOAA GFS product table differs from NCEP WW3 product table
+        // data: http://nomads.ncdc.noaa.gov/data/gfsanl/
+        if (idModel==81 && idGrid==3) {
+            if (   dataType==GRB_WAV_MAX_DIR
+                || dataType==GRB_WAV_MAX_PER
+                || dataType==GRB_WAV_MAX_HT
+            )
+                dataType = GRB_TYPE_NOT_DEFINED;
+        }
+        else if (dataType == GRB_TEMP            //gfs Water surface Temperature
                 && levelType == LV_GND_SURF
                 && levelValue == 0 ) {
             dataType = GRB_WTMP;
         }
 
-		// altitude level (entire atmosphere vs entire atmosphere considered as 1 level)
-		if (levelType == LV_ATMOS_ENT) {
-				levelType = LV_ATMOS_ALL;
-		}
-	}
-	//------------------------
-	// NOAA Waves
-	//------------------------
-	else if (   
-			    (idCenter==7 && idModel==122 && idGrid==239)  // akw.all.grb
-			 || (idCenter==7 && idModel==124 && idGrid==253)  // enp.all.grb
-			 || (idCenter==7 && idModel==123 && idGrid==244)  // nah.all.grb
-			 || (idCenter==7 && idModel==125 && idGrid==253)  // nph.all.grb
+        // altitude level (entire atmosphere vs entire atmosphere considered as 1 level)
+        if (levelType == LV_ATMOS_ENT) {
+                levelType = LV_ATMOS_ALL;
+        }
+    }
+    //------------------------
+    // NOAA Waves
+    //------------------------
+    else if (   
+                (idCenter==7 && idModel==122 && idGrid==239)  // akw.all.grb
+             || (idCenter==7 && idModel==124 && idGrid==253)  // enp.all.grb
+             || (idCenter==7 && idModel==123 && idGrid==244)  // nah.all.grb
+             || (idCenter==7 && idModel==125 && idGrid==253)  // nph.all.grb
              || (idCenter==7 && idModel==88 && idGrid==233)   // nwww3.all.grb
              || (idCenter==7 && idModel==10 && idGrid==0)    // ww3.mean
              || (idCenter==7 && idModel==11 && idGrid==0)    // ww3 opengribs
              || (idCenter==7 && idModel==121 && idGrid==238)  // wna.all.grb
-			 || (idCenter==7 && idModel==88 && idGrid==255)   // saildocs
-	) {
-		dataCenterModel = NOAA_NCEP_WW3;
-	}
+             || (idCenter==7 && idModel==88 && idGrid==255)   // saildocs
+    ) {
+        dataCenterModel = NOAA_NCEP_WW3;
+    }
     //------------------------
     // NAM (CONUS, CACBN, PACIFIC)
     //------------------------
@@ -89,7 +89,7 @@ void  GribRecord::translateDataType ()
     else if (idCenter==7 && idModel==0 && idGrid==0) {
         dataCenterModel = NCOM;
         // expect kelvin but it's celsius...
-		if (getDataType() == GRB_WTMP) addAllData( 273.15 );
+        if (getDataType() == GRB_WTMP) addAllData( 273.15 );
     }
     //------------------------
     // GLOBAL GFS ENSEMBLE 
@@ -104,17 +104,17 @@ void  GribRecord::translateDataType ()
     else if ((idCenter==84 || idCenter==85)
        && (idModel==204 || idModel==121 || idModel==211) && idGrid==255) {
 
-		if ( (getDataType()==GRB_PRESSURE)
-			&& getLevelType()==LV_MSL
-			&& getLevelValue()==0) {
-				dataType  = GRB_PRESSURE_MSL;
-		}
-		if ( (getDataType()==GRB_CLOUD_TOT)
-			&& getLevelType()==LV_GND_SURF
-			&& getLevelValue()==0) {
-				levelType  = LV_ATMOS_ALL;
-				levelValue = 0;
-		}
+        if ( (getDataType()==GRB_PRESSURE)
+            && getLevelType()==LV_MSL
+            && getLevelValue()==0) {
+                dataType  = GRB_PRESSURE_MSL;
+        }
+        if ( (getDataType()==GRB_CLOUD_TOT)
+            && getLevelType()==LV_GND_SURF
+            && getLevelValue()==0) {
+                levelType  = LV_ATMOS_ALL;
+                levelValue = 0;
+        }
         if (idModel==211) {
             if (Di>=0.5)
                 dataCenterModel = MF_ARPEGE;
@@ -123,23 +123,23 @@ void  GribRecord::translateDataType ()
         }
         else if (idModel==204)
             dataCenterModel = MF_AROME;
-	}
-	else if ( idCenter==85 && idModel==26 ) {
-		dataCenterModel = MF_WAM;
-	}
+    }
+    else if ( idCenter==85 && idModel==26 ) {
+        dataCenterModel = MF_WAM;
+    }
 //    else if (idCenter==84 && idModel==211 && idGrid==255){
 //        dataCenterModel = MF_ARPEGE_GLOBAL;
 //	}
-	//------------------------
-	// CEP navimail
-	//------------------------
-	else if ( idCenter==85 && idModel==1 && idGrid==255 ) {
-		dataCenterModel = NORWAY_METNO;
-	}
-	//------------------------
-	// http://retro.met.no/data/maritim/DNMI-NEurope.grb
-	//------------------------
-	else if (   
+    //------------------------
+    // CEP navimail
+    //------------------------
+    else if ( idCenter==85 && idModel==1 && idGrid==255 ) {
+        dataCenterModel = NORWAY_METNO;
+    }
+    //------------------------
+    // http://retro.met.no/data/maritim/DNMI-NEurope.grb
+    //------------------------
+    else if (   
 //			    (idCenter==88 && idModel==255 && idGrid==255)
 //			 || (idCenter==88 && idModel==230 && idGrid==255)
 //			 || (idCenter==88 && idModel==200 && idGrid==255)
@@ -147,32 +147,32 @@ void  GribRecord::translateDataType ()
 //             || (idCenter==88 && idModel==127 && idGrid==255)
              (idCenter==88 && idGrid==255)
     ) {
-		dataCenterModel = NORWAY_METNO;
-	}
-	//----------------------------------------------
-	// NCEP sea surface temperature
-	//----------------------------------------------
-	else if (idCenter==7 && idModel==44 &&
-	          (idGrid== 0|| idGrid==173|| idGrid==235))
-	{
-		dataCenterModel = NOAA_NCEP_SST;
-		if (dataType == GRB_TEMP && levelType == LV_GND_SURF && levelValue == 0 )
-		    dataType = GRB_WTMP;
-	}
-	//----------------------------------------------
-	// FNMOC WW3 mediterranean sea
-	//----------------------------------------------
-	else if (idCenter==58 && idModel==111 && idGrid==179)
-	{
-		dataCenterModel = FNMOC_WW3_MED;
-	}
-	//----------------------------------------------
-	// FNMOC WW3 equatorial america and europa
-	//----------------------------------------------
-	else if (idCenter==58 && idModel==11 && idGrid==255)
-	{
-		dataCenterModel = FNMOC_WW3_EQAM;
-	}
+        dataCenterModel = NORWAY_METNO;
+    }
+    //----------------------------------------------
+    // NCEP sea surface temperature
+    //----------------------------------------------
+    else if (idCenter==7 && idModel==44 &&
+              (idGrid== 0|| idGrid==173|| idGrid==235))
+    {
+        dataCenterModel = NOAA_NCEP_SST;
+        if (dataType == GRB_TEMP && levelType == LV_GND_SURF && levelValue == 0 )
+            dataType = GRB_WTMP;
+    }
+    //----------------------------------------------
+    // FNMOC WW3 mediterranean sea
+    //----------------------------------------------
+    else if (idCenter==58 && idModel==111 && idGrid==179)
+    {
+        dataCenterModel = FNMOC_WW3_MED;
+    }
+    //----------------------------------------------
+    // FNMOC WW3 equatorial america and europa
+    //----------------------------------------------
+    else if (idCenter==58 && idModel==11 && idGrid==255)
+    {
+        dataCenterModel = FNMOC_WW3_EQAM;
+    }
     //----------------------------------------------
     // SKIRON Model  http://openskiron.org/en
     //----------------------------------------------
@@ -216,12 +216,12 @@ void  GribRecord::translateDataType ()
 
     }
     //----------------------------------------------
-	// FNMOC WW3
-	//----------------------------------------------
-	else if (idCenter==58 && idModel==110 && idGrid==240)
-	{
-		dataCenterModel = FNMOC_WW3_GLB;
-	}
+    // FNMOC WW3
+    //----------------------------------------------
+    else if (idCenter==58 && idModel==110 && idGrid==240)
+    {
+        dataCenterModel = FNMOC_WW3_GLB;
+    }
     // ---------------------------------------------
     // COAMPS
     else if (idCenter==58 && idModel==13 && idGrid==255)
@@ -229,52 +229,52 @@ void  GribRecord::translateDataType ()
         dataCenterModel = COAMPS;
     }
 
-	//----------------------------------------------
-	// Meteorem (Scannav)
-	//----------------------------------------------
-	else if (idCenter==59 && idModel==78 && idGrid==255)
-	{
-		if ( (getDataType()==GRB_WIND_VX || getDataType()==GRB_WIND_VY)
-			&& getLevelType()==LV_MSL
-			&& getLevelValue()==0)
-		{
-			levelType  = LV_ABOV_GND;
-			levelValue = 0;
-		}
-		if ( getDataType()==GRB_PRECIP_TOT
-			&& getLevelType()==LV_MSL
-			&& getLevelValue()==0)
-		{
-			levelType  = LV_GND_SURF;
-			levelValue = 0;
-		}
-	}
-	//----------------------------------------------
-	// NOGAPS
-	//----------------------------------------------
-	else if (idCenter==58 && idModel==58 && idGrid==240) // NOGAPS
-	{
-		dataCenterModel = NOGAPS;
-		if (getDataType()==133) {
-			DBG ("FIXME SEA TEMP");
-			dataType = GRB_TEMP;
-			levelType  = LV_GND_SURF;
-			levelValue = 0;
-		}
-	}
-	//----------------------------------------------
-	// ECMWF IFS forecast from the open-data archive:
-	// generating-process identifier 161, observed
-	// on every published field. Data still loads
-	// (with a generic label) if ECMWF renumbers it.
-	//----------------------------------------------
+    //----------------------------------------------
+    // Meteorem (Scannav)
+    //----------------------------------------------
+    else if (idCenter==59 && idModel==78 && idGrid==255)
+    {
+        if ( (getDataType()==GRB_WIND_VX || getDataType()==GRB_WIND_VY)
+            && getLevelType()==LV_MSL
+            && getLevelValue()==0)
+        {
+            levelType  = LV_ABOV_GND;
+            levelValue = 0;
+        }
+        if ( getDataType()==GRB_PRECIP_TOT
+            && getLevelType()==LV_MSL
+            && getLevelValue()==0)
+        {
+            levelType  = LV_GND_SURF;
+            levelValue = 0;
+        }
+    }
+    //----------------------------------------------
+    // NOGAPS
+    //----------------------------------------------
+    else if (idCenter==58 && idModel==58 && idGrid==240) // NOGAPS
+    {
+        dataCenterModel = NOGAPS;
+        if (getDataType()==133) {
+            DBG ("FIXME SEA TEMP");
+            dataType = GRB_TEMP;
+            levelType  = LV_GND_SURF;
+            levelValue = 0;
+        }
+    }
+    //----------------------------------------------
+    // ECMWF IFS forecast from the open-data archive:
+    // generating-process identifier 161, observed
+    // on every published field. Data still loads
+    // (with a generic label) if ECMWF renumbers it.
+    //----------------------------------------------
     else if (idCenter==98 && idModel==161)
     {
         dataCenterModel = ECMWF;
     }
-	//----------------------------------------------
-	// ECMWF ERA5
-	//----------------------------------------------
+    //----------------------------------------------
+    // ECMWF ERA5
+    //----------------------------------------------
     else if (idCenter==98 && (idModel==145|| idModel==255 ) && idGrid==255 && tableVersion == 128)
     {
         dataCenterModel = ECMWF_ERA5;
@@ -419,9 +419,9 @@ void  GribRecord::translateDataType ()
             }
         }
     }
-	//----------------------------------------------
-	// ECMWF ERA5 WAVE
-	//----------------------------------------------
+    //----------------------------------------------
+    // ECMWF ERA5 WAVE
+    //----------------------------------------------
     else if (idCenter==98 && idModel==111 && idGrid==255 && tableVersion == 140)
     {
         dataCenterModel = ECMWF_ERA5;
@@ -437,7 +437,7 @@ void  GribRecord::translateDataType ()
             break;
         }
     }
-	//------------------------------------------
+    //------------------------------------------
     // PredictWind EMCWF grib1 Also ECMWF public data grib2
     // contributed by did-g
     //------------------------
@@ -472,7 +472,7 @@ void  GribRecord::translateDataType ()
     // KNMI
     // ------------------------
     else if (idCenter==99 && idGrid==255)
-	{
+    {
         if (idModel==8) {
             dataCenterModel = KNMI_HIRLAM;
         }
@@ -511,120 +511,120 @@ void  GribRecord::translateDataType ()
                 break;
         }
     }
-	//------------------------------------------
-	// Others recognized grib suppliers
-	//------------------------------------------
-	else if (
-		(idCenter==255 && idModel==1 && idGrid==255) //http://www.navcenter.com/grb/
-	 || (idCenter==7   && idModel==96 && idGrid==3)    // Maxsea
-	 || (idCenter==255 && idModel==255 && idGrid==255) // Maxsea: tide current
-	 || (idCenter==7   && idModel==127 && idGrid==255) // Meteoconsult
-	 || (idCenter==255 && idModel==220 && idGrid==255) // Actimar
-	 || (idCenter==7   && idModel==45  && idGrid==255) // saildocs.com RTOFS GulfStream
-	 || (idCenter==58 && idModel==22 && idGrid==179) // COAMPS
-	 || (idCenter==58 && idModel==22 && idGrid==158) // COAMPS
+    //------------------------------------------
+    // Others recognized grib suppliers
+    //------------------------------------------
+    else if (
+        (idCenter==255 && idModel==1 && idGrid==255) //http://www.navcenter.com/grb/
+     || (idCenter==7   && idModel==96 && idGrid==3)    // Maxsea
+     || (idCenter==255 && idModel==255 && idGrid==255) // Maxsea: tide current
+     || (idCenter==7   && idModel==127 && idGrid==255) // Meteoconsult
+     || (idCenter==255 && idModel==220 && idGrid==255) // Actimar
+     || (idCenter==7   && idModel==45  && idGrid==255) // saildocs.com RTOFS GulfStream
+     || (idCenter==58 && idModel==22 && idGrid==179) // COAMPS
+     || (idCenter==58 && idModel==22 && idGrid==158) // COAMPS
      || (idCenter==58 && idModel==22 && idGrid==255) // COAMPS via Saildocs
      || (idCenter==54 && idModel==47 && idGrid==255) // Canada GEM
      || (idCenter==0 && idModel==0 && idGrid==255) // German Hydrographic Office
     ) {
-	}
-	//------------------------
-	// Unknown center
-	//------------------------
-	else
-	{
+    }
+    //------------------------
+    // Unknown center
+    //------------------------
+    else
+    {
 //        this->print("translateDataType() : Unknown Center GribRecord");
 //		this->knownData = false;
         dataCenterModel = OTHER_DATA_CENTER;
         this->knownData = true;
     }
-	
-	//===================================================================
-	if (this->knownData) {
-		switch (getDataType()) {
-			case GRB_WAV_SIG_HT:
-			case GRB_WAV_DIR:
-			case GRB_WAV_PER:
-			case GRB_WAV_WND_DIR:
-			case GRB_WAV_WND_HT:
-			case GRB_WAV_WND_PER:
-			case GRB_WAV_SWL_DIR:
-			case GRB_WAV_SWL_HT:
-			case GRB_WAV_SWL_PER:
-			case GRB_WAV_PRIM_DIR:
-			case GRB_WAV_PRIM_PER:
-			case GRB_WAV_SCDY_DIR:
-			case GRB_WAV_SCDY_PER:
-			case GRB_WAV_WHITCAP_PROB:
-			case GRB_WAV_MAX_DIR:
-			case GRB_WAV_MAX_PER:
-			case GRB_WAV_MAX_HT:
-				waveData = true;
-				levelType  = LV_GND_SURF;
-				levelValue = 0;
-				break;
-			default:
-				waveData = false;
-		}
-		if (getLevelType()== LV_GND_SURF) {
-			levelValue = 0;
-		}
-		if (getLevelType()== LV_ABOV_GND && getLevelValue()== 0) {
-			levelType  = LV_GND_SURF;
-		}
-		if (getLevelType()== LV_BLW_SURF && getLevelValue()== 0) {
-			levelType  = LV_GND_SURF;
-		}
-	}
+    
+    //===================================================================
+    if (this->knownData) {
+        switch (getDataType()) {
+            case GRB_WAV_SIG_HT:
+            case GRB_WAV_DIR:
+            case GRB_WAV_PER:
+            case GRB_WAV_WND_DIR:
+            case GRB_WAV_WND_HT:
+            case GRB_WAV_WND_PER:
+            case GRB_WAV_SWL_DIR:
+            case GRB_WAV_SWL_HT:
+            case GRB_WAV_SWL_PER:
+            case GRB_WAV_PRIM_DIR:
+            case GRB_WAV_PRIM_PER:
+            case GRB_WAV_SCDY_DIR:
+            case GRB_WAV_SCDY_PER:
+            case GRB_WAV_WHITCAP_PROB:
+            case GRB_WAV_MAX_DIR:
+            case GRB_WAV_MAX_PER:
+            case GRB_WAV_MAX_HT:
+                waveData = true;
+                levelType  = LV_GND_SURF;
+                levelValue = 0;
+                break;
+            default:
+                waveData = false;
+        }
+        if (getLevelType()== LV_GND_SURF) {
+            levelValue = 0;
+        }
+        if (getLevelType()== LV_ABOV_GND && getLevelValue()== 0) {
+            levelType  = LV_GND_SURF;
+        }
+        if (getLevelType()== LV_BLW_SURF && getLevelValue()== 0) {
+            levelType  = LV_GND_SURF;
+        }
+    }
 }
 
 //----------------------------------------------------------------------------
 // Try to detect ambiguous header from bad grib file providers :(
 //----------------------------------------------------------------------------
 bool GribRecord::verticalDataAreMirrored() {
-	//---------------------------------------------
-	// Malformed Maxsea grib file ?
-	//---------------------------------------------
-	if (    (idCenter==7 && idModel==96 && idGrid==4)   // same ident than NOAA
-	     || (idCenter==7 && idModel==81 && idGrid==4)	// 2nd ident values
-	     || (idCenter==7 && idModel==96 && idGrid==3)	// "oceanic" model
-	     || (idCenter==7 && idModel==88 && idGrid==233)	// "oceanic" model
-	     || (idCenter==255 && idModel==255 && idGrid==255)	// "oceanic" model: tide current
-	) {
-		if ( ! hasDiDj 
-			&& savXmin < savXmax   
-			&& savYmin > savYmax
-			&& Di>0  && Dj>0
-			&& isScanIpositive
-			&& !isScanJpositive
-		   )
-		{
-			verticalOrientationIsAmbiguous = true;
-			return true;
-		}
-	}
-	//---------------------------------------------
-	// Malformed Meteorem (Scannav) grib file ?
-	//---------------------------------------------
-	else if (    (idCenter==59 && idModel==78 && idGrid==255) 
-	) {
-		if ( ! hasDiDj 
-			&& savXmin < savXmax
-			&& savYmin < savYmax
-			&& Di>0  && Dj>0
-			&& isScanIpositive
-			&& !isScanJpositive
-		   )
-		{
-			verticalOrientationIsAmbiguous = true;
-			return true;
-		}
-	}
-	else {
-		//print ("verticalDataAreMirrored()");
-	}
-	
-	return false;
+    //---------------------------------------------
+    // Malformed Maxsea grib file ?
+    //---------------------------------------------
+    if (    (idCenter==7 && idModel==96 && idGrid==4)   // same ident than NOAA
+         || (idCenter==7 && idModel==81 && idGrid==4)	// 2nd ident values
+         || (idCenter==7 && idModel==96 && idGrid==3)	// "oceanic" model
+         || (idCenter==7 && idModel==88 && idGrid==233)	// "oceanic" model
+         || (idCenter==255 && idModel==255 && idGrid==255)	// "oceanic" model: tide current
+    ) {
+        if ( ! hasDiDj 
+            && savXmin < savXmax   
+            && savYmin > savYmax
+            && Di>0  && Dj>0
+            && isScanIpositive
+            && !isScanJpositive
+           )
+        {
+            verticalOrientationIsAmbiguous = true;
+            return true;
+        }
+    }
+    //---------------------------------------------
+    // Malformed Meteorem (Scannav) grib file ?
+    //---------------------------------------------
+    else if (    (idCenter==59 && idModel==78 && idGrid==255) 
+    ) {
+        if ( ! hasDiDj 
+            && savXmin < savXmax
+            && savYmin < savYmax
+            && Di>0  && Dj>0
+            && isScanIpositive
+            && !isScanJpositive
+           )
+        {
+            verticalOrientationIsAmbiguous = true;
+            return true;
+        }
+    }
+    else {
+        //print ("verticalDataAreMirrored()");
+    }
+    
+    return false;
 }
 
 //-------------------------------------------------------------------------------
@@ -651,10 +651,10 @@ GribRecord::GribRecord (ZUFILE* file, int id_)
     id = id_;
     seekStart = zu_tell(file);
     eof     = false;
-	knownData = true;
-	editionNumber = 0;
-	setDuplicated (false);
-	dataCenterModel = OTHER_DATA_CENTER;
+    knownData = true;
+    editionNumber = 0;
+    setDuplicated (false);
+    dataCenterModel = OTHER_DATA_CENTER;
     ok = readGribSection0_IS (file);
     if (ok) {
         ok = readGribSection1_PDS (file);
@@ -679,31 +679,31 @@ GribRecord::GribRecord (ZUFILE* file, int id_)
     if (ok) {
 //        zu_seek (file, seekStart+totalSize, SEEK_SET);
     }
-	
-	if (ok && hasBMS) { // replace the BMS bits table with a faster bool table
+    
+    if (ok && hasBMS) { // replace the BMS bits table with a faster bool table
         boolBMStab = new bool [Ni*Nj];
-		assert (boolBMStab);
+        assert (boolBMStab);
         for (int j=0; j<Nj; j++) {
-		    for (int i=0; i<Ni; i++) {
-				boolBMStab [j*Ni+i] = hasValueInBitBMS (i,j);
-			}
-		}
-	}
-	
-	checkOrientation ();
+            for (int i=0; i<Ni; i++) {
+                boolBMStab [j*Ni+i] = hasValueInBitBMS (i,j);
+            }
+        }
+    }
+    
+    checkOrientation ();
     if (ok) {
         grid = std::make_shared<PlateCarree>(Ni, Nj, xmin, ymin, Di, Dj);
         translateDataType ();
         setDataType (dataType);
 
         entireWorldInLongitude = (fabs(xmax-xmin)>=360.0)||(fabs(xmax-360.0+Di-xmin) < fabs(Di/20));
-		//DBG("xmin=%g xmax=%g Di=%g %g entireWorldInLongitude=%d : ", xmin, xmax, Di, 
-		//			fabs(xmax-360.0+Di-xmin),(int)entireWorldInLongitude);
-		//this->print("");
-	}
-	else {
-		//this->print("");
-	}
+        //DBG("xmin=%g xmax=%g Di=%g %g entireWorldInLongitude=%d : ", xmin, xmax, Di, 
+        //			fabs(xmax-360.0+Di-xmin),(int)entireWorldInLongitude);
+        //this->print("");
+    }
+    else {
+        //this->print("");
+    }
 }
 //-------------------------------------------------------------------------------
 // Constructeur de recopie
@@ -711,7 +711,7 @@ GribRecord::GribRecord (ZUFILE* file, int id_)
 GribRecord::GribRecord (const GribRecord &rec, bool copy)
 {
     *this = rec;
-	setDuplicated (true);
+    setDuplicated (true);
     if (rec.data != nullptr && copy) {
         int size = rec.Ni*rec.Nj;
         auto ptr = new data_t[size];
@@ -725,18 +725,18 @@ GribRecord::GribRecord (const GribRecord &rec, bool copy)
     if (rec.BMSbits != nullptr) {
         int size = rec.sectionSize3-6;
         this->BMSbits = new zuchar[size];
-		assert (this->BMSbits);
+        assert (this->BMSbits);
         for (int i=0; i<size; i++)
             this->BMSbits[i] = rec.BMSbits[i];
     }
     if (rec.boolBMStab != nullptr) {
         int size = rec.Ni*rec.Nj;
         this->boolBMStab = new bool[size];
-		assert (this->boolBMStab);
+        assert (this->boolBMStab);
         for (int i=0; i<size; i++)
             this->boolBMStab[i] = rec.boolBMStab[i];
     }
-	checkOrientation ();
+    checkOrientation ();
 }
 //--------------------------------------------------------------------------
 GribRecord::~GribRecord()
@@ -747,98 +747,98 @@ GribRecord::~GribRecord()
 //------------------------------------------------------------------------------
 void  GribRecord::checkOrientation ()
 {
-	if (!ok || !data || ymin==ymax
-		|| Ni<=1 || Nj<=1
-	) {
-		ok = false;
-		return;
-	}
-	if (xmin==xmax) {
-		if (Di >= 0)
-			xmin = xmin-360.0;
-		else
-			xmin = xmin+360.0;
-		Di = 360.0/Ni;
-	}
-		double v;
-	if (xmin > xmax) 
-	{
-		reverseData ('H');
-		v=xmin;  xmin=xmax;  xmax=v;
-		Di = fabs(Di);
-	}
-	if (ymin > ymax) 
-	{
-		//printf("GribRecord::checkOrientation (): ymin>ymax => must reverse data\n");		
-		reverseData ('V');
-		v=ymin;  ymin=ymax;  ymax=v;
-		Dj = fabs(Dj);
-	}
-	
+    if (!ok || !data || ymin==ymax
+        || Ni<=1 || Nj<=1
+    ) {
+        ok = false;
+        return;
+    }
+    if (xmin==xmax) {
+        if (Di >= 0)
+            xmin = xmin-360.0;
+        else
+            xmin = xmin+360.0;
+        Di = 360.0/Ni;
+    }
+        double v;
+    if (xmin > xmax) 
+    {
+        reverseData ('H');
+        v=xmin;  xmin=xmax;  xmax=v;
+        Di = fabs(Di);
+    }
+    if (ymin > ymax) 
+    {
+        //printf("GribRecord::checkOrientation (): ymin>ymax => must reverse data\n");		
+        reverseData ('V');
+        v=ymin;  ymin=ymax;  ymax=v;
+        Dj = fabs(Dj);
+    }
+    
     while (xmin<=-180) {
         xmin += 360.0;
         xmax += 360.0;
     }
-	
-	if (verticalDataAreMirrored()) 
-	{
-		//printf("GribRecord::checkOrientation (): AMBIGUOUS FILE => must reverse data\n");		
-		reverseData ('V');
-		Dj = fabs(Dj);
-	}
+    
+    if (verticalDataAreMirrored()) 
+    {
+        //printf("GribRecord::checkOrientation (): AMBIGUOUS FILE => must reverse data\n");		
+        reverseData ('V');
+        Dj = fabs(Dj);
+    }
 }
 //------------------------------------------------------------------------------
 void GribRecord::reverseData (char orientation) // orientation = 'H' or 'V'
 {
-	int i, j, i1, j1, i2, j2;
-	data_t v;
-	bool b;
-	if (orientation == 'H') 
-	{
-		for (j=0; j<Nj; j++) {
-			for (i1=0,i2=Ni-1;  i1<i2;  i1++,i2--) // Reverse line j
-			{
-				v = data.get() [j*Ni+i1];
-				data.get() [j*Ni+i1] = data.get() [j*Ni+i2];
-				data.get() [j*Ni+i2] = v;
-				if (boolBMStab) {
-					b = boolBMStab [j*Ni+i1];
-					boolBMStab [j*Ni+i1] = boolBMStab [j*Ni+i2];
-					boolBMStab [j*Ni+i2] = b;
-				}
-			}
-		} 
-	}
-	else if (orientation == 'V') 
-	{
-		for (i=0; i<Ni; i++) {
-			for (j1=0,j2=Nj-1;  j1<j2;  j1++,j2--) // Reverse row i
-			{
-				v = data.get() [j1*Ni+i];
-				data.get() [j1*Ni+i] = data.get() [j2*Ni+i];
-				data.get() [j2*Ni+i] = v;
-				if (boolBMStab) {
-					b = boolBMStab [j1*Ni+i];
-					boolBMStab [j1*Ni+i] = boolBMStab [j2*Ni+i];
-					boolBMStab [j2*Ni+i] = b;
-				}
-			}
-		}
-	}
+    int i, j, i1, j1, i2, j2;
+    data_t v;
+    bool b;
+    if (orientation == 'H') 
+    {
+        for (j=0; j<Nj; j++) {
+            for (i1=0,i2=Ni-1;  i1<i2;  i1++,i2--) // Reverse line j
+            {
+                v = data.get() [j*Ni+i1];
+                data.get() [j*Ni+i1] = data.get() [j*Ni+i2];
+                data.get() [j*Ni+i2] = v;
+                if (boolBMStab) {
+                    b = boolBMStab [j*Ni+i1];
+                    boolBMStab [j*Ni+i1] = boolBMStab [j*Ni+i2];
+                    boolBMStab [j*Ni+i2] = b;
+                }
+            }
+        } 
+    }
+    else if (orientation == 'V') 
+    {
+        for (i=0; i<Ni; i++) {
+            for (j1=0,j2=Nj-1;  j1<j2;  j1++,j2--) // Reverse row i
+            {
+                v = data.get() [j1*Ni+i];
+                data.get() [j1*Ni+i] = data.get() [j2*Ni+i];
+                data.get() [j2*Ni+i] = v;
+                if (boolBMStab) {
+                    b = boolBMStab [j1*Ni+i];
+                    boolBMStab [j1*Ni+i] = boolBMStab [j2*Ni+i];
+                    boolBMStab [j2*Ni+i] = b;
+                }
+            }
+        }
+    }
 }	
 //------------------------------------------------------------------------------
 void  GribRecord::setDataCode(const DataCode &dtc)
 {
-	dataType = dtc.dataType;
-	levelType = dtc.levelType;
-	levelValue = dtc.levelValue;
-	dataKey = makeKey(dataType, levelType, levelValue);
+    dataType = dtc.dataType;
+    levelType = dtc.levelType;
+    levelValue = dtc.levelValue;
+    dataKey = makeKey(dataType, levelType, levelValue);
 }
 //------------------------------------------------------------------------------
 void  GribRecord::setDataType(const zuchar t)
 {
-	dataType = t;
-	dataKey = makeKey(dataType, levelType, levelValue);
+    dataType = t;
+    dataKey = makeKey(dataType, levelType, levelValue);
 }
 //------------------------------------------------------------------------------
 uint64_t GribRecord::makeKey(int dataType,int levelType,int levelValue)
@@ -850,27 +850,27 @@ uint64_t GribRecord::makeKey(int dataType,int levelType,int levelValue)
 void  GribRecord::addAllData(double val)
 {
     data_t k = val;
-	for (int j=0; j<Nj; j++) {
-		for (int i=0; i<Ni; i++)
-		{
-			if (hasValue(i,j)) {
-				data.get()[j*Ni+i] += k;
-			}
-		}
-	}
+    for (int j=0; j<Nj; j++) {
+        for (int i=0; i<Ni; i++)
+        {
+            if (hasValue(i,j)) {
+                data.get()[j*Ni+i] += k;
+            }
+        }
+    }
 }
 //-------------------------------------------------------------------------------
 void  GribRecord::multiplyAllData(double val)
 {
     data_t k = val;
-	for (int j=0; j<Nj; j++) {
-		for (int i=0; i<Ni; i++)
-		{
-			if (hasValue(i,j)) {
-				data.get()[j*Ni+i] *= k;
-			}
-		}
-	}
+    for (int j=0; j<Nj; j++) {
+        for (int i=0; i<Ni; i++)
+        {
+            if (hasValue(i,j)) {
+                data.get()[j*Ni+i] *= k;
+            }
+        }
+    }
 }
 
 //-------------------------------------------------------------------------------
@@ -960,13 +960,13 @@ bool GribRecord::readGribSection0_IS (ZUFILE* file) {
     fileOffset0 = zu_tell(file);
 
 // DBG ("START ftell=%ld %lx", zu_tell (file), zu_tell (file));
-	// Cherche le 1er 'G' de 'GRIB'
-	strgrib[0] = 'X';
-	while ( (zu_read(file, strgrib, 1) == 1)
-		   		&&  (strgrib[0] != 'G') )
-	{ 
+    // Cherche le 1er 'G' de 'GRIB'
+    strgrib[0] = 'X';
+    while ( (zu_read(file, strgrib, 1) == 1)
+                &&  (strgrib[0] != 'G') )
+    { 
 // 		fprintf(stderr,"%02X ", (unsigned char) strgrib[0]);
-	}
+    }
 
     if (strgrib[0] != 'G') {
         ok = false;
@@ -1015,8 +1015,8 @@ bool GribRecord::readGribSection1_PDS(ZUFILE* file) {
     hasBMS = (data1[7]&64)!=0;
 
     dataType  = (int) data1[8];	 // octet 9 = parameters and units
-	levelType = (int) data1[9];
-	levelValue = (int) makeInt2(data1[10],data1[11]);
+    levelType = (int) data1[9];
+    levelValue = (int) makeInt2(data1[10],data1[11]);
 
     refyear   = (data1[24]-1)*100+data1[12];
     refmonth  = data1[13];
@@ -1025,7 +1025,7 @@ bool GribRecord::readGribSection1_PDS(ZUFILE* file) {
     refminute = data1[16];
 
     refDate = UTC_mktime(refyear,refmonth,refday,refhour,refminute,0);
-	sprintf(strRefDate, "%04d-%02d-%02d %02d:%02d", refyear,refmonth,refday,refhour,refminute);
+    sprintf(strRefDate, "%04d-%02d-%02d %02d:%02d", refyear,refmonth,refday,refhour,refminute);
 
     periodP1  = data1[18];
     periodP2  = data1[19];
@@ -1064,8 +1064,8 @@ bool GribRecord::readGribSection2_GDS(ZUFILE* file) {
     gridType = readChar(file); 		// byte 6
 
     if (gridType != 0
-    		// && gridType != 4
-		) {
+            // && gridType != 4
+        ) {
         erreur("Record %d: unknown grid type GDS(6) : %d",id,gridType);
         ok = false;
     }
@@ -1077,21 +1077,21 @@ bool GribRecord::readGribSection2_GDS(ZUFILE* file) {
     resolFlags = readChar(file);		// byte 17
     ymax = readSignedInt3(file)/1000.0;	// byte 18-19-20
     xmax = readSignedInt3(file)/1000.0;	// byte 21-22-23
-	savXmin = xmin;
-	savXmax = xmax;
-	savYmin = ymin;
-	savYmax = ymax;
+    savXmin = xmin;
+    savXmax = xmax;
+    savYmin = ymin;
+    savYmax = ymax;
 
     Di  = readSignedInt2(file)/1000.0;	// byte 24-25
     Dj  = readSignedInt2(file)/1000.0;	// byte 26-27
-	savDi = Di;
-	savDj = Dj;
-	
+    savDi = Di;
+    savDj = Dj;
+    
     while ( xmin> xmax   &&  Di >0) {   // horizontal size > 360 °
         xmin -= 360.0;
     }
      while ( xmax> 360) {
-		xmin -= 360.0;
+        xmin -= 360.0;
         xmax -= 360.0;
     }
     hasDiDj = (resolFlags&0x80) !=0;
@@ -1102,15 +1102,15 @@ bool GribRecord::readGribSection2_GDS(ZUFILE* file) {
     isScanIpositive = (scanFlags&0x80) ==0;
     isScanJpositive = (scanFlags&0x40) !=0;
     isAdjacentI     = (scanFlags&0x20) ==0;
-	
-	if (Ni<=1 || Nj<=1) {
-		erreur("Record %d: Ni=%d Nj=%d",id,Ni,Nj);
-		ok = false;
-	}
-	else { 
-		Di = (xmax-xmin) / (Ni-1);
-		Dj = (ymax-ymin) / (Nj-1);
-	}
+    
+    if (Ni<=1 || Nj<=1) {
+        erreur("Record %d: Ni=%d Nj=%d",id,Ni,Nj);
+        ok = false;
+    }
+    else { 
+        Di = (xmax-xmin) / (Ni-1);
+        Dj = (ymax-ymin) / (Nj-1);
+    }
 // printf ("Ni=%d Nj=%d\n", Ni, Nj);
 //print ("readGribSection2_GDS");	
 
@@ -1160,7 +1160,7 @@ bool GribRecord::readGribSection4_BDS(ZUFILE* file) {
     nbBitsInPack = readChar(file);			// byte 11
     scaleFactorEpow2 = pow(2,scaleFactorE);
     unusedBitsEndBDS = flags & 0x0F;
-	
+    
     isGridData      = (flags&0x80) == 0;
     isSimplePacking = (flags&0x40) == 0;
     isFloatValues   = (flags&0x20) == 0;
@@ -1195,7 +1195,7 @@ bool GribRecord::readGribSection4_BDS(ZUFILE* file) {
     }
 
     // Allocate memory for the data
-	auto ptr = new data_t[Ni*Nj];
+    auto ptr = new data_t[Ni*Nj];
     data = std::shared_ptr<data_t>(ptr, std::default_delete<data_t[]>());
     if (!data) {
         erreur("Record %d: out of memory",id);
@@ -1205,7 +1205,7 @@ bool GribRecord::readGribSection4_BDS(ZUFILE* file) {
     zuint  startbit  = 0;
     int  datasize = sectionSize4-11;
     zuchar *buf = new zuchar[datasize+4]();  // +4 pour simplifier les décalages ds readPackedBits
-	
+    
     if (!buf) {
         erreur("Record %d: out of memory",id);
         ok = false;
@@ -1275,12 +1275,12 @@ bool GribRecord::readGribSection4_BDS(ZUFILE* file) {
 // SECTION 5: END SECTION (ES)
 //----------------------------------------------
 bool GribRecord::readGribSection5_ES (ZUFILE* file) {
-	
+    
 // DBG ("7777? ftell=%ld %lx", zu_tell (file), zu_tell (file));
 
     char str[4];
     if (zu_read(file, str, 4) != 4) {
-		DBG("can't read 4 chars");
+        DBG("can't read 4 chars");
         ok = false;
         eof = true;
         return false;
@@ -1400,14 +1400,14 @@ zuint GribRecord::readPackedBits(const zuchar *buf, zuint first, zuint nbBits)
 //----------------------------------------------
 void  GribRecord::setRecordCurrentDate (time_t t)
 {
-	curDate = t;
+    curDate = t;
     struct tm *date = gmtime(&t);
     zuint year   = date->tm_year+1900;
     zuint month  = date->tm_mon+1;
-	zuint day    = date->tm_mday;
-	zuint hour   = date->tm_hour;
-	zuint minute = date->tm_min;
-	sprintf(strCurDate, "%04d-%02d-%02d %02d:%02d", year,month,day,hour,minute);
+    zuint day    = date->tm_mday;
+    zuint hour   = date->tm_hour;
+    zuint minute = date->tm_min;
+    sprintf(strCurDate, "%04d-%02d-%02d %02d:%02d", year,month,day,hour,minute);
 }
 
 //----------------------------------------------

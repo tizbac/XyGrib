@@ -37,28 +37,28 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-------------------------------------------
 class DialogChooseLang : public DialogBoxColumn 
 { Q_OBJECT
-	public:
-		DialogChooseLang (QWidget *parent, const QString& defaultlang);
-		QString getLanguage ();
-		
-	private:
-		QRadioButton * addLanguage (const QString& name, const QString& iconfile);
-		QButtonGroup *btGroup;
-		
-		QRadioButton *bt_de;
+    public:
+        DialogChooseLang (QWidget *parent, const QString& defaultlang);
+        QString getLanguage ();
+        
+    private:
+        QRadioButton * addLanguage (const QString& name, const QString& iconfile);
+        QButtonGroup *btGroup;
+        
+        QRadioButton *bt_de;
         QRadioButton *bt_en;
         QRadioButton *bt_es;
-		QRadioButton *bt_fi;
+        QRadioButton *bt_fi;
         QRadioButton *bt_fr;
         QRadioButton *bt_he;
         QRadioButton *bt_it;
-		QRadioButton *bt_nl;
-		QRadioButton *bt_pt;
-		QRadioButton *bt_ru;
-		QRadioButton *bt_cz;
-		QRadioButton *bt_gr;
-		// A. Degwerth [Cassidian]: added RadioButton for Arabic language
-		QRadioButton *bt_ar;
+        QRadioButton *bt_nl;
+        QRadioButton *bt_pt;
+        QRadioButton *bt_ru;
+        QRadioButton *bt_cz;
+        QRadioButton *bt_gr;
+        // A. Degwerth [Cassidian]: added RadioButton for Arabic language
+        QRadioButton *bt_ar;
         QRadioButton *bt_cn;
 
 };
@@ -66,8 +66,8 @@ class DialogChooseLang : public DialogBoxColumn
 
 //==============================================================
 class DialogGraphicsParams
-		: public  DialogBoxBase,
-		  private Ui_GraphicsParamsDialog
+        : public  DialogBoxBase,
+          private Ui_GraphicsParamsDialog
 { Q_OBJECT
     public:
         DialogGraphicsParams (QWidget *parent=NULL);

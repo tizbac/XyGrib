@@ -25,33 +25,33 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===================================================================================
 void ZeroOneActionGroup::addAction (QAction *act)
 {
-	lsactions.append(act);
-	connect(act, SIGNAL(triggered(bool)),
-            	this,  SLOT(slot_actionTrigerred(bool)));
+    lsactions.append(act);
+    connect(act, SIGNAL(triggered(bool)),
+                this,  SLOT(slot_actionTrigerred(bool)));
 }
 //------------------------------------------------------------------
 void ZeroOneActionGroup::slot_actionTrigerred(bool b)
 {
-	QAction *act = (QAction *) sender();
-	setCheckedAction (act, b, true);
+    QAction *act = (QAction *) sender();
+    setCheckedAction (act, b, true);
 }
 //------------------------------------------------------------------
 void ZeroOneActionGroup::setCheckedAction (QAction *act, bool val, bool emitSignal)
 {
-	for (auto lsaction : lsactions) {
-		if (lsaction== act) {
-			lsaction->setChecked (val);
-		}
-		else {
-			lsaction->setChecked (false);
-		}
-	}
-	if (emitSignal) {
-		if (val)
-			emit triggered (act);
-		else
+    for (auto lsaction : lsactions) {
+        if (lsaction== act) {
+            lsaction->setChecked (val);
+        }
+        else {
+            lsaction->setChecked (false);
+        }
+    }
+    if (emitSignal) {
+        if (val)
+            emit triggered (act);
+        else
             emit triggered (nullptr);
-	}
+    }
 }
 
 //===================================================================================
@@ -70,7 +70,7 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
 
     this->maintenanceToolExists = mbe;
 
-	//======================================================================
+    //======================================================================
     menuFile = new QMenu(tr("File"));
     //======================================================================
         acFile_Open = addAction (menuFile,
@@ -101,22 +101,22 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
         acFile_Quit = addAction (menuFile,
                     tr("Quit"), "Ctrl+Q",
                     tr("Bye"), Util::pathImg("exit.png"));
-				
+                
     //======================================================================
     menuColorMap = new QMenu(tr("Weather map"));
     //======================================================================
-		acView_GroupColorMap = new ZeroOneActionGroup(menuColorMap);
-			acView_WindColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Wind"), "", "");
+        acView_GroupColorMap = new ZeroOneActionGroup(menuColorMap);
+            acView_WindColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Wind"), "", "");
             acView_GustColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Gusts"), "", "");
-			acView_RainColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Precipitation"),"","");
-			acView_CloudColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Cloud cover"), "","");
-			acView_HumidColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Relative humidity"),"","");
-			acView_TempColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Temperature"),"","");
-			acView_DeltaDewpointColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Gap temperature-dew point"), "", "");
-			acView_SnowCateg = addGroup (acView_GroupColorMap, menuColorMap, tr("Snow (snowfall possible)"), "", "");
-			acView_SnowDepth = addGroup (acView_GroupColorMap, menuColorMap, tr("Snow (depth)"), "", "");
-			acView_FrzRainCateg = addGroup (acView_GroupColorMap, menuColorMap, tr("Frozen rain (rainfall possible)"), "", "");
-			acView_CAPEsfc = addGroup (acView_GroupColorMap, menuColorMap, tr("CAPE"), "", "");
+            acView_RainColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Precipitation"),"","");
+            acView_CloudColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Cloud cover"), "","");
+            acView_HumidColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Relative humidity"),"","");
+            acView_TempColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Temperature"),"","");
+            acView_DeltaDewpointColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Gap temperature-dew point"), "", "");
+            acView_SnowCateg = addGroup (acView_GroupColorMap, menuColorMap, tr("Snow (snowfall possible)"), "", "");
+            acView_SnowDepth = addGroup (acView_GroupColorMap, menuColorMap, tr("Snow (depth)"), "", "");
+            acView_FrzRainCateg = addGroup (acView_GroupColorMap, menuColorMap, tr("Frozen rain (rainfall possible)"), "", "");
+            acView_CAPEsfc = addGroup (acView_GroupColorMap, menuColorMap, tr("CAPE"), "", "");
             acView_CINsfc = addGroup (acView_GroupColorMap, menuColorMap, tr("CIN"), "", "");
             // added by david
             acView_ReflectColors = addGroup (acView_GroupColorMap, menuColorMap, tr("Reflectivity"), "", "");
@@ -134,12 +134,12 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
         //--------------------------------
         menuViewOptions->addSeparator();
         acView_DuplicateFirstCumulativeRecord = addActionCheck (menuViewOptions,
-        			tr("NOAA-GFS")+": "+tr("Duplicate first cumulative record"), "", "");
+                    tr("NOAA-GFS")+": "+tr("Duplicate first cumulative record"), "", "");
         
         acView_InterpolateMissingRecords = addActionCheck (menuViewOptions,
-        			tr("Interpolate missing records"), "", "");
+                    tr("Interpolate missing records"), "", "");
         acView_InterpolateValues = addActionCheck (menuViewOptions,
-        			tr("Numerical data interpolation"), "", "");
+                    tr("Numerical data interpolation"), "", "");
         acView_ColorMapSmooth = addActionCheck (menuViewOptions,
                     tr("Smooth colors"), "Ctrl+F", "");
         //--------------------------------
@@ -148,106 +148,106 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
                     tr("Show barbs on wind arrows"));
         acView_ThinWindArrows = addActionCheck (menuViewOptions, tr("Thin wind arrows"), "","");
         acView_WindArrowsOnGribGrid = addActionCheck (menuViewOptions,
-        			tr("Wind arrows on Grib grid"), "", "");
+                    tr("Wind arrows on Grib grid"), "", "");
         acView_useJetSTreamColorMap = addActionCheck (menuViewOptions,
                     tr("Jet stream colors"), "Ctrl+Shift+J", "");
         acView_useAbsoluteGustSpeed = addActionCheck (menuViewOptions,
-        			tr("Absolute Gust speed"), "", "");
-		
+                    tr("Absolute Gust speed"), "", "");
+        
         menuViewOptions->addSeparator();
         acView_GribGrid = addActionCheck (menuViewOptions, tr("Show Grib grid"), 
                     "Ctrl+X", tr("Show GRIB grid"));
         acView_ShowColorScale = addActionCheck (menuViewOptions, tr("Show color scale"),
                     "Ctrl+Y", tr("Show color scale"));
     //======================================================================
-	menuAltitude = new QMenu (tr("Altitude"));
+    menuAltitude = new QMenu (tr("Altitude"));
     //======================================================================
-		acAlt_GroupAltitude = new QActionGroup (menuAltitude);
-			acAlt_MSL = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Sea level"), "", "");
-			acAlt_GND = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Surface"), "", "");
-			acAlt_sigma995 = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Sigma 995"), "", "");
-			acAlt_GND_1m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("1 m above ground"), "", "");
-			acAlt_GND_2m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("2 m above ground"), "", "");
-			acAlt_GND_3m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("3 m above ground"), "", "");
-			acAlt_GND_10m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("10 m above ground"), "", "");
-			acAlt_925hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("925 hPa (≈ 760 m)"), "", "");
-			acAlt_850hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("850 hPa (≈ 1460 m)"), "", "");
-			acAlt_700hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("700 hPa (≈ 3000 m)"), "", "");
-			acAlt_600hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("600 hPa (≈ 4200 m)"), "", "");
-			acAlt_500hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("500 hPa (≈ 5600 m)"), "", "");
-			acAlt_400hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("400 hPa (≈ 7200 m)"), "", "");
-			acAlt_300hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("300 hPa (≈ 9200 m)"), "", "");
-			acAlt_200hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("200 hPa (≈ 11800 m)"), "", "");
-			acAlt_Atmosphere = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Atmosphere"), "", "");
+        acAlt_GroupAltitude = new QActionGroup (menuAltitude);
+            acAlt_MSL = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Sea level"), "", "");
+            acAlt_GND = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Surface"), "", "");
+            acAlt_sigma995 = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Sigma 995"), "", "");
+            acAlt_GND_1m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("1 m above ground"), "", "");
+            acAlt_GND_2m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("2 m above ground"), "", "");
+            acAlt_GND_3m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("3 m above ground"), "", "");
+            acAlt_GND_10m = addGroup (acAlt_GroupAltitude, menuAltitude, tr("10 m above ground"), "", "");
+            acAlt_925hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("925 hPa (≈ 760 m)"), "", "");
+            acAlt_850hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("850 hPa (≈ 1460 m)"), "", "");
+            acAlt_700hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("700 hPa (≈ 3000 m)"), "", "");
+            acAlt_600hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("600 hPa (≈ 4200 m)"), "", "");
+            acAlt_500hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("500 hPa (≈ 5600 m)"), "", "");
+            acAlt_400hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("400 hPa (≈ 7200 m)"), "", "");
+            acAlt_300hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("300 hPa (≈ 9200 m)"), "", "");
+            acAlt_200hpa = addGroup (acAlt_GroupAltitude, menuAltitude, tr("200 hPa (≈ 11800 m)"), "", "");
+            acAlt_Atmosphere = addGroup (acAlt_GroupAltitude, menuAltitude, tr("Atmosphere"), "", "");
     //======================================================================
     menuIsolines = new QMenu (tr("Isolines"));
     //======================================================================
-		acView_Isobars = addActionCheck (menuIsolines, tr("Isobars (MSL)"), "",
-						"");
-		menuIsobarsStep = new QMenu(tr("Isobars spacing (hPa)"));
-		menuIsolines->addMenu(menuIsobarsStep);
-		acView_GroupIsobarsStep = new QActionGroup(menuIsobarsStep);
-			acView_IsobarsStep1 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("1"), "", "");
-			acView_IsobarsStep2 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("2"), "", "");
-			acView_IsobarsStep3 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("3"), "", "");
-			acView_IsobarsStep4 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("4"), "", "");
-			acView_IsobarsStep5 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("5"), "", "");
-			acView_IsobarsStep6 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("6"), "", "");
-			acView_IsobarsStep8 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("8"), "", "");
-			acView_IsobarsStep10 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("10"), "", "");
+        acView_Isobars = addActionCheck (menuIsolines, tr("Isobars (MSL)"), "",
+                        "");
+        menuIsobarsStep = new QMenu(tr("Isobars spacing (hPa)"));
+        menuIsolines->addMenu(menuIsobarsStep);
+        acView_GroupIsobarsStep = new QActionGroup(menuIsobarsStep);
+            acView_IsobarsStep1 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("1"), "", "");
+            acView_IsobarsStep2 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("2"), "", "");
+            acView_IsobarsStep3 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("3"), "", "");
+            acView_IsobarsStep4 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("4"), "", "");
+            acView_IsobarsStep5 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("5"), "", "");
+            acView_IsobarsStep6 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("6"), "", "");
+            acView_IsobarsStep8 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("8"), "", "");
+            acView_IsobarsStep10 = addGroup (acView_GroupIsobarsStep, menuIsobarsStep, tr("10"), "", "");
         acView_IsobarsLabels = addActionCheck (menuIsolines, tr("Isobars labels"), "", "");
         acView_PressureMinMax = addActionCheck (menuIsolines, tr("Pressure Low High"), "",
                             tr("Show Low (L) and Hight (H) pressure points"));
         //--------------------------------
         menuIsolines->addSeparator();
-		acView_Isotherms0 = addActionCheck (menuIsolines, tr("Isotherms 0°C"), "","");
-		menuIsotherms0Step = new QMenu(tr("Isotherms 0°C spacing (m)"));
-		acView_GroupIsotherms0Step    = new QActionGroup(menuIsotherms0Step);
-		menuIsolines->addMenu(menuIsotherms0Step);
-			acView_Isotherms0Step10   = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("10"), "", "");
-			acView_Isotherms0Step20   = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("20"), "", "");
-			acView_Isotherms0Step50   = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("50"), "", "");
-			acView_Isotherms0Step100  = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("100"), "", "");
-			acView_Isotherms0Step200  = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("200"), "", "");
-			acView_Isotherms0Step500  = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("500"), "", "");
-			acView_Isotherms0Step1000 = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("1000"), "","");
+        acView_Isotherms0 = addActionCheck (menuIsolines, tr("Isotherms 0°C"), "","");
+        menuIsotherms0Step = new QMenu(tr("Isotherms 0°C spacing (m)"));
+        acView_GroupIsotherms0Step    = new QActionGroup(menuIsotherms0Step);
+        menuIsolines->addMenu(menuIsotherms0Step);
+            acView_Isotherms0Step10   = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("10"), "", "");
+            acView_Isotherms0Step20   = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("20"), "", "");
+            acView_Isotherms0Step50   = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("50"), "", "");
+            acView_Isotherms0Step100  = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("100"), "", "");
+            acView_Isotherms0Step200  = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("200"), "", "");
+            acView_Isotherms0Step500  = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("500"), "", "");
+            acView_Isotherms0Step1000 = addGroup (acView_GroupIsotherms0Step, menuIsotherms0Step, tr("1000"), "","");
         acView_Isotherms0Labels = addActionCheck (menuIsolines, tr("Isotherms 0°C labels"), "", "");
         //--------------------------------
         menuIsolines->addSeparator();
-		menuIsotherms = new QMenu (tr("Isotherms (altitude)"));
-		menuIsolines->addMenu (menuIsotherms);
-		groupIsotherms = new ZeroOneActionGroup (menuIsotherms);
-			acView_Isotherms_2m = addGroup (groupIsotherms, menuIsotherms, tr("2 m"), "", "");
-			acView_Isotherms_925hpa = addGroup (groupIsotherms, menuIsotherms, tr("925 hpa"), "", "");
-			acView_Isotherms_850hpa = addGroup (groupIsotherms, menuIsotherms, tr("850 hpa"), "", "");
-			acView_Isotherms_700hpa = addGroup (groupIsotherms, menuIsotherms, tr("700 hpa"), "", "");
-			acView_Isotherms_600hpa = addGroup (groupIsotherms, menuIsotherms, tr("600 hpa"), "", "");
-			acView_Isotherms_500hpa = addGroup (groupIsotherms, menuIsotherms, tr("500 hpa"), "", "");
-			acView_Isotherms_400hpa = addGroup (groupIsotherms, menuIsotherms, tr("400 hpa"), "", "");
-			acView_Isotherms_300hpa = addGroup (groupIsotherms, menuIsotherms, tr("300 hpa"), "", "");
-			acView_Isotherms_200hpa = addGroup (groupIsotherms, menuIsotherms, tr("200 hpa"), "", "");
-		menuIsotherms_Step = new QMenu(tr("Isotherms spacing (°C)"));
-		groupIsotherms_Step = new QActionGroup(menuIsotherms_Step);
-			acView_Isotherms_Step1 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("1"), "", "");
-			acView_Isotherms_Step2 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("2"), "", "");
-			acView_Isotherms_Step5 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("5"), "", "");
-			acView_Isotherms_Step10 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("10"), "", "");
-		menuIsolines->addMenu (menuIsotherms_Step);
+        menuIsotherms = new QMenu (tr("Isotherms (altitude)"));
+        menuIsolines->addMenu (menuIsotherms);
+        groupIsotherms = new ZeroOneActionGroup (menuIsotherms);
+            acView_Isotherms_2m = addGroup (groupIsotherms, menuIsotherms, tr("2 m"), "", "");
+            acView_Isotherms_925hpa = addGroup (groupIsotherms, menuIsotherms, tr("925 hpa"), "", "");
+            acView_Isotherms_850hpa = addGroup (groupIsotherms, menuIsotherms, tr("850 hpa"), "", "");
+            acView_Isotherms_700hpa = addGroup (groupIsotherms, menuIsotherms, tr("700 hpa"), "", "");
+            acView_Isotherms_600hpa = addGroup (groupIsotherms, menuIsotherms, tr("600 hpa"), "", "");
+            acView_Isotherms_500hpa = addGroup (groupIsotherms, menuIsotherms, tr("500 hpa"), "", "");
+            acView_Isotherms_400hpa = addGroup (groupIsotherms, menuIsotherms, tr("400 hpa"), "", "");
+            acView_Isotherms_300hpa = addGroup (groupIsotherms, menuIsotherms, tr("300 hpa"), "", "");
+            acView_Isotherms_200hpa = addGroup (groupIsotherms, menuIsotherms, tr("200 hpa"), "", "");
+        menuIsotherms_Step = new QMenu(tr("Isotherms spacing (°C)"));
+        groupIsotherms_Step = new QActionGroup(menuIsotherms_Step);
+            acView_Isotherms_Step1 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("1"), "", "");
+            acView_Isotherms_Step2 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("2"), "", "");
+            acView_Isotherms_Step5 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("5"), "", "");
+            acView_Isotherms_Step10 = addGroup (groupIsotherms_Step, menuIsotherms_Step, tr("10"), "", "");
+        menuIsolines->addMenu (menuIsotherms_Step);
         acView_Isotherms_Labels = addActionCheck (menuIsolines, tr("Isotherms labels"), "",  "");
         //--------------------------------
         menuIsolines->addSeparator();
-		menuGeopotLine = new QMenu (tr("Geopotential altitude"));
-		menuIsolines->addMenu (menuGeopotLine);
-		acAlt_GroupGeopotLine = new ZeroOneActionGroup (menuGeopotLine);
-			acAlt_GeopotLine_925hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("925 hpa"), "", "");
-			acAlt_GeopotLine_850hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("850 hpa"), "", "");
-			acAlt_GeopotLine_700hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("700 hpa"), "", "");
-			acAlt_GeopotLine_600hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("600 hpa"), "", "");
-			acAlt_GeopotLine_500hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("500 hpa"), "", "");
-			acAlt_GeopotLine_400hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("400 hpa"), "", "");
-			acAlt_GeopotLine_300hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("300 hpa"), "", "");
-			acAlt_GeopotLine_200hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("200 hpa"), "", "");
-			menuGeopotStep = new QMenu(tr("Geopotentials spacing (m)"));
+        menuGeopotLine = new QMenu (tr("Geopotential altitude"));
+        menuIsolines->addMenu (menuGeopotLine);
+        acAlt_GroupGeopotLine = new ZeroOneActionGroup (menuGeopotLine);
+            acAlt_GeopotLine_925hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("925 hpa"), "", "");
+            acAlt_GeopotLine_850hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("850 hpa"), "", "");
+            acAlt_GeopotLine_700hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("700 hpa"), "", "");
+            acAlt_GeopotLine_600hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("600 hpa"), "", "");
+            acAlt_GeopotLine_500hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("500 hpa"), "", "");
+            acAlt_GeopotLine_400hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("400 hpa"), "", "");
+            acAlt_GeopotLine_300hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("300 hpa"), "", "");
+            acAlt_GeopotLine_200hpa = addGroup (acAlt_GroupGeopotLine, menuGeopotLine, tr("200 hpa"), "", "");
+            menuGeopotStep = new QMenu(tr("Geopotentials spacing (m)"));
             acAlt_GroupGeopotStep = new QActionGroup (menuGeopotStep);
                 acAlt_GeopotStep_1  = addGroup (acAlt_GroupGeopotStep, menuGeopotStep, tr("1"), "", "");
                 acAlt_GeopotStep_2  = addGroup (acAlt_GroupGeopotStep, menuGeopotStep, tr("2"), "", "");
@@ -257,55 +257,55 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
                 acAlt_GeopotStep_50 = addGroup (acAlt_GroupGeopotStep, menuGeopotStep, tr("50"), "", "");
                 acAlt_GeopotStep_100 = addGroup (acAlt_GroupGeopotStep, menuGeopotStep, tr("100"), "", "");
             menuIsolines->addMenu(menuGeopotStep);
-			acAlt_GeopotLabels = addActionCheck (menuIsolines, tr("Geopotentials labels"), "","");
+            acAlt_GeopotLabels = addActionCheck (menuIsolines, tr("Geopotentials labels"), "","");
         //--------------------------------
         menuIsolines->addSeparator();
-		menuLinesThetaE = new QMenu (tr("Theta-e (altitude)"));
-		menuIsolines->addMenu (menuLinesThetaE);
-		groupLinesThetaE = new ZeroOneActionGroup (menuLinesThetaE);
-			acView_LinesThetaE_925hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("925 hpa"), "", "");
-			acView_LinesThetaE_850hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("850 hpa"), "", "");
-			acView_LinesThetaE_700hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("700 hpa"), "", "");
-			acView_LinesThetaE_600hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("600 hpa"), "", "");
-			acView_LinesThetaE_500hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("500 hpa"), "", "");
-			acView_LinesThetaE_400hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("400 hpa"), "", "");
-			acView_LinesThetaE_300hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("300 hpa"), "", "");
-			acView_LinesThetaE_200hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("200 hpa"), "", "");
-		menuLinesThetaE_Step = new QMenu(tr("Theta-e spacing (°C)"));
-		groupLinesThetaE_Step = new QActionGroup(menuLinesThetaE_Step);
-			acView_LinesThetaE_Step1 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("1"), "", "");
-			acView_LinesThetaE_Step2 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("2"), "", "");
-			acView_LinesThetaE_Step5 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("5"), "", "");
-			acView_LinesThetaE_Step10 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("10"), "", "");
-		menuIsolines->addMenu (menuLinesThetaE_Step);
+        menuLinesThetaE = new QMenu (tr("Theta-e (altitude)"));
+        menuIsolines->addMenu (menuLinesThetaE);
+        groupLinesThetaE = new ZeroOneActionGroup (menuLinesThetaE);
+            acView_LinesThetaE_925hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("925 hpa"), "", "");
+            acView_LinesThetaE_850hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("850 hpa"), "", "");
+            acView_LinesThetaE_700hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("700 hpa"), "", "");
+            acView_LinesThetaE_600hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("600 hpa"), "", "");
+            acView_LinesThetaE_500hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("500 hpa"), "", "");
+            acView_LinesThetaE_400hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("400 hpa"), "", "");
+            acView_LinesThetaE_300hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("300 hpa"), "", "");
+            acView_LinesThetaE_200hpa = addGroup (groupLinesThetaE, menuLinesThetaE, tr("200 hpa"), "", "");
+        menuLinesThetaE_Step = new QMenu(tr("Theta-e spacing (°C)"));
+        groupLinesThetaE_Step = new QActionGroup(menuLinesThetaE_Step);
+            acView_LinesThetaE_Step1 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("1"), "", "");
+            acView_LinesThetaE_Step2 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("2"), "", "");
+            acView_LinesThetaE_Step5 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("5"), "", "");
+            acView_LinesThetaE_Step10 = addGroup (groupLinesThetaE_Step, menuLinesThetaE_Step, tr("10"), "", "");
+        menuIsolines->addMenu (menuLinesThetaE_Step);
         acView_LinesThetaE_Labels = addActionCheck (menuIsolines, tr("Theta-e labels"), "",  "");
-		
+        
     //======================================================================
     menuMap = new QMenu(tr("Earth"));
     //======================================================================
-		QMenu *menuQuality = new QMenu(tr("Map quality"));
+        QMenu *menuQuality = new QMenu(tr("Map quality"));
         acMap_GroupQuality = new QActionGroup(menuQuality);
             acMap_Quality1 = addGroup (acMap_GroupQuality, menuQuality, tr("Resolution 1 (25 km)"), "", tr("Niveau de détail de la carte"));
             acMap_Quality2 = addGroup (acMap_GroupQuality, menuQuality, tr("Resolution 2 (5 km)"), "", tr("Niveau de détail de la carte"));
             acMap_Quality3 = addGroup (acMap_GroupQuality, menuQuality, tr("Resolution 3 (1 km)"), "", tr("Niveau de détail de la carte"));
             acMap_Quality4 = addGroup (acMap_GroupQuality, menuQuality, tr("Resolution 4 (200 m)"), "", tr("Niveau de détail de la carte"));
             acMap_Quality5 = addGroup (acMap_GroupQuality, menuQuality, tr("Resolution 5 (100 m)"), "", tr("Niveau de détail de la carte"));
-		menuMap->addMenu(menuQuality);
+        menuMap->addMenu(menuQuality);
 
-		QMenu *menuProjection = new QMenu(tr("Projection"));
+        QMenu *menuProjection = new QMenu(tr("Projection"));
         acMap_GroupProjection = new QActionGroup(menuProjection);
             acMap_PROJ_ZYGRIB = addGroup (acMap_GroupProjection, menuProjection, tr("ZyGrib"), "", "");
             acMap_PROJ_MERCATOR = addGroup (acMap_GroupProjection, menuProjection, tr("Mercator"), "", "");
             acMap_PROJ_MILLER = addGroup (acMap_GroupProjection, menuProjection, tr("Miller"), "", "");
             acMap_PROJ_CENTRAL_CYL = addGroup (acMap_GroupProjection, menuProjection, tr("Central Cylindric"), "", "");
             acMap_PROJ_EQU_CYL = addGroup (acMap_GroupProjection, menuProjection, tr("Equal cylindric"), "", "");
-		menuMap->addMenu(menuProjection);
+        menuMap->addMenu(menuProjection);
 
-	menuMap->addSeparator();
+    menuMap->addSeparator();
         acMap_Orthodromie = addActionCheck (menuMap, tr("Great circle distance"), "", "");
         acMap_LonLatGrid = addActionCheck (menuMap, tr("Longitudes-latitudes grid"), "", "");
         acMap_AutoZoomOnGribArea = addActionCheck (menuMap, tr("Auto zoom on grib area"), "", 
-										tr("Automatic zoom on grib area after file loading"));
+                                        tr("Automatic zoom on grib area after file loading"));
 
      menuMap->addSeparator();
         acMap_CountriesBorders = addActionCheck (menuMap, tr("Boundaries"), "", tr("Show boundaries"));
@@ -354,49 +354,49 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
         acMap_Go_Down = addAction (menuMap,
                         tr("Down"), "DOWN",
                         tr("Move"), Util::pathImg("down.png"));
-	
+    
     //======================================================================
     menuSeaState = new QMenu(tr("Sea"));
     //======================================================================
-		// Waves
-		acView_WaterTempColors = addActionCheck (menuSeaState, tr("Water temperature"), "", "");
-		acView_SigWaveHeight = addActionCheck (menuSeaState, tr("Significant wave height"), "", "");
-		acView_MaxWaveHeight = addActionCheck (menuSeaState, tr("Maximum wave height"), "", "");
-		acView_WhiteCapProb = addActionCheck (menuSeaState, tr("Whitecap probability"), "", "");
-		menuWavesArrows = new QMenu (tr("Waves arrows"));
-			acView_WavesArrows_none = addActionCheck (menuWavesArrows, tr("None"), "", "");
-			acView_WavesArrows_sig = addActionCheck (menuWavesArrows, tr("Combined wave and swell"), "", "");
-			acView_WavesArrows_max = addActionCheck (menuWavesArrows, tr("Maximum wave"), "", "");
-			acView_WavesArrows_swell = addActionCheck (menuWavesArrows, tr("Swell"), "", "");
-			acView_WavesArrows_wind = addActionCheck (menuWavesArrows, tr("Wind wave"), "", "");
-			acView_WavesArrows_prim = addActionCheck (menuWavesArrows, tr("Primary wave"), "", "");
-			acView_WavesArrows_scdy = addActionCheck (menuWavesArrows, tr("Secondary wave"), "", "");
-		menuSeaState->addMenu (menuWavesArrows);
+        // Waves
+        acView_WaterTempColors = addActionCheck (menuSeaState, tr("Water temperature"), "", "");
+        acView_SigWaveHeight = addActionCheck (menuSeaState, tr("Significant wave height"), "", "");
+        acView_MaxWaveHeight = addActionCheck (menuSeaState, tr("Maximum wave height"), "", "");
+        acView_WhiteCapProb = addActionCheck (menuSeaState, tr("Whitecap probability"), "", "");
+        menuWavesArrows = new QMenu (tr("Waves arrows"));
+            acView_WavesArrows_none = addActionCheck (menuWavesArrows, tr("None"), "", "");
+            acView_WavesArrows_sig = addActionCheck (menuWavesArrows, tr("Combined wave and swell"), "", "");
+            acView_WavesArrows_max = addActionCheck (menuWavesArrows, tr("Maximum wave"), "", "");
+            acView_WavesArrows_swell = addActionCheck (menuWavesArrows, tr("Swell"), "", "");
+            acView_WavesArrows_wind = addActionCheck (menuWavesArrows, tr("Wind wave"), "", "");
+            acView_WavesArrows_prim = addActionCheck (menuWavesArrows, tr("Primary wave"), "", "");
+            acView_WavesArrows_scdy = addActionCheck (menuWavesArrows, tr("Secondary wave"), "", "");
+        menuSeaState->addMenu (menuWavesArrows);
         menuSeaState->addSeparator();
         acView_DuplicateMissingWaveRecords = addActionCheck (menuSeaState,
                     tr("Duplicate missing wave records"), "", "");
-		// Currents
+        // Currents
         menuSeaState->addSeparator();
-		acView_CurrentColors = addActionCheck (menuSeaState, tr("Current map"), "", "");
+        acView_CurrentColors = addActionCheck (menuSeaState, tr("Current map"), "", "");
         acView_CurrentArrow = addActionCheck (menuSeaState, tr("Current arrows"), "",
-									tr("Show current arrows"));
+                                    tr("Show current arrows"));
         acView_CurrentArrowsOnGribGrid = addActionCheck (menuSeaState,
-									tr("Current arrows on Grib grid"), "", "");
-		// Waves arrows type
-		acView_GroupWavesArrows = new QActionGroup (menuWavesArrows);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_none);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_sig);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_max);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_swell);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_wind);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_prim);
-			acView_GroupWavesArrows->addAction (acView_WavesArrows_scdy);
-		// Actions inserted in the color maps group
-		acView_GroupColorMap->addAction (acView_CurrentColors);
-		acView_GroupColorMap->addAction (acView_WaterTempColors);
-		acView_GroupColorMap->addAction (acView_SigWaveHeight);
-		acView_GroupColorMap->addAction (acView_MaxWaveHeight);
-		acView_GroupColorMap->addAction (acView_WhiteCapProb);
+                                    tr("Current arrows on Grib grid"), "", "");
+        // Waves arrows type
+        acView_GroupWavesArrows = new QActionGroup (menuWavesArrows);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_none);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_sig);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_max);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_swell);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_wind);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_prim);
+            acView_GroupWavesArrows->addAction (acView_WavesArrows_scdy);
+        // Actions inserted in the color maps group
+        acView_GroupColorMap->addAction (acView_CurrentColors);
+        acView_GroupColorMap->addAction (acView_WaterTempColors);
+        acView_GroupColorMap->addAction (acView_SigWaveHeight);
+        acView_GroupColorMap->addAction (acView_MaxWaveHeight);
+        acView_GroupColorMap->addAction (acView_WhiteCapProb);
     //======================================================================
     menuOptions = new QMenu(tr("Options"));
     //======================================================================
@@ -404,9 +404,9 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
         acView_ShowBoardPanel = addActionCheck (menuOptions, tr("Show values panel"),
                     "Ctrl+V", tr("Show values panel"));
         acOptions_AngleConverter = addAction (menuOptions,
-        				tr("Angle converter"), "", "","");
+                        tr("Angle converter"), "", "","");
         acOptions_DateChooser = addActionCheck (menuOptions, 
-						tr("Date selector"), "", "");
+                        tr("Date selector"), "", "");
         acOptions_Units = addAction (menuOptions,
                         tr("Units"), "Ctrl+U", "","");
         acOptions_Fonts = addAction (menuOptions,
@@ -418,9 +418,9 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
                         tr("Graphical parameters"), "Ctrl+G", "","");
     acOptions_PanSelectToggle = addActionCheck (menuOptions,
                         tr("Click to Pan"), "", "");
-		//----------------------------------------------------
-		QString lang = Util::getSetting("appLanguage", "").toString();
-		QString flagIconName = (lang == "") ? "" : Util::pathImg("drapeau_")+lang+".png";
+        //----------------------------------------------------
+        QString lang = Util::getSetting("appLanguage", "").toString();
+        QString flagIconName = (lang == "") ? "" : Util::pathImg("drapeau_")+lang+".png";
         acOptions_Language = addAction (menuOptions,
                         tr("Language"), "", "",flagIconName);
 
@@ -429,7 +429,7 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
     //======================================================================
         acHelp_Help = addAction (menuHelp,
                         tr("Help"), "Ctrl+H",
-        				"",Util::pathImg("help.png"));
+                        "",Util::pathImg("help.png"));
         acHelp_APropos = addAction (menuHelp, tr("About XyGrib"),"","","");
         acCheckForUpdates = addAction (menuHelp, tr("Check for updates"),"","","");
 
@@ -477,7 +477,7 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
     acSelectToggle = addActionCheck(nullptr,
                              tr("Toggle click to select"), "", tr("Toggle click to select"), Util::pathImg("cursor-cross.png"));
 
-	updateFonts();
+    updateFonts();
 }
 
 //---------------------------------------------------------
@@ -510,17 +510,17 @@ void MenuBar::updateFonts ()
 //---------------------------------------------------------
 QMenu * MenuBar::createPopupBtRight(QWidget *parent)
 {
-	QMenu *popup = new QMenu(parent);
+    QMenu *popup = new QMenu(parent);
 
-	ac_OpenMeteotable = addAction (popup, tr("Meteotable"),"","","");
-	ac_CreatePOI = addAction (popup, tr("Mark Point Of Interest"),"","","");
-	ac_showSkewtDiagram = addAction (popup, tr("SkewT-LogP diagram"),"","","");
+    ac_OpenMeteotable = addAction (popup, tr("Meteotable"),"","","");
+    ac_CreatePOI = addAction (popup, tr("Mark Point Of Interest"),"","","");
+    ac_showSkewtDiagram = addAction (popup, tr("SkewT-LogP diagram"),"","","");
 
-	
+    
     // added by Tim Holtschneider, 05.2010
 //    ac_OpenCurveDrawer = addAction (popup, tr("Plot Data"),"","","");
 
-	return popup;
+    return popup;
 }
 
 //===================================================================================
@@ -529,8 +529,8 @@ QAction* MenuBar::addGroup (ZeroOneActionGroup *group, QMenu *menu,
                     const QString& iconFileName)
 {
     QAction *action = addActionCheck (menu, title, shortcut, statustip, iconFileName);
-	group->addAction (action);
-	return action;
+    group->addAction (action);
+    return action;
 }
 //-------------------------------------------------
 QAction* MenuBar::addGroup (QActionGroup *group, QMenu *menu,
@@ -538,8 +538,8 @@ QAction* MenuBar::addGroup (QActionGroup *group, QMenu *menu,
                     const QString &iconFileName)
 {
     QAction *action = addActionCheck (menu, title, shortcut, statustip, iconFileName);
-	group->addAction (action);
-	return action;
+    group->addAction (action);
+    return action;
 }
 //-------------------------------------------------
 QAction* MenuBar::addAction (QMenu *menu,
@@ -553,7 +553,7 @@ QAction* MenuBar::addAction (QMenu *menu,
     action->setStatusTip (statustip);
     if (iconFileName != "") {
         action->setIcon(QIcon(iconFileName));
-		action->setIconVisibleInMenu(true);
+        action->setIconVisibleInMenu(true);
     }
     if (menu != nullptr)
         menu->addAction (action);
@@ -572,19 +572,19 @@ QAction* MenuBar::addActionCheck (QMenu *menu,
 //-------------------------------------------------
 void MenuBar::setProjection(int idproj)
 {
-	switch (idproj)
-	{
+    switch (idproj)
+    {
         case Projection::PROJ_MERCATOR :
-    		acMap_PROJ_MERCATOR->setChecked(true);  break;
+            acMap_PROJ_MERCATOR->setChecked(true);  break;
         case Projection::PROJ_MILLER :
-    		acMap_PROJ_MILLER->setChecked(true);    break;
+            acMap_PROJ_MILLER->setChecked(true);    break;
         case Projection::PROJ_CENTRAL_CYL :
-    		acMap_PROJ_CENTRAL_CYL->setChecked(true); break;
+            acMap_PROJ_CENTRAL_CYL->setChecked(true); break;
         case Projection::PROJ_EQU_CYL :
-    		acMap_PROJ_EQU_CYL->setChecked(true);   break;
+            acMap_PROJ_EQU_CYL->setChecked(true);   break;
         case Projection::PROJ_ZYGRIB :
-		    acMap_PROJ_ZYGRIB->setChecked(true);    break;
-	}
+            acMap_PROJ_ZYGRIB->setChecked(true);    break;
+    }
 }
 //-------------------------------------------------
 void MenuBar::setQuality (int q) {
@@ -698,8 +698,8 @@ void MenuBar::updateDateSelector()
 {
     bool enable = listGribDates.size() > 1;
     acDatesGrib_prev->setEnabled (enable);
-	acDatesGrib_next->setEnabled (enable);
-	cbDatesGrib->setEnabled (enable);
+    acDatesGrib_next->setEnabled (enable);
+    cbDatesGrib->setEnabled (enable);
 }
 
 //------------------------------------------------------------
@@ -713,17 +713,17 @@ time_t  MenuBar::getDateGribById(int id)
 //------------------------------------------------------------
 void MenuBar::updateCurrentDate (time_t currentDate)
 {
-	QString strCurrentDate = Util::formatDateTimeLong (currentDate);
-	int id = cbDatesGrib->findText (strCurrentDate);
-	if (id >= 0 && listGribDates.size() > 1) {
-	    acDatesGrib_prev->setEnabled (true);
-	    acDatesGrib_next->setEnabled (true);
-		cbDatesGrib->setCurrentIndex (id);
-		if (id == 0) {
-			acDatesGrib_prev->setEnabled (false);
-		}
-		if (id == cbDatesGrib->count()-1) {
-			acDatesGrib_next->setEnabled (false);
-		}
-	}
+    QString strCurrentDate = Util::formatDateTimeLong (currentDate);
+    int id = cbDatesGrib->findText (strCurrentDate);
+    if (id >= 0 && listGribDates.size() > 1) {
+        acDatesGrib_prev->setEnabled (true);
+        acDatesGrib_next->setEnabled (true);
+        cbDatesGrib->setCurrentIndex (id);
+        if (id == 0) {
+            acDatesGrib_prev->setEnabled (false);
+        }
+        if (id == cbDatesGrib->count()-1) {
+            acDatesGrib_next->setEnabled (false);
+        }
+    }
 }

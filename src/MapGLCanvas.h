@@ -55,7 +55,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
 
     private:
         void uploadLayer (unsigned int& tex, const QImage& img);
-        unsigned int createShaderProgram (const char *vert, const char *frag);
+        QOpenGLShaderProgram *createShaderProgram (const char *vert, const char *frag);
 
         QOpenGLShaderProgram *m_progOwn = nullptr;
         QOpenGLBuffer         m_vbo     { QOpenGLBuffer::VertexBuffer };
@@ -63,7 +63,6 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         QOpenGLBuffer         m_lineVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_isolCount = 0;
         float                m_halfWidth = 1.0f;   // isoline half width, px
-        unsigned int m_prog   = 0;
         unsigned int m_texBase   = 0;
         unsigned int m_texOver   = 0;
         int          m_layerW = 0;

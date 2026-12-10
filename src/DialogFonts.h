@@ -38,21 +38,21 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 class FontSelector : public QWidget
 { Q_OBJECT
     public:
-		FontSelector (FontCode code, const QString& txtlabel, QWidget *parent);
-		
-		FontCode getFontCode() { return code; }
-		QFont getFont() { return font; }
-		
-	private:
-		QFont font;
-		FontCode code;
+        FontSelector (FontCode code, const QString& txtlabel, QWidget *parent);
+        
+        FontCode getFontCode() { return code; }
+        QFont getFont() { return font; }
+        
+    private:
+        QFont font;
+        FontCode code;
 
-		QPushButton *btfont;
-		QPushButton *btdefault;
-		
+        QPushButton *btfont;
+        QPushButton *btdefault;
+        
     public slots:
-		void  btfontClicked();
-		void  btdefaultClicked();
+        void  btfontClicked();
+        void  btdefaultClicked();
 };
 
 //-------------------------------------------------
@@ -60,19 +60,19 @@ class DialogFonts : public DialogBoxBase
 { Q_OBJECT
     public:
         DialogFonts (QWidget *parent=NULL);
-		
-		QFont getFontItem (FontCode code);
+        
+        QFont getFontItem (FontCode code);
 
-		QHash <FontCode, FontSelector*> hashFontSelectors;
+        QHash <FontCode, FontSelector*> hashFontSelectors;
    
     public slots:
         void slotBtOK();
         void slotBtCancel();
     
-	private:
+    private:
         QFrame *frameGui;
         QGridLayout *layout;
- 		
+        
         QPushButton *btOK;
         QPushButton *btCancel;
 

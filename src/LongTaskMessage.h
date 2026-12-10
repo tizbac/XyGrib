@@ -30,12 +30,12 @@ Q_OBJECT
 public:
 
     enum LongTaskMessageType
-	{
-		LTASK_OPEN_FILE,
-		LTASK_ANALYSE_DATA,
-		LTASK_PREPARE_MAPS,
-		LTASK_UNCOMPRESS_FILE
-	};
+    {
+        LTASK_OPEN_FILE,
+        LTASK_ANALYSE_DATA,
+        LTASK_PREPARE_MAPS,
+        LTASK_UNCOMPRESS_FILE
+    };
 
     LongTaskMessage() = default;
     ~LongTaskMessage() = default;

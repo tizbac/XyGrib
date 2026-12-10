@@ -24,7 +24,7 @@ IsoLine::IsoLine (double val, GriddedRecord *rec, int deltaI, int deltaJ)
 {
     this->rec    = rec;
     this->value  = val;
-	
+    
     W = rec->getNi();
     H = rec->getNj();
     int gr = 80;
@@ -49,7 +49,7 @@ void IsoLine::drawIsoLine (QPainter &pnt,
                             const Projection *proj)
 {
     int   a,b,c,d;
-	pnt.setRenderHint(QPainter::Antialiasing, true);
+    pnt.setRenderHint(QPainter::Antialiasing, true);
 
     //---------------------------------------------------------
     // Dessine les segments
@@ -93,11 +93,11 @@ void IsoLine::drawIsoLineLabels(QPainter &pnt, std::vector <QRect> &overlap,
     pnt.setPen(penText);
     pnt.setFont(fontText);
 
-	// use a gradient, because it's a bug sometimes with solid pattern (black background)
-	QLinearGradient gradient;
+    // use a gradient, because it's a bug sometimes with solid pattern (black background)
+    QLinearGradient gradient;
     int r = 255;
-	gradient.setColorAt(0, QColor(r,r,r, 170));
-	gradient.setColorAt(1, QColor(r,r,r, 170));
+    gradient.setColorAt(0, QColor(r,r,r, 170));
+    gradient.setColorAt(1, QColor(r,r,r, 170));
     pnt.setBrush(gradient);
 
     //---------------------------------------------------------
@@ -107,7 +107,7 @@ void IsoLine::drawIsoLineLabels(QPainter &pnt, std::vector <QRect> &overlap,
     {
         if (nb % density == 0) {
             Segment *seg = *it;
-    		rect = fmet.boundingRect(label);
+            rect = fmet.boundingRect(label);
             proj->map2screen( seg->px1, seg->py1, &a, &b );
             proj->map2screen( seg->px2, seg->py2, &c, &d );
             rect.moveTo((a+c)/2-rect.width()/2, (b+d)/2-rect.height()/2);
@@ -138,12 +138,12 @@ void IsoLine::drawIsoLineLabels(QPainter &pnt, std::vector <QRect> &overlap,
 // Segment
 //==================================================================================
 Segment::Segment ( int I, int J,
-				char c1, char c2, char c3, char c4,
-				GriddedRecord *rec, double val,
-				int deltaI, int deltaJ)
+                char c1, char c2, char c3, char c4,
+                GriddedRecord *rec, double val,
+                int deltaI, int deltaJ)
 {
-	this->deltaI = deltaI;
-	this->deltaJ = deltaJ;
+    this->deltaI = deltaI;
+    this->deltaJ = deltaJ;
     traduitCode(I,J, c1, i,j);
     traduitCode(I,J, c2, k,l);
     traduitCode(I,J, c3, m,n);
@@ -154,9 +154,9 @@ Segment::Segment ( int I, int J,
 }
 //-----------------------------------------------------------------------
 void Segment::intersectionAreteGrille (
-					int i,int j, int k,int l,
-					double *x, double *y,
-					GriddedRecord *rec, double val)
+                    int i,int j, int k,int l,
+                    double *x, double *y,
+                    GriddedRecord *rec, double val)
 {
     double xa, xb, ya, yb, pa, pb, dec;
 
@@ -206,7 +206,7 @@ void IsoLine::extractIsoLine (GriddedRecord *rec, int deltaI, int deltaJ)
     W = rec->getNi();
     H = rec->getNj();
 
-	for (j=deltaI; j<H; j+=deltaJ)     // !!!! 1 to end
+    for (j=deltaI; j<H; j+=deltaJ)     // !!!! 1 to end
     {
         a = rec->getValueOnRegularGrid (deltaI, j-deltaJ );
         c = rec->getValueOnRegularGrid (deltaI, j  );

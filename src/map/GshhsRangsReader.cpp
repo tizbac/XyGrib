@@ -24,20 +24,20 @@ GshhsRangsCell::GshhsRangsCell(FILE *fcat_, FILE *fcel_, FILE *frim_, int x0_, i
     fcat = fcat_;
     fcel = fcel_;
     frim = frim_;    
-   	x0cell = x0_;
+    x0cell = x0_;
     y0cell = y0_;
-   	nbpoints = 0;
-	poligonSizeMax = 0;
-	
-	//x0debug=8;  y0debug=39;
-	
+    nbpoints = 0;
+    poligonSizeMax = 0;
+    
+    //x0debug=8;  y0debug=39;
+    
     // adresse de la cellule lue dans le fichier .cat
     int offset = 4*((89 - y0cell) * 360 + x0cell);
     
     fseek(fcat, offset, SEEK_SET);
     int adrcel = readInt4(fcat)-1;
     fseek(fcel, adrcel, SEEK_SET);
-	//if ((x0cell==x0debug && y0cell==y0debug)) printf("\n===== START CELL =========\n");
+    //if ((x0cell==x0debug && y0cell==y0debug)) printf("\n===== START CELL =========\n");
 
     readPolygonList();
 }
@@ -45,7 +45,7 @@ GshhsRangsCell::GshhsRangsCell(FILE *fcat_, FILE *fcel_, FILE *frim_, int x0_, i
 //------------------------------------------------------------------------
 bool GshhsRangsCell::readPolygonList()
 {
-	// if ((x0cell==x0debug && y0cell==y0debug)) printf("\n--- START POLYGON ---\n");
+    // if ((x0cell==x0debug && y0cell==y0debug)) printf("\n--- START POLYGON ---\n");
     
     int PolygonByte;
     int size;
@@ -96,7 +96,7 @@ int GshhsRangsCell::readSegmentLoop()
         if (DataType != 0) {
             newPolygon->interior = Interior;
             newPolygon->dataType = DataType;
-		}
+        }
         if (DataType>=1 && DataType<=6)
         {
             for (i=0; i<DataType; i++) {
@@ -118,8 +118,8 @@ int GshhsRangsCell::readSegmentLoop()
         }
     }
 
-	//if ((x0cell==x0debug && y0cell==y0debug)) printf("*** END POLY size=%d\n", newPolygon->lsPoints.size());
-	return newPolygon->lsPoints.size();
+    //if ((x0cell==x0debug && y0cell==y0debug)) printf("*** END POLY size=%d\n", newPolygon->lsPoints.size());
+    return newPolygon->lsPoints.size();
 }
 
 //------------------------------------------------------------------------
@@ -157,8 +157,8 @@ void GshhsRangsCell::drawMapPlain(QPainter &pnt, double dx, QPoint *pts, Project
     
     QPen landPen(landColor);
     landPen.setWidthF(1.4);
-	
-	pnt.setRenderHint(QPainter::Antialiasing, true);
+    
+    pnt.setRenderHint(QPainter::Antialiasing, true);
         
     for (auto & lsPolygon : lsPolygons)
     {
@@ -182,12 +182,12 @@ void GshhsRangsCell::drawMapPlain(QPainter &pnt, double dx, QPoint *pts, Project
 
         if (poly->interior==1 || poly->interior==3) {
             pnt.setBrush(landColor);
-			//pnt.setPen(landPen);
-			pnt.setPen(Qt::transparent);
-		}
+            //pnt.setPen(landPen);
+            pnt.setPen(Qt::transparent);
+        }
         else {
             pnt.setBrush(seaColor);
-			pnt.setPen(Qt::transparent);
+            pnt.setPen(Qt::transparent);
         }
         pnt.drawPolygon(pts, nbpts);
     }
@@ -204,73 +204,73 @@ void GshhsRangsCell::drawSeaBorderLines(QPainter &pnt, double dx, Projection *pr
     {
         poly = lsPolygon;
         std::vector <GshhsRangsPoint *> lsPts = poly->lsPoints;
-		
-		GshhsRangsPoint *pt;
-		QPoint  pstart, p0, p1;		// points on screen
-		double	xstart, ystart, x0,y0,  x1,y1;    // world coordinate
-		bool	p0_isCellBorder=true, p1_isCellBorder=true;
-		bool	pstart_isCellBorder;
+        
+        GshhsRangsPoint *pt;
+        QPoint  pstart, p0, p1;		// points on screen
+        double	xstart, ystart, x0,y0,  x1,y1;    // world coordinate
+        bool	p0_isCellBorder=true, p1_isCellBorder=true;
+        bool	pstart_isCellBorder;
         
         if (lsPts.size() > 1) {
-        	iterPoints=lsPts.begin();
-			pt = *iterPoints;
-			proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
-			pstart = QPoint(xx, yy);
-			xstart = pt->x;
-			ystart = pt->y;
-			pstart_isCellBorder = pt->isCellBorder;
-			p0 = QPoint(xx, yy);
-			x0 = pt->x;
-			y0 = pt->y;
-			p0_isCellBorder = pt->isCellBorder;
-			x1 = x0;
-			y1 = y0;
-			
-			++iterPoints;
-			for ( ; iterPoints!=lsPts.end(); ++iterPoints)
-			{
-				pt = *iterPoints;
-				proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
-				p1 = QPoint(xx, yy);
-				x1 = pt->x;
-				y1 = pt->y;
-				p1_isCellBorder = pt->isCellBorder;
-				
-				if (p0.x()!=xx || p0.y()!=yy)  // élimine les points trop proches
-				{
-					if (pt->isCellBorder)
-					{
-						if (! p0_isCellBorder)   // ne trace pas les bords des cellules
-						{
-							pnt.drawLine(p0, p1);
-						}
-						else { // relie les points sur des bords différents
-							if (x1!=x0 && y1!=y0) {
-								pnt.drawLine(p0, p1);
-							}
-						}
-					}
-					else
-					{	// point intérieur : on trace
-						pnt.drawLine(p0, p1);
-					}
-				}
-				p0 = p1;
-				x0 = x1;
-				y0 = y1;
-				p0_isCellBorder = p1_isCellBorder;
-			}
+            iterPoints=lsPts.begin();
+            pt = *iterPoints;
+            proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
+            pstart = QPoint(xx, yy);
+            xstart = pt->x;
+            ystart = pt->y;
+            pstart_isCellBorder = pt->isCellBorder;
+            p0 = QPoint(xx, yy);
+            x0 = pt->x;
+            y0 = pt->y;
+            p0_isCellBorder = pt->isCellBorder;
+            x1 = x0;
+            y1 = y0;
+            
+            ++iterPoints;
+            for ( ; iterPoints!=lsPts.end(); ++iterPoints)
+            {
+                pt = *iterPoints;
+                proj->map2screen(pt->x+dx, pt->y, &xx, &yy);
+                p1 = QPoint(xx, yy);
+                x1 = pt->x;
+                y1 = pt->y;
+                p1_isCellBorder = pt->isCellBorder;
+                
+                if (p0.x()!=xx || p0.y()!=yy)  // élimine les points trop proches
+                {
+                    if (pt->isCellBorder)
+                    {
+                        if (! p0_isCellBorder)   // ne trace pas les bords des cellules
+                        {
+                            pnt.drawLine(p0, p1);
+                        }
+                        else { // relie les points sur des bords différents
+                            if (x1!=x0 && y1!=y0) {
+                                pnt.drawLine(p0, p1);
+                            }
+                        }
+                    }
+                    else
+                    {	// point intérieur : on trace
+                        pnt.drawLine(p0, p1);
+                    }
+                }
+                p0 = p1;
+                x0 = x1;
+                y0 = y1;
+                p0_isCellBorder = p1_isCellBorder;
+            }
 
-			// closed polygone ?
-			if (! p1_isCellBorder) {
-				pnt.drawLine(pstart, p1);
-			}
-			else if ( 	   pstart_isCellBorder
-						&& xstart!=x1 && ystart!=y1
-					) {
-				pnt.drawLine(pstart, p1);
-			}
-		}
+            // closed polygone ?
+            if (! p1_isCellBorder) {
+                pnt.drawLine(pstart, p1);
+            }
+            else if ( 	   pstart_isCellBorder
+                        && xstart!=x1 && ystart!=y1
+                    ) {
+                pnt.drawLine(pstart, p1);
+            }
+        }
 
     }
 }
@@ -285,60 +285,60 @@ void GshhsRangsCell::drawSeaBorderLines(QPainter &pnt, double dx, Projection *pr
 GshhsRangsReader::GshhsRangsReader(const QString &rangspath)
 {
     path = rangspath+"/";
-	currentQuality = -1;
+    currentQuality = -1;
     setQuality(1);
 }
 //-------------------------------------------------------------------------
 GshhsRangsReader::~GshhsRangsReader()
 {
-	for (auto & allCell : allCells) {
-		for (auto & j : allCell) {
+    for (auto & allCell : allCells) {
+        for (auto & j : allCell) {
             delete j;
-		}
-	}
-	if (fcat)
-		fclose(fcat);
-	if (fcel)
-		fclose(fcel);
-	if (frim)
-		fclose(frim);
+        }
+    }
+    if (fcat)
+        fclose(fcat);
+    if (fcel)
+        fclose(fcel);
+    if (frim)
+        fclose(frim);
 }
 
 //-------------------------------------------------------------------------
 void GshhsRangsReader::setQuality(int quality)  // 5 levels: 0=low ... 4=full
 {    
-	if (currentQuality != quality)
-	{
-		currentQuality = quality;
-		
-		char txtn[16];
-		int qual = 4-quality;   // Fichier .rim : 0=meilleure ... 4=grossière
-		if (qual < 0)   qual = 0;
-		if (qual > 4)   qual = 4;
-		
-		snprintf(txtn, 10, "%d", qual);
+    if (currentQuality != quality)
+    {
+        currentQuality = quality;
+        
+        char txtn[16];
+        int qual = 4-quality;   // Fichier .rim : 0=meilleure ... 4=grossière
+        if (qual < 0)   qual = 0;
+        if (qual > 4)   qual = 4;
+        
+        snprintf(txtn, 10, "%d", qual);
 
-		if (fcat)
-			fclose(fcat);
-		if (fcel)
-			fclose(fcel);
-		if (frim)
-			fclose(frim);
-		
-		fcat = fopen( qPrintable(path+"rangs_"+txtn+".cat"), "rb");
-		fcel = fopen( qPrintable(path+"rangs_"+txtn+".cel"), "rb");
-		frim = fopen( qPrintable(path+"gshhs_"+txtn+".rim"), "rb");
-		
-		for (auto & allCell : allCells) {
-			for (auto & j : allCell) {
+        if (fcat)
+            fclose(fcat);
+        if (fcel)
+            fclose(fcel);
+        if (frim)
+            fclose(frim);
+        
+        fcat = fopen( qPrintable(path+"rangs_"+txtn+".cat"), "rb");
+        fcel = fopen( qPrintable(path+"rangs_"+txtn+".cel"), "rb");
+        frim = fopen( qPrintable(path+"gshhs_"+txtn+".rim"), "rb");
+        
+        for (auto & allCell : allCells) {
+            for (auto & j : allCell) {
                 if (j != nullptr)
-				{
-					delete j;
+                {
+                    delete j;
                     j = nullptr;
-				}
-			}
-		}
-	}
+                }
+            }
+        }
+    }
 }
 
 //-------------------------------------------------------------------------
@@ -359,7 +359,7 @@ void GshhsRangsReader::drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
     cymin = (int) floor (proj->getYmin());
     cymax = (int) ceil  (proj->getYmax());
     int dx, cx, cxx, cy;
-	GshhsRangsCell *cel;
+    GshhsRangsCell *cel;
 
 //printf("cxmin=%d cxmax=%d    cymin=%d cymax=%d\n", cxmin,cxmax, cymin,cymax);
     for (cx=cxmin; cx<cxmax; cx++) {
@@ -374,18 +374,18 @@ void GshhsRangsReader::drawGshhsRangsMapPlain( QPainter &pnt, Projection *proj,
             if (cy>=-90 && cy<=89)
             {
                 if (allCells[cxx][cy+90] == nullptr) {
-					cel = new GshhsRangsCell(fcat, fcel, frim, cxx, cy);
-					assert(cel);
-					allCells[cxx][cy+90] = cel;
-				}
-				else {
-					cel = allCells[cxx][cy+90];
-				}
+                    cel = new GshhsRangsCell(fcat, fcel, frim, cxx, cy);
+                    assert(cel);
+                    allCells[cxx][cy+90] = cel;
+                }
+                else {
+                    cel = allCells[cxx][cy+90];
+                }
                 if (ptsSize <= cel->getPoligonSizeMax()) {
-    				delete [] pts;
-                	ptsSize = cel->getPoligonSizeMax()+1000;
-					pts = new QPoint[ptsSize];
-					assert(pts);
+                    delete [] pts;
+                    ptsSize = cel->getPoligonSizeMax()+1000;
+                    pts = new QPoint[ptsSize];
+                    assert(pts);
                 }
                 dx = cx-cxx;
                 cel -> drawMapPlain(pnt, dx, pts, proj, seaColor, landColor);
@@ -408,7 +408,7 @@ void GshhsRangsReader::drawGshhsRangsMapSeaBorders( QPainter &pnt, Projection *p
     cymin = (int) floor (proj->getYmin());
     cymax = (int) ceil  (proj->getYmax());
     int dx, cx, cxx, cy;
-	GshhsRangsCell *cel;
+    GshhsRangsCell *cel;
 
     for (cx=cxmin; cx<cxmax; cx++) {
         cxx = cx;
@@ -422,13 +422,13 @@ void GshhsRangsReader::drawGshhsRangsMapSeaBorders( QPainter &pnt, Projection *p
             if (cy>=-90 && cy<=89)
             {
                 if (allCells[cxx][cy+90] == nullptr) {
-					cel = new GshhsRangsCell(fcat, fcel, frim, cxx, cy);
-					assert(cel);
-					allCells[cxx][cy+90] = cel;
-				}
-				else {
-					cel = allCells[cxx][cy+90];
-				}
+                    cel = new GshhsRangsCell(fcat, fcel, frim, cxx, cy);
+                    assert(cel);
+                    allCells[cxx][cy+90] = cel;
+                }
+                else {
+                    cel = allCells[cxx][cy+90];
+                }
                 dx = cx-cxx;
                 cel->drawSeaBorderLines(pnt, dx, proj);
             }

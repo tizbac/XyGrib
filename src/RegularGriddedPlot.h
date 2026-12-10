@@ -30,8 +30,8 @@ class RegularGridPlot : public GriddedPlotter
         RegularGridPlot () {}
         virtual ~RegularGridPlot() {}
 
-	protected:
-		QString fileName;
+    protected:
+        QString fileName;
 };
 
 

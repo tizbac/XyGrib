@@ -39,7 +39,7 @@ class GisPoint {
             x = x_;
             y = y_;
         }
-		virtual ~GisPoint() {}
+        virtual ~GisPoint() {}
         
         virtual void draw (QPainter *pnt, Projection *proj);
 };
@@ -56,8 +56,8 @@ class GisCountry : public GisPoint
                 code = code_;
                 name = name_;
             }
-		virtual ~GisCountry() {}
-		
+        virtual ~GisCountry() {}
+        
         virtual void draw (QPainter *pnt, Projection *proj);
 };
 //----------------------------------------------------------
@@ -67,22 +67,22 @@ class GisCity : public GisPoint
         QString country;
         QString name;
         int     population;
-		int     level;
-		int     fontCode;
+        int     level;
+        int     fontCode;
 
         GisCity (const QString &country, const QString &name, int pop, float lon, float lat);
-		~GisCity() {}
+        ~GisCity() {}
         
         QString toText () {
-			return (country+" "+name+" %1 %2 %3").arg(level).arg(y).arg(x);
-		}
-		
+            return (country+" "+name+" %1 %2 %3").arg(level).arg(y).arg(x);
+        }
+        
         void  draw (QPainter *pnt, Projection *proj, int level);
         void  getRectName  (QPainter *pnt, Projection *proj, QRect *rectName);
         void  drawCityName (QPainter *pnt, QRect *rectName);
 
-	private:
-	    int     x0, y0;   // for drawing
+    private:
+        int     x0, y0;   // for drawing
 };
 
 //==========================================================

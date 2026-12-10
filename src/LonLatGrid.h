@@ -27,15 +27,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 class LonLatGrid
 {
 public:
-	LonLatGrid()   {};
-	~LonLatGrid()  {};
+    LonLatGrid()   {};
+    ~LonLatGrid()  {};
 
-	void drawLonLatGrid (QPainter &pnt, Projection *proj);
+    void drawLonLatGrid (QPainter &pnt, Projection *proj);
 private:
-	void drawLongitude (QPainter &pnt, Projection *proj);
-	void drawLatitude (QPainter &pnt, Projection *proj);
-	double  computeDeltaGrid(int *min, double pixperdeg);
-	
+    void drawLongitude (QPainter &pnt, Projection *proj);
+    void drawLatitude (QPainter &pnt, Projection *proj);
+    double  computeDeltaGrid(int *min, double pixperdeg);
+    
     void    drawLabel(QPainter &pnt,
                 double value);
 

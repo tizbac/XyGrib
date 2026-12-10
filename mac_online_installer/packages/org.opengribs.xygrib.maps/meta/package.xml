@@ -5,6 +5,6 @@
     <Version>1.0.0</Version>
     <ReleaseDate>2018-03-01</ReleaseDate>
     <Default>false</Default>
-	<SortingPriority>001</SortingPriority>
+    <SortingPriority>001</SortingPriority>
     <Script>installscript.qs</Script>
 </Package>

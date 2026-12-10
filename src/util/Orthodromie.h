@@ -49,10 +49,10 @@ class Orthodromie
         double  reduceLng(double lng);
         //// Reduce an angle to (0, 2*PI), for direction and azimuth.
         double  reduceAzimut(double azimuth);
-	
-		// added by Tim Holtschneider, 05.2010
-		void getCoordsForDist( double  sLon, double  sLat, double dDist, double dAzmth,
-							   double *eLon, double *eLat );
+    
+        // added by Tim Holtschneider, 05.2010
+        void getCoordsForDist( double  sLon, double  sLat, double dDist, double dAzmth,
+                               double *eLon, double *eLat );
 
     private:
         void initOrthodromie();

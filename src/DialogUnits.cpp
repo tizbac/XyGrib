@@ -94,7 +94,7 @@ DialogUnits::DialogUnits (QWidget *parent) : DialogBoxBase (parent)
     tunit = Util::getSetting("timeZone", "UTC").toString();
     ind = (tunit=="") ? 0 : cbTimeZone->findData(tunit);
     cbTimeZone->setCurrentIndex( ind );
-	isTimeZoneChanged = false;    
+    isTimeZoneChanged = false;    
     
     tunit = Util::getSetting("geopotAltitudeUnit", "").toString();
     ind = (tunit=="") ? 0 : cbAltitude->findData(tunit);
@@ -112,9 +112,9 @@ DialogUnits::DialogUnits (QWidget *parent) : DialogBoxBase (parent)
 //-------------------------------------------------------------------------------
 void DialogUnits::slotBtOK()
 {
-	QComboBox *cb;
-	
-	cb = cbWindSpeedUnit;
+    QComboBox *cb;
+    
+    cb = cbWindSpeedUnit;
     Util::setSetting("unitsWindSpeed", cb->itemData(cb->currentIndex()).toString(), false);
     cb = cbCurrentSpeedUnit;
     Util::setSetting("unitsCurrentSpeed", cb->itemData(cb->currentIndex()).toString(), false);
@@ -130,24 +130,24 @@ void DialogUnits::slotBtOK()
     cb = cbIsotherme0;
     Util::setSetting("isotherm0Unit",  cb->itemData(cb->currentIndex()).toString(), false);
 
- 	cb = cbLongitude;
+    cb = cbLongitude;
     Util::setSetting("longitudeDirection", cb->itemData(cb->currentIndex()).toString(), false);
     cb = cbLatitude;
     Util::setSetting("latitudeDirection",  cb->itemData(cb->currentIndex()).toString(), false);
 
- 	cb = cbTimeZone;
+    cb = cbTimeZone;
     Util::setSetting("timeZone",  cb->itemData(cb->currentIndex()).toString());
-	if	(isTimeZoneChanged)
-	{
-		isTimeZoneChanged = false;
-		emit signalTimeZoneChanged();
+    if	(isTimeZoneChanged)
+    {
+        isTimeZoneChanged = false;
+        emit signalTimeZoneChanged();
     }
     accept();
 }
 //-------------------------------------------------------------------------------
 void DialogUnits::slotBtCancel()
 {
-	isTimeZoneChanged = false;
+    isTimeZoneChanged = false;
     reject();
 }
 
@@ -239,15 +239,15 @@ QFrame *DialogUnits::createFrameGui(QWidget *parent)
     cbTimeZone = new QComboBox(this);
     cbTimeZone->addItem( tr("UTC time"),    "UTC");
     cbTimeZone->addItem( tr("Local time"), "LOC");
-	for (int i=-12; i<=14; i++)
-	{	// UTC-12 UTC-11 ... UTC+1 UTC+2 UTC+3 ... UTC+14
-		QString stz;
-		if (i != 0)
-			stz = QString::asprintf("UTC%+d", i);
-		else
-			stz = "UTC";
-    	cbTimeZone->addItem( tr("Fixed time ")+stz, stz);
-	}
+    for (int i=-12; i<=14; i++)
+    {	// UTC-12 UTC-11 ... UTC+1 UTC+2 UTC+3 ... UTC+14
+        QString stz;
+        if (i != 0)
+            stz = QString::asprintf("UTC%+d", i);
+        else
+            stz = "UTC";
+        cbTimeZone->addItem( tr("Fixed time ")+stz, stz);
+    }
     cbTimeZone->setMinimumWidth (sizemin);
     lay->addWidget( cbTimeZone, lig,1, Qt::AlignLeft);
     connect(cbTimeZone, SIGNAL(activated(int)), this, SLOT(slotTimeZoneChanged(int)));
@@ -278,39 +278,39 @@ QFrame *DialogUnits::createFrameGui(QWidget *parent)
 //---------------------------------------------------
 void DialogUnits::slotTimeZoneChanged(int index)
 {
-	isTimeZoneChanged = true;
-	QString val = cbTimeZone->itemData(index).toString();
-	if (val == "LOC")
-	{
-		time_t locnow = QDateTime::currentDateTime().toSecsSinceEpoch();
-    	
-    	QString saveTimeZone = Util::getSetting("timeZone", "UTC").toString();
-		Util::setSetting("timeZone",  "UTC", false);
-		QString tutc = Util::formatDateTimeLong (locnow);
-		Util::setSetting("timeZone",  "LOC", false);
-		QString tloc = Util::formatDateTimeLong (locnow);
-    	Util::setSetting("timeZone",  saveTimeZone);
+    isTimeZoneChanged = true;
+    QString val = cbTimeZone->itemData(index).toString();
+    if (val == "LOC")
+    {
+        time_t locnow = QDateTime::currentDateTime().toSecsSinceEpoch();
+        
+        QString saveTimeZone = Util::getSetting("timeZone", "UTC").toString();
+        Util::setSetting("timeZone",  "UTC", false);
+        QString tutc = Util::formatDateTimeLong (locnow);
+        Util::setSetting("timeZone",  "LOC", false);
+        QString tloc = Util::formatDateTimeLong (locnow);
+        Util::setSetting("timeZone",  saveTimeZone);
 
         QMessageBox::warning (this,
-		tr("Local time"),
-		tr("WARNING: You have choose local time.")+"\n"
-		  + "\n"
-		  + tr("The local time is the time of your computer, it's not")+"\n"
-		  + tr("the time of a point on the map.")+"\n"
-		  + "\n"
-		  + tr("Conversion UTC/Local time depends of the parameters ") +"\n"
-		  + tr("of your computer. ")
-		  +"\n"
+        tr("Local time"),
+        tr("WARNING: You have choose local time.")+"\n"
+          + "\n"
+          + tr("The local time is the time of your computer, it's not")+"\n"
+          + tr("the time of a point on the map.")+"\n"
+          + "\n"
+          + tr("Conversion UTC/Local time depends of the parameters ") +"\n"
+          + tr("of your computer. ")
+          +"\n"
           + tr("Current hour seen by xygrib with those parameters :")+"\n"
-		  + "      " + tutc + tr(" : UTC")+"\n"
-		  + "      " + tloc + tr(" : Local")+"\n"
-		  + "\n"
-		  + tr("If these values are bad, you must update the ")+"\n"
-		  + tr("configuration of your computeur (time zone),")+"\n"
-		  + tr("or choose display in UTC time zone.")+"\n"
-		  + "\n"
-		);
-	}
+          + "      " + tutc + tr(" : UTC")+"\n"
+          + "      " + tloc + tr(" : Local")+"\n"
+          + "\n"
+          + tr("If these values are bad, you must update the ")+"\n"
+          + tr("configuration of your computeur (time zone),")+"\n"
+          + tr("or choose display in UTC time zone.")+"\n"
+          + "\n"
+        );
+    }
 //exit(1);
 }
 

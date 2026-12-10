@@ -26,10 +26,10 @@ class DataPointInfo
     public :
         DataPointInfo (GriddedReader *reader, double x, double y, time_t date);
 
-		bool isOk ()     const {return reader!=NULL;}
-		
-		float getDataValue (const DataCode &dtc) const;
-		
+        bool isOk ()     const {return reader!=NULL;}
+        
+        float getDataValue (const DataCode &dtc) const;
+        
         bool hasPressureMSL() const {return GribDataIsDef(pressureMSL);}
         bool hasTemp()     const {return GribDataIsDef(temp);}
         bool hasWaterTemp()const {return GribDataIsDef(waterTemp);}
@@ -62,45 +62,45 @@ class DataPointInfo
         bool hasCloudMidBottom ()     const {return GribDataIsDef(cloudMidBottom);}
         bool hasCloudHighBottom ()    const {return GribDataIsDef(cloudHighBottom);}
 
-		//----------------------------------------------
-		// Special case : wind, current, waves
+        //----------------------------------------------
+        // Special case : wind, current, waves
         bool hasWind (const Altitude &alt) const;
         bool hasCurrent () const;
         bool getWindValues (const Altitude &alt, float *speed, float*dir) const;
         bool getCurrentValues (float *speed, float*dir) const;
         void getWindVxVy   (const Altitude &alt, float *vx, float*vy) const;
         void getCurrentCxCy   (const Altitude &alt, float *vx, float*vy) const;
-		
+        
         bool getWaveValues (int prvtype, float*ht, float*per, float*dir) const;
         void getWaveWxWy   (int prvtype, float *wx, float*wy) const;
 
-		bool  hasWaveData (int type) const;
-		float getWaveData (int type) const;
-		
-		//----------------------------------------------
+        bool  hasWaveData (int type) const;
+        float getWaveData (int type) const;
+        
+        //----------------------------------------------
         double  x, y;       // position
         time_t  date;
 
         float	cx, cy; // Current
-		float currentSpeed;
-		float currentDir;
+        float currentSpeed;
+        float currentDir;
 
         float   vx_10m, vy_10m;     // wind
         float   vx_gnd, vy_gnd;     // wind
-		float   windSpeed_10m;
-		float   windDir_10m;
-		float   windSpeed_gnd;
-		float   windDir_gnd;
+        float   windSpeed_10m;
+        float   windDir_10m;
+        float   windSpeed_gnd;
+        float   windDir_gnd;
         float   pressureMSL;
         float   rain;
         float   tempMin;
         float   tempMax;
         float   waterTemp;
-		
+        
         float    temp;
-		Altitude tempAltitude;
-		
-		bool    hasCloudLayers;
+        Altitude tempAltitude;
+        
+        bool    hasCloudLayers;
         float   cloudTotal;
         float   cloudLow;
         float   cloudMid;
@@ -111,7 +111,7 @@ class DataPointInfo
         float   cloudLowBottom;
         float   cloudMidBottom;
         float   cloudHighBottom;
-		
+        
         float   humidRel;
         float   humidSpec;
         float   dewPoint;
@@ -125,18 +125,18 @@ class DataPointInfo
         float   compReflect;
         float   GUSTsfc;
 
-		// data at 925 850 700 600 500 400 300 200 hPa
-		bool    hasAltitudeData;
-		float  hThetae [GEOPOTsize];
-		float  hGeopot [GEOPOTsize];
-		float  hTemp   [GEOPOTsize];
-		float  hHumidRel  [GEOPOTsize];
-		float  hHumidSpec [GEOPOTsize];
-		float  hVx  [GEOPOTsize];
-		float  hVy  [GEOPOTsize];
-		float  hWindSpeed [GEOPOTsize];
-		float  hWindDir   [GEOPOTsize];
-		
+        // data at 925 850 700 600 500 400 300 200 hPa
+        bool    hasAltitudeData;
+        float  hThetae [GEOPOTsize];
+        float  hGeopot [GEOPOTsize];
+        float  hTemp   [GEOPOTsize];
+        float  hHumidRel  [GEOPOTsize];
+        float  hHumidSpec [GEOPOTsize];
+        float  hVx  [GEOPOTsize];
+        float  hVy  [GEOPOTsize];
+        float  hWindSpeed [GEOPOTsize];
+        float  hWindDir   [GEOPOTsize];
+        
         float   wave_sig_ht;
         float   wave_max_ht;
         float   wave_swl_ht;
@@ -155,16 +155,16 @@ class DataPointInfo
         float   wave_max_per;
         float   wave_max_dir;
         
-		
-	private:
+        
+    private:
 
-	    float getValue (const DataCode &c) const
-	    {
+        float getValue (const DataCode &c) const
+        {
             return reader==nullptr ? GRIB_NOTDEF: static_cast<float>(reader->getDateInterpolatedValue (c, x,y,date));
         }
 
-	    float getPercentValue (const DataCode &c) const
-	    {
+        float getPercentValue (const DataCode &c) const
+        {
             return Util::inRangeOrNotDef(getValue(c), 0.f, 100.f);
         }
 

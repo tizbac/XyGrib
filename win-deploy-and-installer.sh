@@ -36,8 +36,8 @@ cd deploy
 if which windeployqt >/dev/null; then
   DEPLOY='windeployqt.exe'
 else
-	echo "Tool windeployqt is not in the path, can't continue"
-	exit 1
+    echo "Tool windeployqt is not in the path, can't continue"
+    exit 1
 fi
 
 $DEPLOY --no-translations --release --no-opengl-sw XyGrib.exe

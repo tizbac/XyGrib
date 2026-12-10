@@ -57,15 +57,15 @@ int main (int argc, char *argv[])
     QDir::setCurrent (QDir::cleanPath(QCoreApplication::applicationDirPath()+"/../../.."));
 #endif
 
-	// Remove warning:
-	// qt.network.ssl: QSslSocket: cannot resolve SSLv2_client_method
-	QLoggingCategory::setFilterRules("qt.network.ssl.warning=false");
+    // Remove warning:
+    // qt.network.ssl: QSslSocket: cannot resolve SSLv2_client_method
+    QLoggingCategory::setFilterRules("qt.network.ssl.warning=false");
 
-	//----------------------------------------------------------
+    //----------------------------------------------------------
     // Find/initialize application settings files
     //----------------------------------------------------------
-	Settings::initializeSettingsDir();
-	Settings::initializeGribFilesDir();
+    Settings::initializeSettingsDir();
+    Settings::initializeGribFilesDir();
 
     //----------------------------------------------------------
     // Find application data files
@@ -75,9 +75,9 @@ int main (int argc, char *argv[])
    //----------------------------------------------------------
     // Fonts
     //----------------------------------------------------------
-	Font::loadAllFonts();
+    Font::loadAllFonts();
 
-	//----------------------------------------------------------
+    //----------------------------------------------------------
     // Load language
     //----------------------------------------------------------
     QTranslator trXygrib;
@@ -88,7 +88,7 @@ int main (int argc, char *argv[])
     // ini-entries via the command line.
     // e.g. zygrip.exe -Ini:appLanguage=ar starts zygrib always with the arabic UI
     bool openLatestGribFile = true;
-	bool shiftsWindow = false;
+    bool shiftsWindow = false;
     //--
     // check if we have commandline arguments which should replace some INI settings
     //--
@@ -96,38 +96,38 @@ int main (int argc, char *argv[])
     
     foreach(QString str, cmdLineArgs)
     {
-		//qDebug() << "CommandLineArg: " << str;
-		if (str.startsWith("-Ini:", Qt::CaseInsensitive))
-		{
-			// replace all "
-			str.remove("\"");
-			str.remove("-Ini:", Qt::CaseInsensitive);
+        //qDebug() << "CommandLineArg: " << str;
+        if (str.startsWith("-Ini:", Qt::CaseInsensitive))
+        {
+            // replace all "
+            str.remove("\"");
+            str.remove("-Ini:", Qt::CaseInsensitive);
 
-			QStringList kv = str.split("=");
-			if (kv.size() == 2)
-			{
-				// put the values into the ini
-				Util::setSetting(kv[0].trimmed(),kv[1].trimmed());
-				//qDebug() << "Overwrite INI:" << kv[0].trimmed() << "=" << kv[1].trimmed();
-			}
-		}
-		else if (str == "-n")
-		{
-			openLatestGribFile = false;
-		}
-		else if (str == "-sw")
-		{
-			shiftsWindow = true;
-		}
+            QStringList kv = str.split("=");
+            if (kv.size() == 2)
+            {
+                // put the values into the ini
+                Util::setSetting(kv[0].trimmed(),kv[1].trimmed());
+                //qDebug() << "Overwrite INI:" << kv[0].trimmed() << "=" << kv[1].trimmed();
+            }
+        }
+        else if (str == "-n")
+        {
+            openLatestGribFile = false;
+        }
+        else if (str == "-sw")
+        {
+            shiftsWindow = true;
+        }
     }
 
     QString lang = Util::getSetting("appLanguage", "").toString();
     if (lang == "") {
-		//----------------------------------------------------------
+        //----------------------------------------------------------
         // first call of XyGrib : choice language
-		//----------------------------------------------------------
+        //----------------------------------------------------------
         DialogChooseLang langChooser (nullptr, "");
-		langChooser.exec ();
+        langChooser.exec ();
         lang = langChooser.getLanguage();
         Util::setSetting("appLanguage", lang);
     }
@@ -238,43 +238,43 @@ int main (int argc, char *argv[])
         QLocale::setDefault(QLocale("en_US"));
     }
     //-----------------------------------------------
-	// Set layout orientation
+    // Set layout orientation
     //-----------------------------------------------
     if (lang == "ar" ) {
         QApplication::setLayoutDirection (Qt::RightToLeft);
-	}
-	else {
+    }
+    else {
         QApplication::setLayoutDirection (Qt::LeftToRight);
-	}
+    }
 
     //====================================================
     // Open main window
     //====================================================
-	Util::setApplicationProxy ();
+    Util::setApplicationProxy ();
 
-	MainWindow *win = new MainWindow (800, 600);
-	assert (win);
-	//-----------------------------------------------------
-	if (shiftsWindow) {
-		QRect rsz = QGuiApplication::primaryScreen()->availableGeometry ();
-		int ws = rsz.width ();
-		int hs = rsz.height ();
-		int x = win->x ();
-		int y = win->y ();
-		int w = win->width ();
-		int h = win->height ();
-		int d = 20;
-		if (x+w+d < ws)
-			x += d;
-		else
-			x = 0;
-		if (y+h+d < hs)
-			y += d;
-		else
-			y = 0;
-		win->move (x, y);
-	}
-	//---------------------
+    MainWindow *win = new MainWindow (800, 600);
+    assert (win);
+    //-----------------------------------------------------
+    if (shiftsWindow) {
+        QRect rsz = QGuiApplication::primaryScreen()->availableGeometry ();
+        int ws = rsz.width ();
+        int hs = rsz.height ();
+        int x = win->x ();
+        int y = win->y ();
+        int w = win->width ();
+        int h = win->height ();
+        int d = 20;
+        if (x+w+d < ws)
+            x += d;
+        else
+            x = 0;
+        if (y+h+d < hs)
+            y += d;
+        else
+            y = 0;
+        win->move (x, y);
+    }
+    //---------------------
     // dark skin?
     if (Util::getSetting("showDarkSkin", true).toBool()){
         app.setStyleSheet(menuStyleSheetDef);
@@ -285,34 +285,34 @@ int main (int argc, char *argv[])
     // Open file (command line parameter or last open)
     //-------------------------------------------------------------------
     // A. Degwerth [Cassidian] short modifications because the command line is parsed above
-	if (openLatestGribFile) {
-		QString filename = "";
+    if (openLatestGribFile) {
+        QString filename = "";
 
-		if (cmdLineArgs.size() > 1) {
-			// find the last argument without "-"
-			for(int i = 1; i < cmdLineArgs.size(); i++)
-			{
-				QString arg = cmdLineArgs[i];
-				//qDebug() << "CommandLineArg: " << str;
-				if (! arg.startsWith("-"))
-				{
-					filename = arg;
-				}
-			}
-			if(! QFile::exists(filename)) {
-				filename = "";
-			}
-		}
-		
-		if (filename == "") {
-			filename = Util::getSetting("gribFileName", "").toString();
-		}
-		if (QFile::exists(filename))
-		{
-			win->openMeteoDataFile (filename);
-		}
+        if (cmdLineArgs.size() > 1) {
+            // find the last argument without "-"
+            for(int i = 1; i < cmdLineArgs.size(); i++)
+            {
+                QString arg = cmdLineArgs[i];
+                //qDebug() << "CommandLineArg: " << str;
+                if (! arg.startsWith("-"))
+                {
+                    filename = arg;
+                }
+            }
+            if(! QFile::exists(filename)) {
+                filename = "";
+            }
+        }
+        
+        if (filename == "") {
+            filename = Util::getSetting("gribFileName", "").toString();
+        }
+        if (QFile::exists(filename))
+        {
+            win->openMeteoDataFile (filename);
+        }
 
-	}
+    }
     //====================================================
     // TODO implement manual selection of data folder if appData not found
     if ( ! foundAppData ){

@@ -42,64 +42,64 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 class AnimImage 
 {
     public:
-		AnimImage ();
-		~AnimImage ();
-		
-    	QPixmap *pixmap;
-    	time_t  date;
+        AnimImage ();
+        ~AnimImage ();
+        
+        QPixmap *pixmap;
+        time_t  date;
 };
 
 //=====================================================================================
 class AnimCommand : public QToolBar
 { Q_OBJECT
     public:
-		AnimCommand(int nbImages, int speed, bool autoLoop, QWidget *parent);
-	
-	signals:
-		void exitAnim();
-		void saveAnimFile();
-		void startAnim(int);
-		void rewindAnim();
-		void pauseAnim();
-		void setSpeed(int);
-		void setCurrentImage(int);
-		void setAutoLoop(bool);
-	
-	private:
-		int nbImages;
-		int currentImage;
-		int speed;
-		
-	    QAction *acExit;
-	    QAction *acSaveFile;
-	    QAction *acStart;
-	    QAction *acPause;
-	    QAction *acRewind;
-	    QAction *acAutoLoop;
+        AnimCommand(int nbImages, int speed, bool autoLoop, QWidget *parent);
+    
+    signals:
+        void exitAnim();
+        void saveAnimFile();
+        void startAnim(int);
+        void rewindAnim();
+        void pauseAnim();
+        void setSpeed(int);
+        void setCurrentImage(int);
+        void setAutoLoop(bool);
+    
+    private:
+        int nbImages;
+        int currentImage;
+        int speed;
+        
+        QAction *acExit;
+        QAction *acSaveFile;
+        QAction *acStart;
+        QAction *acPause;
+        QAction *acRewind;
+        QAction *acAutoLoop;
 
-		QSlider *sliderSpeed;
-		QSlider *sliderCurrentImage;
-		
-		int speedSlider_ValueToSpeed();
-		int speedSlider_SpeedToValue(int speed);
-		
-	private slots :
-		void actionsCommonSlot();
-	
-		void changeCurrentImage(int);
+        QSlider *sliderSpeed;
+        QSlider *sliderCurrentImage;
+        
+        int speedSlider_ValueToSpeed();
+        int speedSlider_SpeedToValue(int speed);
+        
+    private slots :
+        void actionsCommonSlot();
+    
+        void changeCurrentImage(int);
 };
 
 //=====================================================================================
 class CreateAnimProgressBar : public QWidget
 { Q_OBJECT
     public:
-		CreateAnimProgressBar(int nbImages, QWidget *parent);
-		void setCurrentValue(int n);
+        CreateAnimProgressBar(int nbImages, QWidget *parent);
+        void setCurrentValue(int n);
 
-	private:
-		int nbImages;
-		QProgressBar *progressBar;
-		
+    private:
+        int nbImages;
+        QProgressBar *progressBar;
+        
 };
 
 //=====================================================================================
@@ -110,31 +110,31 @@ class GribAnimator : public QDialog
         ~GribAnimator();
     
     signals:
-    	void changeCurrentImage(int);
+        void changeCurrentImage(int);
 
-	private slots:
-		void showImage(int ind, bool showmsg=true);
-		void showNextImage();
-		void setSpeed(int speed);
-		void startAnim(int speed);
-		void pauseAnim();
-		void exitAnim();
-		void saveAnimFile();
-		void rewindAnim();
-		void setAutoLoop(bool);
-		void timerPauseOut();
-		    
+    private slots:
+        void showImage(int ind, bool showmsg=true);
+        void showNextImage();
+        void setSpeed(int speed);
+        void startAnim(int speed);
+        void pauseAnim();
+        void exitAnim();
+        void saveAnimFile();
+        void rewindAnim();
+        void setAutoLoop(bool);
+        void timerPauseOut();
+            
     private:
-		int 		W, H;
+        int 		W, H;
         MapDrawer 	*drawer;
         GriddedPlotter 	*gribplot;
         Projection 	*proj;
-	    QList<POI*> lspois;
-		Terrain 	*terre;
-		
-		volatile int 	closestatus;		
+        QList<POI*> lspois;
+        Terrain 	*terre;
+        
+        volatile int 	closestatus;		
         std::vector <AnimImage *> vectorImages;
-		void	createImages();
+        void	createImages();
         unsigned int		currentImage;
         int 	nbImages;
         int		speed;

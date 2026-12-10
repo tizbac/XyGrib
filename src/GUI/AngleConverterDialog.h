@@ -26,7 +26,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "AngleConverterWidget.h"
 
 class AngleConverterDialog :
-		public  QDialog
+        public  QDialog
 {
 Q_OBJECT
     public:
@@ -34,11 +34,11 @@ Q_OBJECT
         ~AngleConverterDialog();
     
     private:
-		AngleConverterWidget * angleConverterWidget;
-		QPushButton  		 * btClose;
-			
-	private slots:
-		void btCloseClicked();
+        AngleConverterWidget * angleConverterWidget;
+        QPushButton  		 * btClose;
+            
+    private slots:
+        void btCloseClicked();
 //		void reject();
 };
 

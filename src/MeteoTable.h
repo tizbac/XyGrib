@@ -36,30 +36,30 @@ class MeteoTableDialog : public QWidget
 { Q_OBJECT
     public:
         MeteoTableDialog (
-					GriddedPlotter *plotter, 
-					double lon, double lat, const QString& locationName="");
+                    GriddedPlotter *plotter, 
+                    double lon, double lat, const QString& locationName="");
         ~MeteoTableDialog();
-		
-		void saveFileSYLK (SylkFile &slk);
+        
+        void saveFileSYLK (SylkFile &slk);
     
     private:
-    	GriddedPlotter *plotter;
-    	double   lon, lat;
-    	QString  locationName;
-		
-		MeteoTableWidget 		*meteoTableWidget;
-		DialogMeteotableOptions *optionsDialog;
-		QScrollArea 			*scrollArea;
-		QWidget                 *createDataTable ();
-		QWidget * dataTable;
-		QVBoxLayout *mainLayout;
-		
-		QScrollArea *hdrscroll;
-     	
-     	QPushButton *btClose;
-     	QPushButton *btOptions;
-		
-     	QPushButton *btExport;
+        GriddedPlotter *plotter;
+        double   lon, lat;
+        QString  locationName;
+        
+        MeteoTableWidget 		*meteoTableWidget;
+        DialogMeteotableOptions *optionsDialog;
+        QScrollArea 			*scrollArea;
+        QWidget                 *createDataTable ();
+        QWidget * dataTable;
+        QVBoxLayout *mainLayout;
+        
+        QScrollArea *hdrscroll;
+        
+        QPushButton *btClose;
+        QPushButton *btOptions;
+        
+        QPushButton *btExport;
 
         QString mtStyleSheet =
                 "#mtd, QScrollBar {color: #cccccc; background-color: #666666;} "
@@ -73,18 +73,18 @@ class MeteoTableDialog : public QWidget
 
 
 
-		void closeEvent(QCloseEvent *) {deleteLater();};
-		
-		int  SYLK_addData_gen   (SylkFile &slk, int lig,int col, DataCode dtc);
-		int  SYLK_addData_wind  (SylkFile &slk, int lig,int col, DataCode dtc);
-		int  SYLK_addData_current  (SylkFile &slk, int lig,int col, DataCode dtc);
-		int  SYLK_addData_waves (SylkFile &slk, int lig,int col, DataCode dtc);
-		
-	private slots :
-		void slotBtOptions ();
-		void slotBtExport ();
-		void slotOptionsChanged ();
-		void reject ()	{deleteLater();};
+        void closeEvent(QCloseEvent *) {deleteLater();};
+        
+        int  SYLK_addData_gen   (SylkFile &slk, int lig,int col, DataCode dtc);
+        int  SYLK_addData_wind  (SylkFile &slk, int lig,int col, DataCode dtc);
+        int  SYLK_addData_current  (SylkFile &slk, int lig,int col, DataCode dtc);
+        int  SYLK_addData_waves (SylkFile &slk, int lig,int col, DataCode dtc);
+        
+    private slots :
+        void slotBtOptions ();
+        void slotBtExport ();
+        void slotOptionsChanged ();
+        void reject ()	{deleteLater();};
 };
 
 

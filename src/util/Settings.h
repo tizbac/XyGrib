@@ -40,19 +40,19 @@ extern QSettings *GLOB_IniSettings_POI;
 class Settings
 {
 public:
-	static void     initializeSettingsDir ();	// Don't forget to call it
-	static void     initializeGribFilesDir ();	// Don't forget to call it
+    static void     initializeSettingsDir ();	// Don't forget to call it
+    static void     initializeGribFilesDir ();	// Don't forget to call it
     static bool     findAppDataDir();
-	
-	//--------------------------------
-	// Globals settings
-	//--------------------------------
-	static QString  getSettingsDir ()
-						{ return GLOB_SettingsDir; }
-	static QString  getSettingsFilename ()
-						{ return GLOB_SettingsFilename; }
-	static QString  getSettingsFilename_POI ()
-						{ return GLOB_SettingsFilename_POI; }
+    
+    //--------------------------------
+    // Globals settings
+    //--------------------------------
+    static QString  getSettingsDir ()
+                        { return GLOB_SettingsDir; }
+    static QString  getSettingsFilename ()
+                        { return GLOB_SettingsFilename; }
+    static QString  getSettingsFilename_POI ()
+                        { return GLOB_SettingsFilename_POI; }
 
     static void     setUserSettings (const QHash <QString, QVariant> &h);
 
@@ -61,28 +61,28 @@ public:
     
     static void     setApplicationNativeSettings (const QString &group, const QHash <QString, QVariant> &h);
     static void     setApplicationNativeSetting
-						(const QString &group, const QString &key, const QVariant &value, 
-						 bool sync = true);
+                        (const QString &group, const QString &key, const QVariant &value, 
+                         bool sync = true);
     static QVariant getApplicationNativeSetting
-						(const QString &group, const QString &key, const QVariant &defaultValue);
+                        (const QString &group, const QString &key, const QVariant &defaultValue);
 
-	static QStringList getAllKeys();
+    static QStringList getAllKeys();
     static void     removeUserSetting (const QString &key);
 
-	//--------------------------------
-	// POI's
-	//--------------------------------
+    //--------------------------------
+    // POI's
+    //--------------------------------
     static void  setSettingPOI
-    					( uint code, const QString &key, const QVariant &value, bool sync = true);
+                        ( uint code, const QString &key, const QVariant &value, bool sync = true);
     static QVariant getSettingPOI
-						( uint code, const QString &key, const QVariant &defaultValue,
-						  bool fromOldNativeSettings);
+                        ( uint code, const QString &key, const QVariant &defaultValue,
+                          bool fromOldNativeSettings);
     
-	static uint        getNewCodePOI();
+    static uint        getNewCodePOI();
     static QList<uint> getSettingAllCodesPOIs();
     
     static void        deleteSettingsPOI(uint code);
-	
+    
 
 
 private:

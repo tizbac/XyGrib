@@ -23,7 +23,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //==========================================================
 GshhsPolygon::GshhsPolygon(ZUFILE *file_)
 {
- 	file  = file_;
+    file  = file_;
     ok = true;
     id    = GshhsPolygon::readInt4();
     n     = GshhsPolygon::readInt4();
@@ -38,8 +38,8 @@ GshhsPolygon::GshhsPolygon(ZUFILE *file_)
 
     if (ok)
     {
-	    antarctic = (west==0 && east==360);
-		double x, y=-90;
+        antarctic = (west==0 && east==360);
+        double x, y=-90;
         
         for (int i=0; i<n; i++) {
             x = GshhsPolygon::readInt4() * 1e-6;
@@ -49,11 +49,11 @@ GshhsPolygon::GshhsPolygon(ZUFILE *file_)
             lsPoints.push_back(new GshhsPoint(x,y));
         }
         
-    	// force l'Antarctic à être un "rectangle" qui passe par le pôle
+        // force l'Antarctic à être un "rectangle" qui passe par le pôle
         if (antarctic) {
             lsPoints.insert (lsPoints.begin(), 2, nullptr);
-        	lsPoints [1] = new GshhsPoint(360, y);
-        	lsPoints [0] = new GshhsPoint(360,-90);
+            lsPoints [1] = new GshhsPoint(360, y);
+            lsPoints [0] = new GshhsPoint(360,-90);
             lsPoints.push_back(new GshhsPoint(0,-90));
         }
     
@@ -113,7 +113,7 @@ GshhsReader::GshhsReader (const QString& fpath, int quality)
     this->fpath = fpath;
     gshhsRangsReader = new GshhsRangsReader(fpath);
     isUsingRangsReader = true;
-	isListCreator = true;
+    isListCreator = true;
     for (int qual=0; qual<5; qual++)
     {
         lsPoly_level1[qual] = new std::vector <GshhsPolygon*>;
@@ -135,7 +135,7 @@ GshhsReader::GshhsReader (const GshhsReader &model)
     gshhsRangsReader = new GshhsRangsReader(fpath);	
     isUsingRangsReader = model.isUsingRangsReader;
     // reuse lists of polygons
-	isListCreator = false;
+    isListCreator = false;
     for (int qual=0; qual<5; qual++)
     {
         lsPoly_level1[qual] = model.lsPoly_level1[qual];
@@ -155,8 +155,8 @@ GshhsReader::GshhsReader (const GshhsReader &model)
 GshhsReader::~GshhsReader () 
 {
     delete gshhsRangsReader;
-	if (isListCreator)
-		clearLists();
+    if (isListCreator)
+        clearLists();
 }
 
 //-----------------------------------------------------------------------
@@ -222,7 +222,7 @@ QString GshhsReader::getFileName_gshhs (int quality)
     snprintf(txtn, 10, "%d", 4-quality);   // précision inversée :(
     QString fname;
     fname = fpath+"/"+"gshhs_" + txtn + ".rim";
-	//printf("%s\n", fname.c_str());
+    //printf("%s\n", fname.c_str());
     return fname;
 }
 QString GshhsReader::getFileName_boundaries (int quality) {
@@ -255,38 +255,38 @@ void GshhsReader::readGshhsFiles()
     ZUFILE *file;
     bool   ok;
 
-	// Bordures des continents (4 niveaux) (gshhs_[clihf].b)
-	if (lsPoly_level1[quality]->empty()) { // on ne lit qu'une fois le fichier
-		fname = getFileName_gshhs(quality);
-		file = zu_open(qPrintable(fname), "rb");
+    // Bordures des continents (4 niveaux) (gshhs_[clihf].b)
+    if (lsPoly_level1[quality]->empty()) { // on ne lit qu'une fois le fichier
+        fname = getFileName_gshhs(quality);
+        file = zu_open(qPrintable(fname), "rb");
         if (file != nullptr) {
-			
-			ok = true;
-			while (ok) {
-				GshhsPolygon *poly = new GshhsPolygon(file);
-				ok = poly->isOk();
-				if (ok) {
-					switch (poly->getLevel()) { /* 0..255 */
-						case 1: lsPoly_level1[quality]->push_back(poly); break;
-						case 2: lsPoly_level2[quality]->push_back(poly); break;
-						case 3: lsPoly_level3[quality]->push_back(poly); break;
-						case 4: lsPoly_level4[quality]->push_back(poly); break;
-						default: delete poly; break;
-					}
-				}
-				else
-				    delete poly;
-			}
-			zu_close(file);
-		}
-		//printf("GshhsReader::readGshhsFiles(%d)\n", quality);
-	}
+            
+            ok = true;
+            while (ok) {
+                GshhsPolygon *poly = new GshhsPolygon(file);
+                ok = poly->isOk();
+                if (ok) {
+                    switch (poly->getLevel()) { /* 0..255 */
+                        case 1: lsPoly_level1[quality]->push_back(poly); break;
+                        case 2: lsPoly_level2[quality]->push_back(poly); break;
+                        case 3: lsPoly_level3[quality]->push_back(poly); break;
+                        case 4: lsPoly_level4[quality]->push_back(poly); break;
+                        default: delete poly; break;
+                    }
+                }
+                else
+                    delete poly;
+            }
+            zu_close(file);
+        }
+        //printf("GshhsReader::readGshhsFiles(%d)\n", quality);
+    }
 }
 
 //-----------------------------------------------------------------------
 void GshhsReader::setUserPreferredQuality(int quality_) // 5 levels: 0=low ... 4=full
 {
-	userPreferredQuality = quality_;
+    userPreferredQuality = quality_;
 }
 
 //-----------------------------------------------------------------------
@@ -303,7 +303,7 @@ void GshhsReader::setQuality(int quality_) // 5 levels: 0=low ... 4=full
     gshhsRangsReader->setQuality(quality);
 
     if (!isUsingRangsReader) {
-	    readGshhsFiles();
+        readGshhsFiles();
     }
         
     // Frontières politiques
@@ -407,7 +407,7 @@ int GshhsReader::GSHHS_scaledPoints(
             j ++;
         }
     }
-	//if (j>1000)printf("%d\n", j);    
+    //if (j>1000)printf("%d\n", j);    
     return j;
 }
 
@@ -465,42 +465,42 @@ void GshhsReader::GsshDrawLines(QPainter &pnt, std::vector <GshhsPolygon*> &lst,
             assert(pts);
         }
         
-		
-		//--------------------------------------------------------------
-        nbp = GSHHS_scaledPoints(pol, pts, 0, proj);
-		if (nbp > 1) {
-			if (pol->isAntarctic()) {
-				// Ne pas tracer les bords artificiels qui rejoignent le pôle
-				// ajoutés lors de la création des polygones (2 au début, 1 à la fin).
-				pts ++;
-				nbp -= 2;
-				pnt.drawPolyline(pts, nbp);
-				pts --;
-			}
-			else {
-				pnt.drawPolyline(pts, nbp);
-				if (isClosed)
-					pnt.drawLine(pts[0], pts[nbp-1]);
-			}
-		}
         
-		//--------------------------------------------------------------
+        //--------------------------------------------------------------
+        nbp = GSHHS_scaledPoints(pol, pts, 0, proj);
+        if (nbp > 1) {
+            if (pol->isAntarctic()) {
+                // Ne pas tracer les bords artificiels qui rejoignent le pôle
+                // ajoutés lors de la création des polygones (2 au début, 1 à la fin).
+                pts ++;
+                nbp -= 2;
+                pnt.drawPolyline(pts, nbp);
+                pts --;
+            }
+            else {
+                pnt.drawPolyline(pts, nbp);
+                if (isClosed)
+                    pnt.drawLine(pts[0], pts[nbp-1]);
+            }
+        }
+        
+        //--------------------------------------------------------------
         nbp = GSHHS_scaledPoints(pol, pts, -360, proj);
-		if (nbp > 1) {
-			if (pol->isAntarctic()) {
-				// Ne pas tracer les bords artificiels qui rejoignent le pôle
-				// ajoutés lors de la création des polygones (2 au début, 1 à la fin).
-				pts ++;
-				nbp -= 2;
-				pnt.drawPolyline(pts, nbp);
-				pts --;
-			}
-			else {
-				pnt.drawPolyline(pts, nbp);
-				if (isClosed)
-					pnt.drawLine(pts[0], pts[nbp-1]);
-			}
-		}
+        if (nbp > 1) {
+            if (pol->isAntarctic()) {
+                // Ne pas tracer les bords artificiels qui rejoignent le pôle
+                // ajoutés lors de la création des polygones (2 au début, 1 à la fin).
+                pts ++;
+                nbp -= 2;
+                pnt.drawPolyline(pts, nbp);
+                pts --;
+            }
+            else {
+                pnt.drawPolyline(pts, nbp);
+                if (isClosed)
+                    pnt.drawLine(pts[0], pts[nbp-1]);
+            }
+        }
     }
     delete [] pts;
 }
@@ -522,7 +522,7 @@ void GshhsReader::drawBackground( QPainter &pnt, Projection *proj,
     proj->map2screen(0,90, &x0,&y0);
     proj->map2screen(0,-90, &x1,&y1);
 
-	//printf("drawBackground y0=%d y1=%d\n", y0,y1);
+    //printf("drawBackground y0=%d y1=%d\n", y0,y1);
     
     pnt.drawRect(0, y0, proj->getW(), y1-y0);
 
@@ -533,8 +533,8 @@ void GshhsReader::drawContinents( QPainter &pnt, Projection *proj,
             const QColor& seaColor, const QColor& landColor
         )
 {
-	selectBestQuality(proj);
-	
+    selectBestQuality(proj);
+    
     pnt.setPen(Qt::transparent);
 
     if (isUsingRangsReader) {
@@ -561,7 +561,7 @@ void GshhsReader::drawContinents( QPainter &pnt, Projection *proj,
 //-----------------------------------------------------------------------
 void GshhsReader::drawSeaBorders( QPainter &pnt, Projection *proj)
 {
-	selectBestQuality(proj);
+    selectBestQuality(proj);
 
     pnt.setBrush(Qt::transparent);
     
@@ -599,26 +599,26 @@ void GshhsReader::drawRivers( QPainter &pnt, Projection *proj)
 //-----------------------------------------------------------------------
 void GshhsReader::selectBestQuality(Projection *proj)
 {
-	double gshhsRangsThreshold = 200;	// FIXME
-	isUsingRangsReader = proj->getCoefremp()<gshhsRangsThreshold;
-	
-	int bestQuality = 0;
-	if (proj->getCoefremp() > 50)
-		bestQuality = 0;
-	else if (proj->getCoefremp() > 5)
-		bestQuality = 1;
-	else if (proj->getCoefremp() > 0.2)
-		bestQuality = 2;
-	else if (proj->getCoefremp() > 0.005)
-		bestQuality = 3;
-	else
-		bestQuality = 4;
-	
-	if (bestQuality > userPreferredQuality)
-		setQuality(userPreferredQuality);
-	else
-		setQuality(bestQuality);
+    double gshhsRangsThreshold = 200;	// FIXME
+    isUsingRangsReader = proj->getCoefremp()<gshhsRangsThreshold;
+    
+    int bestQuality = 0;
+    if (proj->getCoefremp() > 50)
+        bestQuality = 0;
+    else if (proj->getCoefremp() > 5)
+        bestQuality = 1;
+    else if (proj->getCoefremp() > 0.2)
+        bestQuality = 2;
+    else if (proj->getCoefremp() > 0.005)
+        bestQuality = 3;
+    else
+        bestQuality = 4;
+    
+    if (bestQuality > userPreferredQuality)
+        setQuality(userPreferredQuality);
+    else
+        setQuality(bestQuality);
 
-	//printf("coefremp=%.2f usingRangs=%d qual=%d\n", proj->getCoefremp(),(int)isUsingRangsReader,getQuality());
+    //printf("coefremp=%.2f usingRangs=%d qual=%d\n", proj->getCoefremp(),(int)isUsingRangsReader,getQuality());
 }
 

@@ -53,10 +53,10 @@ void Orthodromie::initOrthodromie()
 
     double cosang = sinStartLat*sinEndLat + cosStartLat*cosEndLat*cosDeltaLng;
     cosang = (cosang < -1.0) ? -1.0 : (cosang > 1.0) ? 1.0 : cosang;
-	    
-	distanceNM = ZY_R_EARTH/ZY_MILE * acos(cosang);
+        
+    distanceNM = ZY_R_EARTH/ZY_MILE * acos(cosang);
 
-	azimut = reduceAzimut(
+    azimut = reduceAzimut(
                  atan2(sin(lon1-lon0)*cos(lat1),
                        cos(lat0)*sin(lat1)-sin(lat0)*cos(lat1)*cos(lon1-lon0)));
     sinAzimut = sin(azimut);
@@ -67,23 +67,23 @@ void Orthodromie::initOrthodromie()
 //added by Tim Holtschneider, 05.2010
 // calculate end point for distance and azimuth
 void Orthodromie::getCoordsForDist( double  sLon, double  sLat, double dDist, double dAzmth,
-								    double *eLon, double *eLat ) {	
-	// conversion to radians
-	double sLonRad, sLatRad, dAzmthRad, dDistRad;
-	sLonRad   = sLon	* M_PI/180.0;
-	sLatRad	  = sLat	* M_PI/180.0;
-	dAzmthRad = dAzmth	* M_PI/180.0;
+                                    double *eLon, double *eLat ) {	
+    // conversion to radians
+    double sLonRad, sLatRad, dAzmthRad, dDistRad;
+    sLonRad   = sLon	* M_PI/180.0;
+    sLatRad	  = sLat	* M_PI/180.0;
+    dAzmthRad = dAzmth	* M_PI/180.0;
 //	dDistRad  = dDist	* M_PI/180. * ZY_MILE / ZY_R_EARTH;
-	dDistRad  = dDist	* ZY_MILE / ZY_R_EARTH;
-	
-	*eLat = asin( sin(sLatRad)  * cos(dDistRad) + cos(sLatRad)
-				* sin(dDistRad) * cos(dAzmthRad) );
-	*eLon = sLonRad + atan2( sin(dAzmthRad) * sin(dDistRad) * cos(sLatRad),
-							 cos(dDistRad)  - sin(sLatRad)  * sin(*eLat) );
-	
-	// convert back to degrees
-	*eLat = *eLat * 180./M_PI;
-	*eLon = *eLon * 180./M_PI;
+    dDistRad  = dDist	* ZY_MILE / ZY_R_EARTH;
+    
+    *eLat = asin( sin(sLatRad)  * cos(dDistRad) + cos(sLatRad)
+                * sin(dDistRad) * cos(dAzmthRad) );
+    *eLon = sLonRad + atan2( sin(dAzmthRad) * sin(dDistRad) * cos(sLatRad),
+                             cos(dDistRad)  - sin(sLatRad)  * sin(*eLat) );
+    
+    // convert back to degrees
+    *eLat = *eLat * 180./M_PI;
+    *eLon = *eLon * 180./M_PI;
 }
 //------------------------------------------------------------------------------
 void Orthodromie::setStartPoint (double x,double y)

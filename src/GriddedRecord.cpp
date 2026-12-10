@@ -23,17 +23,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //------------------------------------------------------------
 GriddedRecord::GriddedRecord ()
 {
-	dataCenterModel = OTHER_DATA_CENTER;
-	duplicated = false;
-	entireWorldInLongitude = false;
+    dataCenterModel = OTHER_DATA_CENTER;
+    duplicated = false;
+    entireWorldInLongitude = false;
 }
 
 //=====================================================================
 // Interpolation using a regular rectangular grid
 //=====================================================================
 data_t  GriddedRecord::getInterpolatedValueUsingRegularGrid (
-				double lon, double lat,
-				bool interpolateValues) const
+                double lon, double lat,
+                bool interpolateValues) const
 {
     double val;
     double const eps = 1e-4;
@@ -47,25 +47,25 @@ data_t  GriddedRecord::getInterpolatedValueUsingRegularGrid (
         return GRIB_NOTDEF;
     }
     if (!isYInMap(lat)) {
-		return GRIB_NOTDEF;
+        return GRIB_NOTDEF;
     } 
     if (!isXInMap(lon)) {
-		if (! entireWorldInLongitude) {
-			lon += 360.0;               // tour du monde à droite ?
-			if (!isXInMap(lon)) {
-				lon -= 2*360.0;              // tour du monde à gauche ?
-				if (!isXInMap(lon)) {
-					return GRIB_NOTDEF;
-				}
-			}
-		}
-		else {
-			while (lon< 0)
-				lon += 360;
-			if (lon > xmax) {
-			    zero = true;
-			}
-		}
+        if (! entireWorldInLongitude) {
+            lon += 360.0;               // tour du monde à droite ?
+            if (!isXInMap(lon)) {
+                lon -= 2*360.0;              // tour du monde à gauche ?
+                if (!isXInMap(lon)) {
+                    return GRIB_NOTDEF;
+                }
+            }
+        }
+        else {
+            while (lon< 0)
+                lon += 360;
+            if (lon > xmax) {
+                zero = true;
+            }
+        }
     }
     else if (lon < xmin) {
         lon += 360.;
@@ -73,32 +73,32 @@ data_t  GriddedRecord::getInterpolatedValueUsingRegularGrid (
 
     lonLat2XY(lon, lat, &pi, &pj);
     i0 = (int) floor(pi);  // point 00
-	i1 = zero?0:i0+1;
-	
+    i1 = zero?0:i0+1;
+    
     j0 = (int) floor(pj);
-	j1 = j0+1;
-	
-	// value very close to a grid point ?
+    j1 = j0+1;
+    
+    // value very close to a grid point ?
     double ddx, ddy;
-	ddx = fabs (pi-i0);
-	ddy = fabs (pj-j0);
-	int ii = (ddx<eps) ? i0 : ((1-ddx)<eps) ? i1 : -1;
-	int jj = (ddy<eps) ? j0 : ((1-ddy)<eps) ? j1 : -1;
-	if (ii>=0 && jj>=0) {
+    ddx = fabs (pi-i0);
+    ddy = fabs (pj-j0);
+    int ii = (ddx<eps) ? i0 : ((1-ddx)<eps) ? i1 : -1;
+    int jj = (ddy<eps) ? j0 : ((1-ddy)<eps) ? j1 : -1;
+    if (ii>=0 && jj>=0) {
         return getValueOnRegularGrid (ii, jj);
-	}
+    }
 
     bool   h00,h01,h10,h11;
-	
-	double x00 = getValueOnRegularGrid (i0,j0);
-	double x01 = getValueOnRegularGrid (i0,j1);
-	double x10 = getValueOnRegularGrid (i1,j0);
-	double x11 = getValueOnRegularGrid (i1,j1);
+    
+    double x00 = getValueOnRegularGrid (i0,j0);
+    double x01 = getValueOnRegularGrid (i0,j1);
+    double x10 = getValueOnRegularGrid (i1,j0);
+    double x11 = getValueOnRegularGrid (i1,j1);
 
 // if (dtc.dataType==GRB_CLOUD_TOT)
 // printf("GriddedRecord::getInterpolatedValueUsingRegularGrid : %d: %f %f %f %f\n",dtc.dataType, x00,x01,x10,x11);	
 
-	int nbval = 0;     // how many values in grid ?
+    int nbval = 0;     // how many values in grid ?
     if ((h00 = GribDataIsDef(x00)))
         nbval ++;
     if ((h10 = GribDataIsDef(x10)))
@@ -107,7 +107,7 @@ data_t  GriddedRecord::getInterpolatedValueUsingRegularGrid (
         nbval ++;
     if ((h11 = GribDataIsDef(x11)))
         nbval ++;
-	
+    
     if (nbval <3) {
         return GRIB_NOTDEF;
     }
@@ -116,22 +116,22 @@ data_t  GriddedRecord::getInterpolatedValueUsingRegularGrid (
     double dx = pi-i0;
     double dy = pj-j0;
 
-	if (! interpolateValues)
-	{
-		if (dx < 0.5) {
-			if (dy < 0.5)
-				val = x00;
-			else
-				val = x01;
-		}
-		else {
-			if (dy < 0.5)
-				val = x10;
-			else
-				val = x11;
-		}
-		return val;
-	}
+    if (! interpolateValues)
+    {
+        if (dx < 0.5) {
+            if (dy < 0.5)
+                val = x00;
+            else
+                val = x01;
+        }
+        else {
+            if (dy < 0.5)
+                val = x10;
+            else
+                val = x11;
+        }
+        return val;
+    }
 
     dx = (3.0 - 2.0*dx)*dx*dx;   // pseudo hermite interpolation
     dy = (3.0 - 2.0*dy)*dy*dy;

@@ -201,8 +201,8 @@ int dec_jpeg2000(char *injpc,g2int bufsize,g2int *outfld)
     
     /* setup the decoder decoding parameters using user parameters */
     if (!opj_setup_decoder(codec, &parameters)) { 
-	err = GRIB_DECODING_ERROR;
-	goto cleanup;
+    err = GRIB_DECODING_ERROR;
+    goto cleanup;
     }
 
     if  (!opj_read_header(stream, codec, &image)) {

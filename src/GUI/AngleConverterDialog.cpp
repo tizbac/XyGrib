@@ -26,40 +26,40 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // POI_Editor: Constructor for edit and create a new POI
 //-------------------------------------------------------
 AngleConverterDialog::AngleConverterDialog (QWidget *parentWindow)
-	: QDialog(parentWindow)
+    : QDialog(parentWindow)
 {
-	angleConverterWidget = new AngleConverterWidget(this);
-	assert(angleConverterWidget);
-	btClose = new QPushButton(tr("Close"), this);
-	assert(btClose);
-	
-	QVBoxLayout  *lay = new QVBoxLayout(this);
-	assert (lay);
-	lay->addWidget (angleConverterWidget);
-	lay->addWidget (btClose, 0,Qt::AlignRight);
-	
-	setLayout(lay);
-		
-	connect(btClose,  SIGNAL(clicked()), this, SLOT(btCloseClicked()));
-	setModal(true);
-	show();
+    angleConverterWidget = new AngleConverterWidget(this);
+    assert(angleConverterWidget);
+    btClose = new QPushButton(tr("Close"), this);
+    assert(btClose);
+    
+    QVBoxLayout  *lay = new QVBoxLayout(this);
+    assert (lay);
+    lay->addWidget (angleConverterWidget);
+    lay->addWidget (btClose, 0,Qt::AlignRight);
+    
+    setLayout(lay);
+        
+    connect(btClose,  SIGNAL(clicked()), this, SLOT(btCloseClicked()));
+    setModal(true);
+    show();
 }
 
 //---------------------------------------
 AngleConverterDialog::~AngleConverterDialog()
 {
-	//printf("~AngleConverterDialog\n");
-	delete angleConverterWidget;
+    //printf("~AngleConverterDialog\n");
+    delete angleConverterWidget;
 }
 //---------------------------------------
 //void AngleConverterDialog::reject()
 //{
-	//btCloseClicked();
+    //btCloseClicked();
 //}
 //---------------------------------------
 void AngleConverterDialog::btCloseClicked()
 {
-	//delete this;
-	reject();
+    //delete this;
+    reject();
 }
 

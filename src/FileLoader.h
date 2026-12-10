@@ -24,14 +24,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class FileLoader
 {
-	public:
-		FileLoader (QNetworkAccessManager *manager) 
-					{ networkManager = manager; }
-					
-		static void setProxy (QNetworkProxy::ProxyType type);
-		
-	protected:
-		QNetworkAccessManager *networkManager;
+    public:
+        FileLoader (QNetworkAccessManager *manager) 
+                    { networkManager = manager; }
+                    
+        static void setProxy (QNetworkProxy::ProxyType type);
+        
+    protected:
+        QNetworkAccessManager *networkManager;
 };
 
 

@@ -9,7 +9,7 @@
     </Licenses>
     <Default>true</Default>
     <ForcedInstallation>false</ForcedInstallation>
-	<SortingPriority>003</SortingPriority>
+    <SortingPriority>003</SortingPriority>
     <Script>installscript.qs</Script>
     <RequiresAdminRights>true</RequiresAdminRights>
 </Package>

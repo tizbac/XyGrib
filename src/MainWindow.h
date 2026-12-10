@@ -50,7 +50,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //--------------------------------------------
 class ThreadNewInstance : public QThread
 {
-	public:
+    public:
      void run();
 };
 
@@ -64,32 +64,32 @@ class MainWindow: public QMainWindow
         ~MainWindow();
 
         void openMeteoDataFile (const QString& fileName);
-		
-		void openSkewtDiagramWindow (double lon, double lat, 
-									 GriddedReader *reader = NULL, 
-									 time_t date = 0
-									);
+        
+        void openSkewtDiagramWindow (double lon, double lat, 
+                                     GriddedReader *reader = NULL, 
+                                     time_t date = 0
+                                    );
         void checkUpdates();       
         QString getMTLocation();
 
 public slots:
-		void slotGenericAction ();
-		
+        void slotGenericAction ();
+        
         void slotOpenMeteotable ();
 // 		void slotOpenCurveDrawer ();		// added by Tim Holtschneider, 05.2010
         void slotCreatePOI ();
         void slotCreateAnimation ();
         void slotExportImage ();
-		void slotOpenMeteotablePOI (POI*);
-		void slotOpenSelectMetar ();
+        void slotOpenMeteotablePOI (POI*);
+        void slotOpenSelectMetar ();
         void slotMETARsListChanged ();
-		void slotMETARSvisibility (bool vis);
-		void slotShowSkewtDiagram ();
-		
+        void slotMETARSvisibility (bool vis);
+        void slotShowSkewtDiagram ();
+        
         void slotFile_Open ();
         void slotFile_Close ();
         void slotFile_Load_GRIB ();
-		
+        
         void slotFile_Info_GRIB ();
         void slotFile_Quit ();
         void slotMap_Quality ();
@@ -97,13 +97,13 @@ public slots:
         void slotMap_CitiesNames ();
         void slotMap_FindCity ();
         void slotIsobarsStep ();
-		
+        
         void slotIsotherms0Step  ();
         void slotIsotherms_Step ();
         void slotGroupIsotherms (QAction *);
         void slotGroupLinesThetaE (QAction *);
         void slotGroupLinesThetaE_Step ();
-		
+        
         void slotMouseClicked (QMouseEvent * e);
         void slotMouseMoved (QMouseEvent * e);
         void slotPOImoved (POI *);
@@ -112,34 +112,34 @@ public slots:
         void slotDateGribChanged (int id);
         void slotDateGribChanged_next ();
         void slotDateGribChanged_prev ();
-		void slotTimeZoneChanged ();
-		void slotDateChooserChanged (time_t date, bool isMoving);
+        void slotTimeZoneChanged ();
+        void slotDateChooserChanged (time_t date, bool isMoving);
 
         void slotModelRectChanged(int sel);
-		
-		void slot_GroupColorMap (QAction *);
-		void slot_GroupAltitude (QAction *);
-		void slot_GroupWavesArrows (QAction *);
-		
-		void slot_GroupGeopotentialLines (QAction *);
-		void slot_GroupGeopotentialStep (QAction *);
-			 
-		void updateGraphicsParameters ();
+        
+        void slot_GroupColorMap (QAction *);
+        void slot_GroupAltitude (QAction *);
+        void slot_GroupWavesArrows (QAction *);
+        
+        void slot_GroupGeopotentialLines (QAction *);
+        void slot_GroupGeopotentialStep (QAction *);
+             
+        void updateGraphicsParameters ();
         void slotWindArrows (bool b);
         void slotChangeFonts ();
 
         void slotChangeSkin (bool b);
 
-		void slotShowDateChooser (bool b);
-		void slotShowColorScale (bool b);
-		void slotShowBoardPanel (bool b);
+        void slotShowDateChooser (bool b);
+        void slotShowColorScale (bool b);
+        void slotShowBoardPanel (bool b);
         void slotOptions_Language ();
         void slotHelp_Help ();
         void slotOpenAngleConverter ();
         void slotHelp_APropos ();
         void slotHelp_AProposQT ();
-		void slotUseJetStreamColorMap  (bool);
-		void slotUseAbsoluteGustSpeed (bool b);
+        void slotUseJetStreamColorMap  (bool);
+        void slotUseAbsoluteGustSpeed (bool b);
 
         void slotPanSelectToggle(); // menu slot
         void slotPanToggle();	    // toolbar slot
@@ -160,23 +160,23 @@ public slots:
         QString      gribFileName;
         QString      gribFilePath;
         
-		QNetworkAccessManager *networkManager;
+        QNetworkAccessManager *networkManager;
 
-		DialogProxy      *dialogProxy;
+        DialogProxy      *dialogProxy;
         DialogUnits      *dialogUnits;
         DialogFonts      *dialogFonts;
         DialogGraphicsParams *dialogGraphicsParams;
-		
-		DialogSelectMetar    *dialogSelectMetar;
-		QList <MetarWidget *> listAllMetars;
-		
+        
+        DialogSelectMetar    *dialogSelectMetar;
+        QList <MetarWidget *> listAllMetars;
+        
         Terrain      *terre;
         MenuBar      *menuBar;
         QToolBar     *toolBar;
         BoardPanel   *boardPanel;
         QStatusBar   *statusBar;
-		DateChooser  *dateChooser;
-		ColorScaleWidget *colorScaleWidget;
+        DateChooser  *dateChooser;
+        ColorScaleWidget *colorScaleWidget;
 
         QString errorMessage;
         QNetworkReply *reply;
@@ -188,45 +188,45 @@ public slots:
         QMenu    *menuPopupBtRight;
         
         void    connectSignals();
-		void    createPOIs ();
-		void    connectPOI (POI *poi);
-		
-		void    createAllMETARs ();
-		
+        void    createPOIs ();
+        void    connectPOI (POI *poi);
+        
+        void    createAllMETARs ();
+        
         void    disableMenubarItems();
         void    setMenubarItems();
 
         void    InitActionsStatus();
-		void 	setMenubarColorMapData (const DataCode &dtc, bool trigAction=true);
-		void 	setMenubarAltitudeData (DataCode dtc);
-		void 	checkAltitude (int levelType,int levelValue, 
-							   QAction *action, 
-							   const Altitude &alt, 
-							   const DataCode &dtc
-							   );
-		void 	setMenuBarGeopotentialLines (const DataCode &dtc,
-											 bool drawGeopot,
-											 bool drawLabels,
-											 int  step );
+        void 	setMenubarColorMapData (const DataCode &dtc, bool trigAction=true);
+        void 	setMenubarAltitudeData (DataCode dtc);
+        void 	checkAltitude (int levelType,int levelValue, 
+                               QAction *action, 
+                               const Altitude &alt, 
+                               const DataCode &dtc
+                               );
+        void 	setMenuBarGeopotentialLines (const DataCode &dtc,
+                                             bool drawGeopot,
+                                             bool drawLabels,
+                                             int  step );
 
         void        statusBar_showSelectedZone();
         QString     dataPresentInGrib (GribReader* grib,
-        						int dataType,int levelType,int levelValue,
-        						bool *ok=NULL);
-		void		initProjection();
-		
+                                int dataType,int levelType,int levelValue,
+                                bool *ok=NULL);
+        void		initProjection();
+        
         int  mouseClicX, mouseClicY;
-		void updateBoardPanel ();
-		void updateGriddedData ();
+        void updateBoardPanel ();
+        void updateGriddedData ();
 
         bool selectToggled; // true - select mode, false - pan mode
         void setSelectPanToggle(bool isSelect);
 
-		void closeEvent (QCloseEvent *) {QApplication::quit();}
-		void moveEvent  (QMoveEvent *event);
-		void resizeEvent(QResizeEvent *event);
-		void createToolBar ();
-		void autoClose ();
+        void closeEvent (QCloseEvent *) {QApplication::quit();}
+        void moveEvent  (QMoveEvent *event);
+        void resizeEvent(QResizeEvent *event);
+        void createToolBar ();
+        void autoClose ();
         int versionCompare(QString v1, QString v2);
         QString findMaintenanceTool();
         const double modelRectangles[7][4] = {{-8, 38, 12, 53 },                // Arome 0.025

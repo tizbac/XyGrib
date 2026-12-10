@@ -46,10 +46,10 @@ QSettings *GLOB_IniSettings_POI;
 //---------------------------------------------------------------------
 void Settings::initializeSettingsDir ()
 {
-	QString path="";
-	QDir dir;
-	
-	if (path == "")
+    QString path="";
+    QDir dir;
+    
+    if (path == "")
     {	// first option is to locate setting files in user application settings area
         // this should be OK for all systems
         dir = QDir(QStandardPaths::writableLocation(QStandardPaths::ConfigLocation));
@@ -60,7 +60,7 @@ void Settings::initializeSettingsDir ()
         if (Util::isDirWritable(dir)) {
             path = dir.absolutePath();
         }
-	}
+    }
 //    DBGQS("Settings path is: "+path);
 //    DBGQS("Colors path is currently (appDataDir not yet set): "+Util::pathColors());
 
@@ -87,18 +87,18 @@ void Settings::initializeSettingsDir ()
 
     if (path == "")
     {	// third option is to use temp directory
-		dir = QDir::temp();
-		if (Util::isDirWritable(dir)) {
-			path = dir.absolutePath();
-		}
-	}
+        dir = QDir::temp();
+        if (Util::isDirWritable(dir)) {
+            path = dir.absolutePath();
+        }
+    }
 
-	if (path != "") {
-		GLOB_SettingsDir = path;
+    if (path != "") {
+        GLOB_SettingsDir = path;
         GLOB_SettingsFilename	 	= GLOB_SettingsDir + "/xygrib.ini";
         GLOB_SettingsFilename_POI	= GLOB_SettingsDir + "/xygrib_poi.ini";
 
-		// A. Degwerth [Cassidian] added to make sure that the user dir contains an updated .ini file
+        // A. Degwerth [Cassidian] added to make sure that the user dir contains an updated .ini file
 
         // TODO remove as there is no default ini file. David
         // TODO methods can also be removed
@@ -108,48 +108,48 @@ void Settings::initializeSettingsDir ()
         GLOB_IniSettings     = new QSettings (GLOB_SettingsFilename, QSettings::IniFormat);
         GLOB_IniSettings_POI = new QSettings (GLOB_SettingsFilename_POI, QSettings::IniFormat);
     }
-	else {
-		GLOB_SettingsDir = "";
-		GLOB_SettingsFilename	  = "";
-		GLOB_SettingsFilename_POI = "";
+    else {
+        GLOB_SettingsDir = "";
+        GLOB_SettingsFilename	  = "";
+        GLOB_SettingsFilename_POI = "";
         GLOB_IniSettings     = nullptr;
         GLOB_IniSettings_POI = nullptr;
-	}
+    }
     GLOB_NatSettings = new QSettings ("xyGrib");
-			
+            
 }
 
 //---------------------------------------------------------------------
 void  Settings::setApplicationNativeSettings (const QString &group, const QHash <QString, QVariant> &h)
 {
-	if (h.empty())
-		return;
+    if (h.empty())
+        return;
 
-	if (GLOB_NatSettings == nullptr)
-		return;
+    if (GLOB_NatSettings == nullptr)
+        return;
 
-	GLOB_NatSettings->beginGroup(group);
-	QHash<QString, QVariant>::const_iterator i = h.constBegin();
-	while (i != h.constEnd()) {
-		GLOB_NatSettings->setValue(i.key(), i.value());
-		++i;
-	}
-	GLOB_NatSettings->endGroup();
-	GLOB_NatSettings->sync();
+    GLOB_NatSettings->beginGroup(group);
+    QHash<QString, QVariant>::const_iterator i = h.constBegin();
+    while (i != h.constEnd()) {
+        GLOB_NatSettings->setValue(i.key(), i.value());
+        ++i;
+    }
+    GLOB_NatSettings->endGroup();
+    GLOB_NatSettings->sync();
 }
 
 //---------------------------------------------------------------------
 void Settings::setApplicationNativeSetting
-			(const QString &group, const QString &key, const QVariant &value, bool sync)
+            (const QString &group, const QString &key, const QVariant &value, bool sync)
 {
-	if (GLOB_NatSettings == nullptr)
-		return;
+    if (GLOB_NatSettings == nullptr)
+        return;
 
-	GLOB_NatSettings->beginGroup(group);
-	GLOB_NatSettings->setValue(key, value);
-	GLOB_NatSettings->endGroup();
-	if (sync)
-		GLOB_NatSettings->sync();
+    GLOB_NatSettings->beginGroup(group);
+    GLOB_NatSettings->setValue(key, value);
+    GLOB_NatSettings->endGroup();
+    if (sync)
+        GLOB_NatSettings->sync();
 }
 //---------------------------------------------------------------------
 QVariant Settings::getApplicationNativeSetting
@@ -170,284 +170,284 @@ QVariant Settings::getApplicationNativeSetting
 //---------------------------------------------------------------------
 void  Settings::setUserSettings (const QHash <QString, QVariant> &h)
 {
-	if (h.empty())
-		return;
+    if (h.empty())
+        return;
 
-	Settings::setApplicationNativeSettings("main", h);
+    Settings::setApplicationNativeSettings("main", h);
 
-	if (GLOB_IniSettings == nullptr)
-		return;
+    if (GLOB_IniSettings == nullptr)
+        return;
 
-	GLOB_IniSettings->beginGroup("main");
-	QHash<QString, QVariant>::const_iterator i = h.constBegin();
-	while (i != h.constEnd()) {
-		GLOB_IniSettings->setValue(i.key(), i.value());
-		++i;
-	}
-	GLOB_IniSettings->endGroup();
-	GLOB_IniSettings->sync();
+    GLOB_IniSettings->beginGroup("main");
+    QHash<QString, QVariant>::const_iterator i = h.constBegin();
+    while (i != h.constEnd()) {
+        GLOB_IniSettings->setValue(i.key(), i.value());
+        ++i;
+    }
+    GLOB_IniSettings->endGroup();
+    GLOB_IniSettings->sync();
 }
 
 //---------------------------------------------------------------------
 void Settings::setUserSetting (const QString &key, const QVariant &value, bool sync)
 {
-	// save 2 times the settings
-	Settings::setApplicationNativeSetting("main", key, value, sync);
+    // save 2 times the settings
+    Settings::setApplicationNativeSetting("main", key, value, sync);
 
-	if (GLOB_IniSettings == nullptr)
-		return;
+    if (GLOB_IniSettings == nullptr)
+        return;
 
-	GLOB_IniSettings->beginGroup("main");
-	GLOB_IniSettings->setValue(key, value);
-	GLOB_IniSettings->endGroup();
-	if (sync)
-		GLOB_IniSettings->sync();
+    GLOB_IniSettings->beginGroup("main");
+    GLOB_IniSettings->setValue(key, value);
+    GLOB_IniSettings->endGroup();
+    if (sync)
+        GLOB_IniSettings->sync();
 }
 //---------------------------------------------------------------------
 QVariant Settings::getUserSetting (const QString &key, const QVariant &defaultValue)
 {
-	QVariant val;
+    QVariant val;
     if (GLOB_IniSettings != nullptr)
-	{
-		GLOB_IniSettings->beginGroup("main");
-		val = GLOB_IniSettings->value(key, defaultValue);
-		GLOB_IniSettings->endGroup();
-		GLOB_IniSettings->sync();
-	}
-	// .ini file corrupted ? Try to read native settings.
-	if (! val.isValid()) {
-		val = getApplicationNativeSetting("main", key, defaultValue);
-	}
+    {
+        GLOB_IniSettings->beginGroup("main");
+        val = GLOB_IniSettings->value(key, defaultValue);
+        GLOB_IniSettings->endGroup();
+        GLOB_IniSettings->sync();
+    }
+    // .ini file corrupted ? Try to read native settings.
+    if (! val.isValid()) {
+        val = getApplicationNativeSetting("main", key, defaultValue);
+    }
 
-	return val.isValid() ?  val  : defaultValue;
+    return val.isValid() ?  val  : defaultValue;
 }
 
 //---------------------------------------------------------------------
 QStringList Settings::getAllKeys()
 {
-	QStringList list;
+    QStringList list;
     if (GLOB_IniSettings != nullptr)
-	{
-		GLOB_IniSettings->beginGroup ("main");
-		list = GLOB_IniSettings->allKeys();
-		GLOB_IniSettings->endGroup();
-	}
+    {
+        GLOB_IniSettings->beginGroup ("main");
+        list = GLOB_IniSettings->allKeys();
+        GLOB_IniSettings->endGroup();
+    }
     else if (GLOB_NatSettings != nullptr)
-	{
-		GLOB_NatSettings->beginGroup ("main");
-		list = GLOB_NatSettings->allKeys();
-		GLOB_NatSettings->endGroup();
-	}
-	return list;
+    {
+        GLOB_NatSettings->beginGroup ("main");
+        list = GLOB_NatSettings->allKeys();
+        GLOB_NatSettings->endGroup();
+    }
+    return list;
 }
 //---------------------------------------------------------------------
 void Settings::removeUserSetting (const QString &key)
 {
     if (GLOB_IniSettings != nullptr)
-	{
-		GLOB_IniSettings->beginGroup ("main");
-		GLOB_IniSettings->remove(key);
-		GLOB_IniSettings->endGroup();
-	}
+    {
+        GLOB_IniSettings->beginGroup ("main");
+        GLOB_IniSettings->remove(key);
+        GLOB_IniSettings->endGroup();
+    }
     else if (GLOB_NatSettings != nullptr)
-	{
-		GLOB_NatSettings->beginGroup ("main");
-		GLOB_NatSettings->remove(key);
-		GLOB_NatSettings->endGroup();
-	}
+    {
+        GLOB_NatSettings->beginGroup ("main");
+        GLOB_NatSettings->remove(key);
+        GLOB_NatSettings->endGroup();
+    }
 }
 
 //======================================================================
 // POI's
 //======================================================================
 QVariant Settings::getSettingPOI
-				( uint code, const QString &key, const QVariant &defaultValue,
-				  bool fromOldNativeSettings
-				 )
+                ( uint code, const QString &key, const QVariant &defaultValue,
+                  bool fromOldNativeSettings
+                 )
 {
-	QString poikey = QString::number(code)+"/"+key;
-	QVariant val;
-	if ( ! fromOldNativeSettings
+    QString poikey = QString::number(code)+"/"+key;
+    QVariant val;
+    if ( ! fromOldNativeSettings
         &&  GLOB_IniSettings_POI != nullptr)
-	{
-		GLOB_IniSettings_POI->beginGroup("poi");
-		val = GLOB_IniSettings_POI->value(poikey, defaultValue);
-		GLOB_IniSettings_POI->endGroup();
-		GLOB_IniSettings_POI->sync();
-	}
-	// .ini file corrupted ? Try to read native settings.
-	if (  fromOldNativeSettings
-		 ||  ! val.isValid()) {
-		val = getApplicationNativeSetting("poi", poikey, defaultValue);
-	}
-	return val;
+    {
+        GLOB_IniSettings_POI->beginGroup("poi");
+        val = GLOB_IniSettings_POI->value(poikey, defaultValue);
+        GLOB_IniSettings_POI->endGroup();
+        GLOB_IniSettings_POI->sync();
+    }
+    // .ini file corrupted ? Try to read native settings.
+    if (  fromOldNativeSettings
+         ||  ! val.isValid()) {
+        val = getApplicationNativeSetting("poi", poikey, defaultValue);
+    }
+    return val;
 }
 //---------------------------------------------------------------------
 void Settings::setSettingPOI
-				(uint code, const QString &key, const QVariant &value, bool sync)
+                (uint code, const QString &key, const QVariant &value, bool sync)
 {
-	QString poikey = QString::number(code)+"/"+key;
-	
-	// save 2 times the settings : native and in ini file
-	Settings::setApplicationNativeSetting ("poi", poikey, value, sync);
-	
-	if (GLOB_IniSettings_POI == nullptr)
-		return;
+    QString poikey = QString::number(code)+"/"+key;
+    
+    // save 2 times the settings : native and in ini file
+    Settings::setApplicationNativeSetting ("poi", poikey, value, sync);
+    
+    if (GLOB_IniSettings_POI == nullptr)
+        return;
 
-	GLOB_IniSettings_POI->beginGroup("poi");
-	GLOB_IniSettings_POI->setValue  (poikey, value);
-	GLOB_IniSettings_POI->endGroup();
-	if (sync)
-		GLOB_IniSettings_POI->sync();
+    GLOB_IniSettings_POI->beginGroup("poi");
+    GLOB_IniSettings_POI->setValue  (poikey, value);
+    GLOB_IniSettings_POI->endGroup();
+    if (sync)
+        GLOB_IniSettings_POI->sync();
 }
 //---------------------------------------------------------------------
 QList<uint> Settings::getSettingAllCodesPOIs()
 {
-	QList<uint> reslist;
-	if (GLOB_SettingsDir != "")
-	{
-		QSettings settings(GLOB_SettingsFilename_POI, QSettings::IniFormat);
-		settings.beginGroup("poi");
-		QString poicode;
-		QStringList slist = settings.childGroups();
-		for (int i=0; i<slist.size(); ++i) {
-			poicode = slist.at(i);
-			bool ok;
-			uint code = poicode.toUInt(&ok);
-			if (ok)
-				reslist.append (code);
-		}
-		settings.endGroup();
-	}
-	else
-	{	// try to load from native settings
+    QList<uint> reslist;
+    if (GLOB_SettingsDir != "")
+    {
+        QSettings settings(GLOB_SettingsFilename_POI, QSettings::IniFormat);
+        settings.beginGroup("poi");
+        QString poicode;
+        QStringList slist = settings.childGroups();
+        for (int i=0; i<slist.size(); ++i) {
+            poicode = slist.at(i);
+            bool ok;
+            uint code = poicode.toUInt(&ok);
+            if (ok)
+                reslist.append (code);
+        }
+        settings.endGroup();
+    }
+    else
+    {	// try to load from native settings
         QSettings settings("xyGrib");
-		settings.beginGroup("poi");
-		QString poicode;
-		QStringList slist = settings.childGroups();
-		for (int i=0; i<slist.size(); ++i) {
-			poicode = slist.at(i);
-			bool ok;
-			uint code = poicode.toUInt(&ok);
-			if (ok)
-				reslist.append (code);
-		}
-		settings.endGroup();
-	}
-	return reslist;
+        settings.beginGroup("poi");
+        QString poicode;
+        QStringList slist = settings.childGroups();
+        for (int i=0; i<slist.size(); ++i) {
+            poicode = slist.at(i);
+            bool ok;
+            uint code = poicode.toUInt(&ok);
+            if (ok)
+                reslist.append (code);
+        }
+        settings.endGroup();
+    }
+    return reslist;
 }
 //---------------------------------------------------------------------
 void Settings::deleteSettingsPOI(uint code)
 {
     QSettings natSettings("xyGrib");
-	natSettings.beginGroup("poi");
-	QStringList allgroups = natSettings.childGroups(); // pois are in groups
-	QStringListIterator it(allgroups);
-	while (it.hasNext()) {
-		bool ok;
-		QString gr = it.next();
-		uint codepoi = gr.toUInt(&ok);
-		if (ok && codepoi==code) {
-			natSettings.remove (gr);
-		}
-	}
-	if (GLOB_SettingsDir != "")
-	{
-		QSettings settings(GLOB_SettingsFilename_POI, QSettings::IniFormat);
-		settings.beginGroup("poi");
-		QStringList allgroups = settings.childGroups(); // pois are in groups
-		QStringListIterator it(allgroups);
-		while (it.hasNext()) {
-			bool ok;
-			QString gr = it.next();
-			uint codepoi = gr.toUInt(&ok);
-			if (ok && codepoi==code) {
-				settings.remove (gr);
-			}
-		}
-	}
+    natSettings.beginGroup("poi");
+    QStringList allgroups = natSettings.childGroups(); // pois are in groups
+    QStringListIterator it(allgroups);
+    while (it.hasNext()) {
+        bool ok;
+        QString gr = it.next();
+        uint codepoi = gr.toUInt(&ok);
+        if (ok && codepoi==code) {
+            natSettings.remove (gr);
+        }
+    }
+    if (GLOB_SettingsDir != "")
+    {
+        QSettings settings(GLOB_SettingsFilename_POI, QSettings::IniFormat);
+        settings.beginGroup("poi");
+        QStringList allgroups = settings.childGroups(); // pois are in groups
+        QStringListIterator it(allgroups);
+        while (it.hasNext()) {
+            bool ok;
+            QString gr = it.next();
+            uint codepoi = gr.toUInt(&ok);
+            if (ok && codepoi==code) {
+                settings.remove (gr);
+            }
+        }
+    }
 }
     
 //---------------------------------------------------------------------
 uint Settings::getNewCodePOI()
 {
     QSettings settings("xyGrib");
-	settings.beginGroup("poi");
-	uint v, max = 0;
-	QStringList slist = settings.childGroups();
- 	for (int i=0; i<slist.size(); ++i)
- 	{
-		bool ok;
-  		const QString& poicode = slist.at(i);
-  		v = poicode.toUInt (&ok);
-  		if (ok  && v > max)
-  			max = v;
-	}
-	settings.endGroup();
-	return max+1;
+    settings.beginGroup("poi");
+    uint v, max = 0;
+    QStringList slist = settings.childGroups();
+    for (int i=0; i<slist.size(); ++i)
+    {
+        bool ok;
+        const QString& poicode = slist.at(i);
+        v = poicode.toUInt (&ok);
+        if (ok  && v > max)
+            max = v;
+    }
+    settings.endGroup();
+    return max+1;
 }
     
 //============================================================================
 void Settings::initializeGribFilesDir ()
 {
-	QString path="";
-	QDir dir;
+    QString path="";
+    QDir dir;
 
-	// Test if path found in settings is writable
-	path = getUserSetting("gribFilePath", "").toString();
-	if (path != "") {
-		dir = QDir(path);
-		if (Util::isDirWritable(dir)) {
-			return;			// ok, nothing to do
-		}
+    // Test if path found in settings is writable
+    path = getUserSetting("gribFilePath", "").toString();
+    if (path != "") {
+        dir = QDir(path);
+        if (Util::isDirWritable(dir)) {
+            return;			// ok, nothing to do
+        }
         path = "";
-	}
-	if (path == "")
+    }
+    if (path == "")
     {	// try xygrib_directory/grib
-		dir = QDir::current();
-		if ( dir.exists("maps") && dir.exists("img") )
+        dir = QDir::current();
+        if ( dir.exists("maps") && dir.exists("img") )
         {   // seem's xygrib directory, try yo write a file
-			if (Util::isDirWritable(dir))
-			{
-				QString path2 = dir.absolutePath()+"/grib";
-				QDir dir2 = QDir(path2);
-				if (! dir2.exists()) {
-					// try to create the directory
-					dir2.mkpath(dir2.absolutePath());
-				}
-				if (Util::isDirWritable(dir2)) {
-					path = path2;
-				}
-			}
-		}
-	}
-	
-	if (path == "")
-	{	// try user directory
-		#ifdef Q_OS_WIN32
+            if (Util::isDirWritable(dir))
+            {
+                QString path2 = dir.absolutePath()+"/grib";
+                QDir dir2 = QDir(path2);
+                if (! dir2.exists()) {
+                    // try to create the directory
+                    dir2.mkpath(dir2.absolutePath());
+                }
+                if (Util::isDirWritable(dir2)) {
+                    path = path2;
+                }
+            }
+        }
+    }
+    
+    if (path == "")
+    {	// try user directory
+        #ifdef Q_OS_WIN32
             dir = QDir( QDir::homePath()+"/xygrib/grib" );
-		#else
+        #else
             dir = QDir( QDir::homePath()+"/.xygrib/grib" );
-		#endif
-		if (! dir.exists()) {
-			// create a directory in user home if it don't exists
-			dir.mkpath(dir.absolutePath());
-		}
-		if (Util::isDirWritable(dir)) {
-			path = dir.absolutePath();
-		}
-	}
-	
-	if (path == "")
-	{	// try temp directory
-		dir = QDir::temp();
-		if (dir.exists() && Util::isDirWritable(dir)) {
-			path = dir.absolutePath();
-		}
-	}
-	
-	// save path (even if path=="")
-	setUserSetting("gribFilePath",  path);
+        #endif
+        if (! dir.exists()) {
+            // create a directory in user home if it don't exists
+            dir.mkpath(dir.absolutePath());
+        }
+        if (Util::isDirWritable(dir)) {
+            path = dir.absolutePath();
+        }
+    }
+    
+    if (path == "")
+    {	// try temp directory
+        dir = QDir::temp();
+        if (dir.exists() && Util::isDirWritable(dir)) {
+            path = dir.absolutePath();
+        }
+    }
+    
+    // save path (even if path=="")
+    setUserSetting("gribFilePath",  path);
 }
 
 // check if the file strIniUser exists and if its newer than the file strIniDefault

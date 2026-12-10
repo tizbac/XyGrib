@@ -13,12 +13,12 @@ usr-
    | plugins - empty - deploytool will copy stuff needed from the release build
    | share     - create
         | doc  - empty - deploy tool will copy stuff needed from the release build
-		| applications
-			XyGrib.desktop (* see contents below)
-		| icons
-			| hicolor
-				xyGrib_32.png
-			
+        | applications
+            XyGrib.desktop (* see contents below)
+        | icons
+            | hicolor
+                xyGrib_32.png
+            
 
 
 
@@ -40,15 +40,15 @@ Categories=Education;Science;Geoscience;
 Now prepare the repository updates
 ---------------------------------
 Prepare org.opengribs.xygrib.core.linux
-	copy the resulting renamed XyGrib.Linux.AppImage to repository package for core.linux
-	Also include 'LICENCE' and 'README.md' in the primary package data folder
-	Create an icons folder and add the xyGrib_32.ico and xyGrib_32.png to this folder
+    copy the resulting renamed XyGrib.Linux.AppImage to repository package for core.linux
+    Also include 'LICENCE' and 'README.md' in the primary package data folder
+    Create an icons folder and add the xyGrib_32.ico and xyGrib_32.png to this folder
 ----------------------------------------------------------------------------------
 Prepare org.opengribs.xygrib.data
-	Copy the "data" structure to the second package data folder in the installer structure
+    Copy the "data" structure to the second package data folder in the installer structure
 -------------------------------------------------------------------------------------------
 Prepare org.opengribs.xygrib.maps
-	Copy the "data" structure for the high resolution maps to the third package data folder in the installer structure
+    Copy the "data" structure for the high resolution maps to the third package data folder in the installer structure
 -------------------------------------------------------------------------------------------
 
 Build the repository
@@ -62,4 +62,4 @@ upload the new repository files to the web server repository
 Build the installer
 -------------------
 Finaly from the root of the install framework, build the installer itself: 
-	binarycreator --online-only -c config/config.xml -p packages XyGrib_Linux_v<x.x.x.x>_Installer
+    binarycreator --online-only -c config/config.xml -p packages XyGrib_Linux_v<x.x.x.x>_Installer

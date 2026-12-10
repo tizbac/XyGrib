@@ -43,9 +43,9 @@ class DialogLoadGRIB : public DialogBoxBase
         ~DialogLoadGRIB ();
         
         void setZone (double x0, double y0, double x1, double y1);
-		
-		static QString getFile (QNetworkAccessManager *manager, QWidget *parent,
-						double x0, double y0, double x1, double y1);
+        
+        static QString getFile (QNetworkAccessManager *manager, QWidget *parent,
+                        double x0, double y0, double x1, double y1);
 
     public slots:
         void slotBtOK();
@@ -64,15 +64,15 @@ class DialogLoadGRIB : public DialogBoxBase
         void slotParameterUpdated();
         void slotAltitude_All ();
 //        void slotFnmocWW3_All ();
-		void slotFinished (int result);
+        void slotFinished (int result);
         void slotAltSelections();
         void slotAltSkew();
 
     private:
         FileLoaderGRIB    *loadgrib;
-		QNetworkAccessManager *networkManager;
-		QString  savedFileName;
-		
+        QNetworkAccessManager *networkManager;
+        QString  savedFileName;
+        
         bool     loadInProgress;
         QElapsedTimer timeLoad;
         QCursor  oldcursor;
@@ -107,7 +107,7 @@ class DialogLoadGRIB : public DialogBoxBase
         QCheckBox *chkReflectivity;
         QCheckBox *chkGUSTsfc;
 //        QCheckBox *chkSUNSDsfc;
-		
+        
         QCheckBox *chkAltitude_SkewT;
         QCheckBox *chkAltitude_All;
         QCheckBox *chkAltitude200;
@@ -118,7 +118,7 @@ class DialogLoadGRIB : public DialogBoxBase
         QCheckBox *chkAltitude700;
         QCheckBox *chkAltitude850;
         QCheckBox *chkAltitude925;
-		
+        
 //        QCheckBox *chkWindAll;
         QCheckBox *chkWaveSig;
 //        QCheckBox *chkWaveMax;
@@ -151,9 +151,9 @@ class DialogLoadGRIB : public DialogBoxBase
         bool 	CAPEsfc, CINsfc, cloudLayers;
         bool 	reflectivity, GUSTsfc;
 //		bool 	SUNSDsfc;
-		
+        
         void    updateParameters();
-		void    saveParametersSettings ();
+        void    saveParametersSettings ();
         void    setWaveSelectors();
 
         void    addSeparator (QLayout *layout, char orientation);	// 'H' or 'V'

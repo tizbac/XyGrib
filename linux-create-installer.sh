@@ -34,8 +34,8 @@ cd linux_online_installer
 
 ## check that the AppImage exits and executable bit is set
 if [ ! -f "packages/org.opengribs.xygrib.core.linux/data/XyGrib.AppImage" ]; then
-	echo "XyGrib.AppImage is not in the core data folder, can't continue"
-	exit 1
+    echo "XyGrib.AppImage is not in the core data folder, can't continue"
+    exit 1
 fi
 
 chmod a+x packages/org.opengribs.xygrib.core.linux/data/XyGrib.AppImage

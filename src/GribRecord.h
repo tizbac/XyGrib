@@ -53,14 +53,14 @@ class GribRecord : public RegularGridRecord
         bool  isOk ()  const override {return ok;}
         bool  isDataKnown ()  const {return knownData;}
         int   getId ()  const   	{return id;}
-		bool  isOrientationAmbiguous () const 
-						{return verticalOrientationIsAmbiguous;}
-		bool  isWaveData () 
-						{return waveData;}
+        bool  isOrientationAmbiguous () const 
+                        {return verticalOrientationIsAmbiguous;}
+        bool  isWaveData () 
+                        {return waveData;}
         //-----------------------------------------
-		DataCode getDataCode () const
-						{ return DataCode(dataType,levelType,levelValue); }
-		void    setDataCode(const DataCode &dtc);
+        DataCode getDataCode () const
+                        { return DataCode(dataType,levelType,levelValue); }
+        void    setDataCode(const DataCode &dtc);
         zuchar  getDataType() const     { return dataType; }
         void    setDataType(const zuchar t);
 
@@ -68,7 +68,7 @@ class GribRecord : public RegularGridRecord
         zuint   getLevelValue() const  { return levelValue; }
 
         //-----------------------------------------
-		void    translateDataType();  // adapte les codes des différents centres météo
+        void    translateDataType();  // adapte les codes des différents centres météo
         //-----------------------------------------
 
         int  getIdCenter() const override { return idCenter; }
@@ -77,7 +77,7 @@ class GribRecord : public RegularGridRecord
 
         //-----------------------------------------
         uint64_t getKey() const  { return dataKey; }
-		static uint64_t makeKey(int dataType,int levelType,int levelValue);
+        static uint64_t makeKey(int dataType,int levelType,int levelValue);
 
         //-----------------------------------------
         int    getPeriodP1() const  { return periodP1; }
@@ -93,11 +93,11 @@ class GribRecord : public RegularGridRecord
         double  getDj() const    { return Dj; }
         double  getDeltaX() const override { return Di; }
         double  getDeltaY() const override { return Dj; }
-		
+        
         int    getTotalNumberOfPoints ()  const override
-						{ return ok ? Ni*Nj : 0; }
+                        { return ok ? Ni*Nj : 0; }
         double getAveragePointsDensity () const override
-						{ return ok ? Ni*Nj/((xmax-xmin)*(-ymin)) : 0; }
+                        { return ok ? Ni*Nj/((xmax-xmin)*(-ymin)) : 0; }
 
         // coordonnées d'un point de la grille
         void getXY(int i, int j, double *lon, double *lat) const override {
@@ -115,18 +115,18 @@ class GribRecord : public RegularGridRecord
 
         // Valeur pour un point de la grille
         data_t getValue (int i, int j) const 
-							{ return ok && i>=0 && i<Ni && j>=0 && j<Nj ? data.get()[j*Ni+i] : GRIB_NOTDEF;}
-		
+                            { return ok && i>=0 && i<Ni && j>=0 && j<Nj ? data.get()[j*Ni+i] : GRIB_NOTDEF;}
+        
         // Valeur pour un point quelconque
-		data_t  getInterpolatedValue (
-							double px, double py,
-							bool interpolate=true ) const override;
-		 
+        data_t  getInterpolatedValue (
+                            double px, double py,
+                            bool interpolate=true ) const override;
+         
         data_t getValueOnRegularGrid ( int i, int j ) const override;
 
         void setValue (int i, int j, double v)
-        		{ if (i>=0 && i<Ni && j>=0 && j<Nj)
-        			data.get()[j*Ni+i] = v; }
+                { if (i>=0 && i<Ni && j>=0 && j<Nj)
+                    data.get()[j*Ni+i] = v; }
 
         // La valeur est-elle définie (grille à trous) ?
         inline bool   hasValue (int i, int j) const;
@@ -139,7 +139,7 @@ class GribRecord : public RegularGridRecord
         time_t getRecordCurrentDate () const override { return curDate; }
         const char* getStrRecordCurDate () const      { return strCurDate; }
         void  setRecordCurrentDate (time_t t);
-		
+        
         bool  isEof () const   {return eof;};
         virtual void  print (const char *title);
 
@@ -149,12 +149,12 @@ class GribRecord : public RegularGridRecord
         bool   ok{false};    // validité des données
         bool   knownData; 	// type de donnée connu
         bool   waveData{false};
-		
+        
         bool   eof;   // fin de fichier atteinte lors de la lecture
-		uint64_t dataKey;
-		char   strRefDate [32];
-		char   strCurDate [32];
-		bool   *boolBMStab{};
+        uint64_t dataKey;
+        char   strRefDate [32];
+        char   strCurDate [32];
+        bool   *boolBMStab{};
 
         //---------------------------------------------
         // SECTION 0: THE INDICATOR SECTION (IS)
@@ -242,16 +242,16 @@ class GribRecord : public RegularGridRecord
 
         inline bool   hasValueInBitBMS (int i, int j) const;
         zuint  resoSecond(zuchar unit) const;
-		zuint  periodSeconds(zuchar unit, zuchar P1, zuchar P2, zuchar range);
+        zuint  periodSeconds(zuchar unit, zuchar P1, zuchar P2, zuchar range);
 
-		void   checkOrientation ();
-		void   reverseData (char orientation); // orientation = 'H' or 'V'
-		bool   verticalDataAreMirrored ();
-		
-		// original values (to detect ambiguous headers)
-		double savXmin,savXmax, savYmin,savYmax;
-		double savDi, savDj;
-		bool   verticalOrientationIsAmbiguous{false};
+        void   checkOrientation ();
+        void   reverseData (char orientation); // orientation = 'H' or 'V'
+        bool   verticalDataAreMirrored ();
+        
+        // original values (to detect ambiguous headers)
+        double savXmin,savXmax, savYmin,savYmax;
+        double savDi, savDj;
+        bool   verticalOrientationIsAmbiguous{false};
 };
 
 //==========================================================================
@@ -261,32 +261,32 @@ inline bool   GribRecord::hasValue (int i, int j) const
     static_assert((int)GRIB_NOTDEF == (float)GRIB_NOTDEF, "float int GRIB_NOTDEF not the same");
     // is data present in BMS ?
     if (entireWorldInLongitude) {
-		while (i>=Ni)
-			i -= Ni;
-		while (i<0)
-			i += Ni;
-	}
+        while (i>=Ni)
+            i -= Ni;
+        while (i<0)
+            i += Ni;
+    }
     if (!ok) {
         return false;
     }
-	if (i<0 || j<0 || i>=Ni || j>=Nj) {
+    if (i<0 || j<0 || i>=Ni || j>=Nj) {
         return false;
     }
     if (boolBMStab == nullptr) {
         return data.get()[j*Ni+i] != GRIB_NOTDEF;
     }
-	return boolBMStab [j*Ni+i];
+    return boolBMStab [j*Ni+i];
 }
 //-----------------------------------------------------------------
 inline bool   GribRecord::hasValueInBitBMS (int i, int j) const
 {
     // is data present in BMS ?
     if (entireWorldInLongitude) {
-		while (i>=Ni)
-			i -= Ni;
-		while (i<0)
-			i += Ni;
-	}
+        while (i>=Ni)
+            i -= Ni;
+        while (i<0)
+            i += Ni;
+    }
     if (!ok) {
         return false;
     }

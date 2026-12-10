@@ -34,8 +34,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //===========================================================================
 DialogMeteotableOptions::DialogMeteotableOptions()
 {
-	setupUi(this);
-	initInterface();
+    setupUi(this);
+    initInterface();
 
     if (Util::getSetting("showDarkSkin", true).toBool())
         this->setStyleSheet(dmoStyleSheet);
@@ -49,48 +49,48 @@ DialogMeteotableOptions::DialogMeteotableOptions()
 //-------------------------------------------------------------------------
 DialogMeteotableOptions::~DialogMeteotableOptions()
 {
-	for (auto listAllOptionItem : listAllOptionItems) {
-		delete listAllOptionItem;
-	}
+    for (auto listAllOptionItem : listAllOptionItems) {
+        delete listAllOptionItem;
+    }
 }
 
 //-------------------------------------------------------------------------------
 void DialogMeteotableOptions::slotBtOK()
 {
-	// copy visible items order from widgets
-	for (int i=0; i<listHiddenData->count(); i++) {
-		QListWidgetItem *widgitem = listHiddenData->item(i);
-		MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
-		item->visible = false;
-		item->pos = i;
-	}
-	for (int i=0; i<listVisibleData->count(); i++) {
-		QListWidgetItem *widgitem = listVisibleData->item(i);
-		MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
-		item->visible = true;
-		item->pos = i;
-	}
-	//----------------------------
-	// remove old items from ini file
-	QStringList listKeys = Settings::getAllKeys();
-	for (const auto & key : listKeys) {
-		if (key.startsWith("MTableData_vis_")
-			|| key.startsWith("MTableData_pos_")
-		) {
-			Settings::removeUserSetting (key);
-		}
-	}
-	//----------------------------
-	// write settings
-	for (auto item : listAllOptionItems) {
-			uint grbcode = item->dtc.toInt32 ();
-		Util::setSetting (getSettingName_vis(grbcode), item->visible, false);
-		Util::setSetting (getSettingName_pos(grbcode), item->pos, false);
-	}
-	Util::setSetting("MTABLE_cloudsColorMode", inputCloudsColorMode->itemData(inputCloudsColorMode->currentIndex()).toString(), false);
-	Util::setSetting("MTABLE_showWindArrows", cbShowWindArrows->isChecked(), false);
-	Util::setSetting("MTABLE_showWindBeauforts", cbShowBeauforts->isChecked(), false);
-	Util::setSetting("MTABLE_showSunMoonAlmanac", cbSunMoonAlmanac->isChecked());
+    // copy visible items order from widgets
+    for (int i=0; i<listHiddenData->count(); i++) {
+        QListWidgetItem *widgitem = listHiddenData->item(i);
+        MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
+        item->visible = false;
+        item->pos = i;
+    }
+    for (int i=0; i<listVisibleData->count(); i++) {
+        QListWidgetItem *widgitem = listVisibleData->item(i);
+        MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
+        item->visible = true;
+        item->pos = i;
+    }
+    //----------------------------
+    // remove old items from ini file
+    QStringList listKeys = Settings::getAllKeys();
+    for (const auto & key : listKeys) {
+        if (key.startsWith("MTableData_vis_")
+            || key.startsWith("MTableData_pos_")
+        ) {
+            Settings::removeUserSetting (key);
+        }
+    }
+    //----------------------------
+    // write settings
+    for (auto item : listAllOptionItems) {
+            uint grbcode = item->dtc.toInt32 ();
+        Util::setSetting (getSettingName_vis(grbcode), item->visible, false);
+        Util::setSetting (getSettingName_pos(grbcode), item->pos, false);
+    }
+    Util::setSetting("MTABLE_cloudsColorMode", inputCloudsColorMode->itemData(inputCloudsColorMode->currentIndex()).toString(), false);
+    Util::setSetting("MTABLE_showWindArrows", cbShowWindArrows->isChecked(), false);
+    Util::setSetting("MTABLE_showWindBeauforts", cbShowBeauforts->isChecked(), false);
+    Util::setSetting("MTABLE_showSunMoonAlmanac", cbSunMoonAlmanac->isChecked());
     
     accept();
 }
@@ -102,87 +102,87 @@ void DialogMeteotableOptions::slotBtCancel()
 //-----------------------------------------------------------------------
 void DialogMeteotableOptions::initInterface()
 {
-	currentItemCode = 1001;		// private type for QlistWidgetItem are > 1000
-	createDataLists();
-	
-	inputCloudsColorMode->addItem (tr("100 % -> white"), "white");
-	inputCloudsColorMode->addItem (tr("100 % -> dark"), "black");
-	inputCloudsColorMode->setCurrentIndex (
-			inputCloudsColorMode->findData (
-					Util::getSetting("MTABLE_cloudsColorMode", "black").toString() ));
+    currentItemCode = 1001;		// private type for QlistWidgetItem are > 1000
+    createDataLists();
+    
+    inputCloudsColorMode->addItem (tr("100 % -> white"), "white");
+    inputCloudsColorMode->addItem (tr("100 % -> dark"), "black");
+    inputCloudsColorMode->setCurrentIndex (
+            inputCloudsColorMode->findData (
+                    Util::getSetting("MTABLE_cloudsColorMode", "black").toString() ));
 
-	cbShowWindArrows->setChecked (
-				Util::getSetting("MTABLE_showWindArrows", true).toBool() );
-	cbShowBeauforts->setChecked (
-				Util::getSetting("MTABLE_showWindBeauforts", true).toBool() );
-	cbSunMoonAlmanac->setChecked (
-				Util::getSetting("MTABLE_showSunMoonAlmanac", true).toBool() );
+    cbShowWindArrows->setChecked (
+                Util::getSetting("MTABLE_showWindArrows", true).toBool() );
+    cbShowBeauforts->setChecked (
+                Util::getSetting("MTABLE_showWindBeauforts", true).toBool() );
+    cbSunMoonAlmanac->setChecked (
+                Util::getSetting("MTABLE_showSunMoonAlmanac", true).toBool() );
 }
 //=============================================================================
 void DialogMeteotableOptions::slotChangeVisibleItems()
 {
-	// copy visible items order from widget
-	for (int i=0; i<listVisibleData->count(); i++)
-	{
-		QListWidgetItem *widgitem = listVisibleData->item(i);
-		MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
-		item->pos = i;
-	}
+    // copy visible items order from widget
+    for (int i=0; i<listVisibleData->count(); i++)
+    {
+        QListWidgetItem *widgitem = listVisibleData->item(i);
+        MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
+        item->pos = i;
+    }
 
-	// change visibility of selected items
-	QListWidget *listWidgetSource;
-	if (sender() == btAddVisibleItem) {
-		listWidgetSource = listHiddenData;
-	}
-	else {
-		listWidgetSource = listVisibleData;
-	}
-	for (int i=0; i<listWidgetSource->count(); i++)
-	{
-		QListWidgetItem *widgitem = listWidgetSource->item(i);
-		if (widgitem->isSelected()) 
-		{
-			// put all selected items at the end of the other list
-			MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
-			if (item) {
-				item->visible = ! item->visible;    // reverse visibility
-				item->pos = nbOptionItems(item->visible)-1;  // to the end of his category
-			}
-		}
-	}
-	// update positions after movings (numerate from 0)
-	std::sort (listAllOptionItems.begin(), listAllOptionItems.end(),
-								MeteotableOptionItem::lessThan_byPos);
-	int posVis = 0;
-	int posNotVis = 0;
-	for (auto item : listAllOptionItems) {
-			if (item->visible) {
-			item->pos = posVis++;
-		}
-		else {
-			item->pos = posNotVis++;
-		}
-	}
-	
-	updateListWidgetsItems ();
+    // change visibility of selected items
+    QListWidget *listWidgetSource;
+    if (sender() == btAddVisibleItem) {
+        listWidgetSource = listHiddenData;
+    }
+    else {
+        listWidgetSource = listVisibleData;
+    }
+    for (int i=0; i<listWidgetSource->count(); i++)
+    {
+        QListWidgetItem *widgitem = listWidgetSource->item(i);
+        if (widgitem->isSelected()) 
+        {
+            // put all selected items at the end of the other list
+            MeteotableOptionItem *item = getOptionItemByCode (widgitem->type());
+            if (item) {
+                item->visible = ! item->visible;    // reverse visibility
+                item->pos = nbOptionItems(item->visible)-1;  // to the end of his category
+            }
+        }
+    }
+    // update positions after movings (numerate from 0)
+    std::sort (listAllOptionItems.begin(), listAllOptionItems.end(),
+                                MeteotableOptionItem::lessThan_byPos);
+    int posVis = 0;
+    int posNotVis = 0;
+    for (auto item : listAllOptionItems) {
+            if (item->visible) {
+            item->pos = posVis++;
+        }
+        else {
+            item->pos = posNotVis++;
+        }
+    }
+    
+    updateListWidgetsItems ();
 }
 //-----------------------------------------------------------------
 int DialogMeteotableOptions::nbOptionItems (bool visibility) 
 {
-	int nb = 0;
-	for (auto listAllOptionItem : listAllOptionItems)
-		if (listAllOptionItem->visible == visibility)
-			nb ++;
-	return nb;
+    int nb = 0;
+    for (auto listAllOptionItem : listAllOptionItems)
+        if (listAllOptionItem->visible == visibility)
+            nb ++;
+    return nb;
 }
 //-----------------------------------------------------------------
 MeteotableOptionItem * DialogMeteotableOptions::getOptionItemByCode (int interncode)
 {
     MeteotableOptionItem *p = nullptr;
-	for (int i = 0; !p && i<listAllOptionItems.size(); ++i)
-		if (listAllOptionItems.at(i)->interncode == interncode)
-			p = listAllOptionItems.at(i);
-	return p;
+    for (int i = 0; !p && i<listAllOptionItems.size(); ++i)
+        if (listAllOptionItems.at(i)->interncode == interncode)
+            p = listAllOptionItems.at(i);
+    return p;
 }
 
 //=============================================================================
@@ -190,60 +190,60 @@ MeteotableOptionItem * DialogMeteotableOptions::getOptionItemByCode (int internc
 //=============================================================================
 void DialogMeteotableOptions::addData
         ( const QString &title, uchar grbtype, uchar leveltype, uint level,
-		  bool defaultvis, int defaultpos )
+          bool defaultvis, int defaultpos )
 {
-	uint grbcode = DataCode (grbtype, leveltype, level).toInt32();
-	bool visible = Util::getSetting (getSettingName_vis(grbcode), defaultvis).toBool();
-	int  pos = Util::getSetting (getSettingName_pos(grbcode), defaultpos).toInt();
-		
-	MeteotableOptionItem *item =
-		new MeteotableOptionItem (title, DataCode(grbtype,leveltype,level), 
-							   pos, visible, currentItemCode);
-						
-	currentItemCode ++;
-	listAllOptionItems.append (item);
+    uint grbcode = DataCode (grbtype, leveltype, level).toInt32();
+    bool visible = Util::getSetting (getSettingName_vis(grbcode), defaultvis).toBool();
+    int  pos = Util::getSetting (getSettingName_pos(grbcode), defaultpos).toInt();
+        
+    MeteotableOptionItem *item =
+        new MeteotableOptionItem (title, DataCode(grbtype,leveltype,level), 
+                               pos, visible, currentItemCode);
+                        
+    currentItemCode ++;
+    listAllOptionItems.append (item);
 }
 
 //-------------------------------------------------------------------------
 void DialogMeteotableOptions::updateListWidgetsItems ()
 {
-	// Create 2 temporary separate lists
-	QList <MeteotableOptionItem *> listVisibleItems;
-	QList <MeteotableOptionItem *> listHiddenItems;
-	
-	for (auto item : listAllOptionItems) {
-			if (item->visible)
-			listVisibleItems.append (item);
-		else
-			listHiddenItems.append (item);
-	}
-	
-	// sort visible data by position
-	std::sort (listVisibleItems.begin(), listVisibleItems.end(),
-								MeteotableOptionItem::lessThan_byPos);
-	// sort hidden data by name
-	std::sort (listHiddenItems.begin(), listHiddenItems.end(),
-								MeteotableOptionItem::lessThan_byName);
-	// add ordered items in widget lists
-	listVisibleData->clear();
-	listHiddenData->clear();
-	
-	for (auto opt : listVisibleItems) {
-		QListWidgetItem *item = new QListWidgetItem (opt->name, nullptr, opt->interncode);
-		listVisibleData->addItem (item);
-	}
-	for (auto opt : listHiddenItems) {
-		QListWidgetItem *item = new QListWidgetItem (opt->name, nullptr, opt->interncode);
-		listHiddenData->addItem (item);
-	}
+    // Create 2 temporary separate lists
+    QList <MeteotableOptionItem *> listVisibleItems;
+    QList <MeteotableOptionItem *> listHiddenItems;
+    
+    for (auto item : listAllOptionItems) {
+            if (item->visible)
+            listVisibleItems.append (item);
+        else
+            listHiddenItems.append (item);
+    }
+    
+    // sort visible data by position
+    std::sort (listVisibleItems.begin(), listVisibleItems.end(),
+                                MeteotableOptionItem::lessThan_byPos);
+    // sort hidden data by name
+    std::sort (listHiddenItems.begin(), listHiddenItems.end(),
+                                MeteotableOptionItem::lessThan_byName);
+    // add ordered items in widget lists
+    listVisibleData->clear();
+    listHiddenData->clear();
+    
+    for (auto opt : listVisibleItems) {
+        QListWidgetItem *item = new QListWidgetItem (opt->name, nullptr, opt->interncode);
+        listVisibleData->addItem (item);
+    }
+    for (auto opt : listHiddenItems) {
+        QListWidgetItem *item = new QListWidgetItem (opt->name, nullptr, opt->interncode);
+        listHiddenData->addItem (item);
+    }
 }
 
 //-------------------------------------------------------------------------
 void DialogMeteotableOptions::createDataLists()
 {
-	int  defaultpos = 0;
+    int  defaultpos = 0;
     //----------------------------------
-	bool defaultvis = true;
+    bool defaultvis = true;
     //----------------------------------
     addData (tr("Wind (10 m)"), GRB_PRV_WIND_XY2D,LV_ABOV_GND,10, defaultvis,defaultpos++);
     addData (tr("Wind gust"), GRB_WIND_GUST,LV_GND_SURF,0, defaultvis,defaultpos++);
@@ -316,18 +316,18 @@ void DialogMeteotableOptions::createDataLists()
     //----------------------------------
     addData (tr("Water temperature (surface)"),         GRB_WTMP,LV_GND_SURF,0, defaultvis,defaultpos++);
 
-	int type;
-	type = GRB_WAV_SIG_HT; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_PRV_WAV_SIG; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_PRV_WAV_MAX; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_PRV_WAV_WND; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_PRV_WAV_SWL; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_PRV_WAV_PRIM; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_PRV_WAV_SCDY; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
-	type = GRB_WAV_WHITCAP_PROB; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    int type;
+    type = GRB_WAV_SIG_HT; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_PRV_WAV_SIG; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_PRV_WAV_MAX; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_PRV_WAV_WND; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_PRV_WAV_SWL; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_PRV_WAV_PRIM; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_PRV_WAV_SCDY; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
+    type = GRB_WAV_WHITCAP_PROB; addData (tr("Waves")+": "+DataCodeStr::toString(type), type,LV_GND_SURF,0, defaultvis,defaultpos++);
     //----------------------------------
 
-	updateListWidgetsItems ();
+    updateListWidgetsItems ();
 }
 
 

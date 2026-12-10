@@ -21,32 +21,32 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "GisReader.h"
 
 GisCity::GisCity (const QString &country, const QString &name, int pop, float lon, float lat)
-	: GisPoint(lon, lat)
+    : GisPoint(lon, lat)
 {
-	this->country = country;
-	this->name = name;
-	this->population = pop;
-	if (population >= 1000000) {
-		level = 1;
-		fontCode = FONT_MapCity_1;
-	}
-	else if (population >= 100000) {
-		level = 2;
-		fontCode = FONT_MapCity_2;
-	}
-	else if (population >= 10000) {
-		level = 3;
-		fontCode = FONT_MapCity_3;
-	}
-	else if (population >= 1000) {
-		level = 4;
-		fontCode = FONT_MapCity_4;
-	}
-	else {
-		//DBGQS(country+" "+name);
-		level = 5;
-		fontCode = FONT_MapCity_5;
-	}
+    this->country = country;
+    this->name = name;
+    this->population = pop;
+    if (population >= 1000000) {
+        level = 1;
+        fontCode = FONT_MapCity_1;
+    }
+    else if (population >= 100000) {
+        level = 2;
+        fontCode = FONT_MapCity_2;
+    }
+    else if (population >= 10000) {
+        level = 3;
+        fontCode = FONT_MapCity_3;
+    }
+    else if (population >= 1000) {
+        level = 4;
+        fontCode = FONT_MapCity_4;
+    }
+    else {
+        //DBGQS(country+" "+name);
+        level = 5;
+        fontCode = FONT_MapCity_5;
+    }
 }
 
 //==========================================================
@@ -71,7 +71,7 @@ GisReader::GisReader()
     //------------------------------------
     fname = (lang == "fr") ?
              Util::pathGis()+"countries_fr.txt.gz" : Util::pathGis()+"countries_en.txt.gz";
-			
+            
     f = zu_open (qPrintable(fname), "rb");
     if (f != nullptr) {
         long sz = zu_read(f, buf, szmax);
@@ -92,7 +92,7 @@ GisReader::GisReader()
                     lsCountries.push_back(country);
                 }
                 else
-                	delete country;
+                    delete country;
             }
         }
         zu_close(f);
@@ -101,44 +101,44 @@ GisReader::GisReader()
     // Read cities files
     //------------------------------------
     QDir dir (Util::pathGis());
-	dir.setFilter(QDir::Files | QDir::Hidden | QDir::NoSymLinks);
-	QFileInfoList list = dir.entryInfoList();
+    dir.setFilter(QDir::Files | QDir::Hidden | QDir::NoSymLinks);
+    QFileInfoList list = dir.entryInfoList();
     for (const auto & fileInfo : list) {
         fname = fileInfo.fileName();
-		if (fname.indexOf ("cities",0,Qt::CaseInsensitive) == 0) {
-			// DBGQS(fname);
-			f = zu_open( qPrintable(Util::pathGis()+fname), "rb");
+        if (fname.indexOf ("cities",0,Qt::CaseInsensitive) == 0) {
+            // DBGQS(fname);
+            f = zu_open( qPrintable(Util::pathGis()+fname), "rb");
             if (f != nullptr) {
-				long sz = zu_read(f, buf, szmax);
-				QByteArray barr(buf, sz);
-				// barr.replace("\n","\r\n");
-				QList<QByteArray> blist = barr.split('\n');
-				//DBG("%d", blist.size());
-				for (const auto & bline : blist)
-				{
-						QList<QByteArray> bwords = bline.split(';');
-					if (bwords.size() >= 5) {
-						city = new GisCity(
-									bwords.at(0).trimmed(),
-									bwords.at(1).trimmed(),
-									bwords.at(2).trimmed().toInt(&ok3),
-									bwords.at(4).trimmed().toFloat(&ok1),
-									bwords.at(3).trimmed().toFloat(&ok2)
-								);
-						if (ok1 && ok2 && ok3) {
-							assert(city);
-							lsCities.push_back(city);
-						}
-						else
-							delete city;
-					}
-				}
-				zu_close(f);
-				//DBG("%d", lsCities.size());
-			}
-		}
-	}
-	
+                long sz = zu_read(f, buf, szmax);
+                QByteArray barr(buf, sz);
+                // barr.replace("\n","\r\n");
+                QList<QByteArray> blist = barr.split('\n');
+                //DBG("%d", blist.size());
+                for (const auto & bline : blist)
+                {
+                        QList<QByteArray> bwords = bline.split(';');
+                    if (bwords.size() >= 5) {
+                        city = new GisCity(
+                                    bwords.at(0).trimmed(),
+                                    bwords.at(1).trimmed(),
+                                    bwords.at(2).trimmed().toInt(&ok3),
+                                    bwords.at(4).trimmed().toFloat(&ok1),
+                                    bwords.at(3).trimmed().toFloat(&ok2)
+                                );
+                        if (ok1 && ok2 && ok3) {
+                            assert(city);
+                            lsCities.push_back(city);
+                        }
+                        else
+                            delete city;
+                    }
+                }
+                zu_close(f);
+                //DBG("%d", lsCities.size());
+            }
+        }
+    }
+    
     delete [] buf;
 }
 
@@ -192,7 +192,7 @@ void GisCity::draw(QPainter *pnt, Projection *proj, int popmin)
     if (population < popmin)
         return;
     int x0, y0;
-	if (proj->isPointVisible(x,y)) {
+    if (proj->isPointVisible(x,y)) {
         proj->map2screen(x, y, &x0, &y0);
         pnt->drawEllipse(x0-2,y0-2, 5,5);
         pnt->drawText(QRect(x0,y0-7,1,1), Qt::AlignCenter|Qt::TextDontClip, name);
@@ -201,74 +201,74 @@ void GisCity::draw(QPainter *pnt, Projection *proj, int popmin)
 //-----------------------------------------------------------------------
 void GisCity::drawCityName (QPainter *pnt, QRect *rectName)
 {
-	// Warning: getRectName must be called first !!!
-	pnt->drawEllipse(x0-2,y0-2, 5,5);
-	pnt->drawText(*rectName, Qt::AlignCenter, name);
+    // Warning: getRectName must be called first !!!
+    pnt->drawEllipse(x0-2,y0-2, 5,5);
+    pnt->drawText(*rectName, Qt::AlignCenter, name);
 }
 //-----------------------------------------------------------------------
 void GisCity::getRectName (QPainter *pnt, Projection *proj, QRect *rectName)
 {
-	proj->map2screen(x, y, &x0, &y0);
-	QFont font = Font::getFont(fontCode);
-	pnt->setFont(font);
-	QRect prect = QFontMetrics(font).boundingRect(name);
-	int x1 = x0-prect.width()/2;
-	int y1 = y0-prect.height();
-	rectName->setX (x1);
-	rectName->setY (y1);
-	rectName->setWidth  (prect.width());
-	rectName->setHeight (prect.height());
+    proj->map2screen(x, y, &x0, &y0);
+    QFont font = Font::getFont(fontCode);
+    pnt->setFont(font);
+    QRect prect = QFontMetrics(font).boundingRect(name);
+    int x1 = x0-prect.width()/2;
+    int y1 = y0-prect.height();
+    rectName->setX (x1);
+    rectName->setY (y1);
+    rectName->setWidth  (prect.width());
+    rectName->setHeight (prect.height());
 }
 //-----------------------------------------------------------------------
 bool compareCities_sup(GisCity *a, GisCity *b)
 {
-	return a->population > b->population;
+    return a->population > b->population;
 }
 //-----------------------------------------------------------------------
 void GisReader::drawCitiesNames (QPainter &pnt, Projection *proj, int level)
 {
     pnt.setPen(QColor(40,40,40));
     pnt.setBrush(QColor(0,0,0));
-	
+    
     std::vector <GisCity*> lsVisibleCities;
 
-	std::vector <QRect*> lsZonesOccupees;
-	std::vector <QRect*>::iterator itz;
+    std::vector <QRect*> lsZonesOccupees;
+    std::vector <QRect*>::iterator itz;
 
-	for (auto p : lsCities) {
+    for (auto p : lsCities) {
         if (  (p->level <= level)
-			&&  proj->isPointVisible(p->x, p->y) ) 
-		{
-			lsVisibleCities.push_back(p);
-		}
+            &&  proj->isPointVisible(p->x, p->y) ) 
+        {
+            lsVisibleCities.push_back(p);
+        }
     }
 
-	// sort by population
-	//lsVisibleCities.sort (compareCities_sup);
-	std::sort (lsVisibleCities.begin(), lsVisibleCities.end(), compareCities_sup);
+    // sort by population
+    //lsVisibleCities.sort (compareCities_sup);
+    std::sort (lsVisibleCities.begin(), lsVisibleCities.end(), compareCities_sup);
 
-	// draw if place is free
-	bool freePlace;
+    // draw if place is free
+    bool freePlace;
     for (auto city : lsVisibleCities) {
-			QRect *rect = new QRect();
-		city->getRectName  (&pnt, proj, rect);
-		freePlace = true;
-		for (itz = lsZonesOccupees.begin(); 
-					freePlace && itz != lsZonesOccupees.end(); ++itz) {
-			QRect *pr = *itz;
-			if (rect->intersects(*pr))
-				freePlace = false;
-		}
-		if (freePlace) {
-			city->drawCityName (&pnt, rect);
-			lsZonesOccupees.push_back(rect);
-		}
-		else {
-			delete rect;
-		}
+            QRect *rect = new QRect();
+        city->getRectName  (&pnt, proj, rect);
+        freePlace = true;
+        for (itz = lsZonesOccupees.begin(); 
+                    freePlace && itz != lsZonesOccupees.end(); ++itz) {
+            QRect *pr = *itz;
+            if (rect->intersects(*pr))
+                freePlace = false;
+        }
+        if (freePlace) {
+            city->drawCityName (&pnt, rect);
+            lsZonesOccupees.push_back(rect);
+        }
+        else {
+            delete rect;
+        }
     }	
-	
-	Util::cleanVectorPointers(lsZonesOccupees);
-	lsVisibleCities.clear();
+    
+    Util::cleanVectorPointers(lsZonesOccupees);
+    lsVisibleCities.clear();
 }
 

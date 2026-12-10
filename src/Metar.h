@@ -34,59 +34,59 @@ class MetarWidgetFactory;
 //---------------------------------------
 class Airport {
     public:
-		QString icao;
-		QString country, state;
-		float   lon, lat;
-		float   altitude;
-		QString name;
-		
-		bool operator < (const Airport &o) const;
+        QString icao;
+        QString country, state;
+        float   lon, lat;
+        float   altitude;
+        QString name;
+        
+        bool operator < (const Airport &o) const;
 };
 //---------------------------------------
 class MetarWidget : public QLabel
 { Q_OBJECT
-	public:
-		friend class MetarWidgetFactory;		// only factory can construct
-		
-	public slots:
-		void projectionUpdated ();
-		
-	private:
-		// Constructor is private, so only factory can construct item
+    public:
+        friend class MetarWidgetFactory;		// only factory can construct
+        
+    public slots:
+        void projectionUpdated ();
+        
+    private:
+        // Constructor is private, so only factory can construct item
         MetarWidget (const Airport &airport, Projection *proj, QWidget *parent);
-		
-		Airport airport;
-		Projection *proj;
-		
-		void adjustGeometry ();
-		
-		// Events
-    	QCursor   enterCursor;
-		
-		void  enterEvent (QEvent * e);
-		void  leaveEvent (QEvent * e);
-		void  mousePressEvent(QMouseEvent * e);
-		void  mouseReleaseEvent(QMouseEvent * e);
-		
+        
+        Airport airport;
+        Projection *proj;
+        
+        void adjustGeometry ();
+        
+        // Events
+        QCursor   enterCursor;
+        
+        void  enterEvent (QEvent * e);
+        void  leaveEvent (QEvent * e);
+        void  mousePressEvent(QMouseEvent * e);
+        void  mouseReleaseEvent(QMouseEvent * e);
+        
 };
 
 //---------------------------------------
 class MetarWidgetFactory
 {
-	public:
-		MetarWidgetFactory ();
-		~MetarWidgetFactory ();
-		
-		MetarWidget * createMetarWidget 
-				(const QString &icao, bool isVisible,
-					Projection *proj, QWidget *parent);
-		
-		QMap <QString, Airport> mapAirports;    // icao => data
-		QMap <QString, QString> mapCountries;   // code country => name
-		QMap <QPair <QString,QString>, QString> mapStates; // codes(country,state) => name
-		
-	private:
-		void read_metar_list ();
+    public:
+        MetarWidgetFactory ();
+        ~MetarWidgetFactory ();
+        
+        MetarWidget * createMetarWidget 
+                (const QString &icao, bool isVisible,
+                    Projection *proj, QWidget *parent);
+        
+        QMap <QString, Airport> mapAirports;    // icao => data
+        QMap <QString, QString> mapCountries;   // code country => name
+        QMap <QPair <QString,QString>, QString> mapStates; // codes(country,state) => name
+        
+    private:
+        void read_metar_list ();
 };
 
 

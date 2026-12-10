@@ -55,9 +55,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define DBGQRect(blabla,r) { 	\
     fprintf(stderr,"DBG %s: %d: %s(): ", __FILE__, __LINE__, __FUNCTION__); \
     fprintf(stderr,"%s X0=%g %g   X1=%g %g    size=%g %g\n",qPrintable(blabla),(double)(r.x()), (double)(r.y()) \
-					, (double)(r.x()+r.width()), (double)(r.y()+r.height()) \
-					, (double)(r.width()), (double)(r.height()) \
-					);	\
+                    , (double)(r.x()+r.width()), (double)(r.y()+r.height()) \
+                    , (double)(r.width()), (double)(r.height()) \
+                    );	\
   }	
 #else 
 #define DBG(...)
@@ -72,30 +72,30 @@ class Util : public QObject
     Q_OBJECT
     
     public:
-	static QString getSaveFileName (QWidget *parent, const QString &caption, 
-							const QString &dir, const QString &filter=QString());
-	static QString getOpenFileName (QWidget *parent, const QString &caption, 
-							const QString &dir, const QString &filter=QString());
-		
+    static QString getSaveFileName (QWidget *parent, const QString &caption, 
+                            const QString &dir, const QString &filter=QString());
+    static QString getOpenFileName (QWidget *parent, const QString &caption, 
+                            const QString &dir, const QString &filter=QString());
+        
 //    static QString pathData ()   {return "./";}
     static QString pathData ()   ;
     static QString pathColors () {return pathData()+"data/colors/";}
-	static QString pathConfig () {return pathData()+"data/config/";}
-	static QString pathFonts ()  {return pathData()+"data/fonts/";}
-	static QString pathGis ()    {return pathData()+"data/gis/";}
-	static QString pathGshhs ()  {return pathData()+"data/maps/gshhs/";}
-	static QString pathStuff ()  {return pathData()+"data/stuff/";}
-	
-	static QString pathImg (const char *fname) {return pathData()+"data/img/"+fname;}
+    static QString pathConfig () {return pathData()+"data/config/";}
+    static QString pathFonts ()  {return pathData()+"data/fonts/";}
+    static QString pathGis ()    {return pathData()+"data/gis/";}
+    static QString pathGshhs ()  {return pathData()+"data/maps/gshhs/";}
+    static QString pathStuff ()  {return pathData()+"data/stuff/";}
+    
+    static QString pathImg (const char *fname) {return pathData()+"data/img/"+fname;}
     static QString pathTr  (QString lang)   {return pathData()+"data/tr/xyGrib_"+lang;}
 
     static void     setSettings (const QHash <QString, QVariant> &h);
     static void     setSetting (const QString &key, const QVariant &value, bool sync = true);
     static QVariant getSetting (const QString &key, const QVariant &defaultValue);
-	static bool     isDirWritable (const QDir &dir);
-	static void     setApplicationProxy ();
+    static bool     isDirWritable (const QDir &dir);
+    static void     setApplicationProxy ();
     static QNetworkRequest makeNetworkRequest (const QString& url);
-	
+    
     //-------------------------------------------------
     static QString formatDateLong  (time_t t, bool localTime=true);
     static QString formatDateShort (time_t t);
@@ -107,17 +107,17 @@ class Util : public QObject
     static QString   formatDayName (QDate dt);
     static QDateTime applyTimeZone (time_t t, QString *suffix=nullptr);
     static int       getDayNum (time_t t);
-	static QString   getSunMoonAlmanac (time_t t, double lon, double lat);
+    static QString   getSunMoonAlmanac (time_t t, double lon, double lat);
     //-------------------------------------------------
     static QString formatDegres    (float x,bool inf100=false);   // 123.4 -> 123°24.00'
     static QString formatPosition  (float x, float y);    // 123°24.00'W 45°67.89'N
     static QString formatLongitude (float x);
     static QString formatLatitude  (float y);
-	
+    
     static float   convertTemperature (float tempKelvin);
     static QString formatTemperature (float tempKelvin, bool withUnit=true);
     static QString formatTemperature_short (float tempKelvin, bool withUnit=true);
-	
+    
     static QString formatIsotherm0HGT  (float meter, bool withUnit=true);
     static QString formatGeopotAltitude  (float meter, bool withUnit=true);
     static QString formatDirection (float angle, bool withUnit=true);
@@ -130,23 +130,23 @@ class Util : public QObject
     static QString formatCAPEsfc (float jkg, bool withUnit=true);
     // added by david
     static QString formatReflect (float dbz, bool withUnit=true);
-	
+    
     static QString formatSpeed (float meterspersecond, bool withUnit, QString unit="kts");
     static QString formatSpeed_Wind (float meterspersecond, bool withUnit=true);
     static QString formatSpeed_Current (float meterspersecond, bool withUnit=true);
-	
+    
     static QString formatWaveHeight (float meter,  bool withUnit=true);
     static QString formatWavePeriod (float second, bool withUnit=true);
     static QString formatWaveDirection (float angle, bool withUnit=true);
-	
+    
     static QString formatCategoricalData (float v) { return (v<0.5) ? "0" : "1"; }
 
     static double  getDataCoef (const DataCode &dtc);
     static QString getDataUnit (const DataCode &dtc);
     static QString getDataUnit (int dataType);
-	static QByteArray sha1 (const QByteArray &v);
-	static QString encode (const QString &v, const QString &k="");
-	static QString decode (const QString &v, const QString &k="");
+    static QByteArray sha1 (const QByteArray &v);
+    static QString encode (const QString &v, const QString &k="");
+    static QString decode (const QString &v, const QString &k="");
 
     static int    kmhToBeaufort   (float v);
     static float  kmhToBeaufort_F (float v);
@@ -156,17 +156,17 @@ class Util : public QObject
     static float  BeaufortToMs_F (float bf);	
 
     static double distancePointSegment (double a,double b,     // point
-								  double x0, double y0,  // segment start
-								  double x1, double y1   // segment end
-								);
-	static double roundMultiple (double x, double mul=1.0);
-	static void dumpchars (const unsigned char *buf, size_t offset, size_t len);
+                                  double x0, double y0,  // segment start
+                                  double x1, double y1   // segment end
+                                );
+    static double roundMultiple (double x, double mul=1.0);
+    static void dumpchars (const unsigned char *buf, size_t offset, size_t len);
 
-	//---------------------------------------------------------------
-	static time_t timestampSetHour (time_t t, int hour, int min, int sec);
+    //---------------------------------------------------------------
+    static time_t timestampSetHour (time_t t, int hour, int min, int sec);
 
-	//----------------------------------------------------------------
-	bool veryClose (double x, double y, double eps=1.e-8)  {return fabs(x-y) < eps;}
+    //----------------------------------------------------------------
+    bool veryClose (double x, double y, double eps=1.e-8)  {return fabs(x-y) < eps;}
 
     //-------------------------------------------------
     template <typename T>
@@ -210,10 +210,10 @@ class Util : public QObject
         {
             typename std::list <T*>::iterator it;
             for (it=ls.begin(); it!=ls.end(); it++) {
-				if (*it != NULL) {
-					delete *it;
-					*it = NULL;
-				}
+                if (*it != NULL) {
+                    delete *it;
+                    *it = NULL;
+                }
             }
             ls.clear();
         }
@@ -223,35 +223,35 @@ class Util : public QObject
         {
             typename std::map <K, T*>::iterator it;
             for (it=ls.begin(); it!=ls.end(); it++) {
-				if (it->second != NULL) {
-					delete it->second;
-					it->second = NULL;
-				}
+                if (it->second != NULL) {
+                    delete it->second;
+                    it->second = NULL;
+                }
             }
             ls.clear();
         }
     //--------------------------------------------------------
-	template <typename T>
-		static void cleanVectorPointers (std::vector<T *> & ls) {
-			typename std::vector<T *>::iterator it;
-			for (it=ls.begin(); it!=ls.end(); it++) {
-				if (*it != NULL) {
-					delete *it;
-					*it = NULL;
-				}
-			}
-			ls.clear();
-		}
+    template <typename T>
+        static void cleanVectorPointers (std::vector<T *> & ls) {
+            typename std::vector<T *>::iterator it;
+            for (it=ls.begin(); it!=ls.end(); it++) {
+                if (*it != NULL) {
+                    delete *it;
+                    *it = NULL;
+                }
+            }
+            ls.clear();
+        }
 
-	private :
+    private :
 
 };
 class QStrinq {
-	public :
-		QStringList split(QString sep) {return QString(data).split(sep);}
-		void clear() {data.clear();}
-		QByteArray data;
-		void append(QByteArray in);
+    public :
+        QStringList split(QString sep) {return QString(data).split(sep);}
+        void clear() {data.clear();}
+        QByteArray data;
+        void append(QByteArray in);
 };
 //======================================================================
 inline int Util::kmhToBeaufort (float v) {

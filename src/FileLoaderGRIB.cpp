@@ -129,10 +129,10 @@ static QByteArray decompressBz2 (const QByteArray& body)
 
 //-------------------------------------------------------------------------------
 FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
-			: FileLoader (manager)
+            : FileLoader (manager)
 {
-	this->parent = parent;
-	downloadError = false;
+    this->parent = parent;
+    downloadError = false;
     localIndex = 0;
     localTotal = 0;
     localDone = 0;
@@ -194,23 +194,23 @@ void FileLoaderGRIB::getGribFile(
         bool wind, bool pressure, bool rain,
         bool cloud, bool temp, bool humid, bool isotherm0,
         bool snowDepth,
-		bool snowCateg, bool frzRainCateg,
+        bool snowCateg, bool frzRainCateg,
         bool CAPEsfc, bool CINsfc, bool reflectivity,
-		bool altitudeData200,
-		bool altitudeData300,
-		bool altitudeData400,
-		bool altitudeData500,
-		bool altitudeData600,
-		bool altitudeData700,
-		bool altitudeData850,
-		bool altitudeData925,
-		bool skewTData,
-		bool GUSTsfc,
+        bool altitudeData200,
+        bool altitudeData300,
+        bool altitudeData400,
+        bool altitudeData500,
+        bool altitudeData600,
+        bool altitudeData700,
+        bool altitudeData850,
+        bool altitudeData925,
+        bool skewTData,
+        bool GUSTsfc,
         const QString& wvModel,
         bool sgwh,
         bool swell,
         bool wwav
-	)
+    )
 {
     // Nothing selected -> nothing to do. The dialog disables its Download
     // button in that case; this is the safety net.

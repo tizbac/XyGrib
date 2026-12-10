@@ -39,7 +39,7 @@ class IrregularGridRecord : public GriddedRecord
     public:
         IrregularGridRecord () {};
         virtual ~IrregularGridRecord () {};
-		virtual bool isRegularGrid () const 	{ return false; }
+        virtual bool isRegularGrid () const 	{ return false; }
 };
 
 //===============================================================
@@ -57,11 +57,11 @@ class IrregularGridPlot : public GriddedPlotter
         IrregularGridPlot ();
         virtual ~IrregularGridPlot() {};
 
-		virtual void  setCurrentDate (time_t t);
+        virtual void  setCurrentDate (time_t t);
 
 
-	protected:
-		QString fileName;
+    protected:
+        QString fileName;
 };
 
 

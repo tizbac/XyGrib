@@ -40,9 +40,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //--------------------------------------------------------------------
 GriddedPlotter::GriddedPlotter ()
 {
-	fastInterpolation = true;
-	windAltitude = Altitude (LV_TYPE_NOT_DEFINED,0);
-	
+    fastInterpolation = true;
+    windAltitude = Altitude (LV_TYPE_NOT_DEFINED,0);
+    
     windArrowSpace = 28;      // distance mini entre flèches
     windBarbuleSpace = 34;    // distance mini entre flèches
     
@@ -56,29 +56,29 @@ GriddedPlotter::GriddedPlotter ()
     currentArrowSpaceOnGrid = 20;      // distance mini entre flèches
     
     GriddedPlotter::updateGraphicsParameters ();
-	
-	useJetStreamColorMap = false;
+    
+    useJetStreamColorMap = false;
     setUseGustColorAbsolute(Util::getSetting("useAbsoluteGustSpeed", true).toBool());
 }
 
 //--------------------------------------------------------------------
 GriddedPlotter::~GriddedPlotter ()
 {
-	listDates.clear();
+    listDates.clear();
 }
 //---------------------------------------------------
 void GriddedPlotter::setUseGustColorAbsolute (bool b)
 {
-	useGustColorAbsolute = b;
-	if (b)
- 	    colors_Gust.readFile (Util::pathColors()+"colors_wind_kts.txt", 1.852/3.6, 0);
- 	else
- 	    colors_Gust.readFile (Util::pathColors()+"colors_gust_kts.txt", 1.852/3.6, 0);
+    useGustColorAbsolute = b;
+    if (b)
+        colors_Gust.readFile (Util::pathColors()+"colors_wind_kts.txt", 1.852/3.6, 0);
+    else
+        colors_Gust.readFile (Util::pathColors()+"colors_gust_kts.txt", 1.852/3.6, 0);
 }
 //---------------------------------------------------
 void GriddedPlotter::updateGraphicsParameters ()
 {
-	setCloudsColorMode ("cloudsColorMode");	
+    setCloudsColorMode ("cloudsColorMode");	
     thinWindArrows = Util::getSetting("thinWindArrows", false).toBool();
 }
 
@@ -135,7 +135,7 @@ void GriddedPlotter::drawWaveArrow (QPainter &pnt,
 void GriddedPlotter::drawCurrentArrow (QPainter &pnt, int i, int j, double cx, double cy)
 {
     double vkn = sqrt(cx*cx+cy*cy)*3.6/1.852;
-	// double ang = atan2(cy, -cx)-M_PI;  // unlike wind, arrows follows the current
+    // double ang = atan2(cy, -cx)-M_PI;  // unlike wind, arrows follows the current
     double ang = atan2(cy, -cx);  // unlike wind, arrows follows the current
     
     double tf_a = (TF_MAXC_A - TF_MINC_A) / (TF_MAXC - TF_MINC);
@@ -148,7 +148,7 @@ void GriddedPlotter::drawCurrentArrow (QPainter &pnt, int i, int j, double cx, d
     double ytt,yqt;
 
     if (vkn > LF_MAXC)
-		coefLen = lf_a*LF_MAXC + lf_b;
+        coefLen = lf_a*LF_MAXC + lf_b;
     else if (vkn < LF_MINC)
         coefLen = lf_a*LF_MINC + lf_b;
     else
@@ -169,8 +169,8 @@ void GriddedPlotter::drawCurrentArrow (QPainter &pnt, int i, int j, double cx, d
         ytt = tf_a*vkn + tf_b;
 
     currentArrowColor = QColor(0,0,255); // color blue
-	coefLen = 1.4*coefLen;	
-	
+    coefLen = 1.4*coefLen;	
+    
     QPen pen (currentArrowColor);
     pen.setWidth (yqt);
     pnt.setPen (pen);
@@ -180,17 +180,17 @@ void GriddedPlotter::drawCurrentArrow (QPainter &pnt, int i, int j, double cx, d
 //-----------------------------------------------------------------------------
 // Called from MeteoTable
 void GriddedPlotter::drawCurrentArrow (
-			QPainter &pnt,
-			int i, int j, double cx, double cy,
-			bool /*south*/,
-			const QColor& arrowColor
-	)
+            QPainter &pnt,
+            int i, int j, double cx, double cy,
+            bool /*south*/,
+            const QColor& arrowColor
+    )
 {
     double vkn = sqrt(cx*cx+cy*cy)*3.6/1.852;
     double ang = atan2(cy, -cx);  // unlike wind, arrows follows the current
  
     QPen pen( arrowColor);
-	pen.setWidth (2);
+    pen.setWidth (2);
     pnt.setPen(pen);
     pnt.setBrush(Qt::NoBrush);
 
@@ -209,56 +209,56 @@ void GriddedPlotter::drawWindArrow (QPainter &pnt, int i, int j, double vx, doub
 {
     double ang = atan2(vy, -vx);
     QPen pen (windArrowColor);
-	if (thinWindArrows)
-		pen.setWidth (1);
-	else
-		pen.setWidth (2);
+    if (thinWindArrows)
+        pen.setWidth (1);
+    else
+        pen.setWidth (2);
     pnt.setPen (pen);
     // Flèche centrée sur l'origine
     drawTransformedLine(pnt, ang, i, j, windArrowSize, 5, 2);
 }
 //-----------------------------------------------------------------------------
 void GriddedPlotter::drawWindArrowWithBarbs (
-			QPainter &pnt,
-			int i, int j, double vx, double vy,
-			bool south,
-			const QColor& arrowColor
-	)
+            QPainter &pnt,
+            int i, int j, double vx, double vy,
+            bool south,
+            const QColor& arrowColor
+    )
 {
     GriddedPlotter::drawWindArrowWithBarbs_static (
                     pnt,
-					i, j, vx, vy,
-					south,
-        			arrowColor,
-					this->windBarbuleSize,
-					this->thinWindArrows);
+                    i, j, vx, vy,
+                    south,
+                    arrowColor,
+                    this->windBarbuleSize,
+                    this->thinWindArrows);
 }
 //-----------------------------------------------------------------------------
 void GriddedPlotter::drawWindArrowWithBarbs_static (
-					QPainter &pnt,
-					int i, int j, double vx, double vy,
-					bool south,
-        			const QColor& arrowColor,
-					int  windBarbuleSize,
-					bool thinWindArrows
-	)
+                    QPainter &pnt,
+                    int i, int j, double vx, double vy,
+                    bool south,
+                    const QColor& arrowColor,
+                    int  windBarbuleSize,
+                    bool thinWindArrows
+    )
 {
-	if (! GribDataIsDef(vx) || ! GribDataIsDef(vy))
-		return;
+    if (! GribDataIsDef(vx) || ! GribDataIsDef(vy))
+        return;
     double vkn = sqrt(vx*vx+vy*vy)*3.6/1.852;
     double ang = atan2(vy, -vx);
     double si=sin(ang),  co=cos(ang);
     
     QPen pen (arrowColor);
-	if (thinWindArrows) {
-		pen.setColor (QColor(40,40,40)); // color dark jungle green
-		//pen.setColor (QColor(255,255,255));
-		pen.setWidth (1);
-	}
-	else {
-		//pen.setColor (QColor(0,0,0));
-		pen.setWidth (2);
-	}
+    if (thinWindArrows) {
+        pen.setColor (QColor(40,40,40)); // color dark jungle green
+        //pen.setColor (QColor(255,255,255));
+        pen.setWidth (1);
+    }
+    else {
+        //pen.setColor (QColor(0,0,0));
+        pen.setWidth (2);
+    }
     pnt.setPen(pen);
     pnt.setBrush(Qt::NoBrush);
     
@@ -272,14 +272,14 @@ void GriddedPlotter::drawWindArrowWithBarbs_static (
         int dec = -windBarbuleSize/2;
 
         drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+windBarbuleSize, 0);   // hampe
-		if (! thinWindArrows) {
-			drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+5, 2);    // flèche
-			drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+5, -2);   // flèche
-		}
-	 	int b1 = dec+windBarbuleSize -4;  // position de la 1ère barbule
-		if (vkn >= 7.5  &&  vkn < 45 ) {
-			b1 = dec+windBarbuleSize;  // position de la 1ère barbule si >= 10 noeuds
-		}
+        if (! thinWindArrows) {
+            drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+5, 2);    // flèche
+            drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+5, -2);   // flèche
+        }
+        int b1 = dec+windBarbuleSize -4;  // position de la 1ère barbule
+        if (vkn >= 7.5  &&  vkn < 45 ) {
+            b1 = dec+windBarbuleSize;  // position de la 1ère barbule si >= 10 noeuds
+        }
 
         if (vkn < 7.5) {  // 5 ktn
             drawPetiteBarbule(pnt,south, si,co, i,j, b1);
@@ -376,9 +376,9 @@ void GriddedPlotter::drawTriangle(QPainter &pnt, bool south,
 //==========================================================================
 // Rectangle translucide sur la zone couverte par les données
 void GriddedPlotter::draw_CoveredZone 
-						(QPainter &pnt, const Projection *proj)
+                        (QPainter &pnt, const Projection *proj)
 {
-	GriddedReader *reader = getReader ();
+    GriddedReader *reader = getReader ();
     if (reader == nullptr) {
         return;
     }   
@@ -404,14 +404,14 @@ void GriddedPlotter::draw_CoveredZone
 // Carte de couleurs générique en dimension 1
 //--------------------------------------------------------------------------
 void  GriddedPlotter::drawColorMapGeneric_1D (
-		QPainter &pnt, const Projection *proj, bool smooth,
-		DataCode dtc,
-		QRgb (DataColors::*function_getColor) (double v, bool smooth)
-	)
+        QPainter &pnt, const Projection *proj, bool smooth,
+        DataCode dtc,
+        QRgb (DataColors::*function_getColor) (double v, bool smooth)
+    )
 {
-	//DBGQS (Util::formatDateTimeLong(currentDate)); 
+    //DBGQS (Util::formatDateTimeLong(currentDate)); 
     assert( getReader() != nullptr);
-	GriddedRecord *rec = getReader()->getRecord (dtc, currentDate);
+    GriddedRecord *rec = getReader()->getRecord (dtc, currentDate);
     if (rec == nullptr)
         return;
     int i, j;
@@ -441,22 +441,22 @@ void  GriddedPlotter::drawColorMapGeneric_1D (
             }
         }
     }
-	pnt.drawImage(0,0,*image);
+    pnt.drawImage(0,0,*image);
     delete image;
 }
 //--------------------------------------------------------------------------
 // Carte de couleurs générique en dimension 2
 //--------------------------------------------------------------------------
 void  GriddedPlotter::drawColorMapGeneric_2D (
-		QPainter &pnt, const Projection *proj, bool smooth,
-		DataCode dtcX, DataCode dtcY, 
-		QRgb (DataColors::*function_getColor) (double v, bool smooth)
-	)
+        QPainter &pnt, const Projection *proj, bool smooth,
+        DataCode dtcX, DataCode dtcY, 
+        QRgb (DataColors::*function_getColor) (double v, bool smooth)
+    )
 {
     assert( getReader() != nullptr);
-	//DBGQS (Util::formatDateTimeLong(currentDate)); 
-	GriddedRecord *recX = getReader()->getRecord (dtcX, currentDate);
-	GriddedRecord *recY = getReader()->getRecord (dtcY, currentDate);
+    //DBGQS (Util::formatDateTimeLong(currentDate)); 
+    GriddedRecord *recX = getReader()->getRecord (dtcX, currentDate);
+    GriddedRecord *recY = getReader()->getRecord (dtcY, currentDate);
     if (recX == nullptr || recY == nullptr)
         return;
     int i, j;
@@ -477,7 +477,7 @@ void  GriddedPlotter::drawColorMapGeneric_2D (
             {
                 vx = recX->getInterpolatedValue (lon, lat, mustInterpolateValues);
                 vy = recY->getInterpolatedValue (lon, lat, mustInterpolateValues);
-				
+                
                 if (GribDataIsDef(vx) && GribDataIsDef(vy))
                 {
                     v = sqrt(vx*vx+vy*vy);
@@ -490,17 +490,17 @@ void  GriddedPlotter::drawColorMapGeneric_2D (
             }
         }
     }
-	pnt.drawImage(0,0,*image);
+    pnt.drawImage(0,0,*image);
     delete image;
 }
 
 //--------------------------------------------------------------------------
 //--------------------------------------------------------------------------
 void  GriddedPlotter::drawColorMapGeneric_Abs_Delta_2D (
-		QPainter &pnt, const Projection *proj, bool smooth,
-		DataCode dtcX, DataCode dtcY, DataCode dtc2,
-		QRgb (DataColors::*function_getColor) (double v, bool smooth)
-	)
+        QPainter &pnt, const Projection *proj, bool smooth,
+        DataCode dtcX, DataCode dtcY, DataCode dtc2,
+        QRgb (DataColors::*function_getColor) (double v, bool smooth)
+    )
 {
     assert( getReader() != nullptr);
     GriddedRecord *recX = getReader()->getRecord (dtcX, currentDate);
@@ -544,21 +544,21 @@ void  GriddedPlotter::drawColorMapGeneric_Abs_Delta_2D (
             }
         }
     }
-	pnt.drawImage(0,0,*image);
+    pnt.drawImage(0,0,*image);
     delete image;
 }
 //--------------------------------------------------------------------------
 // Carte de couleurs générique de la différence entre 2 champs
 //--------------------------------------------------------------------------
 void  GriddedPlotter::drawColorMapGeneric_Abs_Delta_Data (
-		QPainter &pnt, const Projection *proj, bool smooth,
-		DataCode dtc1, DataCode dtc2, 
-		QRgb (DataColors::*function_getColor) (double v, bool smooth)
-	)
+        QPainter &pnt, const Projection *proj, bool smooth,
+        DataCode dtc1, DataCode dtc2, 
+        QRgb (DataColors::*function_getColor) (double v, bool smooth)
+    )
 {
     assert( getReader() != nullptr);
-	GriddedRecord *rec1 = getReader()->getRecord (dtc1, currentDate);
-	GriddedRecord *rec2 = getReader()->getRecord (dtc2, currentDate);
+    GriddedRecord *rec1 = getReader()->getRecord (dtc1, currentDate);
+    GriddedRecord *rec2 = getReader()->getRecord (dtc2, currentDate);
     if (rec1 == nullptr || rec2 == nullptr )
         return;
     int i, j;
@@ -592,15 +592,15 @@ void  GriddedPlotter::drawColorMapGeneric_Abs_Delta_Data (
             }
         }
     }
-	pnt.drawImage(0,0,*image);
+    pnt.drawImage(0,0,*image);
     delete image;
 }
 
 
 //-------------------------------------------------------------------------
 void GriddedPlotter::draw_listIsolines (
-						std::vector <IsoLine *> & listIsolines,
-						QPainter &pnt, const Projection *proj)
+                        std::vector <IsoLine *> & listIsolines,
+                        QPainter &pnt, const Projection *proj)
 {
     for(auto & listIsoline : listIsolines)
     {
@@ -609,13 +609,13 @@ void GriddedPlotter::draw_listIsolines (
 }
 //--------------------------------------------------------------------------
 void GriddedPlotter::draw_listIsolines_labels (
-						std::vector <IsoLine *>  & listIsolines,
-						double coef,
-						double offset,
-						QColor &color,
-						QPainter &pnt, const Projection *proj, 
-						int density 	// default -1
-					)
+                        std::vector <IsoLine *>  & listIsolines,
+                        double coef,
+                        double offset,
+                        QColor &color,
+                        QPainter &pnt, const Projection *proj, 
+                        int density 	// default -1
+                    )
 {
     int nbseg = 0;
     for(auto & listIsoline : listIsolines)
@@ -623,15 +623,15 @@ void GriddedPlotter::draw_listIsolines_labels (
         nbseg += listIsoline->getNbSegments();
     }
     int nbpix = proj->getW()*proj->getH();
-	if (nbpix == 0)
-		return;
-	if (density <= 0) {
-		double r = (double)nbseg/nbpix *1000;
-		double dens = 10;
-		density =  (int) (r*dens +0.5);
-		if (density < 20)
-			density = 20;
-	}
+    if (nbpix == 0)
+        return;
+    if (density <= 0) {
+        double r = (double)nbseg/nbpix *1000;
+        double dens = 10;
+        density =  (int) (r*dens +0.5);
+        if (density < 20)
+            density = 20;
+    }
     std::vector <QRect> overlap;
     int first = 0;
     for(auto & listIsoline : listIsolines)
@@ -642,13 +642,13 @@ void GriddedPlotter::draw_listIsolines_labels (
 }
 //----------------------------------------------------
 void GriddedPlotter::complete_listIsolines (
-				std::vector <IsoLine *> *listIsolines,
-				DataCode dtc,
-				double dataMin, double dataMax, double dataStep, 
-				const Projection *proj
+                std::vector <IsoLine *> *listIsolines,
+                DataCode dtc,
+                double dataMin, double dataMax, double dataStep, 
+                const Projection *proj
 ) {
     Util::cleanVectorPointers (*listIsolines);    
-	GriddedReader *reader = getReader ();
+    GriddedReader *reader = getReader ();
     if (reader == nullptr)
         return;
 
@@ -658,87 +658,87 @@ void GriddedPlotter::complete_listIsolines (
 
     int deltaI, deltaJ;
     analyseVisibleGridDensity (proj, rec, 16, &deltaI, &deltaJ);
-	//DBG("deltaI=%d deltaJ=%d", deltaI, deltaJ);
-	IsoLine *iso;
-	for (double val=dataMin; val<=dataMax; val += dataStep)
-	{
-		iso = new IsoLine (val, rec, deltaI, deltaJ);
+    //DBG("deltaI=%d deltaJ=%d", deltaI, deltaJ);
+    IsoLine *iso;
+    for (double val=dataMin; val<=dataMax; val += dataStep)
+    {
+        iso = new IsoLine (val, rec, deltaI, deltaJ);
         if (iso->getNbSegments()>0)
             listIsolines->push_back (iso);
         else
             delete iso;
-	}
+    }
 }
 //-----------------------------------------------------------------
 void GriddedPlotter::analyseVisibleGridDensity 
-		(const Projection *proj, GriddedRecord *rec, 
-		 double coef, int *deltaI, int *deltaJ) const 
+        (const Projection *proj, GriddedRecord *rec, 
+         double coef, int *deltaI, int *deltaJ) const 
 {
     int i0, j0, i1, j1;
-	double x0,y0, x1,y1;
-	i0 = proj->getW()/2;
-	j0 = proj->getH()/2;
-	i1 = i0+1;
-	j1 = j0+1;
-	proj->screen2map (i0,j0, &x0,&y0);
-	proj->screen2map (i1,j1, &x1,&y1);
-	double dx = fabs(x1-x0);
-	double dy = fabs(y1-y0);
-	double densx = dx/rec->getDeltaX();
-	double densy = dy/rec->getDeltaY();
-	//DBG("dx=%g  dy=%g",  dx,dy);
-	//DBG("densx=%g  densy=%g",  densx,densy);
-	*deltaI = (int)(coef*densx); // proportional to the number of grid points per pixel
-	*deltaJ = (int)(coef*densy);
-	if (*deltaI < 1)
-		*deltaI = 1;
-	if (*deltaJ < 1)
-		*deltaJ = 1;
+    double x0,y0, x1,y1;
+    i0 = proj->getW()/2;
+    j0 = proj->getH()/2;
+    i1 = i0+1;
+    j1 = j0+1;
+    proj->screen2map (i0,j0, &x0,&y0);
+    proj->screen2map (i1,j1, &x1,&y1);
+    double dx = fabs(x1-x0);
+    double dy = fabs(y1-y0);
+    double densx = dx/rec->getDeltaX();
+    double densy = dy/rec->getDeltaY();
+    //DBG("dx=%g  dy=%g",  dx,dy);
+    //DBG("densx=%g  densy=%g",  densx,densy);
+    *deltaI = (int)(coef*densx); // proportional to the number of grid points per pixel
+    *deltaJ = (int)(coef*densy);
+    if (*deltaI < 1)
+        *deltaI = 1;
+    if (*deltaJ < 1)
+        *deltaJ = 1;
 }
 //-----------------------------------------------------------------
 bool GriddedPlotter::analyseVisibleGridDensity 
-		(const Projection *proj, GriddedRecord *rec, int dl) const
+        (const Projection *proj, GriddedRecord *rec, int dl) const
 {
-	double lon, lat;
+    double lon, lat;
     int px,py, px1, py1;
 
     rec->getXY(0, 0, &lon , &lat);
-	proj->map2screen(lon, lat, &px,&py);
+    proj->map2screen(lon, lat, &px,&py);
     rec->getXY(1, 0, &lon , &lat);
-	proj->map2screen(lon, lat, &px1, &py1);
-	if (abs(px -px1) < dl)
-		return false;
+    proj->map2screen(lon, lat, &px1, &py1);
+    if (abs(px -px1) < dl)
+        return false;
     rec->getXY(0, 0, &lon , &lat);
-	proj->map2screen(lon, lat, &px,&py);
+    proj->map2screen(lon, lat, &px,&py);
     rec->getXY(0, 1, &lon , &lat);
-	proj->map2screen(lon, lat, &px1, &py1);
-	if (abs(py -py1) < dl)
-		return false;
+    proj->map2screen(lon, lat, &px1, &py1);
+    if (abs(py -py1) < dl)
+        return false;
 
     return true;
 }
 
 //======================================================================
 void GriddedPlotter::draw_DATA_Labels (
-				DataCode dtc, 
+                DataCode dtc, 
                 const QFont 	&labelsFont,
                 const QColor   &labelsColor,
-				QString  (formatLabelFunction) (float v, bool withUnit),
-				QPainter &pnt, const Projection *proj)
+                QString  (formatLabelFunction) (float v, bool withUnit),
+                QPainter &pnt, const Projection *proj)
 {
-	GriddedReader *reader = getReader();
+    GriddedReader *reader = getReader();
     if (reader == nullptr)
         return;
 
     GriddedRecord *rec = reader->getRecord (dtc, currentDate);
-	if (rec == nullptr)
-		return;
+    if (rec == nullptr)
+        return;
 
     QFontMetrics fmet (labelsFont);
     pnt.setFont (labelsFont);
     pnt.setPen  (labelsColor);
 
-	double lon, lat, v;
+    double lon, lat, v;
     int i, j, dimin, djmin;
     dimin = 50;
     djmin = 30;
@@ -755,21 +755,21 @@ void GriddedPlotter::draw_DATA_Labels (
 } 
 //------------------------------------------------------------
 void GriddedPlotter::draw_DATA_MinMax (
-						DataCode dtc, 
-						double   meanValue,
+                        DataCode dtc, 
+                        double   meanValue,
                         const QString  &minSymbol,
                         const QString  &maxSymbol,
                         const QFont 	 &labelsFont,
                         const QColor   &labelsColor,
-						QPainter &pnt, const Projection *proj)
+                        QPainter &pnt, const Projection *proj)
 {
-	GriddedReader *reader = getReader();
+    GriddedReader *reader = getReader();
     if (reader == nullptr)
         return;
 
     GriddedRecord *rec = reader->getRecord (dtc, currentDate);
-	if (rec == nullptr)
-		return;
+    if (rec == nullptr)
+        return;
 
     QFontMetrics fmet (labelsFont);
     pnt.setFont (labelsFont);
@@ -946,19 +946,19 @@ void GriddedPlotter::draw_DATA_MinMax (
 //------------------------------------------------------------
 void GriddedPlotter::setCurrentDateClosestFromNow ()
 {
-	if (!isReaderOk())
+    if (!isReaderOk())
         return;
 
-	time_t date = getReader()->getClosestDateFromNow ();
-	if (date > 0) {
-		setCurrentDate (date);
-	}
+    time_t date = getReader()->getClosestDateFromNow ();
+    if (date > 0) {
+        setCurrentDate (date);
+    }
 }
 //------------------------------------------------------------
 std::set<Altitude> GriddedPlotter::getAllAltitudes (int dataType) const
 {
-	std::set<Altitude> empty;
-	if (!isReaderOk())
+    std::set<Altitude> empty;
+    if (!isReaderOk())
         return empty;
 
     return getReader()->getAllAltitudes (dataType);
@@ -966,8 +966,8 @@ std::set<Altitude> GriddedPlotter::getAllAltitudes (int dataType) const
 //------------------------------------------------------------
 std::set<DataCode> GriddedPlotter::getAllDataCode () const
 {
-	std::set<DataCode> empty;
-	if (!isReaderOk())
+    std::set<DataCode> empty;
+    if (!isReaderOk())
         return empty;
 
     return getReader()->getAllDataCode ();
@@ -975,8 +975,8 @@ std::set<DataCode> GriddedPlotter::getAllDataCode () const
 //------------------------------------------------------------
 bool GriddedPlotter::hasWaveDataType (int dataType)  const
 { 
-	if (! isReaderOk())
-		return false;
+    if (! isReaderOk())
+        return false;
 
     return getReader()->hasWaveDataType (dataType);
 }

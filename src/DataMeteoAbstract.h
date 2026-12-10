@@ -28,59 +28,59 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //--------------------------------------------------------
 enum FileDataType 
 {
-	DATATYPE_NONE,
-	DATATYPE_CANCELLED,
-	DATATYPE_GRIB,
+    DATATYPE_NONE,
+    DATATYPE_CANCELLED,
+    DATATYPE_GRIB,
 };
 
 //--------------------------------------------------------
 class DataRecordAbstract
 {
-	public:
-		DataRecordAbstract () {}
-		virtual ~DataRecordAbstract () {}
+    public:
+        DataRecordAbstract () {}
+        virtual ~DataRecordAbstract () {}
 
         virtual time_t getRecordRefDate () const = 0;
         virtual time_t getRecordCurrentDate () const = 0;
 
-		/** Return a timestamp in the UTC timezone.
-		*/
-		static time_t UTC_mktime (int year,int month,int day,int hour,int min,int sec);
-		
-		/** Compute a dew point with the Magnus-Tetens formula.
-		*/
-		static double dewpointMagnusTetens (double tempK, double humidRel);
-		
-		/** Compute a dew point with the Hardy formula.
-			Hardy B., Thunder Scientific Corporation, Albuquerque, NM, USA 
-			The proceedings of the Third international Symposium on Humidity & Moisture, 
-			Teddington, London, England, April 1998.
-		*/
-		static double dewpointHardy (double tempK, double humidRel);
-		
-		/** Compute the mean geopotential altitude in meters
-		*/
-		static double computeGeopotentialAltitude (
-							double Phpa  // pressure (hPa)
-						);
+        /** Return a timestamp in the UTC timezone.
+        */
+        static time_t UTC_mktime (int year,int month,int day,int hour,int min,int sec);
+        
+        /** Compute a dew point with the Magnus-Tetens formula.
+        */
+        static double dewpointMagnusTetens (double tempK, double humidRel);
+        
+        /** Compute a dew point with the Hardy formula.
+            Hardy B., Thunder Scientific Corporation, Albuquerque, NM, USA 
+            The proceedings of the Third international Symposium on Humidity & Moisture, 
+            Teddington, London, England, April 1998.
+        */
+        static double dewpointHardy (double tempK, double humidRel);
+        
+        /** Compute the mean geopotential altitude in meters
+        */
+        static double computeGeopotentialAltitude (
+                            double Phpa  // pressure (hPa)
+                        );
 };
 
 //--------------------------------------------------------
 class DataReaderAbstract
 {
-	public:
-		DataReaderAbstract () {}
-		virtual ~DataReaderAbstract () {}
-		
-		virtual FileDataType getReaderFileDataType () = 0;
+    public:
+        DataReaderAbstract () {}
+        virtual ~DataReaderAbstract () {}
+        
+        virtual FileDataType getReaderFileDataType () = 0;
 };
 
 //--------------------------------------------------------
 class DataPlotterAbstract
 {
-	public:
-		DataPlotterAbstract () {}
-		virtual ~DataPlotterAbstract () {}
+    public:
+        DataPlotterAbstract () {}
+        virtual ~DataPlotterAbstract () {}
 
 };
 

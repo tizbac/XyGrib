@@ -41,8 +41,8 @@ class DialogUnits : public DialogBoxBase
         void slotBtOK();
         void slotBtCancel();
         void slotTimeZoneChanged(int index);
-	signals:
-		void signalTimeZoneChanged();
+    signals:
+        void signalTimeZoneChanged();
     
     private:
         QFrame *frameGui;

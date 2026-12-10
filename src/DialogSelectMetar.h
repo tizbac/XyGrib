@@ -42,22 +42,22 @@ class DialogSelectMetar : public DialogBoxBase
     
     public slots:
         void slotBtOK();
-		
-	signals:
-		void metarListChanged ();
-		
+        
+    signals:
+        void metarListChanged ();
+        
     private:
         QFrame *frameGui;
         QGridLayout *layout;        
         QPushButton *btOK;
-		
-		QList <Airport> allAirports;
-		QMap <QString, QString> mapCountries;
-		QMap <QPair <QString,QString>, QString> mapStates;
-		
-		QTreeWidget *treeWidget;
-		
-		void make_metar_tree ();
+        
+        QList <Airport> allAirports;
+        QMap <QString, QString> mapCountries;
+        QMap <QPair <QString,QString>, QString> mapStates;
+        
+        QTreeWidget *treeWidget;
+        
+        void make_metar_tree ();
 
         QFrame * createFrameGui(QWidget *parent);
 };

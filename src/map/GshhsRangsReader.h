@@ -76,8 +76,8 @@ class GshhsRangsCell
                     const QColor& seaColor, const QColor& landColor );
 
         void  drawSeaBorderLines(QPainter &pnt, double dx, Projection *proj);
-		
-		uint  getPoligonSizeMax() {return poligonSizeMax;}
+        
+        uint  getPoligonSizeMax() {return poligonSizeMax;}
     
     private:
         int nbpoints;
@@ -113,7 +113,7 @@ class GshhsRangsReader
         void setQuality(int quality); // 5 levels: 0=low ... 4=full
 
     private:
-    	int currentQuality;
+        int currentQuality;
         QString path;
         FILE *fcat{}, *fcel{}, *frim{};
         GshhsRangsCell * allCells[360][180]{};
@@ -128,27 +128,27 @@ inline int GshhsRangsCell::readInt1(FILE *f)
 {
     unsigned char  buf;
     if (fread(&buf, 1, 1, f) == 1)
-    	return buf;
-	else
-		return 0;
+        return buf;
+    else
+        return 0;
 }
 //--------------------------------------------------------
 inline int GshhsRangsCell::readInt2(FILE *f)
 {
     unsigned char buf[2];
     if (fread(buf, 1, 2, f) == 2)
-    	return (buf[1]<<8) + (buf[0]);
-	else
-		return 0;
+        return (buf[1]<<8) + (buf[0]);
+    else
+        return 0;
 }
 //--------------------------------------------------------
 inline int GshhsRangsCell::readInt4(FILE *f)
 {
     unsigned char buf[4];
     if (fread(buf, 1, 4, f) == 4)
-    	return (buf[3]<<24) + (buf[2]<<16) + (buf[1]<<8) + (buf[0]);
-	else
-		return 0;
+        return (buf[3]<<24) + (buf[2]<<16) + (buf[1]<<8) + (buf[0]);
+    else
+        return 0;
 }
 
 

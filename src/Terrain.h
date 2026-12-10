@@ -45,45 +45,45 @@ public:
     Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader> gshhsReader);
     ~Terrain ();
 
-	void    setCurrentDate (time_t t);
-	time_t  getCurrentDate ();
+    void    setCurrentDate (time_t t);
+    time_t  getCurrentDate ();
     
     MapDrawer   *getDrawer()      {return drawer;}
     Projection  *getProjection()  {return proj;}
     
     FileDataType  loadMeteoDataFile (const QString& fileName, bool zoom);
-	FileDataType  getMeteoFileType()  {return currentFileType;}
+    FileDataType  getMeteoFileType()  {return currentFileType;}
 
-	void  closeMeteoDataFile();
+    void  closeMeteoDataFile();
 
-	//--------------------------------------------------------
-	GriddedPlotter  *getGriddedPlotter ();
-	//--------------------------------------------------------
-	
+    //--------------------------------------------------------
+    GriddedPlotter  *getGriddedPlotter ();
+    //--------------------------------------------------------
+    
     void  indicateWaitingMap();    // Affiche un message d'attente
     
     bool  isSelectingZone()      {return isSelectionZoneEnCours;}
     
     void  getLastMousePosition (int *x, int *y) { *x = lastMouseX;
-												  *y = lastMouseY; }
+                                                  *y = lastMouseY; }
 
     void  setMouseLeftSelect(bool isSelect);
-	
+    
     void  zoomOnZone      (double x0, double y0, double x1, double y1);
     void  setSpecialZone  (double x0, double y0, double x1, double y1);
-	void  showSpecialZone (bool b);
+    void  showSpecialZone (bool b);
     
     
     bool  getSelectedRectangle (double *x0, double *y0, double *x1, double *y1);
     bool  getSelectedLine      (double *x0, double *y0, double *x1, double *y1);
     bool  getGribFileRectangle (double *x0, double *y0, double *x1, double *y1);
     
-	QList<POI*> getListPOIs() { return findChildren <POI*>(); }
-	
-	void     setColorMapData (const DataCode &dtc);
-	DataCode getColorMapData ();
-					
-	QPixmap * createPixmap (time_t date, int width, int height);
+    QList<POI*> getListPOIs() { return findChildren <POI*>(); }
+    
+    void     setColorMapData (const DataCode &dtc);
+    DataCode getColorMapData ();
+                    
+    QPixmap * createPixmap (time_t date, int width, int height);
     
 public slots :
     // Map
@@ -95,7 +95,7 @@ public slots :
     void setCountriesNames  (bool);
     void slotTemperatureLabels (bool);
     void setMapQuality (int q);
-	
+    
     void slot_Zoom_In  ();
     void slot_Zoom_Out ();
     void slot_Zoom_Sel ();
@@ -122,18 +122,18 @@ public slots :
 
     void setGribGrid          (bool);
     void setCitiesNamesLevel  (int level);
-	void setWaveArrowsType    (int type);
+    void setWaveArrowsType    (int type);
     
     void setDrawIsobars       (bool);
     void setDrawIsobarsLabels (bool);    
     void setIsobarsStep		  (double step);
     void setPressureMinMax    (bool);
 
-	void setGeopotentialData	   (const DataCode &dtc);
+    void setGeopotentialData	   (const DataCode &dtc);
     void setDrawGeopotential       (bool);
     void setDrawGeopotentialLabels (bool);    
     void setGeopotentialStep       (int);    
-	
+    
     void setDrawIsotherms0       (bool);
     void setDrawIsotherms0Labels (bool);
     void setIsotherms0Step	     (double step);
@@ -147,7 +147,7 @@ public slots :
     void setDrawLinesThetaE_Labels (bool);
     void setLinesThetaE_Step	    (double step);
     void setLinesThetaE_Altitude   (Altitude alt);
-	
+    
     void slotTimerResize();
     void slotTimerZoomWheel();
     void slotMustRedraw();
@@ -160,10 +160,10 @@ signals:
 
 
 private:
-	MapDrawer *drawer;
-	FileDataType  currentFileType;
+    MapDrawer *drawer;
+    FileDataType  currentFileType;
 
-	//-----------------------------------------------
+    //-----------------------------------------------
     Projection  *proj;
     GisReader   *gisReader;
 
@@ -186,9 +186,9 @@ private:
     void        drawOverlay (QPainter &pnt);
     bool    	isResizing;
     bool    	firstDrawingIsDone;
-	int 		lastMouseX, lastMouseY;
-	
-	LongTaskProgress *taskProgress;
+    int 		lastMouseX, lastMouseY;
+    
+    LongTaskProgress *taskProgress;
 
     QTimer      *timerResize;
     QTimer      *timerZoomWheel;
@@ -202,7 +202,7 @@ private:
     QCursor     shiftCursor;
     QCursor     shiftCursorClick;
 
-	double 		deltaZoomWheel;
+    double 		deltaZoomWheel;
         
     void  draw_OrthodromieSegment
             (QPainter &pnt, double x0,double y0, double x1,double y1, int recurs=0);
@@ -223,7 +223,7 @@ private:
     void  zoomOnFileZone();
 
 
-	//-----------------------------------------------
+    //-----------------------------------------------
     bool     isMouseLeftSelect; // true -> mouseleft=select, mouseleft+control=pan, false -> mouseleft=pan, mouselef+control=select
     bool     isSelectionZoneEnCours;
     bool     isDraggingMapEnCours;
@@ -232,8 +232,8 @@ private:
     double   specialZoneX0, specialZoneY0, specialZoneX1, specialZoneY1;   // special zone
     bool     mustShowSpecialZone;
     
-	QColor  selectColor;
-	Qt::KeyboardModifiers keyModifiers;
+    QColor  selectColor;
+    Qt::KeyboardModifiers keyModifiers;
 
     int     quality;
     
@@ -243,15 +243,15 @@ private:
     bool  showOrthodromie;
     bool  interpolateMissingRecords;
     bool  duplicateFirstCumulativeRecord;
-	bool  duplicateMissingWaveRecords;
+    bool  duplicateMissingWaveRecords;
     bool  interpolateValues;
     bool  windArrowsOnGribGrid;
     bool  currentArrowsOnGribGrid;
-	bool  drawCartouche;
+    bool  drawCartouche;
     
     //-----------------------------------------------
     void  draw_Orthodromie(QPainter &painter);
-	void createCrossCursor ();
+    void createCrossCursor ();
     bool pleaseWait;     // long task in progress
 
 };

@@ -29,30 +29,30 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class DialogBoxColumn  : public DialogBoxBase
 { Q_OBJECT
-	public :
-		static const int MAXCOLS = 4;
-		
-		DialogBoxColumn ( QWidget *parent, 
-						  int nbColumn, 
-						  const QString& windowTitle, const QString& title, 
-						  int nbButtons=2 );
-				
-		bool isAccepted () {return accepted;}
-		
-	protected :
-		void addLabeledWidget (int column, const QString& label, QWidget *widget); 
+    public :
+        static const int MAXCOLS = 4;
+        
+        DialogBoxColumn ( QWidget *parent, 
+                          int nbColumn, 
+                          const QString& windowTitle, const QString& title, 
+                          int nbButtons=2 );
+                
+        bool isAccepted () {return accepted;}
+        
+    protected :
+        void addLabeledWidget (int column, const QString& label, QWidget *widget); 
     
-	private slots:
+    private slots:
         void slotBtOK();
         void slotBtCancel();
 
-	private :
-		bool accepted;
-		int nbColumn;
-		int currentLig [MAXCOLS];
-		QFrame 		*frameGui [MAXCOLS];
-		QGridLayout *layGui   [MAXCOLS];
-		
+    private :
+        bool accepted;
+        int nbColumn;
+        int currentLig [MAXCOLS];
+        QFrame 		*frameGui [MAXCOLS];
+        QGridLayout *layGui   [MAXCOLS];
+        
         QPushButton *btOK;
         QPushButton *btCancel;
 };

@@ -23,11 +23,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 class DialogBoxBase  : public QDialog
 {
-	// will be used in the future, perhaps...
-	public:
-		DialogBoxBase (QWidget *parent=NULL) : QDialog (parent)
-		{}
-	
+    // will be used in the future, perhaps...
+    public:
+        DialogBoxBase (QWidget *parent=NULL) : QDialog (parent)
+        {}
+    
 };
 
 

@@ -39,31 +39,31 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //-----------------------------------------------
 class MeteotableOptionItem 
 {
-	public :
-		MeteotableOptionItem (
-				QString  name, DataCode dtc, int pos, bool visible, int interncode)
-					{ this->name = name; this->dtc = dtc; this->pos = pos;  
-					  this->visible = visible; 
-					  this->interncode = interncode; }
-		QString  name;
-		DataCode dtc;
-		bool visible;
-		int  pos;
-		int  interncode;
+    public :
+        MeteotableOptionItem (
+                QString  name, DataCode dtc, int pos, bool visible, int interncode)
+                    { this->name = name; this->dtc = dtc; this->pos = pos;  
+                      this->visible = visible; 
+                      this->interncode = interncode; }
+        QString  name;
+        DataCode dtc;
+        bool visible;
+        int  pos;
+        int  interncode;
 
-		
-		static bool lessThan_byPos (MeteotableOptionItem* &a,
-								    MeteotableOptionItem* &b)
-					{ return a->pos < b->pos; }
-		static bool lessThan_byName (MeteotableOptionItem* &a,
-									 MeteotableOptionItem* &b)
-					{ return a->name < b->name; }
+        
+        static bool lessThan_byPos (MeteotableOptionItem* &a,
+                                    MeteotableOptionItem* &b)
+                    { return a->pos < b->pos; }
+        static bool lessThan_byName (MeteotableOptionItem* &a,
+                                     MeteotableOptionItem* &b)
+                    { return a->name < b->name; }
 };
 
 //-----------------------------------------------
 class DialogMeteotableOptions
-		: public  DialogBoxBase,
-		  private Ui_MeteotableOptionsDialog
+        : public  DialogBoxBase,
+          private Ui_MeteotableOptionsDialog
 { Q_OBJECT
     public:
         DialogMeteotableOptions ();
@@ -73,27 +73,27 @@ class DialogMeteotableOptions
         void slotBtOK ();
         void slotBtCancel ();
         void slotChangeVisibleItems ();
-	
+    
     private:
-		QList <MeteotableOptionItem *> listAllOptionItems;
-		void  updateListWidgetsItems ();
-		int   nbOptionItems (bool visibility);
-		MeteotableOptionItem * getOptionItemByCode (int interncode);
-		
-		// setting (bool) : data visible or not in meteotable
+        QList <MeteotableOptionItem *> listAllOptionItems;
+        void  updateListWidgetsItems ();
+        int   nbOptionItems (bool visibility);
+        MeteotableOptionItem * getOptionItemByCode (int interncode);
+        
+        // setting (bool) : data visible or not in meteotable
         QString getSettingName_vis(uint gribCode) {
-			return QString("MTableData_vis_%1").arg(gribCode,8,16,QLatin1Char('0'));
+            return QString("MTableData_vis_%1").arg(gribCode,8,16,QLatin1Char('0'));
         }
-		// setting (int) : vertical position in meteotable
+        // setting (int) : vertical position in meteotable
         QString getSettingName_pos(uint gribCode) {
-			return QString("MTableData_pos_%1").arg(gribCode,8,16,QLatin1Char('0'));
+            return QString("MTableData_pos_%1").arg(gribCode,8,16,QLatin1Char('0'));
         }
         
         void initInterface ();
         void createDataLists ();
         //void addItemInDataList (QString name, int code, bool isVisible, int position);
         
-		int  currentItemCode;
+        int  currentItemCode;
         void addData (const QString &title,
                     uchar grbtype, uchar leveltype, uint level,
                     bool defaultvis, int defaultpos );

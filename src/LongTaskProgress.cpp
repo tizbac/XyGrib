@@ -28,23 +28,23 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 LongTaskProgress::LongTaskProgress (QWidget *parent)
 {
     progress = new QProgressDialog 
-					(QObject::tr("Loading file..."), 
-					 QObject::tr("Cancel"), 
-					 0, 100, 
-					 parent);
-	assert (progress);
-	progress->setMinimumWidth (300);
-	
-	progress->setWindowModality(Qt::WindowModal);
- 	progress->setAutoClose (false);
- 	progress->setAutoReset (false);
-	continueDownload = true; 
-	
-	setWindowTitle (tr("Open file"));
-	setMessage (LongTaskMessage::LTASK_OPEN_FILE);
-	setVisible (false);
-	
-	connect (progress,  SIGNAL(canceled()), this, SLOT(downloadCanceled()));
+                    (QObject::tr("Loading file..."), 
+                     QObject::tr("Cancel"), 
+                     0, 100, 
+                     parent);
+    assert (progress);
+    progress->setMinimumWidth (300);
+    
+    progress->setWindowModality(Qt::WindowModal);
+    progress->setAutoClose (false);
+    progress->setAutoReset (false);
+    continueDownload = true; 
+    
+    setWindowTitle (tr("Open file"));
+    setMessage (LongTaskMessage::LTASK_OPEN_FILE);
+    setVisible (false);
+    
+    connect (progress,  SIGNAL(canceled()), this, SLOT(downloadCanceled()));
 }
 
 //------------------------------------------------------------
@@ -56,52 +56,52 @@ LongTaskProgress::~LongTaskProgress ()
 //-------------------------------------------
 void LongTaskProgress::downloadCanceled ()
 { 
-	continueDownload = false;
-	// Reader
-	emit canceled();
+    continueDownload = false;
+    // Reader
+    emit canceled();
 }
 
 //------------------------------------------------------------
 void LongTaskProgress::setWindowTitle (const QString& title)
 {
-	progress->setWindowTitle (title);
+    progress->setWindowTitle (title);
 }
 
 //------------------------------------------------------------
 void LongTaskProgress::setValue (int value)
 {
-	progress->setValue (value);
-	progress->open ();
-	qApp->processEvents ();
+    progress->setValue (value);
+    progress->open ();
+    qApp->processEvents ();
 }
 
 //------------------------------------------------------------
 void LongTaskProgress::setVisible (bool vis)
 {
- 	progress->setVisible (vis);
-	qApp->processEvents ();
+    progress->setVisible (vis);
+    qApp->processEvents ();
 }
 
 //------------------------------------------------------------
 void LongTaskProgress::setMessage (LongTaskMessage::LongTaskMessageType msgtype)
 {
-	switch (msgtype) {
-		case LongTaskMessage::LTASK_OPEN_FILE :
-			progress->setLabelText (QObject::tr("Loading file..."));
-			setValue(0);
-			break;
-		case LongTaskMessage::LTASK_ANALYSE_DATA :
-			progress->setLabelText (QObject::tr("Analyse data..."));
-			break;
-		case LongTaskMessage::LTASK_PREPARE_MAPS :
-			progress->setLabelText (QObject::tr("Prepare maps..."));
-			setValue(0);
-			break;
-		case LongTaskMessage::LTASK_UNCOMPRESS_FILE :
-			progress->setLabelText (QObject::tr("Uncompress file..."));
-			break;
-	}
-	qApp->processEvents ();
+    switch (msgtype) {
+        case LongTaskMessage::LTASK_OPEN_FILE :
+            progress->setLabelText (QObject::tr("Loading file..."));
+            setValue(0);
+            break;
+        case LongTaskMessage::LTASK_ANALYSE_DATA :
+            progress->setLabelText (QObject::tr("Analyse data..."));
+            break;
+        case LongTaskMessage::LTASK_PREPARE_MAPS :
+            progress->setLabelText (QObject::tr("Prepare maps..."));
+            setValue(0);
+            break;
+        case LongTaskMessage::LTASK_UNCOMPRESS_FILE :
+            progress->setLabelText (QObject::tr("Uncompress file..."));
+            break;
+    }
+    qApp->processEvents ();
 }
 
 

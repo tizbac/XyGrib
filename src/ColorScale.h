@@ -27,40 +27,40 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 //------------------------------------------------
 class ColorElement {
-	public:
-		ColorElement (double vmin, double vmax, 
-					  int ra, int ga, int ba,
-					  int rb, int gb, int bb, int alpha = 255);
+    public:
+        ColorElement (double vmin, double vmax, 
+                      int ra, int ga, int ba,
+                      int rb, int gb, int bb, int alpha = 255);
 
-		QRgb getColor (double v, bool smooth, int transp) const;
-		
-		bool isIn   (double v) const {return v>=vmin && v<=vmax;}
-		bool isLow  (double v) const {return v<vmin;}
-		bool isHigh (double v) const {return v>vmax;}
-		
-		void dbg ();
-	
-		double vmin, vmax;   // vmin < value <= vmax
-		int ra, ga, ba;      // rgb for vmin value
-		int rb, gb, bb;      // rgb for vmax value
-		int alpha{255};
+        QRgb getColor (double v, bool smooth, int transp) const;
+        
+        bool isIn   (double v) const {return v>=vmin && v<=vmax;}
+        bool isLow  (double v) const {return v<vmin;}
+        bool isHigh (double v) const {return v>vmax;}
+        
+        void dbg ();
+    
+        double vmin, vmax;   // vmin < value <= vmax
+        int ra, ga, ba;      // rgb for vmin value
+        int rb, gb, bb;      // rgb for vmax value
+        int alpha{255};
 };
 
 
 //------------------------------------------------
 class ColorScale {
-	public:
-		~ColorScale ();
+    public:
+        ~ColorScale ();
 
-		bool readFile (const QString& filename, double kv, double offset);
-		void addColor (ColorElement *color);
-		QRgb getColor (double v, bool smooth) const;
-		void dbg ();
-		
-		std::vector <ColorElement *> colors;
-	
-	private:
-		int transparence{255};
+        bool readFile (const QString& filename, double kv, double offset);
+        void addColor (ColorElement *color);
+        QRgb getColor (double v, bool smooth) const;
+        void dbg ();
+        
+        std::vector <ColorElement *> colors;
+    
+    private:
+        int transparence{255};
 };
 
 

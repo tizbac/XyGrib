@@ -39,58 +39,58 @@ class GribPlot : public RegularGridPlot
         GribPlot (const GribPlot &);
         virtual ~GribPlot ();
         
-		virtual void  loadFile (const QString &fileName,
-						LongTaskProgress *taskProgress=NULL, int nbrecs=0);
-		
+        virtual void  loadFile (const QString &fileName,
+                        LongTaskProgress *taskProgress=NULL, int nbrecs=0);
+        
         GribReader *getReader()  const  {return gribReader != nullptr && gribReader->isOk()? gribReader: nullptr;}
 
-		virtual void  setCurrentDate (time_t t);
+        virtual void  setCurrentDate (time_t t);
 
-		virtual bool  isReaderOk() const  
-						{return gribReader!=nullptr && gribReader->isOk();}
+        virtual bool  isReaderOk() const  
+                        {return gribReader!=nullptr && gribReader->isOk();}
 
-		virtual void interpolateMissingRecords (bool b);
-		virtual void duplicateFirstCumulativeRecord (bool b);
-		virtual void duplicateMissingWaveRecords (bool b);
+        virtual void interpolateMissingRecords (bool b);
+        virtual void duplicateFirstCumulativeRecord (bool b);
+        virtual void duplicateMissingWaveRecords (bool b);
 
-		//-----------------------------------------------------
-		// Draw a complete colored map
-		//-----------------------------------------------------
-		virtual void draw_ColoredMapPlain ( 
-						DataCode dtc,
-						bool smooth,
-						QPainter &pnt, 
-						const Projection *proj);
+        //-----------------------------------------------------
+        // Draw a complete colored map
+        //-----------------------------------------------------
+        virtual void draw_ColoredMapPlain ( 
+                        DataCode dtc,
+                        bool smooth,
+                        QPainter &pnt, 
+                        const Projection *proj);
 
-		virtual void draw_WIND_Arrows (
-						Altitude altitude, 
-						bool showBarbules, QColor windArrowsColor, 
-						QPainter &pnt, const Projection *proj );
+        virtual void draw_WIND_Arrows (
+                        Altitude altitude, 
+                        bool showBarbules, QColor windArrowsColor, 
+                        QPainter &pnt, const Projection *proj );
 
-		virtual void draw_CURRENT_Arrows (
-						Altitude altitude, 
-						QColor currentArrowsColor, 
-						QPainter &pnt, const Projection *proj );
-		
-		virtual void draw_WAVES_Arrows (
-						const DataCode &dtc,
-						QPainter &pnt, const Projection *proj );
+        virtual void draw_CURRENT_Arrows (
+                        Altitude altitude, 
+                        QColor currentArrowsColor, 
+                        QPainter &pnt, const Projection *proj );
+        
+        virtual void draw_WAVES_Arrows (
+                        const DataCode &dtc,
+                        QPainter &pnt, const Projection *proj );
 
-		//-----------------------------------------------------        
-		// draw a mark a each grid vertex
+        //-----------------------------------------------------        
+        // draw a mark a each grid vertex
         virtual void draw_GridPoints (
-						const DataCode &dtc,
-						QPainter &pnt, const Projection *proj );
+                        const DataCode &dtc,
+                        QPainter &pnt, const Projection *proj );
     
     protected:
-		void  loadGrib (LongTaskProgress *taskProgress, int nbrecs);
+        void  loadGrib (LongTaskProgress *taskProgress, int nbrecs);
 
         void       	initNewGribPlot (
-						bool interpolateValues=true, 
-						bool windArrowsOnGribGrid=true,
-						bool currentArrowsOnGribGrid=true );
+                        bool interpolateValues=true, 
+                        bool windArrowsOnGribGrid=true,
+                        bool currentArrowsOnGribGrid=true );
         
-		GribReader 	*gribReader;        
+        GribReader 	*gribReader;        
         QString 	fileName;
 };
 

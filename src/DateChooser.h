@@ -36,50 +36,50 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 class DateChooserPopup : public QWidget
 {
     Q_OBJECT
-	public:
-		DateChooserPopup (QWidget *parent);
-		void setDate (time_t date);
-		void setText (const QString& txt);
-		
-	private:
-		QLabel label;
+    public:
+        DateChooserPopup (QWidget *parent);
+        void setDate (time_t date);
+        void setText (const QString& txt);
+        
+    private:
+        QLabel label;
 };
 
 //--------------------------------------------------
 class DateChooser : public QWidget
 {
     Q_OBJECT
-	public:
-		DateChooser ();
-		~DateChooser ();
-		
-		void  setDate (time_t date);
-		void  reset ();
-		void  setGriddedPlotter (GriddedPlotter *plotter);
-		void  setMarkToday (bool b) {markToday = b;}
-		
-	public slots:
-		void slotSliderDatesValueChanged (int value);
-		void slotSliderPressed ();
-		void slotSliderReleased ();
-		
-	signals:
-		void  signalDateChanged (time_t date, bool isMoving);
+    public:
+        DateChooser ();
+        ~DateChooser ();
+        
+        void  setDate (time_t date);
+        void  reset ();
+        void  setGriddedPlotter (GriddedPlotter *plotter);
+        void  setMarkToday (bool b) {markToday = b;}
+        
+    public slots:
+        void slotSliderDatesValueChanged (int value);
+        void slotSliderPressed ();
+        void slotSliderReleased ();
+        
+    signals:
+        void  signalDateChanged (time_t date, bool isMoving);
 
-	private:        
-		GriddedPlotter *plotter;
-		time_t *tabDates;
-		int     nbDates;
-		time_t currentDate;
-		bool   markToday;
-		
-		QSlider *slider;
-		DateChooserPopup *popup;
-		
+    private:        
+        GriddedPlotter *plotter;
+        time_t *tabDates;
+        int     nbDates;
+        time_t currentDate;
+        bool   markToday;
+        
+        QSlider *slider;
+        DateChooserPopup *popup;
+        
         void setListDates (std::set<time_t> * listDates, 
-						   time_t currentDate );
-		
-		void  paintEvent(QPaintEvent *ev);
+                           time_t currentDate );
+        
+        void  paintEvent(QPaintEvent *ev);
 };
 
 #endif

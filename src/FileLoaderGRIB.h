@@ -46,24 +46,24 @@ class FileLoaderGRIB : public QObject, FileLoader
         ~FileLoaderGRIB();
 
         void getGribFile( const QString& atmModel,
-				float x0, float y0, float x1, float y1,
-				float resolution, int interval, int days,
+                float x0, float y0, float x1, float y1,
+                float resolution, int interval, int days,
                 const QString& cycle,
-				bool wind, bool pressure, bool rain,
-				bool cloud, bool temp, bool humid, bool isotherm0,
+                bool wind, bool pressure, bool rain,
+                bool cloud, bool temp, bool humid, bool isotherm0,
                 bool snowDepth,
-				bool snowCateg, bool frzRainCateg,
+                bool snowCateg, bool frzRainCateg,
                 bool CAPEsfc, bool CINsfc, bool reflectivity,
-				bool altitudeData200,
-				bool altitudeData300,
-				bool altitudeData400,
-				bool altitudeData500,
-				bool altitudeData600,
-				bool altitudeData700,
-				bool altitudeData850,
-				bool altitudeData925,
-				bool skewTData,
-				bool GUSTsfc,
+                bool altitudeData200,
+                bool altitudeData300,
+                bool altitudeData400,
+                bool altitudeData500,
+                bool altitudeData600,
+                bool altitudeData700,
+                bool altitudeData850,
+                bool altitudeData925,
+                bool skewTData,
+                bool GUSTsfc,
                 const QString& wvModel,
                 bool sgwh,
                 bool swell,
@@ -73,7 +73,7 @@ class FileLoaderGRIB : public QObject, FileLoader
         void abort();
 
     private:
-		QByteArray arrayContent;
+        QByteArray arrayContent;
         QWidget *parent;
 
         bool downloadError;

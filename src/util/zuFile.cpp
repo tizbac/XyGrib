@@ -47,16 +47,16 @@ ZUFILE * zu_open(const char *fname, const char *mode, int type)
     f->fname = strdup(fname);
     f->type  = type;
 
-	if (type == ZU_COMPRESS_AUTO)
-	{
-		if (zu_isBZIP (fname))
-			f->type = ZU_COMPRESS_BZIP;
-		else if (zu_isGZIP (fname))
-			f->type = ZU_COMPRESS_GZIP;
-		else
-			f->type = ZU_COMPRESS_NONE;
-	}
-	
+    if (type == ZU_COMPRESS_AUTO)
+    {
+        if (zu_isBZIP (fname))
+            f->type = ZU_COMPRESS_BZIP;
+        else if (zu_isGZIP (fname))
+            f->type = ZU_COMPRESS_GZIP;
+        else
+            f->type = ZU_COMPRESS_NONE;
+    }
+    
     switch(f->type) {
         case ZU_COMPRESS_NONE :
             f->zfile = (void *) fopen(f->fname, mode);
@@ -94,32 +94,32 @@ ZUFILE * zu_open(const char *fname, const char *mode, int type)
 //-----------------------------------------------------------------
 bool zu_isGZIP (const char *fname)
 {
-	FILE *f = fopen(fname, "r");
-	if (!f)
-		return false;
-	unsigned char buf [8];
-	int nb = fread (buf, 1,8, f);
-	fclose (f);
-	if (nb != 8)
-		return false;
-	return buf[0]==0x1f && buf[1]==0x8b;
+    FILE *f = fopen(fname, "r");
+    if (!f)
+        return false;
+    unsigned char buf [8];
+    int nb = fread (buf, 1,8, f);
+    fclose (f);
+    if (nb != 8)
+        return false;
+    return buf[0]==0x1f && buf[1]==0x8b;
 }
 //-----------------------------------------------------------------
 bool zu_isBZIP (const char *fname)
 {
-	FILE *f = fopen(fname, "r");
-	if (!f)
-		return false;
-	unsigned char buf [8];
-	int nb = fread (buf, 1,8, f);
-	fclose (f);
-	if (nb != 8)
-		return false;
-	//BZh91AY
-	return buf[0]=='B' && buf[1]=='Z' 
-			&&  (buf[2]=='h'||  buf[2]=='1')
-			&&  (buf[3]>='0'&&  buf[3]<='9')
-			&&  buf[4]=='1' &&  buf[5]=='A' &&  buf[6]=='Y';
+    FILE *f = fopen(fname, "r");
+    if (!f)
+        return false;
+    unsigned char buf [8];
+    int nb = fread (buf, 1,8, f);
+    fclose (f);
+    if (nb != 8)
+        return false;
+    //BZh91AY
+    return buf[0]=='B' && buf[1]=='Z' 
+            &&  (buf[2]=='h'||  buf[2]=='1')
+            &&  (buf[3]>='0'&&  buf[3]<='9')
+            &&  buf[4]=='1' &&  buf[5]=='A' &&  buf[6]=='Y';
 }
 //----------------------------------------------------
 int  zu_read(ZUFILE *f, void *buf, long len)
@@ -282,20 +282,20 @@ void   zu_rewind(ZUFILE *f)
 //-----------------------------------------------------------------
 char * zu_fgets(char *s, int size, ZUFILE *file)
 {
-	char *p = s;
-	char buf = 0;
-	int  nb = 0;
-	while (buf!='\n' && nb<size-1 && zu_read(file, (void*)(&buf), 1)==1)
-	{
-		nb ++;
-		*p = buf;
-		p ++;
-	}
-	*p = '\0';
-	if (nb == 0)
+    char *p = s;
+    char buf = 0;
+    int  nb = 0;
+    while (buf!='\n' && nb<size-1 && zu_read(file, (void*)(&buf), 1)==1)
+    {
+        nb ++;
+        *p = buf;
+        p ++;
+    }
+    *p = '\0';
+    if (nb == 0)
         return nullptr;
-	else
-		return s;
+    else
+        return s;
 }
 
 

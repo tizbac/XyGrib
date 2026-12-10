@@ -32,19 +32,19 @@ DialogLoadGRIB *globalDial;
 
 //-------------------------------------------------------------------------------
 QString DialogLoadGRIB::getFile (QNetworkAccessManager *netManager, QWidget *parent,
-						double x0, double y0, double x1, double y1)
+                        double x0, double y0, double x1, double y1)
 {
-	if (!globalDial)
+    if (!globalDial)
     {
         qDebug() << "creating first globalDial";
-		globalDial = new DialogLoadGRIB(netManager,parent);
+        globalDial = new DialogLoadGRIB(netManager,parent);
         globalDial->slotAtmModelSettings();
         globalDial->slotWaveModelSettings();
     }
-	globalDial->setZone (x0, y0, x1, y1);
-	globalDial->exec ();
-	globalDial->saveParametersSettings ();
-	return globalDial->savedFileName;
+    globalDial->setZone (x0, y0, x1, y1);
+    globalDial->exec ();
+    globalDial->saveParametersSettings ();
+    return globalDial->savedFileName;
 }
 
 //-------------------------------------------------------------------------------
@@ -54,7 +54,7 @@ void DialogLoadGRIB::closeEvent (QCloseEvent *)
         loadgrib->abort ();
         loadgrib->deleteLater ();
         loadgrib = nullptr;
-	}
+    }
 }
 void DialogLoadGRIB::slotFinished (int)
 {
@@ -62,17 +62,17 @@ void DialogLoadGRIB::slotFinished (int)
         loadgrib->abort ();
         loadgrib->deleteLater ();
         loadgrib = nullptr;
-	}
+    }
 }
 
 //-------------------------------------------------------------------------------
 DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *parent)
-	: DialogBoxBase (parent)
+    : DialogBoxBase (parent)
 {
     oldcursor = cursor();
     loadgrib = nullptr;
-	networkManager = netManager;
-	savedFileName = "";
+    networkManager = netManager;
+    savedFileName = "";
     setWindowTitle(tr("Download - GRIB"));
     loadInProgress = false;
     QFrame * frameButtonsZone = createFrameButtonsZone(this);
@@ -122,7 +122,7 @@ DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *pare
     connect(chkPressure, SIGNAL(stateChanged(int)), this,  SLOT(slotParameterUpdated()));
     connect(chkRain, SIGNAL(stateChanged(int)), 	this,  SLOT(slotParameterUpdated()));
     connect(chkCloud, SIGNAL(stateChanged(int)), 	this,  SLOT(slotParameterUpdated()));
-	// connect(chkCloudLayers, SIGNAL(stateChanged(int)), 	this,  SLOT(slotParameterUpdated()));
+    // connect(chkCloudLayers, SIGNAL(stateChanged(int)), 	this,  SLOT(slotParameterUpdated()));
     connect(chkTemp, SIGNAL(stateChanged(int)), 	this,  SLOT(slotParameterUpdated()));
     connect(chkHumid, SIGNAL(stateChanged(int)), 	this,  SLOT(slotParameterUpdated()));
     connect(chkIsotherm0, SIGNAL(stateChanged(int)), this,  SLOT(slotParameterUpdated()));
@@ -136,7 +136,7 @@ DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *pare
     connect(chkCINsfc, SIGNAL(stateChanged(int)), 	this, SLOT(slotParameterUpdated()));
     connect(chkReflectivity, SIGNAL(stateChanged(int)), 	this, SLOT(slotParameterUpdated()));
     connect(chkGUSTsfc, SIGNAL(stateChanged(int)), 	this, SLOT(slotParameterUpdated()));
-	
+    
     connect(chkAltitude_All, SIGNAL(stateChanged(int)), this, SLOT(slotAltitude_All()));
     connect(chkAltitude200, SIGNAL(stateChanged(int)), this, SLOT(slotAltSelections()));
     connect(chkAltitude300, SIGNAL(stateChanged(int)), this, SLOT(slotAltSelections()));
@@ -147,7 +147,7 @@ DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *pare
     connect(chkAltitude850, SIGNAL(stateChanged(int)), this, SLOT(slotAltSelections()));
     connect(chkAltitude925, SIGNAL(stateChanged(int)), this, SLOT(slotAltSelections()));
     connect(chkAltitude_SkewT, SIGNAL(stateChanged(int)), this, SLOT(slotAltSkew()));
-	
+    
     connect(chkWaveSig, SIGNAL(stateChanged(int)),this, SLOT(slotParameterUpdated()));
     connect(chkWaveSwell, SIGNAL(stateChanged(int)),this, SLOT(slotParameterUpdated()));
     connect(chkWaveWind, SIGNAL(stateChanged(int)),this, SLOT(slotParameterUpdated()));
@@ -155,15 +155,15 @@ DialogLoadGRIB::DialogLoadGRIB (QNetworkAccessManager *netManager, QWidget *pare
 //-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotAltitude_All ()
 {
-	bool check = chkAltitude_All->isChecked ();
-	chkAltitude200->setChecked (check);
-	chkAltitude300->setChecked (check);
-	chkAltitude400->setChecked (check);
-	chkAltitude500->setChecked (check);
-	chkAltitude600->setChecked (check);
-	chkAltitude700->setChecked (check);
-	chkAltitude850->setChecked (check);
-	chkAltitude925->setChecked (check);
+    bool check = chkAltitude_All->isChecked ();
+    chkAltitude200->setChecked (check);
+    chkAltitude300->setChecked (check);
+    chkAltitude400->setChecked (check);
+    chkAltitude500->setChecked (check);
+    chkAltitude600->setChecked (check);
+    chkAltitude700->setChecked (check);
+    chkAltitude850->setChecked (check);
+    chkAltitude925->setChecked (check);
 }
 //-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotAltSelections()
@@ -217,18 +217,18 @@ void DialogLoadGRIB::slotGribMessage(const QString& msg)
 //----------------------------------------------------
 void DialogLoadGRIB::slotGribDataReceived (QByteArray *content, QString fileName)
 {
-	setCursor(oldcursor);
-	QString path = Util::getSetting("gribFilePath", "").toString();
-	if (path == "")
-		path = "./";
-	else
-		path += "/";
-	savedFileName = "";
+    setCursor(oldcursor);
+    QString path = Util::getSetting("gribFilePath", "").toString();
+    if (path == "")
+        path = "./";
+    else
+        path += "/";
+    savedFileName = "";
 //    QFileInfo fi (fileName + ".bz2");
     QFileInfo fi (fileName);
     fileName = Util::getSaveFileName (nullptr,
                  tr("Save GRIB file"), path+fi.fileName());
-	if (fileName != "")
+    if (fileName != "")
     {
         QFile saveFile (fileName);
         bool ok;
@@ -237,8 +237,8 @@ void DialogLoadGRIB::slotGribDataReceived (QByteArray *content, QString fileName
         if (ok) {
             nb = saveFile.write(*content);
             if (nb > 0) {
-            	QFileInfo info(saveFile);
-				Util::setSetting("gribFilePath", info.absolutePath() );
+                QFileInfo info(saveFile);
+                Util::setSetting("gribFilePath", info.absolutePath() );
                 saveFile.close();
             }
         }
@@ -246,7 +246,7 @@ void DialogLoadGRIB::slotGribDataReceived (QByteArray *content, QString fileName
             loadInProgress = false;
             btCancel->setText(tr("Cancel"));
             btOK->setEnabled(true);
-			savedFileName = fileName;
+            savedFileName = fileName;
             accept();
         }
         else {
@@ -266,7 +266,7 @@ void DialogLoadGRIB::slotGribDataReceived (QByteArray *content, QString fileName
 //----------------------------------------------------
 void DialogLoadGRIB::slotGribLoadError (const QString& error)
 {
-	setCursor(oldcursor);
+    setCursor(oldcursor);
     if (! loadInProgress)
         return;
     QString s;
@@ -335,44 +335,44 @@ void DialogLoadGRIB::saveParametersSettings ()
 {
     QHash <QString, QVariant> h;
 
-	h.insert("downloadIndModel", cbModel->currentIndex());
+    h.insert("downloadIndModel", cbModel->currentIndex());
     h.insert("downloadIndWaveModel", cbWvModel->currentIndex());
 
     h.insert("downloadIndResolution", cbResolution->currentIndex());
     h.insert("downloadIndInterval",  cbInterval->currentIndex());
-	h.insert("downloadIndNbDays",  cbDays->currentIndex());
+    h.insert("downloadIndNbDays",  cbDays->currentIndex());
     h.insert("downloadRunCycle",  cbRunCycle->itemData(cbRunCycle->currentIndex()));
-	
-	h.insert("downloadWind",  wind);
-	h.insert("downloadPressure", pressure);
-	h.insert("downloadRain",  rain);
-	h.insert("downloadCloud", cloud);
-	h.insert("downloadCloudLayers", cloudLayers);
-	h.insert("downloadTemp",  temp);
-	h.insert("downloadHumid", humid);
-	h.insert("downloadIsotherm0", isotherm0);
-	
+    
+    h.insert("downloadWind",  wind);
+    h.insert("downloadPressure", pressure);
+    h.insert("downloadRain",  rain);
+    h.insert("downloadCloud", cloud);
+    h.insert("downloadCloudLayers", cloudLayers);
+    h.insert("downloadTemp",  temp);
+    h.insert("downloadHumid", humid);
+    h.insert("downloadIsotherm0", isotherm0);
+    
 //	Util::setSetting("downloadTempMin",  tempMin);
 //	Util::setSetting("downloadTempMax",  tempMax);
-	h.insert("downloadSnowDepth", snowDepth);
-	h.insert("downloadSnowCateg", snowCateg);
-	h.insert("downloadFrzRainCateg", frzRainCateg);
-	h.insert("downloadCAPEsfc", CAPEsfc);
+    h.insert("downloadSnowDepth", snowDepth);
+    h.insert("downloadSnowCateg", snowCateg);
+    h.insert("downloadFrzRainCateg", frzRainCateg);
+    h.insert("downloadCAPEsfc", CAPEsfc);
     h.insert("downloadCINsfc", CINsfc);
     h.insert("downloadReflectivity", reflectivity);
     h.insert("downloadGUSTsfc", GUSTsfc);
 //	Util::setSetting("downloadSUNSDsfc", SUNSDsfc);
-	
-	h.insert("downloadAltitudeData200",  chkAltitude200->isChecked());
-	h.insert("downloadAltitudeData300",  chkAltitude300->isChecked());
-	h.insert("downloadAltitudeData400",  chkAltitude400->isChecked());
-	h.insert("downloadAltitudeData500",  chkAltitude500->isChecked());
-	h.insert("downloadAltitudeData600",  chkAltitude600->isChecked());
-	h.insert("downloadAltitudeData700",  chkAltitude700->isChecked());
-	h.insert("downloadAltitudeData850",  chkAltitude850->isChecked());
-	h.insert("downloadAltitudeData925",  chkAltitude925->isChecked());
-	h.insert("downloadSkewtData",  chkAltitude_SkewT->isChecked());
-	
+    
+    h.insert("downloadAltitudeData200",  chkAltitude200->isChecked());
+    h.insert("downloadAltitudeData300",  chkAltitude300->isChecked());
+    h.insert("downloadAltitudeData400",  chkAltitude400->isChecked());
+    h.insert("downloadAltitudeData500",  chkAltitude500->isChecked());
+    h.insert("downloadAltitudeData600",  chkAltitude600->isChecked());
+    h.insert("downloadAltitudeData700",  chkAltitude700->isChecked());
+    h.insert("downloadAltitudeData850",  chkAltitude850->isChecked());
+    h.insert("downloadAltitudeData925",  chkAltitude925->isChecked());
+    h.insert("downloadSkewtData",  chkAltitude_SkewT->isChecked());
+    
     h.insert("downoadWaveSig",  chkWaveSig->isChecked());
     h.insert("downloadWaveSwell",  chkWaveSwell->isChecked());
     h.insert("downloadWaveWind",  chkWaveWind->isChecked());
@@ -443,7 +443,7 @@ void DialogLoadGRIB::updateParameters ()
     temp     = chkTemp->isChecked();
     humid    = chkHumid->isChecked();
     isotherm0    = chkIsotherm0->isChecked();
-	
+    
 //    tempMin     = chkTempMin->isChecked();
 //    tempMax     = chkTempMax->isChecked();
     snowDepth   = chkSnowDepth->isChecked();
@@ -454,8 +454,8 @@ void DialogLoadGRIB::updateParameters ()
     reflectivity      = chkReflectivity->isChecked();
     GUSTsfc      = chkGUSTsfc->isChecked();
 //    SUNSDsfc     = chkSUNSDsfc->isChecked();
-	
-	
+    
+    
 }
 
 //-------------------------------------------------------------------------------
@@ -1196,12 +1196,12 @@ void DialogLoadGRIB::slotWaveModelSettings()
         chkWaveSwell->setEnabled(true);
         chkWaveWind->setEnabled(true);
 
-	    // if we are wave only then set selectors according to wave models
-	    if (cbModel->currentIndex() == 0) // none for atm model
-	    {
-	        // set appropriate settings for wave mode if selected
-	        setWaveSelectors();
-	    }
+        // if we are wave only then set selectors according to wave models
+        if (cbModel->currentIndex() == 0) // none for atm model
+        {
+            // set appropriate settings for wave mode if selected
+            setWaveSelectors();
+        }
     }
     // propagate the change
     slotParameterUpdated ();
@@ -1210,7 +1210,7 @@ void DialogLoadGRIB::slotWaveModelSettings()
 void DialogLoadGRIB::setWaveSelectors ()
 {
     if (cbWvModel->currentIndex() == 0) // none
-    	return;
+        return;
 
     int ind = 0;
 
@@ -1270,13 +1270,13 @@ void DialogLoadGRIB::slotParameterUpdated ()
     // then start to calculate the size of the request
 
     // number of points according to atmospheric resolution
-	int npts = (int) (  ceil(fabs(xmax-xmin)/resolution)
+    int npts = (int) (  ceil(fabs(xmax-xmin)/resolution)
                        * ceil(fabs(ymax-ymin)/resolution) );
 
 
     // Number of GribRecords
     int nbrec = (int) days*24/interval +1;
-	
+    
     int nbPress = pressure ?  nbrec   : 0;
     int nbWind  = wind     ?  2*nbrec : 0;
     int nbRain  = rain     ?  nbrec-1 : 0;
@@ -1342,15 +1342,15 @@ void DialogLoadGRIB::slotParameterUpdated ()
     estimate += nbGUSTsfc*(head+(nbits*npts)/8+2 );
 //    estime += nbSUNSDsfc*(head+(nbits*npts)/8+2 );
 
-	int nbalt = 0;
-	if (chkAltitude200->isChecked()) nbalt++;
-	if (chkAltitude300->isChecked()) nbalt++;
-	if (chkAltitude400->isChecked()) nbalt++;
-	if (chkAltitude500->isChecked()) nbalt++;
-	if (chkAltitude600->isChecked()) nbalt++;
-	if (chkAltitude700->isChecked()) nbalt++;
-	if (chkAltitude850->isChecked()) nbalt++;
-	if (chkAltitude925->isChecked()) nbalt++;
+    int nbalt = 0;
+    if (chkAltitude200->isChecked()) nbalt++;
+    if (chkAltitude300->isChecked()) nbalt++;
+    if (chkAltitude400->isChecked()) nbalt++;
+    if (chkAltitude500->isChecked()) nbalt++;
+    if (chkAltitude600->isChecked()) nbalt++;
+    if (chkAltitude700->isChecked()) nbalt++;
+    if (chkAltitude850->isChecked()) nbalt++;
+    if (chkAltitude925->isChecked()) nbalt++;
 
     nbits = 12;
     if (atmosphericModel == "ECMWF")
@@ -1429,12 +1429,12 @@ void DialogLoadGRIB::slotParameterUpdated ()
     estimate = estimate * 0.65;
 
     double estKB = estimate/1024.0;	// size in kb
-	QString ssz;
+    QString ssz;
     if (estKB <= 100)
         ssz = QString("%1 KB").arg(estKB,0,'f',2);
     else if (estKB <= 1024)
         ssz = QString("%1 KB").arg(estKB,0,'f',1);
-	else
+    else
         ssz = QString("%1 MB").arg(estKB/1024.0,0,'f',1);
 
     //message if atm model selected but no parameters set
@@ -1457,7 +1457,7 @@ void DialogLoadGRIB::slotBtOK()
     if (loadgrib) {
         loadgrib->abort();
         loadgrib->deleteLater ();
-	}
+    }
     loadgrib = new FileLoaderGRIB (networkManager, this);
     connect(loadgrib, SIGNAL(signalGribDataReceived(QByteArray *, QString)),
             this,  SLOT(slotGribDataReceived(QByteArray *, QString)));
@@ -1472,25 +1472,25 @@ void DialogLoadGRIB::slotBtOK()
     loadgrib->getGribFile (atmosphericModel,
                     xmin, xmax, ymin, ymax,
                     resolution, interval, days, cycle,
-					wind, pressure, rain, cloud, temp, humid, isotherm0,
+                    wind, pressure, rain, cloud, temp, humid, isotherm0,
                     snowDepth, snowCateg, frzRainCateg,
                     CAPEsfc, CINsfc, reflectivity,
-					chkAltitude200->isChecked(),
-					chkAltitude300->isChecked(),
-					chkAltitude400->isChecked(),
-					chkAltitude500->isChecked(),
-					chkAltitude600->isChecked(),
-					chkAltitude700->isChecked(),
-					chkAltitude850->isChecked(),
-					chkAltitude925->isChecked(),
-					chkAltitude_SkewT->isChecked(),
-					GUSTsfc,
+                    chkAltitude200->isChecked(),
+                    chkAltitude300->isChecked(),
+                    chkAltitude400->isChecked(),
+                    chkAltitude500->isChecked(),
+                    chkAltitude600->isChecked(),
+                    chkAltitude700->isChecked(),
+                    chkAltitude850->isChecked(),
+                    chkAltitude925->isChecked(),
+                    chkAltitude_SkewT->isChecked(),
+                    GUSTsfc,
                     waveModel,
                     chkWaveSig->isChecked(),
                     chkWaveSwell->isChecked(),
                     chkWaveWind->isChecked()
 
-				);
+                );
 }
 
 //-------------------------------------------------------------------------------
@@ -1508,8 +1508,8 @@ void DialogLoadGRIB::slotBtApiKeys ()
 //-------------------------------------------------------------------------------
 void DialogLoadGRIB::slotBtCancel()
 {
-	setCursor(oldcursor);
-	if (loadInProgress)
+    setCursor(oldcursor);
+    if (loadInProgress)
     {
         loadInProgress = false;
         btCancel->setText(tr("Cancel"));
@@ -1517,9 +1517,9 @@ void DialogLoadGRIB::slotBtCancel()
         resetProgressBars();
         slotParameterUpdated();
         if (loadgrib) {
-        	loadgrib->abort();
-        	loadgrib->deleteLater ();
-        	loadgrib = nullptr;
+            loadgrib->abort();
+            loadgrib->deleteLater ();
+            loadgrib = nullptr;
         }
     }
     else {
@@ -1530,8 +1530,8 @@ void DialogLoadGRIB::slotBtCancel()
 void DialogLoadGRIB::setZone (double x0, double y0, double x1, double y1)
 {
 //    DBG("Original setting: %f, %f,   %f, %f", x0, y0, x1, y1);
-	double tmp;
-	if (x0 > x1)  { tmp=x0; x0=x1; x1=tmp; }
+    double tmp;
+    if (x0 > x1)  { tmp=x0; x0=x1; x1=tmp; }
     if (y0 > y1)  { tmp=y0; y0=y1; y1=tmp; }
 //    DBG("After checking x0 > x1 etc: %f, %f,   %f, %f", x0, y0, x1, y1);
 
@@ -1552,11 +1552,11 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert(frm);
     QVBoxLayout  *lay = new QVBoxLayout(frm);
     assert(lay);
-	lay->setContentsMargins (0,0,0,0);
-	lay->setSpacing (3);
-	//------------------------------------------------
-	// Geographic area
-	//------------------------------------------------
+    lay->setContentsMargins (0,0,0,0);
+    lay->setSpacing (3);
+    //------------------------------------------------
+    // Geographic area
+    //------------------------------------------------
     int sizemin = 0;
     sbSouth = new QDoubleSpinBox(this);
     assert(sbSouth);
@@ -1607,15 +1607,15 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 
 
     //------------------------------------------------
-	// Résolution, intervalle, durée
-	//------------------------------------------------
+    // Résolution, intervalle, durée
+    //------------------------------------------------
     cbResolution = new QComboBox(this);
     assert(cbResolution);
     cbResolution->addItems(QStringList()<< "0.025" << "0.06" << "0.1" << "0.11" << "0.25" << "0.5" << "1.0");
     //arome_025, icon_eu_p10_, arpege_eu_p10_, nam..._, gfs_p25_, gfs_p50_, gfs_1p0_, icon_p25_, arpege_p50_
     cbResolution->setMinimumWidth (65);
-	ind = Util::getSetting("downloadIndResolution", 0).toInt();
-	ind = Util::inRange(ind, 0, cbResolution->count()-1);
+    ind = Util::getSetting("downloadIndResolution", 0).toInt();
+    ind = Util::inRange(ind, 0, cbResolution->count()-1);
     cbResolution->setCurrentIndex(ind);
 
     
@@ -1623,21 +1623,21 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert(cbInterval);
     cbInterval->addItems(QStringList()<< "1" << "3" << "6" << "12");
     cbInterval->setMinimumWidth (sizemin);
-	ind = Util::getSetting("downloadIndInterval", 0).toInt();
-	ind = Util::inRange(ind, 0, cbInterval->count()-1);
+    ind = Util::getSetting("downloadIndInterval", 0).toInt();
+    ind = Util::inRange(ind, 0, cbInterval->count()-1);
     cbInterval->setCurrentIndex(ind);
     
     cbDays = new QComboBox(this);
     assert(cbDays);
     cbDays->addItems(QStringList()<< "1"<<"2"<<"3"<<"4"<<"5"<<"6"<<"7"<<"8"<<"9"<<"10");
     cbDays->setMinimumWidth (sizemin);
-	ind = Util::getSetting("downloadIndNbDays", 7).toInt();	
-	ind = Util::inRange(ind, 0, cbDays->count()-1);
+    ind = Util::getSetting("downloadIndNbDays", 7).toInt();	
+    ind = Util::inRange(ind, 0, cbDays->count()-1);
     cbDays->setCurrentIndex(ind);
     
     cbRunCycle = new QComboBox(this);
     assert(cbRunCycle);
-	ind = 0;
+    ind = 0;
     cbRunCycle->insertItem (ind++, tr("Last"), "last");
     cbRunCycle->insertItem (ind++, tr("0 hr"), "00");
     cbRunCycle->insertItem (ind++, tr("6 hr"), "06");
@@ -1649,9 +1649,9 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     ind = Util::inRange(ind, 0, cbRunCycle->count()-1);
     cbRunCycle->setCurrentIndex (ind);
 
-	//------------------------------------------------
+    //------------------------------------------------
     // Choice of weather data
-	//------------------------------------------------
+    //------------------------------------------------
     chkWind     = new QCheckBox(tr("Wind (10 m)"));
     assert(chkWind);
     chkPressure = new QCheckBox(tr("Mean sea level pressure"));
@@ -1689,7 +1689,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert(chkGUSTsfc);
 //    chkSUNSDsfc     = new QCheckBox(tr("Sunshine duration"));
 //    assert(chkSUNSDsfc);
-	
+    
     //--------------------------------------------------------------------------------
     chkWind->setChecked    (Util::getSetting("downloadWind", true).toBool());
     chkPressure->setChecked(Util::getSetting("downloadPressure", true).toBool());
@@ -1699,7 +1699,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     chkTemp->setChecked    (Util::getSetting("downloadTemp", true).toBool());
     chkHumid->setChecked   (Util::getSetting("downloadHumid", true).toBool());
     chkIsotherm0->setChecked  (Util::getSetting("downloadIsotherm0", true).toBool());
-    	
+        
 //    chkTempMin->setChecked    (Util::getSetting("downloadTempMin", false).toBool());
 //    chkTempMax->setChecked    (Util::getSetting("downloadTempMax", false).toBool());
     chkSnowDepth->setChecked  (Util::getSetting("downloadSnowDepth", true).toBool());
@@ -1710,7 +1710,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     chkReflectivity->setChecked  (Util::getSetting("downloadReflectivity", true).toBool());
     chkGUSTsfc->setChecked  (Util::getSetting("downloadGUSTsfc", true).toBool());
 //    chkSUNSDsfc->setChecked (Util::getSetting("downloadSUNSDsfc", false).toBool());
-	//----------------------------------------------------------------
+    //----------------------------------------------------------------
     chkAltitude925  = new QCheckBox ("925 "+tr("mb"));
     assert (chkAltitude925);
     chkAltitude925->setChecked  (Util::getSetting("downloadAltitudeData925", false).toBool());
@@ -1721,7 +1721,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     chkAltitude700  = new QCheckBox ("700 "+tr("mb"));
     assert (chkAltitude700);
     chkAltitude700->setChecked  (Util::getSetting("downloadAltitudeData700", false).toBool());
-	
+    
     chkAltitude600  = new QCheckBox ("600 "+tr("mb"));
     assert (chkAltitude600);
     chkAltitude600->setChecked  (Util::getSetting("downloadAltitudeData600", false).toBool());
@@ -1729,7 +1729,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     chkAltitude500  = new QCheckBox ("500 "+tr("mb"));
     assert (chkAltitude500);
     chkAltitude500->setChecked  (Util::getSetting("downloadAltitudeData500", false).toBool());
-	
+    
     chkAltitude400  = new QCheckBox ("400 "+tr("mb"));
     assert (chkAltitude400);
     chkAltitude400->setChecked  (Util::getSetting("downloadAltitudeData400", false).toBool());
@@ -1741,32 +1741,32 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert (chkAltitude200);
     chkAltitude200->setChecked  (Util::getSetting("downloadAltitudeData200", false).toBool());
 
-	chkAltitude_SkewT  = new QCheckBox (tr("Skewt-T"));
+    chkAltitude_SkewT  = new QCheckBox (tr("Skewt-T"));
     assert (chkAltitude_SkewT);
     chkAltitude_SkewT->setChecked  (Util::getSetting("downloadSkewtData", false).toBool());
 
     chkAltitude_All = new QCheckBox (tr("All"));
     assert (chkAltitude_All);
-	chkAltitude_All->setChecked  (
-		      chkAltitude200->isChecked() && chkAltitude300->isChecked() && chkAltitude400->isChecked() 
-		   && chkAltitude500->isChecked() && chkAltitude600->isChecked() && chkAltitude700->isChecked() 
-		   && chkAltitude850->isChecked() && chkAltitude925->isChecked()
-		);
-	//----------------------------------------------------------------
-	// Waves
-	//----------------------------------------------------------------
+    chkAltitude_All->setChecked  (
+              chkAltitude200->isChecked() && chkAltitude300->isChecked() && chkAltitude400->isChecked() 
+           && chkAltitude500->isChecked() && chkAltitude600->isChecked() && chkAltitude700->isChecked() 
+           && chkAltitude850->isChecked() && chkAltitude925->isChecked()
+        );
+    //----------------------------------------------------------------
+    // Waves
+    //----------------------------------------------------------------
     chkWaveSig  = new QCheckBox (tr("Significant height"));
     assert (chkWaveSig);
     chkWaveSwell  = new QCheckBox (tr("Swell"));
     assert (chkWaveSwell);
     chkWaveWind  = new QCheckBox (tr("Wind waves"));
     assert (chkWaveWind);
-	
+    
     chkWaveSig->setChecked  (Util::getSetting("downoadWaveSig", false).toBool());
     chkWaveSwell->setChecked  (Util::getSetting("downloadWaveSwell", false).toBool());
     chkWaveWind->setChecked  (Util::getSetting("downloadWaveWind", false).toBool());
-	
-	//----------------------------------------------------------------
+    
+    //----------------------------------------------------------------
     btOK     = new QPushButton(tr("Download"), this);
     assert(btOK);
     btProxy = new QPushButton(tr("Connection"), this);
@@ -1786,21 +1786,21 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 
     QLayout  *tlay, *vlay;
     QGridLayout  *tgrid;
-	//------------------------------------------------
+    //------------------------------------------------
     // Layout of widgets
-	//------------------------------------------------
-	ftmp = new QFrame(this);
+    //------------------------------------------------
+    ftmp = new QFrame(this);
     tgrid = new QGridLayout(ftmp);
     assert(tgrid);
-	tgrid->setContentsMargins (0,0,0,0);
-		tgrid->addWidget( new QLabel(tr("Latitude min :")), 0, 0, Qt::AlignRight);
+    tgrid->setContentsMargins (0,0,0,0);
+        tgrid->addWidget( new QLabel(tr("Latitude min :")), 0, 0, Qt::AlignRight);
         tgrid->addWidget( sbSouth, 0, 1);
-		tgrid->addWidget( new QLabel(tr("Latitude max :")), 0, 2, Qt::AlignRight);
+        tgrid->addWidget( new QLabel(tr("Latitude max :")), 0, 2, Qt::AlignRight);
         tgrid->addWidget( sbNorth, 0, 3);
-		tgrid->addWidget( new QLabel(tr("Longitude min :")), 1, 0, Qt::AlignRight);
-		tgrid->addWidget( sbWest, 1, 1);
-		tgrid->addWidget( new QLabel(tr("Longitude max :")), 1, 2, Qt::AlignRight);
-		tgrid->addWidget( sbEast, 1, 3);
+        tgrid->addWidget( new QLabel(tr("Longitude min :")), 1, 0, Qt::AlignRight);
+        tgrid->addWidget( sbWest, 1, 1);
+        tgrid->addWidget( new QLabel(tr("Longitude max :")), 1, 2, Qt::AlignRight);
+        tgrid->addWidget( sbEast, 1, 3);
     lay->addWidget( ftmp);
     //-------------------------
     addSeparator (lay, 'H');
@@ -1828,59 +1828,59 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 
     addSeparator (lay, 'H');
     //-------------------------
-	ftmp = new QFrame(this);
+    ftmp = new QFrame(this);
     tlay = new QHBoxLayout(ftmp);
     assert(tlay);
-	tlay->setContentsMargins (0,0,0,0);
-		tlay->addWidget( new QLabel(tr("Resolution:")));
-		tlay->addWidget( cbResolution);
-		tlay->addWidget( new QLabel(tr("°")));
-		//-------------------------
-		addSeparator (tlay, 'V'); 
-		//-------------------------
-		tlay->addWidget( new QLabel(tr("Interval:")));
-		tlay->addWidget( cbInterval);
-		tlay->addWidget( new QLabel(tr("hours")));
-		//-------------------------
-		addSeparator (tlay, 'V'); 
-		//-------------------------
-		tlay->addWidget( new QLabel(tr("Period:")));
-		tlay->addWidget( cbDays);
-		tlay->addWidget( new QLabel(tr("days")));
-		//-------------------------
-		addSeparator (tlay, 'V'); 
-		//-------------------------
+    tlay->setContentsMargins (0,0,0,0);
+        tlay->addWidget( new QLabel(tr("Resolution:")));
+        tlay->addWidget( cbResolution);
+        tlay->addWidget( new QLabel(tr("°")));
+        //-------------------------
+        addSeparator (tlay, 'V'); 
+        //-------------------------
+        tlay->addWidget( new QLabel(tr("Interval:")));
+        tlay->addWidget( cbInterval);
+        tlay->addWidget( new QLabel(tr("hours")));
+        //-------------------------
+        addSeparator (tlay, 'V'); 
+        //-------------------------
+        tlay->addWidget( new QLabel(tr("Period:")));
+        tlay->addWidget( cbDays);
+        tlay->addWidget( new QLabel(tr("days")));
+        //-------------------------
+        addSeparator (tlay, 'V'); 
+        //-------------------------
         tlay->addWidget( new QLabel(tr("Run cycle:")));
         tlay->addWidget( cbRunCycle);
     lay->addWidget( ftmp);
     //-------------------------
     addSeparator (lay, 'H'); 
     //-------------------------
-	QTabWidget *tabWidget = new QTabWidget (this);
+    QTabWidget *tabWidget = new QTabWidget (this);
     lay->addWidget (tabWidget);
-	//-------------------------------------------
-	// Standard TAB
-	//-------------------------------------------
-	QWidget  *tabbox;
-	ftmp = new QFrame (this);
+    //-------------------------------------------
+    // Standard TAB
+    //-------------------------------------------
+    QWidget  *tabbox;
+    ftmp = new QFrame (this);
     tgrid = new QGridLayout (ftmp);
     assert (tgrid);
-	tgrid->setContentsMargins (4,2,4,2);
-	tgrid->setSpacing (2);
+    tgrid->setContentsMargins (4,2,4,2);
+    tgrid->setSpacing (2);
         // Column 1
-    	col = 0;
-    	lig = 0;
-		tgrid->addWidget( chkWind ,      lig++, col, Qt::AlignLeft);
+        col = 0;
+        lig = 0;
+        tgrid->addWidget( chkWind ,      lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkGUSTsfc , lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkPressure ,  lig++, col, Qt::AlignLeft);
-		tgrid->addWidget( chkTemp ,      lig++, col, Qt::AlignLeft);
+        tgrid->addWidget( chkTemp ,      lig++, col, Qt::AlignLeft);
 //		tgrid->addWidget( chkTempMin ,   lig++, col, Qt::AlignLeft);
 //		tgrid->addWidget( chkTempMax ,   lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkIsotherm0 , lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkCAPEsfc , lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkCINsfc , lig++, col, Qt::AlignLeft);
 
-		// CAPE + CIN in the same frame
+        // CAPE + CIN in the same frame
 //		ftmp2 = new QFrame(this);
 //		assert (ftmp2);
 //		tlay = new QHBoxLayout (ftmp2);
@@ -1890,73 +1890,73 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 //			tlay->addWidget( chkCINsfc );
 //		tgrid->addWidget( ftmp2,  lig++, col, Qt::AlignLeft);
         // Colonne 2
-    	col = 1;
-    	lig = 0;
+        col = 1;
+        lig = 0;
         tgrid->addWidget( chkReflectivity ,   lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkCloud ,   lig++, col, Qt::AlignLeft);
         tgrid->addWidget( chkHumid ,   lig++, col, Qt::AlignLeft);
-		tgrid->addWidget( chkRain ,    lig++, col, Qt::AlignLeft);
-		tgrid->addWidget( chkSnowCateg ,  lig++, col, Qt::AlignLeft);
-		tgrid->addWidget( chkSnowDepth ,  lig++, col, Qt::AlignLeft);
-		tgrid->addWidget( chkFrzRainCateg , lig++, col, Qt::AlignLeft);
+        tgrid->addWidget( chkRain ,    lig++, col, Qt::AlignLeft);
+        tgrid->addWidget( chkSnowCateg ,  lig++, col, Qt::AlignLeft);
+        tgrid->addWidget( chkSnowDepth ,  lig++, col, Qt::AlignLeft);
+        tgrid->addWidget( chkFrzRainCateg , lig++, col, Qt::AlignLeft);
     tabWidget->addTab (ftmp, tr("Surface Data"));
-	//-------------------------------------------
-	// Altitude TAB
-	//-------------------------------------------
-	tabbox = new QWidget (ftmp);
-	assert (tabbox);
-	vlay = new QVBoxLayout (tabbox);
-	assert (vlay);
-	vlay->addWidget (new QLabel (
-			tr("Atmosphere: geopotential altitude, wind, temperature, theta-e, relative humidity.") 
-			+"\n"+
+    //-------------------------------------------
+    // Altitude TAB
+    //-------------------------------------------
+    tabbox = new QWidget (ftmp);
+    assert (tabbox);
+    vlay = new QVBoxLayout (tabbox);
+    assert (vlay);
+    vlay->addWidget (new QLabel (
+            tr("Atmosphere: geopotential altitude, wind, temperature, theta-e, relative humidity.") 
+            +"\n"+
             tr("Warning: Selecting this data significantly increases the size of the GRIB file.")
-		));
-		ftmp = new QFrame(this);
-		assert (ftmp);
-		tlay = new QHBoxLayout (ftmp);
-		assert (tlay);
-		tlay->setContentsMargins (0,0,0,0);
-		QFrame *fgrid = new QFrame(this);
-		assert (fgrid);
-		QGridLayout *gtmp = new QGridLayout (fgrid);
-		assert (gtmp);
-		gtmp->setContentsMargins (0,0,0,0);
-			gtmp->addWidget (chkAltitude925, 0,0);
-			gtmp->addWidget (chkAltitude850, 0,1);
-			gtmp->addWidget (chkAltitude700, 0,2);
-			gtmp->addWidget (chkAltitude600, 0,3);
-			
+        ));
+        ftmp = new QFrame(this);
+        assert (ftmp);
+        tlay = new QHBoxLayout (ftmp);
+        assert (tlay);
+        tlay->setContentsMargins (0,0,0,0);
+        QFrame *fgrid = new QFrame(this);
+        assert (fgrid);
+        QGridLayout *gtmp = new QGridLayout (fgrid);
+        assert (gtmp);
+        gtmp->setContentsMargins (0,0,0,0);
+            gtmp->addWidget (chkAltitude925, 0,0);
+            gtmp->addWidget (chkAltitude850, 0,1);
+            gtmp->addWidget (chkAltitude700, 0,2);
+            gtmp->addWidget (chkAltitude600, 0,3);
+            
             gtmp->addWidget (chkAltitude400, 1,0);
             gtmp->addWidget (chkAltitude500, 1,1);
-			gtmp->addWidget (chkAltitude300, 1,2);
-			gtmp->addWidget (chkAltitude200, 1,3);
-		tlay->addWidget (fgrid);
-		addSeparator (tlay, 'V'); 
-		tlay->addWidget (chkAltitude_All);
-		addSeparator (tlay, 'V'); 
-		tlay->addWidget (chkAltitude_SkewT);
-	vlay->addWidget (ftmp);
+            gtmp->addWidget (chkAltitude300, 1,2);
+            gtmp->addWidget (chkAltitude200, 1,3);
+        tlay->addWidget (fgrid);
+        addSeparator (tlay, 'V'); 
+        tlay->addWidget (chkAltitude_All);
+        addSeparator (tlay, 'V'); 
+        tlay->addWidget (chkAltitude_SkewT);
+    vlay->addWidget (ftmp);
     tabWidget->addTab (tabbox, tr("Altitude Data"));
-	//-------------------------------------------
-	// Waves TAB
-	//-------------------------------------------
-	tabbox = new QWidget (ftmp);
-	assert (tabbox);
+    //-------------------------------------------
+    // Waves TAB
+    //-------------------------------------------
+    tabbox = new QWidget (ftmp);
+    assert (tabbox);
     tgrid = new QGridLayout (tabbox);
     assert (tgrid);
-	tgrid->setContentsMargins (4,2,4,2);
+    tgrid->setContentsMargins (4,2,4,2);
     tgrid->setSpacing (1);
-    	// Colonne 1
-    	col = 0;
-    	lig = 0;
+        // Colonne 1
+        col = 0;
+        lig = 0;
         tgrid->addWidget (chkWaveSig, lig++, col, Qt::AlignLeft);
         tgrid->addWidget (chkWaveSwell, lig++, col, Qt::AlignLeft);
         tgrid->addWidget (chkWaveWind, lig++, col, Qt::AlignLeft);
-		
+        
 
     tabWidget->addTab (tabbox, tr("Wave Data"));
-	
+    
     //-------------------------
     // Context note for the selected atmospheric model (see
     // updateSourceNote()): DWD throttles long-running ICON downloads
@@ -1986,14 +1986,14 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     //-------------------------
     addSeparator (lay, 'H');
     //-------------------------
-	ftmp = new QFrame(this);
+    ftmp = new QFrame(this);
     tlay = new QHBoxLayout(ftmp);
     assert(tlay);
-	tlay->setContentsMargins (0,0,0,0);
-		tlay->addWidget (btOK);
-		tlay->addWidget (btProxy);
-		tlay->addWidget (btApiKeys);
-		tlay->addWidget (btCancel);
+    tlay->setContentsMargins (0,0,0,0);
+        tlay->addWidget (btOK);
+        tlay->addWidget (btProxy);
+        tlay->addWidget (btApiKeys);
+        tlay->addWidget (btCancel);
     lay->addWidget( ftmp);
 
     return frm;
@@ -2001,23 +2001,23 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
 //----------------------------------------------------------------------------
 void DialogLoadGRIB::addSeparator (QLayout *layout, char orientation)
 {
-	QFrame *ftmp = newSeparator (orientation);
-	layout->addWidget(ftmp);
+    QFrame *ftmp = newSeparator (orientation);
+    layout->addWidget(ftmp);
 }
 //----------------------------------------------------------------------------
 QFrame *DialogLoadGRIB::newSeparator (char orientation)
 {
-	QFrame *ftmp;
-	ftmp = new QFrame ();
-	assert (ftmp);
-	if (orientation == 'H') {
-		ftmp->setFrameShape(QFrame::HLine);
-	}
-	else {
-		ftmp->setFrameShape(QFrame::VLine);
-	}
-	ftmp->setStyleSheet ("color:#AAAAAA");
-	return ftmp;
+    QFrame *ftmp;
+    ftmp = new QFrame ();
+    assert (ftmp);
+    if (orientation == 'H') {
+        ftmp->setFrameShape(QFrame::HLine);
+    }
+    else {
+        ftmp->setFrameShape(QFrame::VLine);
+    }
+    ftmp->setStyleSheet ("color:#AAAAAA");
+    return ftmp;
 }
 
 

@@ -44,16 +44,16 @@ static const double kGLMargin = 384.0;
 Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader> gshhsReader)
     : QWidget(parent)
 {
-	setSizePolicy (QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding));
+    setSizePolicy (QSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding));
     this->proj = proj;
-	
+    
     quality = 0;
     selX0 = selY0 = 0;
     selX1 = selY1 = 0;
-	lastMouseX = -1;
-	lastMouseY = -1;
+    lastMouseX = -1;
+    lastMouseY = -1;
     setAutoFillBackground (false);
-	drawCartouche = true;
+    drawCartouche = true;
 
     // GPU canvas when a GL context is available; otherwise the classic
     // raster paintEvent keeps working (headless/CI, missing drivers).
@@ -74,7 +74,7 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
         selOverlay->setGeometry (rect ());
         selOverlay->drawFn = [this] (QPainter &pnt) { drawOverlay (pnt); };
     }
-	
+    
     timerResize = new QTimer(this);
     assert(timerResize);
     timerResize->setSingleShot(true);
@@ -86,10 +86,10 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     connect(timerZoomWheel, SIGNAL(timeout()), this, SLOT(slotTimerZoomWheel()));
     deltaZoomWheel = 1.0;
     
-	//---------------------------------------------------
-	drawer = new MapDrawer(gshhsReader);
-	assert(drawer);
-	currentFileType = DATATYPE_NONE;
+    //---------------------------------------------------
+    drawer = new MapDrawer(gshhsReader);
+    assert(drawer);
+    currentFileType = DATATYPE_NONE;
     
     //----------------------------------------------------------------------------
     showOrthodromie   = Util::getSetting("showOrthodromie", false).toBool();
@@ -102,26 +102,26 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     
     isEarthMapValid = false;
     mustRedraw = true;
- 	mustShowSpecialZone = false;
-	firstDrawingIsDone = false;
+    mustShowSpecialZone = false;
+    firstDrawingIsDone = false;
     isResizing = false;
-	pleaseWait = false;
-	
+    pleaseWait = false;
+    
     //---------------------------------------------------------------
     griddedPlot = nullptr;
     taskProgress = nullptr;
 
     //---------------------------------------------------------------
-	updateGraphicsParameters();
+    updateGraphicsParameters();
     setIsobarsStep(drawer->isobarsStep);
     
     isSelectionZoneEnCours = false;
-	isDraggingMapEnCours = false;
+    isDraggingMapEnCours = false;
 
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
-	
-	createCrossCursor ();
+    
+    createCrossCursor ();
 
     setMouseLeftSelect(true);
 }
@@ -129,46 +129,46 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
 void Terrain::updateGraphicsParameters()
 {            
     drawer->updateGraphicsParameters();
-	if (griddedPlot)
-		griddedPlot->updateGraphicsParameters();
-	isEarthMapValid = false;
-	mustRedraw = true;
+    if (griddedPlot)
+        griddedPlot->updateGraphicsParameters();
+    isEarthMapValid = false;
+    mustRedraw = true;
     update();
 }
 //-------------------------------------------------------
 void Terrain::createCrossCursor ()
 {            
-	//---------------------------------------------------
-	// Define new cross cursor, more visible
-	//---------------------------------------------------
+    //---------------------------------------------------
+    // Define new cross cursor, more visible
+    //---------------------------------------------------
 /*		* B=1 and M=1 gives black.
-		* B=0 and M=1 gives white.
-		* B=0 and M=0 gives transparent.
-		* B=1 and M=0 gives an XOR'd result.*/
+        * B=0 and M=1 gives white.
+        * B=0 and M=0 gives transparent.
+        * B=1 and M=0 gives an XOR'd result.*/
     QPixmap *crossBits = new QPixmap(32,32);
-	QBitmap *crossMask = new QBitmap(32,32);
+    QBitmap *crossMask = new QBitmap(32,32);
     crossBits->fill(Qt::color0);
- 	crossMask->clear();
-	QPainter pb (crossBits);
-	QPainter pm (crossMask);
-	QPen pen1(Qt::color1);
-	pen1.setWidth(1);
-	pb.setPen(pen1);
-	pb.drawLine(6,16, 26,16);
-	pb.drawLine(16,6, 16,26);
-	pm.setPen(pen1);
-	 // black
-	pm.drawLine(6,16, 26,16);
-	pm.drawLine(16,6, 16,26);
-	// white
-	pm.drawLine(6,15, 26,15);
-	pm.drawLine(6,17, 26,17);
-	
-	pm.drawLine(15,6, 15,26);
-	pm.drawLine(17,6, 17,26);
-	
-	pb.end();
-	pm.end();
+    crossMask->clear();
+    QPainter pb (crossBits);
+    QPainter pm (crossMask);
+    QPen pen1(Qt::color1);
+    pen1.setWidth(1);
+    pb.setPen(pen1);
+    pb.drawLine(6,16, 26,16);
+    pb.drawLine(16,6, 16,26);
+    pm.setPen(pen1);
+     // black
+    pm.drawLine(6,16, 26,16);
+    pm.drawLine(16,6, 16,26);
+    // white
+    pm.drawLine(6,15, 26,15);
+    pm.drawLine(6,17, 26,17);
+    
+    pm.drawLine(15,6, 15,26);
+    pm.drawLine(17,6, 17,26);
+    
+    pb.end();
+    pm.end();
 
     crossBits->setMask(*crossMask);
     myCrossCursor = QCursor(*crossBits);
@@ -262,15 +262,15 @@ void Terrain::setProjection(Projection *proj)
     indicateWaitingMap();
     this->proj = proj;
     proj->setScreenSize( width(), height());
-	
+    
     Util::setSetting("projectionCX", proj->getCX(), false);
     Util::setSetting("projectionCY", proj->getCY(), false);
     Util::setSetting("projectionScale",  proj->getScale());	
-	
-	QList<POI*> lpois = getListPOIs();
-	for (auto lpoi : lpois) {
-		lpoi->setProjection(proj);
-	}
+    
+    QList<POI*> lpois = getListPOIs();
+    for (auto lpoi : lpois) {
+        lpoi->setProjection(proj);
+    }
 
     if (glMode && glCanvas && glCanvas->hasScene () && lastGLProj) {
         const bool scaleChanged =
@@ -299,7 +299,7 @@ void Terrain::setProjection(Projection *proj)
     } else {
         isEarthMapValid = false;
     }
-	mustRedraw = true;
+    mustRedraw = true;
     update();
 }
 
@@ -398,7 +398,7 @@ void Terrain::setDuplicateMissingWaveRecords (bool b) {
     if (duplicateMissingWaveRecords != b) {
         duplicateMissingWaveRecords = b;
         Util::setSetting("duplicateMissingWaveRecords", b);
-	    griddedPlot->duplicateMissingWaveRecords (b);
+        griddedPlot->duplicateMissingWaveRecords (b);
         mustRedraw = true;
         update();
     }
@@ -408,7 +408,7 @@ void Terrain::setDuplicateFirstCumulativeRecord (bool b) {
     if (duplicateFirstCumulativeRecord != b) {
         duplicateFirstCumulativeRecord = b;
         Util::setSetting("duplicateFirstCumulativeRecord", b);
-	    griddedPlot->duplicateFirstCumulativeRecord (b);
+        griddedPlot->duplicateFirstCumulativeRecord (b);
         mustRedraw = true;
         update();
     }
@@ -418,7 +418,7 @@ void Terrain::setInterpolateMissingRecords (bool b) {
     if (interpolateMissingRecords != b) {
         interpolateMissingRecords = b;
         Util::setSetting("interpolateMissingRecords", b);
-	    griddedPlot->interpolateMissingRecords (b);
+        griddedPlot->interpolateMissingRecords (b);
         mustRedraw = true;
         update();
     }
@@ -428,7 +428,7 @@ void Terrain::setInterpolateValues (bool b) {
     if (interpolateValues != b) {
         interpolateValues = b;
         Util::setSetting("interpolateValues", b);
-	    griddedPlot->setInterpolateValues (b);
+        griddedPlot->setInterpolateValues (b);
         mustRedraw = true;
         update();
     }
@@ -438,7 +438,7 @@ void Terrain::setWindArrowsOnGribGrid (bool b) {
     if (windArrowsOnGribGrid != b) {
         windArrowsOnGribGrid = b;
         Util::setSetting("windArrowsOnGribGrid", b);
-	    griddedPlot->setWindArrowsOnGrid (b);
+        griddedPlot->setWindArrowsOnGrid (b);
         mustRedraw = true;
         update();
     }
@@ -446,17 +446,17 @@ void Terrain::setWindArrowsOnGribGrid (bool b) {
 //-------------------------------------------------------
 void Terrain::setColorMapData (const DataCode &dtc)
 {
-	//DBGQS (DataCodeStr::toString (dtc));
+    //DBGQS (DataCodeStr::toString (dtc));
     if (drawer)
     {
-		Util::setSetting ("colorMapData", DataCodeStr::serialize(dtc));
+        Util::setSetting ("colorMapData", DataCodeStr::serialize(dtc));
         drawer->setColorMapData (dtc);
         if (griddedPlot!=nullptr && griddedPlot->isReaderOk()) {
-			griddedPlot->setUseJetStreamColorMap (
-						Util::getSetting("useJetStreamColorMap", false).toBool());
-			griddedPlot->setUseGustColorAbsolute (
-						Util::getSetting("useAbsoluteGustSpeed", false).toBool());
-		}
+            griddedPlot->setUseJetStreamColorMap (
+                        Util::getSetting("useJetStreamColorMap", false).toBool());
+            griddedPlot->setUseGustColorAbsolute (
+                        Util::getSetting("useAbsoluteGustSpeed", false).toBool());
+        }
         mustRedraw = true;
         update();
     }
@@ -466,7 +466,7 @@ void Terrain::setCurrentArrowsOnGribGrid (bool b) {
     if (currentArrowsOnGribGrid != b) {
         currentArrowsOnGribGrid = b;
         Util::setSetting("currentArrowsOnGribGrid", b);
-	    griddedPlot->setCurrentArrowsOnGrid (b);
+        griddedPlot->setCurrentArrowsOnGrid (b);
         mustRedraw = true;
         update();
     }
@@ -509,12 +509,12 @@ void Terrain::setBarbules (bool b) {
 }
 //-------------------------------------------------------
 void Terrain::setThinArrows (bool b) {
-	bool actual = Util::getSetting("thinWindArrows", false).toBool();
+    bool actual = Util::getSetting("thinWindArrows", false).toBool();
     if (actual != b) {
         Util::setSetting("thinWindArrows", b);
-		if (griddedPlot) {
-			griddedPlot->updateGraphicsParameters ();
-		}
+        if (griddedPlot) {
+            griddedPlot->updateGraphicsParameters ();
+        }
         mustRedraw = true;
         update();
     }
@@ -599,7 +599,7 @@ void Terrain::setIsotherms_Altitude (Altitude alt)
 {
     if (drawer->isothermsAltitude != alt) {
         drawer->isothermsAltitude = alt;
-		//DBGQS (AltitudeStr::toString (alt));
+        //DBGQS (AltitudeStr::toString (alt));
         Util::setSetting ("isothermsAltitude", AltitudeStr::serialize(alt));
         mustRedraw = true;
         update();
@@ -618,10 +618,10 @@ void Terrain::setDrawIsotherms (bool b) {
 void Terrain::setIsotherms_Step (double step)
 {
     if (drawer->isotherms_Step != step) {
-		Util::setSetting("isotherms_Step", step);
-		drawer->isotherms_Step = step;
-		mustRedraw = true;
-		update();
+        Util::setSetting("isotherms_Step", step);
+        drawer->isotherms_Step = step;
+        mustRedraw = true;
+        update();
     }
 }
 //-------------------------------------------------------
@@ -638,7 +638,7 @@ void Terrain::setLinesThetaE_Altitude (Altitude alt)
 {
     if (drawer->linesThetaEAltitude != alt) {
         drawer->linesThetaEAltitude = alt;
-		DBGQS (AltitudeStr::toString (alt));
+        DBGQS (AltitudeStr::toString (alt));
         Util::setSetting ("linesThetaEAltitude", AltitudeStr::serialize(alt));
         mustRedraw = true;
         update();
@@ -656,10 +656,10 @@ void Terrain::setDrawLinesThetaE (bool b) {
 //-------------------------------------------------------
 void Terrain::setLinesThetaE_Step (double step) {
     if (drawer->linesThetaE_Step != step) {
-		Util::setSetting("linesThetaE_Step", step);
-		drawer->linesThetaE_Step = step;
-		mustRedraw = true;
-		update();
+        Util::setSetting("linesThetaE_Step", step);
+        drawer->linesThetaE_Step = step;
+        mustRedraw = true;
+        update();
     }
 }
 //-------------------------------------------------------
@@ -711,11 +711,11 @@ bool  Terrain::getSelectedLine(double *x0, double *y0, double *x1, double *y1)
 //---------------------------------------------------------
 bool  Terrain::getGribFileRectangle(double *x0, double *y0, double *x1, double *y1)
 {
-	if (griddedPlot) {
-		if (griddedPlot->isReaderOk()) {
-			return griddedPlot->getReader()->getZoneExtension (x0,y0, x1,y1);
-		}
-	}
+    if (griddedPlot) {
+        if (griddedPlot->isReaderOk()) {
+            return griddedPlot->getReader()->getZoneExtension (x0,y0, x1,y1);
+        }
+    }
     return false;
 }
 
@@ -725,90 +725,90 @@ bool  Terrain::getGribFileRectangle(double *x0, double *y0, double *x1, double *
 FileDataType Terrain::loadMeteoDataFile (const QString& fileName, bool zoom)
 {
     indicateWaitingMap();
-	currentFileType = DATATYPE_NONE;
-	bool ok = false;
-	
-	taskProgress = new LongTaskProgress (this);
-	assert (taskProgress);
-	taskProgress->continueDownload = true;
-	
+    currentFileType = DATATYPE_NONE;
+    bool ok = false;
+    
+    taskProgress = new LongTaskProgress (this);
+    assert (taskProgress);
+    taskProgress->continueDownload = true;
+    
     if (griddedPlot != nullptr) {
-		delete griddedPlot;
+        delete griddedPlot;
         griddedPlot = nullptr;
-	}
-	taskProgress->setMessage (LongTaskMessage::LTASK_OPEN_FILE);
-	taskProgress->setValue (0);
+    }
+    taskProgress->setMessage (LongTaskMessage::LTASK_OPEN_FILE);
+    taskProgress->setValue (0);
     //--------------------------------------------------------
     // Ouverture du fichier
     //--------------------------------------------------------
     int nbrecs;
     {
-	    ZUFILE *file = zu_open (qPrintable(fileName), "rb", ZU_COMPRESS_AUTO);
+        ZUFILE *file = zu_open (qPrintable(fileName), "rb", ZU_COMPRESS_AUTO);
         if (file == nullptr) {
-        	erreur("Can't open file: %s", qPrintable(fileName));
-			taskProgress->setVisible (false);
-			delete taskProgress;
+            erreur("Can't open file: %s", qPrintable(fileName));
+            taskProgress->setVisible (false);
+            delete taskProgress;
             taskProgress = nullptr;
-	        return DATATYPE_NONE;
-		}
-		GribReader r;
-	    QObject::connect(taskProgress, &LongTaskProgress::canceled, &r, &LongTaskMessage::cancel);
-		nbrecs = r.countGribRecords (file);
-		zu_close(file);
-	}
+            return DATATYPE_NONE;
+        }
+        GribReader r;
+        QObject::connect(taskProgress, &LongTaskProgress::canceled, &r, &LongTaskMessage::cancel);
+        nbrecs = r.countGribRecords (file);
+        zu_close(file);
+    }
 
     //----------------------------------------------
     GriddedPlotter  *griddedPlot_Temp = nullptr;
-	if (nbrecs>0 && !ok && taskProgress->continueDownload) {	// try to load a GRIB file
-		//DBGQS("try to load a GRIB file: "+fileName);
-		taskProgress->setWindowTitle (tr("Open file")+" GRIB");
-		taskProgress->setVisible (true);
-		taskProgress->setValue (0);
-		griddedPlot_Temp = new GribPlot ();
-		assert(griddedPlot_Temp);
-		griddedPlot_Temp->loadFile (fileName, taskProgress, nbrecs);    // GRIB file ?
-		if (griddedPlot_Temp->isReaderOk()) {
-			currentFileType = DATATYPE_GRIB;
-			ok = true;
-		}
-		else {
-			delete griddedPlot_Temp;
+    if (nbrecs>0 && !ok && taskProgress->continueDownload) {	// try to load a GRIB file
+        //DBGQS("try to load a GRIB file: "+fileName);
+        taskProgress->setWindowTitle (tr("Open file")+" GRIB");
+        taskProgress->setVisible (true);
+        taskProgress->setValue (0);
+        griddedPlot_Temp = new GribPlot ();
+        assert(griddedPlot_Temp);
+        griddedPlot_Temp->loadFile (fileName, taskProgress, nbrecs);    // GRIB file ?
+        if (griddedPlot_Temp->isReaderOk()) {
+            currentFileType = DATATYPE_GRIB;
+            ok = true;
+        }
+        else {
+            delete griddedPlot_Temp;
             griddedPlot_Temp = nullptr;
-		}
-	}
-	taskProgress->setVisible (false);
-	
-	griddedPlot = griddedPlot_Temp;
-	if (ok) {	// initializes data plotter
-		switch (currentFileType) {
-			case DATATYPE_GRIB :
-				griddedPlot_Temp->setInterpolateValues (interpolateValues);
-				griddedPlot_Temp->setWindArrowsOnGrid  (windArrowsOnGribGrid);
-				griddedPlot_Temp->setCurrentArrowsOnGrid  (currentArrowsOnGribGrid);
-				griddedPlot_Temp->interpolateMissingRecords (interpolateMissingRecords);
-				griddedPlot_Temp->duplicateFirstCumulativeRecord (duplicateFirstCumulativeRecord);
-				griddedPlot_Temp->duplicateMissingWaveRecords (duplicateMissingWaveRecords);
-				griddedPlot_Temp->setCurrentDateClosestFromNow ();
-				griddedPlot_Temp->setUseJetStreamColorMap (
-								Util::getSetting("useJetStreamColorMap", false).toBool());
-				griddedPlot_Temp->setUseGustColorAbsolute (
-								Util::getSetting("useAbsoluteGustSpeed", false).toBool());
+        }
+    }
+    taskProgress->setVisible (false);
+    
+    griddedPlot = griddedPlot_Temp;
+    if (ok) {	// initializes data plotter
+        switch (currentFileType) {
+            case DATATYPE_GRIB :
+                griddedPlot_Temp->setInterpolateValues (interpolateValues);
+                griddedPlot_Temp->setWindArrowsOnGrid  (windArrowsOnGribGrid);
+                griddedPlot_Temp->setCurrentArrowsOnGrid  (currentArrowsOnGribGrid);
+                griddedPlot_Temp->interpolateMissingRecords (interpolateMissingRecords);
+                griddedPlot_Temp->duplicateFirstCumulativeRecord (duplicateFirstCumulativeRecord);
+                griddedPlot_Temp->duplicateMissingWaveRecords (duplicateMissingWaveRecords);
+                griddedPlot_Temp->setCurrentDateClosestFromNow ();
+                griddedPlot_Temp->setUseJetStreamColorMap (
+                                Util::getSetting("useJetStreamColorMap", false).toBool());
+                griddedPlot_Temp->setUseGustColorAbsolute (
+                                Util::getSetting("useAbsoluteGustSpeed", false).toBool());
 
-				break;
-			default :
-				break;
-		}
-	}
-	else {
-		//DBG("ERROR: unknown file type");
-	}
-	
-	isSelectionZoneEnCours = false;
-	isDraggingMapEnCours = false;
+                break;
+            default :
+                break;
+        }
+    }
+    else {
+        //DBG("ERROR: unknown file type");
+    }
+    
+    isSelectionZoneEnCours = false;
+    isDraggingMapEnCours = false;
     selX0 = selY0 = 0;
     selX1 = selY1 = 0;
     isEarthMapValid = false;
-	mustRedraw = true;
+    mustRedraw = true;
     if (zoom) {
         zoomOnFileZone();    // Zoom sur la zone couverte par le fichier GRIB
     }
@@ -817,12 +817,12 @@ FileDataType Terrain::loadMeteoDataFile (const QString& fileName, bool zoom)
 
     update();
 
-	bool cancelled = ! taskProgress->continueDownload;
-	delete taskProgress;
+    bool cancelled = ! taskProgress->continueDownload;
+    delete taskProgress;
     taskProgress = nullptr;
-	
-	if (cancelled)
-		return DATATYPE_CANCELLED;
+    
+    if (cancelled)
+        return DATATYPE_CANCELLED;
 
     return currentFileType;
 }
@@ -831,7 +831,7 @@ FileDataType Terrain::loadMeteoDataFile (const QString& fileName, bool zoom)
 GriddedPlotter *Terrain::getGriddedPlotter ()
 {
     if (currentFileType == DATATYPE_GRIB) {
-		return griddedPlot;
+        return griddedPlot;
     }
     return nullptr;
 }
@@ -840,43 +840,43 @@ GriddedPlotter *Terrain::getGriddedPlotter ()
 void   Terrain::closeMeteoDataFile()
 {
     if (griddedPlot != nullptr) {
-		delete griddedPlot;
+        delete griddedPlot;
         griddedPlot = nullptr;
-	}
-	currentFileType = DATATYPE_NONE;
-	mustRedraw = true;
+    }
+    currentFileType = DATATYPE_NONE;
+    mustRedraw = true;
     update();
 }
 
 //---------------------------------------------------------
 void Terrain::zoomOnFileZone ()
 {
-	double x0,y0, x1,y1;
-	bool ok = false;
+    double x0,y0, x1,y1;
+    bool ok = false;
     if (currentFileType == DATATYPE_GRIB) {
         if (griddedPlot!=nullptr && griddedPlot->isReaderOk()) {
-			ok = griddedPlot->getReader()->getZoneExtension(&x0,&y0, &x1,&y1);
-		}
+            ok = griddedPlot->getReader()->getZoneExtension(&x0,&y0, &x1,&y1);
+        }
     }
 
-	if (ok)	{
-		this->zoomOnZone (x0, y0, x1, y1);
-	}
+    if (ok)	{
+        this->zoomOnZone (x0, y0, x1, y1);
+    }
 }
 //---------------------------------------------------------
 void  Terrain::setSpecialZone  (double x0, double y0, double x1, double y1)
 {
-	double tmp;
-	if (x0 > y0) {
-		tmp=x0; x0=x1; x1=tmp;
-	}
-	if (y0 > y0) {
-		tmp=y0; y0=y1; y1=tmp;
-	}
-	specialZoneX0 = x0;
-	specialZoneY0 = y0;
-	specialZoneX1 = x1;
-	specialZoneY1 = y1;
+    double tmp;
+    if (x0 > y0) {
+        tmp=x0; x0=x1; x1=tmp;
+    }
+    if (y0 > y0) {
+        tmp=y0; y0=y1; y1=tmp;
+    }
+    specialZoneX0 = x0;
+    specialZoneY0 = y0;
+    specialZoneX1 = x1;
+    specialZoneY1 = y1;
 
     // we need to show the special zone after selecting it
     zoomOnZone(x0, y0, x1, y1);
@@ -885,22 +885,22 @@ void  Terrain::setSpecialZone  (double x0, double y0, double x1, double y1)
 //---------------------------------------------------------
 void  Terrain::showSpecialZone (bool b)
 {
- 	mustShowSpecialZone = b;
+    mustShowSpecialZone = b;
 }
 
 //---------------------------------------------------------
 void Terrain::zoomOnZone (double x0, double y0, double x1, double y1)
 {
-	DBG("zoom on x0 %f x1 %f\n", x0, x1);
-	double mh, mv;
-	if (x0 > x1) {
-		x0 -= 360.;
-		DBG("NEW zoom on x0 %f x1 %f\n", x0, x1);
-	}
-	mh = fabs(x0-x1)*0.05;
-	mv = fabs(y0-y1)*0.05;
-	proj->setVisibleArea (x0-mh,y0-mv, x1+mh,y1+mv);
-	setProjection (proj);
+    DBG("zoom on x0 %f x1 %f\n", x0, x1);
+    double mh, mv;
+    if (x0 > x1) {
+        x0 -= 360.;
+        DBG("NEW zoom on x0 %f x1 %f\n", x0, x1);
+    }
+    mh = fabs(x0-x1)*0.05;
+    mv = fabs(y0-y1)*0.05;
+    proj->setVisibleArea (x0-mh,y0-mv, x1+mh,y1+mv);
+    setProjection (proj);
 }
 
 //---------------------------------------------------------
@@ -908,7 +908,7 @@ void Terrain::slotMustRedraw()
 {
     indicateWaitingMap();
     isEarthMapValid = false;
-	mustRedraw = true;
+    mustRedraw = true;
     update();
 }
 //---------------------------------------------------------
@@ -918,7 +918,7 @@ void Terrain::setCurrentDate(time_t t)
     {
         indicateWaitingMap();
         griddedPlot->setCurrentDate(t);
-		mustRedraw = true;
+        mustRedraw = true;
         update();
     }
 }
@@ -936,7 +936,7 @@ void Terrain::enterEvent (QEvent * /*e*/) {
 //---------------------------------------------------------
 void Terrain::leaveEvent (QEvent * e) {
 //printf("leave\n");
-	emit mouseLeave (e);
+    emit mouseLeave (e);
     setCursor(enterCursor);
 }
 
@@ -944,7 +944,7 @@ void Terrain::leaveEvent (QEvent * e) {
 void  Terrain::keyPressEvent (QKeyEvent *e)
 {
 //printf("Terrain::keyPressEvent\n");
-	keyModifiers = e->modifiers();
+    keyModifiers = e->modifiers();
     if (keyModifiers == Qt::ControlModifier) {
         setCursor(controlCursor);
     }
@@ -959,7 +959,7 @@ void  Terrain::keyPressEvent (QKeyEvent *e)
 void  Terrain::keyReleaseEvent (QKeyEvent *e)
 {
 //printf("keyReleaseEvent\n");
-	keyModifiers = e->modifiers();
+    keyModifiers = e->modifiers();
     if (keyModifiers == Qt::ControlModifier) {
         setCursor(controlCursor);
     }
@@ -975,26 +975,26 @@ void  Terrain::wheelEvent(QWheelEvent * e)
 {
 //printf("wheelEvent\n");
     double k = 1 + .002 * e->angleDelta().y();
-	
+    
     if (e->angleDelta().y() != 0)
-		deltaZoomWheel *= k;
+        deltaZoomWheel *= k;
     else {
         e->ignore();
         return;
     }
 
-	// Le timer évite les multiples update() pendant les changements de taille
+    // Le timer évite les multiples update() pendant les changements de taille
     timerZoomWheel->stop();	 // pas d'update() tout de suite
     timerZoomWheel->start(10); // update() seulement après une petite inactivité
 }
 //---------------------------------------------------------
 void Terrain::slotTimerZoomWheel () {
     if (deltaZoomWheel != 1) {
-		//printf("slotTimerZoomWheel\n");
-		proj->zoom(deltaZoomWheel);
-		deltaZoomWheel = 1;
-		setProjection(proj);
-		//DBGN(proj->getScale());
+        //printf("slotTimerZoomWheel\n");
+        proj->zoom(deltaZoomWheel);
+        deltaZoomWheel = 1;
+        setProjection(proj);
+        //DBGN(proj->getScale());
     }
 }
 
@@ -1005,8 +1005,8 @@ void Terrain::mousePressEvent (QMouseEvent * e) {
     if (e->button() == Qt::LeftButton)
     {
         // Début de sélection de zone rectangulaire
-		if (e->modifiers() == Qt::ControlModifier) {
-		// TODO use  tiles to drag map
+        if (e->modifiers() == Qt::ControlModifier) {
+        // TODO use  tiles to drag map
             setCursor(controlCursorClick);
 
             if (isMouseLeftSelect) {
@@ -1027,12 +1027,12 @@ void Terrain::mousePressEvent (QMouseEvent * e) {
             } else {
                 isDraggingMapEnCours = true;
             }
-		}
+        }
         proj->screen2map(e->position().toPoint().x(),e->position().toPoint().y(), &selX1, &selY1);
         selX0 = selX1;
         selY0 = selY1;
-		globalX0 = e->globalPosition().toPoint().x();
-		globalY0 = e->globalPosition().toPoint().y();
+        globalX0 = e->globalPosition().toPoint().x();
+        globalY0 = e->globalPosition().toPoint().y();
         lastMouseX = e->position().toPoint().x();
         lastMouseY = e->position().toPoint().y();
         update();
@@ -1052,12 +1052,12 @@ void Terrain::mouseReleaseEvent (QMouseEvent * e) {
     } else {
         setCursor(primaryCursor);
     }
-	
+    
     if (isDraggingMapEnCours)
     {
-		// TODO use  tiles to drag map
+        // TODO use  tiles to drag map
         isDraggingMapEnCours = false;
-		setProjection (proj);
+        setProjection (proj);
     }
     if (isSelectionZoneEnCours)
     {
@@ -1087,26 +1087,26 @@ void Terrain::mouseMoveEvent (QMouseEvent * e)
 {
     if (isDraggingMapEnCours)
     {
-		// TODO use  tiles to drag map
-		double x0, y0, x1, y1;
-		int mx = lastMouseX-e->position().toPoint().x();
-		int my = lastMouseY-e->position().toPoint().y();
-		proj->screen2map (mx, my,  &x0, &y0);
-		proj->screen2map (mx+width(), my+height(),  &x1, &y1);
-		proj->setVisibleArea (x0,y0, x1,y1);
-		setProjection (proj);
+        // TODO use  tiles to drag map
+        double x0, y0, x1, y1;
+        int mx = lastMouseX-e->position().toPoint().x();
+        int my = lastMouseY-e->position().toPoint().y();
+        proj->screen2map (mx, my,  &x0, &y0);
+        proj->screen2map (mx+width(), my+height(),  &x1, &y1);
+        proj->setVisibleArea (x0,y0, x1,y1);
+        setProjection (proj);
     }
     else if (isSelectionZoneEnCours)
     {
-		proj->screen2map (e->position().toPoint().x(),e->position().toPoint().y(), &selX1, &selY1);
-		update();	// draw selection rectangle
-		if (selOverlay)
-			selOverlay->update ();
+        proj->screen2map (e->position().toPoint().x(),e->position().toPoint().y(), &selX1, &selY1);
+        update();	// draw selection rectangle
+        if (selOverlay)
+            selOverlay->update ();
     }
     
-	lastMouseX = e->position().toPoint().x();
-	lastMouseY = e->position().toPoint().y();
-	emit mouseMoved(e);
+    lastMouseX = e->position().toPoint().x();
+    lastMouseY = e->position().toPoint().y();
+    emit mouseMoved(e);
 }
 //---------------------------------------------------------
 void Terrain::setMouseLeftSelect(bool isSelect)
@@ -1129,35 +1129,35 @@ void Terrain::setMouseLeftSelect(bool isSelect)
 //---------------------------------------------------------
 void Terrain::resizeEvent (QResizeEvent * /*e*/)
 {
-	static int cpt = 0;
-	cpt ++;
-	
+    static int cpt = 0;
+    cpt ++;
+    
     indicateWaitingMap();
 
-	int W = width();
-	int H = height();
-	double x, y;
-	proj->screen2map(0, 0, &x, &y);	// position du coin haut-gauche
+    int W = width();
+    int H = height();
+    double x, y;
+    proj->screen2map(0, 0, &x, &y);	// position du coin haut-gauche
     proj->setScreenSize(W, H);
-	
+    
     if (cpt > 1) {   // pas de repositionnement lors de l'ouverture (1er resize)
-    	proj->setMapPointInScreen(x,y, 0,0); // coin haut-gauche fixe
+        proj->setMapPointInScreen(x,y, 0,0); // coin haut-gauche fixe
     }
     if (glCanvas) {
         glCanvas->setGeometry (0, 0, W, H);
         selOverlay->setGeometry (0, 0, W, H);
     }
     isResizing = true;
-	
-	// Le timer évite les multiples update() pendant les changements de taille
+    
+    // Le timer évite les multiples update() pendant les changements de taille
     timerResize->stop();	 // pas d'update() tout de suite
-	timerResize->start(100); // update() seulement après une petite inactivité
+    timerResize->start(100); // update() seulement après une petite inactivité
 }
 //---------------------------------------------------------
 void Terrain::slotTimerResize () {
     if (isResizing) {
-		isEarthMapValid = false;
-		mustRedraw = true;
+        isEarthMapValid = false;
+        mustRedraw = true;
         isResizing = false;
         update();
     }
@@ -1291,89 +1291,89 @@ void Terrain::paintEvent(QPaintEvent *)
     QPainter pnt (this);
     if (!isResizing || !firstDrawingIsDone)
     {
-		firstDrawingIsDone = true;
+        firstDrawingIsDone = true;
         // Draw the map and the GRIB data
         QCursor oldcursor = cursor();
         setCursor(Qt::WaitCursor);
         
         switch (currentFileType) {
-			case DATATYPE_GRIB :
-				drawer->draw_GSHHS_and_GriddedData 
-					(pnt, mustRedraw, isEarthMapValid, proj, griddedPlot, drawCartouche);
-				break;
-			default :
-				drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
+            case DATATYPE_GRIB :
+                drawer->draw_GSHHS_and_GriddedData 
+                    (pnt, mustRedraw, isEarthMapValid, proj, griddedPlot, drawCartouche);
+                break;
+            default :
+                drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
         }
-		
+        
         setCursor(oldcursor);
-		isEarthMapValid = true;
-		mustRedraw = false;
-		pleaseWait = false;
+        isEarthMapValid = true;
+        mustRedraw = false;
+        pleaseWait = false;
     }
     else {
         switch (currentFileType) {
-			case DATATYPE_GRIB :
-				drawer->draw_GSHHS_and_GriddedData 
-						(pnt, false, true, proj, griddedPlot);
-				break;
-			default :
-				drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
+            case DATATYPE_GRIB :
+                drawer->draw_GSHHS_and_GriddedData 
+                        (pnt, false, true, proj, griddedPlot);
+                break;
+            default :
+                drawer->draw_GSHHS (pnt, mustRedraw, isEarthMapValid, proj);
         }
-	}
+    }
 }
 //------------------------------------------------------------------
 time_t Terrain::getCurrentDate()
 {
-	switch (currentFileType) {
-		case DATATYPE_GRIB :
-			if (griddedPlot && griddedPlot->isReaderOk() )
-				return griddedPlot->getCurrentDate();
-			break;
-		default :
-			return 0;
-	}
-	return 0;
+    switch (currentFileType) {
+        case DATATYPE_GRIB :
+            if (griddedPlot && griddedPlot->isReaderOk() )
+                return griddedPlot->getCurrentDate();
+            break;
+        default :
+            return 0;
+    }
+    return 0;
 }
 //------------------------------------------------------------------------
 QPixmap * Terrain::createPixmap (time_t date, int width, int height)
 {
-	Projection *scaledproj = proj->clone(); 
-	MapDrawer  *scaleddrawer = new MapDrawer (*drawer);
+    Projection *scaledproj = proj->clone(); 
+    MapDrawer  *scaleddrawer = new MapDrawer (*drawer);
     QPixmap *pixmap = nullptr;
-	
-	if (scaledproj && scaleddrawer)
-	{
-		double x0,y0, x1,y1;
-		scaledproj->getVisibleArea (&x0,&y0, &x1,&y1);
-		scaledproj->setScreenSize  (width, height);
-		scaledproj->setVisibleArea (x0,y0, x1,y1);
-		switch (currentFileType) {
-			case DATATYPE_GRIB :
-				if (griddedPlot && griddedPlot->isReaderOk() )
-				{
-					pixmap = scaleddrawer->createPixmap_GriddedData ( 
-										date, 
-										false, 
-										griddedPlot, 
-										scaledproj, 
-										getListPOIs() );
-				}
-				break;
-			default :	// draw only map
-				pixmap = scaleddrawer->createPixmap_GriddedData ( 
-									date, 
-									false, 
+    
+    if (scaledproj && scaleddrawer)
+    {
+        double x0,y0, x1,y1;
+        scaledproj->getVisibleArea (&x0,&y0, &x1,&y1);
+        scaledproj->setScreenSize  (width, height);
+        scaledproj->setVisibleArea (x0,y0, x1,y1);
+        switch (currentFileType) {
+            case DATATYPE_GRIB :
+                if (griddedPlot && griddedPlot->isReaderOk() )
+                {
+                    pixmap = scaleddrawer->createPixmap_GriddedData ( 
+                                        date, 
+                                        false, 
+                                        griddedPlot, 
+                                        scaledproj, 
+                                        getListPOIs() );
+                }
+                break;
+            default :	// draw only map
+                pixmap = scaleddrawer->createPixmap_GriddedData ( 
+                                    date, 
+                                    false, 
                                     nullptr,
-									scaledproj, 
-									getListPOIs() );
-		}
-	}
-	else {
-		DBG("Memory problem... ");
-	}
-	delete scaledproj;
-	delete scaleddrawer;
-	return pixmap;
+                                    scaledproj, 
+                                    getListPOIs() );
+        }
+    }
+    else {
+        DBG("Memory problem... ");
+    }
+    delete scaledproj;
+    delete scaleddrawer;
+    return pixmap;
 }
 
 //---------------------------------------------------------
@@ -1405,16 +1405,16 @@ void Terrain::slot_Zoom_Sel()
         selX1 = selY1 = 0;
         isSelectionZoneEnCours = false;
         isEarthMapValid = false;
-		mustRedraw = true;
+        mustRedraw = true;
         zoomOnFileZone();
         update();
     }
-	setProjection(proj);
+    setProjection(proj);
 }
 //---------------------------------------------------------
 void Terrain::slot_Zoom_All()
 {
-	proj->setVisibleAreaEarth();
+    proj->setVisibleAreaEarth();
     setProjection(proj);
 }
 //------------------------------------------------
@@ -1442,16 +1442,16 @@ void Terrain::slot_Go_Down()
 //---------------------------------------------------------
 void Terrain::setShowPOIs(bool show)
 {
-	Util::setSetting("showPOIs", show);
-	// list of all the POI's
-	QList<POI*> lpois = getListPOIs();
-	for (auto lpoi : lpois)
-	{
-		if (show)
-			lpoi->setVisible(true);
-		else
-			lpoi->setVisible(false);
-	}
+    Util::setSetting("showPOIs", show);
+    // list of all the POI's
+    QList<POI*> lpois = getListPOIs();
+    for (auto lpoi : lpois)
+    {
+        if (show)
+            lpoi->setVisible(true);
+        else
+            lpoi->setVisible(false);
+    }
 }
 
 //-------------------------------------------------------
@@ -1459,7 +1459,7 @@ void Terrain::setGeopotentialData (const DataCode &dtc)
 {
 //	griddedPlot->getReader()->hasData (dtc);
     if (drawer->getGeopotentialData() != dtc) {
-		Util::setSetting ("geopotentialLinesData", DataCodeStr::serialize(dtc));
+        Util::setSetting ("geopotentialLinesData", DataCodeStr::serialize(dtc));
         drawer->setGeopotentialData (dtc);
         mustRedraw = true;
         update();
@@ -1469,41 +1469,41 @@ void Terrain::setGeopotentialData (const DataCode &dtc)
 void Terrain::setDrawGeopotential (bool b)
 {
     if (drawer->showGeopotential != b) {
-		drawer->showGeopotential = b;
-		Util::setSetting ("drawGeopotentialLines", b);
-		mustRedraw = true;
-		update();
+        drawer->showGeopotential = b;
+        Util::setSetting ("drawGeopotentialLines", b);
+        mustRedraw = true;
+        update();
     }
 }
 //-------------------------------------------------------
 void Terrain::setDrawGeopotentialLabels (bool b)
 {
     if (drawer->showGeopotentialLabels != b) {
-		drawer->showGeopotentialLabels = b;
-		Util::setSetting ("drawGeopotentialLinesLabels", b);
-		mustRedraw = true;
-		update(); 
+        drawer->showGeopotentialLabels = b;
+        Util::setSetting ("drawGeopotentialLinesLabels", b);
+        mustRedraw = true;
+        update(); 
     }
 }
 //-------------------------------------------------------
 void Terrain::setGeopotentialStep (int step)
 {
     if (drawer->geopotentialStep != step)  {
-		drawer->geopotentialStep = step;
-		Util::setSetting ("drawGeopotentialLinesStep", step);
-		mustRedraw = true;
-		update();
+        drawer->geopotentialStep = step;
+        Util::setSetting ("drawGeopotentialLinesStep", step);
+        mustRedraw = true;
+        update();
     }
 }
 //-------------------------------------------------------
 DataCode Terrain::getColorMapData ()
 { 
-	DataCode dtc = drawer->getColorMapData();
-	if (dtc.dataType == GRB_PRV_WIND_XY2D) {
-		if (Util::getSetting("useJetStreamColorMap", false).toBool()) {
-			dtc.dataType = GRB_PRV_WIND_JET;
-		}
-	}
-	return dtc; 
+    DataCode dtc = drawer->getColorMapData();
+    if (dtc.dataType == GRB_PRV_WIND_XY2D) {
+        if (Util::getSetting("useJetStreamColorMap", false).toBool()) {
+            dtc.dataType = GRB_PRV_WIND_JET;
+        }
+    }
+    return dtc; 
 }
 

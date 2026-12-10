@@ -123,7 +123,7 @@ class GshhsReader
         int quality, userPreferredQuality;  // 5 levels: 0=low ... 4=full
         int  getQuality()   {return quality;}
         void setQuality (int quality);
-		void selectBestQuality (Projection *proj);
+        void selectBestQuality (Projection *proj);
 
         QString fpath;     // directory containing gshhs files
         
@@ -140,7 +140,7 @@ class GshhsReader
         // Listes de polygones
         // Pour chaque type, une liste par niveau de qualité,
         // pour éviter les relectures de fichier (pb mémoire ?)
-		bool  isListCreator;
+        bool  isListCreator;
         std::vector <GshhsPolygon*> * lsPoly_level1  [5];
         std::vector <GshhsPolygon*> * lsPoly_level2  [5];
         std::vector <GshhsPolygon*> * lsPoly_level3  [5];
