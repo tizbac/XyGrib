@@ -50,6 +50,18 @@ jobs:
           export PATH="/tmp:$PATH"
           ./packaging/appimage/build-appimage.sh build release-out
 
+      - name: Verify AppImage bundled libbz2
+        run: |
+          # A field crash inside BZ2_bzDecompressInit was not reproducible
+          # against a healthy bundle; make sure the bundle that ships is
+          # healthy: extract the AppImage and decompress through ITS libbz2.
+          mkdir -p /tmp/aiverify && cd /tmp/aiverify
+          APPIMAGE_EXTRACT_AND_RUN=1 "$GITHUB_WORKSPACE"/release-out/*.AppImage --appimage-extract > /dev/null
+          gcc -O1 "$GITHUB_WORKSPACE"/packaging/appimage/bz2probe.c -o bz2probe \
+              -Lsquashfs-root/usr/lib -lbz2 -I/usr/include
+          cp /etc/hostname /tmp/t.in && bzip2 -c /tmp/t.in > /tmp/t.bz2
+          LD_LIBRARY_PATH=squashfs-root/usr/lib ./bz2probe /tmp/t.bz2
+
       - name: Smoke test AppImage
         run: |
           export APPIMAGE_EXTRACT_AND_RUN=1
