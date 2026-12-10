@@ -51,6 +51,7 @@ QString DialogLoadGRIB::getFile (QNetworkAccessManager *netManager, QWidget *par
 void DialogLoadGRIB::closeEvent (QCloseEvent *)
 {
     if (loadgrib) {
+        loadgrib->abort ();
         loadgrib->deleteLater ();
         loadgrib = nullptr;
 	}
@@ -58,6 +59,7 @@ void DialogLoadGRIB::closeEvent (QCloseEvent *)
 void DialogLoadGRIB::slotFinished (int)
 {
     if (loadgrib) {
+        loadgrib->abort ();
         loadgrib->deleteLater ();
         loadgrib = nullptr;
 	}
@@ -1529,6 +1531,7 @@ void DialogLoadGRIB::slotBtCancel()
     {
         loadInProgress = false;
         btCancel->setText(tr("Cancel"));
+        btOK->setEnabled(true);
         resetProgressBars();
         slotParameterUpdated();
         if (loadgrib) {

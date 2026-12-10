@@ -144,8 +144,14 @@ FileLoaderGRIB::FileLoaderGRIB (QNetworkAccessManager *manager, QWidget *parent)
 //-------------------------------------------------------------------------------
 FileLoaderGRIB::~FileLoaderGRIB ()
 {
-    for (int i = 0; i < localReplies.size(); i++) {
-        localReplies[i]->deleteLater ();
+    // Flag first so the error/finished handlers (which the aborts below run
+    // synchronously) do not schedule retries during teardown; abort now
+    // rather than waiting for deleteLater to destroy the replies.
+    downloadError = true;
+    const QList<QNetworkReply *> replies = localReplies;
+    for (int i = 0; i < replies.size(); i++) {
+        replies[i]->abort ();
+        replies[i]->deleteLater ();
     }
     localReplies.clear ();
 }
@@ -153,21 +159,26 @@ FileLoaderGRIB::~FileLoaderGRIB ()
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::stop ()
 {
-    for (int i = 0; i < localReplies.size(); i++) {
-        localReplies[i]->close ();
+    // Flag first: closing a reply runs the error/finished handlers
+    // synchronously and they must not schedule retries for a download that
+    // is being stopped. Iterate over a copy: those handlers also remove
+    // replies from localReplies, and walking the live list would skip
+    // replies (missed aborts).
+    downloadError = true;
+    const QList<QNetworkReply *> replies = localReplies;
+    for (int i = 0; i < replies.size(); i++) {
+        replies[i]->close ();
     }
-    if (! localReplies.isEmpty())
-        downloadError = true;
 }
 
 //-------------------------------------------------------------------------------
 void FileLoaderGRIB::abort ()
 {
-    for (int i = 0; i < localReplies.size(); i++) {
-        localReplies[i]->abort ();
+    downloadError = true;
+    const QList<QNetworkReply *> replies = localReplies;
+    for (int i = 0; i < replies.size(); i++) {
+        replies[i]->abort ();
     }
-    if (! localReplies.isEmpty())
-        downloadError = true;
 }
 
 //-------------------------------------------------------------------------------
@@ -308,10 +319,13 @@ void FileLoaderGRIB::askUserRetry (const QString& why)
         localAttempt = 0;
         retryCurrentStep ();
     } else {
+        // Set the flag BEFORE emitting: the dialog reacts to the error signal
+        // with a modal, and while that modal's nested loop runs the loader
+        // must not schedule retries or stack more modals on top of it.
+        downloadError = true;
         emit signalGribLoadError (
                 tr("Download aborted by user after %1 failed attempts.")
                         .arg (kFetchAttempts));
-        downloadError = true;
     }
 }
 
