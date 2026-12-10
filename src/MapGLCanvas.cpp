@@ -236,6 +236,12 @@ void MapGLCanvas::initializeGL ()
         m_lineVbo.bind ();
         m_lineVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
     }
+
+    // The first Terrain paint can run before this context exists (setScene
+    // then has nowhere to upload to). Let the owner re-render now that we
+    // can accept a scene.
+    if (onReady)
+        onReady ();
 }
 
 //-------------------------------------------------------------------------------
@@ -358,7 +364,12 @@ void MapGLCanvas::setField (const FieldLayer& field)
         m_fieldNj = field.nj;
         m_mapW = field.mapW;
         m_mapH = field.mapH;
-        m_fieldGeo = field;
+        m_fieldLon0 = field.lon0;
+        m_fieldLat0 = field.lat0;
+        m_fieldDlon = field.dlon;
+        m_fieldDlat = field.dlat;
+        m_fieldVmin = field.vmin;
+        m_fieldVmax = field.vmax;
     }
     doneCurrent ();
     update ();
@@ -377,7 +388,10 @@ void MapGLCanvas::paintGL ()
     if (m_glBroken || m_progOwn == nullptr || m_layerW <= 0)
         return;
 
-    glViewport (0, 0, width (), height ());
+    // The framebuffer is devicePixelRatio times the widget size; the layers
+    // are logical-sized and get upscaled by the viewport.
+    glViewport (0, 0, int (width () * devicePixelRatioF ()),
+                int (height () * devicePixelRatioF ()));
     glClearColor (0.0f, 0.0f, 0.0f, 0.0f);
     glClear (GL_COLOR_BUFFER_BIT);
 
@@ -443,10 +457,10 @@ void MapGLCanvas::paintGL ()
         m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGridSize"),
                                       float (m_fieldNi), float (m_fieldNj));
         m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGeo"),
-                                      float (m_fieldGeo.lon0), float (m_fieldGeo.lat0),
-                                      float (m_fieldGeo.dlon), float (m_fieldGeo.dlat));
+                                      float (m_fieldLon0), float (m_fieldLat0),
+                                      float (m_fieldDlon), float (m_fieldDlat));
         m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uVRange"),
-                                      float (m_fieldGeo.vmin), float (m_fieldGeo.vmax));
+                                      float (m_fieldVmin), float (m_fieldVmax));
         glActiveTexture (GL_TEXTURE0);
         glBindTexture (GL_TEXTURE_2D, m_texGrid);
         m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGrid"), 0);

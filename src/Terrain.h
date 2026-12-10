@@ -183,6 +183,8 @@ private:
     class SelectOverlay *selOverlay;
     class Projection *lastGLProj;      // clone of the projection layers were rendered with
     double      glShiftX, glShiftY;   // pending pan offset in pixels (GL mode)
+    int         zoomAnchorX = -1;     // cursor position of the last wheel zoom
+    int         zoomAnchorY = -1;
     QTimer     *glWatchdog = nullptr;
     bool        glWatchdogArmed = false;
     void        renderLayersGL ();

@@ -55,6 +55,10 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // reads layer pixel (x+dx, y+dy)).
         void setShift (double dxPx, double dyPx);
 
+        // Invoked once the GL context/shaders are ready, so the owner can
+        // re-render layers that were refused before initialization.
+        std::function<void()> onReady;
+
         // True once a scene has been uploaded and the context is alive.
         bool hasScene () const { return m_hasScene; }
 
@@ -103,7 +107,11 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         QOpenGLShaderProgram *m_coastProg = nullptr;
         QOpenGLBuffer         m_coastVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_coastCount = 0;
-        FieldLayer   m_fieldGeo;
+        // Only the scalars needed by the shader uniforms (copying the whole
+        // FieldLayer would duplicate the grid/lut/map vectors every render).
+        double       m_fieldLon0 = 0, m_fieldLat0 = 0;
+        double       m_fieldDlon = 0, m_fieldDlat = 0;
+        double       m_fieldVmin = 0, m_fieldVmax = 0;
         float                m_halfWidth = 1.0f;   // isoline half width, px
         unsigned int m_texBase   = 0;
         unsigned int m_texMeteo = 0;

@@ -77,6 +77,12 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     if (glMode) {
         glCanvas = new MapGLCanvas (this);
         glCanvas->setGeometry (rect ());
+        glCanvas->onReady = [this] () {
+            // The first paint may have run before the GL context existed;
+            // upload the layers now.
+            mustRedraw = true;
+            update ();
+        };
         selOverlay = new SelectOverlay (this);
         selOverlay->setGeometry (rect ());
         selOverlay->drawFn = [this] (QPainter &pnt) { drawOverlay (pnt); };
@@ -998,8 +1004,13 @@ void  Terrain::wheelEvent(QWheelEvent * e)
 //printf("wheelEvent\n");
     double k = 1 + .002 * e->angleDelta().y();
     
-    if (e->angleDelta().y() != 0)
+    if (e->angleDelta().y() != 0) {
         deltaZoomWheel *= k;
+        // Zoom around the cursor: remember the position under it now and
+        // put that map point back there after the scale change.
+        zoomAnchorX = e->position().toPoint().x();
+        zoomAnchorY = e->position().toPoint().y();
+    }
     else {
         e->ignore();
         return;
@@ -1012,11 +1023,15 @@ void  Terrain::wheelEvent(QWheelEvent * e)
 //---------------------------------------------------------
 void Terrain::slotTimerZoomWheel () {
     if (deltaZoomWheel != 1) {
-        //printf("slotTimerZoomWheel\n");
+        double lon = 0, lat = 0;
+        const bool anchor = zoomAnchorX >= 0 && zoomAnchorY >= 0;
+        if (anchor)
+            proj->screen2map (zoomAnchorX, zoomAnchorY, &lon, &lat);
         proj->zoom(deltaZoomWheel);
+        if (anchor)
+            proj->setMapPointInScreen (lon, lat, zoomAnchorX, zoomAnchorY);
         deltaZoomWheel = 1;
         setProjection(proj);
-        //DBGN(proj->getScale());
     }
 }
 
@@ -1193,6 +1208,13 @@ void Terrain::slotTimerResize () {
 //-------------------------------------------------------------------------------
 void Terrain::drawOverlay (QPainter &pnt)
 {
+    // Cartouche: an annotation on top of the map, so it must not pan with
+    // the layers (the raster path draws it into the map image instead).
+    if (drawCartouche && griddedPlot != nullptr
+        && currentFileType == DATATYPE_GRIB) {
+        drawer->draw_Cartouche_Gridded (pnt, proj, griddedPlot);
+    }
+
     if (selX0 != selX1 && selY0 != selY1) {
         pnt.setPen (selectColor);
         pnt.setBrush (QColor (100, 100, 100, 80));
@@ -1282,6 +1304,12 @@ void Terrain::renderLayersGL ()
 
     QImage baseImg;
     GshhsReader* gshhs = drawer->getGshhsReader ();
+    // The GL path never runs draw_Map_Background/drawSeaBorders, which are
+    // what normally pick the coastline detail level for the current zoom.
+    // Do it here, against the widget projection (the layer clone has a
+    // bigger screen and would select the wrong level).
+    if (gshhs != nullptr)
+        gshhs->selectQualityFor (proj);
     if (gshhs != nullptr && !gshhs->usesRangsReader ()) {
         baseImg = QImage (W, H, QImage::Format_ARGB32);
         baseImg.fill (drawer->getSeaColor ());
@@ -1468,10 +1496,10 @@ void Terrain::renderLayersGL ()
         {
             QPainter po (&overFore);
             po.setRenderHint (QPainter::Antialiasing, true);
-            // Strokes (coast/borders/rivers) are GL geometry now.
+            // Strokes (coast/borders/rivers) are GL geometry now; the
+            // cartouche is drawn by the screen-space overlay instead, so it
+            // stays put while the map pans.
             drawer->draw_Map_Foreground (po, p, true, true);
-            if (drawCartouche)
-                drawer->draw_Cartouche_Gridded (po, proj, griddedPlot, M, M);
         }
     }
 
@@ -1561,7 +1589,8 @@ void Terrain::paintEvent(QPaintEvent *)
                 glWatchdog = new QTimer (this);
                 glWatchdog->setSingleShot (true);
                 connect (glWatchdog, &QTimer::timeout, this, [this] () {
-                    if (glCanvas && !glCanvas->hasPainted ()) {
+                    if (glCanvas && glCanvas->hasScene ()
+                        && !glCanvas->hasPainted ()) {
                         qWarning () << "MapGLCanvas never painted; "
                                        "falling back to the raster renderer.";
                         glMode = false;
