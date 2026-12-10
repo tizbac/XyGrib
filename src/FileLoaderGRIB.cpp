@@ -96,7 +96,9 @@ static GribProvider* waveProviderFor (const QString& waveModel)
 //-------------------------------------------------------------------------------
 static QByteArray decompressBz2 (const QByteArray& body)
 {
-    bz_stream stream;
+    // Zero-initialised: BZ2_bzDecompressInit fills most fields, but a
+    // garbage stack struct has bitten us once already in the field.
+    bz_stream stream = {};
     if (BZ2_bzDecompressInit (&stream, 0, 0) != BZ_OK)
         return QByteArray ();
 
@@ -117,6 +119,8 @@ static QByteArray decompressBz2 (const QByteArray& body)
             break;
         if (ret != BZ_OK)
             ok = false;    // BZ_BUF_ERROR: truncated input or not bzip2
+        else if (stream.avail_in == 0)
+            ok = false;    // wants more input but none is left: truncated
     }
 
     BZ2_bzDecompressEnd (&stream);
