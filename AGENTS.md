@@ -31,6 +31,9 @@ sudo apt-get install -y cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools
 
 Arch: `base-devel cmake qt6-base qt6-tools libaec proj libnova openjpeg2 bzip2 zlib libpng`.
 
+Windows (MSYS2, UCRT64 flavor): `mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,winpthreads,qt6-base,qt6-tools,libnova,proj,openjpeg2,libpng,zlib,bzip2,libaec}`,
+then `cmake -G Ninja -DCMAKE_PREFIX_PATH="$MSYSTEM_PREFIX"` from an MSYS2 shell.
+
 Configure and build:
 
 ```
@@ -195,10 +198,15 @@ error naming the missing piece.
     hosts).
   - **Arch package**: `packaging/arch/PKGBUILD` via makepkg in an
     archlinux container.
-  - **Windows MSI**: Qt via aqtinstall, MSVC + Ninja, windeployqt into the
-    staging tree, then WiX 3 (`packaging/windows/generate_wxs.py` renders
-    the .wxs from the staged files; Product/Upgrade GUIDs are fixed
-    constants — keep them stable).
+  - **Windows MSI**: MSYS2 **UCRT64** (MinGW GCC + Qt6 + every dependency
+    from pacman; the MINGW64 flavor is deprecated and its sync DB no longer
+    carries libnova/proj/libaec/qt6-tools). `windeployqt` deploys Qt, then
+    `packaging/windows/collect_dlls.sh` walks the PE import tables and
+    copies the transitive non-Qt DLLs (PROJ drags in curl/sqlite/tiff/...).
+    WiX 3 then runs on the host (pwsh): `packaging/windows/generate_wxs.py`
+    renders the .wxs from the staged files — Product/Upgrade GUIDs are fixed
+    constants, keep them stable. Plain MSVC is not an option: there is no
+    x64 libnova for it (no vcpkg port either).
 - The old Qt5-era installer machinery (`linux-create-installer.sh`,
   `*-deploy-and-installer.sh`, `mac-*`, `appveyor.yml`, `.travis.yml`,
   `linux_build_appimage.sh`) is stale relic; `debian/` is kept for
