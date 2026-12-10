@@ -38,16 +38,24 @@ GshhsPolygon::GshhsPolygon(ZUFILE *file_)
 
     if (ok)
     {
+        // Sanity-check the point count: a corrupt/truncated file can yield
+        // a garbage n, and the loop below would then allocate until EOF
+        // (brk spam / hang). No real GSHHS ring exceeds a few thousand
+        // points; 50 M is a generous bound.
+        if (n <= 0 || n > 50000000)
+            ok = false;
         antarctic = (west==0 && east==360);
         double x, y=-90;
-        
-        for (int i=0; i<n; i++) {
+
+        for (int i=0; i<n && ok; i++) {
             x = GshhsPolygon::readInt4() * 1e-6;
             if (greenwich && x > 270)
                 x -= 360;
             y = GshhsPolygon::readInt4() * 1e-6;
             lsPoints.push_back(new GshhsPoint(x,y));
         }
+        if (!ok)
+            return;   // EOF mid-ring: caller deletes via isOk(); dtor frees points
         
         // force l'Antarctic à être un "rectangle" qui passe par le pôle
         if (antarctic) {
@@ -79,7 +87,10 @@ GshhsPolygon_WDB::GshhsPolygon_WDB(ZUFILE *file_)
     greenwich = false;
     antarctic = false;
     if (ok) {
-        for (int i=0; i<n; i++) {
+        // See GshhsPolygon::GshhsPolygon: bound n against corrupt files.
+        if (n <= 0 || n > 50000000)
+            ok = false;
+        for (int i=0; i<n && ok; i++) {
             double x, y;
             x = GshhsPolygon_WDB::readInt4() * 1e-6;
             if (greenwich && x > 270)
@@ -87,6 +98,8 @@ GshhsPolygon_WDB::GshhsPolygon_WDB(ZUFILE *file_)
             y = GshhsPolygon_WDB::readInt4() * 1e-6;
             lsPoints.push_back(new GshhsPoint(x,y));
         }
+        if (!ok)
+            return;   // EOF mid-ring: caller deletes via isOk(); dtor frees points
     }
 }
 

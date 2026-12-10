@@ -275,6 +275,17 @@ error naming the missing piece.
 
 ## Gotchas
 
+- **Never run text tools (`expand`, `sed -i`, formatters) over `data/`.**
+  The 2026-12-10 indentation commit ran `expand` over the tree and
+  silently corrupted the six binary `data/maps/gshhs/wdb_borders_*.b` /
+  `wdb_rivers_*.b` files (0x09 bytes at "line starts" became spaces),
+  shipping broken coast data in rc9–rc14: the WDB reader then parsed a
+  garbage point count and hung allocating (brk spam) at startup. Restored
+  from the pre-indentation baseline in rc15; the polygon constructors
+  now bound `n` (≤ 50 M) and bail out on EOF so corrupt/truncated data
+  degrades to skipped polygons instead of a hang. If you ever normalize
+  whitespace again, exclude `data/` and verify binaries with `cmp`.
+
 - `main.cpp` sets organization `openGribs` / domain `opengribs.org`; changing it moves
   users' settings INI path. Leave it alone unless intentional.
 - The update check now hits `api.github.com/repos/tizbac/XyGrib/releases/latest`
