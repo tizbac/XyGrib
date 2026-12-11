@@ -34,6 +34,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "MapDrawer.h"
 #include "GribPlot.h"
 #include "LongTaskProgress.h"
+#include "LineGeometry.h"
+
+#include <vector>
 
 
 //==============================================================================
@@ -193,6 +196,32 @@ private:
     int         zoomAnchorY = -1;
     QTimer     *glWatchdog = nullptr;
     bool        glWatchdogArmed = false;
+
+    // Cached base + foreground GL layers: the coast fill/outline geometry, the
+    // sea-coloured base image and the place-name layer only change when the
+    // projection, the size or a map setting changes - not when the user steps
+    // through forecast dates or switches parameter. Keyed on a snapshot of
+    // everything they are built from (see glBaseKeyMatches).
+    struct GLBaseCache {
+        bool     valid = false;
+        int      w = 0, h = 0;
+        QByteArray projType;
+        double   cx = 0, cy = 0, scale = 0, coefremp = 0;
+        bool     cylindrical = false;
+        bool     rangs = false;
+        QColor   sea, land;
+        QPen     seaBorders, borders, rivers;
+        bool     strokeBorders = false, strokeRivers = false;
+        bool     showGrid = false, showCountries = false;
+        int      citiesLevel = 0;
+        int      quality = 0;
+        QImage   base, fore;
+        std::vector<float>        coast;   // triangle vertices (x,y,rgba)
+        std::vector<LineInstance> strokes; // coast outlines, borders, rivers, grid
+    } glBase;
+    void        invalidateGLBase () {glBase.valid = false;}
+    bool        glBaseKeyMatches () const;
+
     void        createGLCanvas ();
     void        renderLayersGL ();
     void        drawOverlay (QPainter &pnt);

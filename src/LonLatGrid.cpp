@@ -185,24 +185,18 @@ void LonLatGrid::drawLabel(QPainter &pnt,
 
 
 //-------------------------------------------------------------------------------
-void LonLatGrid::segments (Projection *proj, std::vector<float>& segs)
+void LonLatGrid::segments (Projection *proj, std::vector<LineInstance>& segs)
 {
-    static const float kT[6] = { 0, 1, 1, 0, 1, 0 };
-    static const float kS[6] = { -1, -1, 1, -1, 1, 1 };
-    const float cr = 40 / 255.0f, cg = 40 / 255.0f, cb = 40 / 255.0f, ca = 1.0f;
+    // Half the widget size would do, but the canvas margin is not known here;
+    // cull generously and let the shader clip the rest.
+    const int w = proj->getW (), h = proj->getH ();
     auto push = [&] (int x0, int y0, int x1, int y1) {
-        for (int v = 0; v < 6; v++) {
-            segs.push_back (float (x0));
-            segs.push_back (float (y0));
-            segs.push_back (float (x1));
-            segs.push_back (float (y1));
-            segs.push_back (kS[v]);
-            segs.push_back (kT[v]);
-            segs.push_back (cr);
-            segs.push_back (cg);
-            segs.push_back (cb);
-            segs.push_back (ca);
-        }
+        if ((x0 < 0 && x1 < 0) || (x0 > w && x1 > w)
+            || (y0 < 0 && y1 < 0) || (y0 > h && y1 > h))
+            return;
+        segs.push_back (LineInstance { float (x0), float (y0),
+                                       float (x1), float (y1),
+                                       40, 40, 40, 255 });
     };
 
     {

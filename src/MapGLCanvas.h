@@ -2,7 +2,7 @@
 #define MAPGLCANVAS_H
 
 #include <QOpenGLWidget>
-#include <QOpenGLFunctions>
+#include <QOpenGLExtraFunctions>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLBuffer>
 #include <QOpenGLVertexArrayObject>
@@ -11,6 +11,8 @@
 #include <QPainter>
 #include <functional>
 #include <vector>
+
+#include "LineGeometry.h"
 
 /**
  * Surface format the map canvas shaders require (#version 330 core).
@@ -58,12 +60,21 @@ struct FieldLayer
     double dlon = 0, dlat = 0;
     double vmin = 0, vmax = 0;
     std::vector<float> lut;                // 256 * 4 floats (rgba 0..1)
+    // Per-pixel lon/lat mapping of the layer, at half resolution. On a
+    // cylindrical projection the longitude depends only on the column and
+    // the latitude only on the row, so it is stored as two 1-D tables
+    // (separable) - filling the 2-D version costs ~750k inverse projections
+    // per redraw, the two tables ~1.8k.
+    bool separable = false;
+    std::vector<float> mapX;              // mapW longitudes
+    std::vector<float> mapY;              // mapH latitudes
     std::vector<float> map;               // mapW * mapH * 2 (lon, lat)
     int mapW = 0, mapH = 0;
     bool empty () const {return values.empty ();}
 };
 
-class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
+
+class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
 {
     public:
         explicit MapGLCanvas (QWidget *parent = nullptr);
@@ -72,8 +83,12 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // All must have the same size: the widget plus marginPx on every
         // side (the margin is real map area around the viewport, so pans
         // can be done on the GPU without re-rendering). Clears the shift.
+        // uploadBase/uploadFore let a redraw that only changed the meteo
+        // layer (forecast step, parameter) skip the other two: they are the
+        // bulk of the per-redraw PCIe traffic.
         void setScene (const QImage& base, const QImage& meteo,
-                       const QImage& fore, int marginPx);
+                       const QImage& fore, int marginPx,
+                       bool uploadBase = true, bool uploadFore = true);
 
         // Pan offset in pixels applied at sample time (widget pixel (x,y)
         // reads layer pixel (x+dx, y+dy)).
@@ -95,10 +110,9 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // to fall back to the raster path when the GL canvas never paints.
         bool hasPainted () const { return m_painted; }
 
-        // Isolines as GL line geometry: interleaved floats, 10 per vertex
-        // (p0 xy, p1 xy, side, t, rgba), six vertices per segment. Empty
+        // Isolines as GL line geometry: one LineInstance per segment. Empty
         // clears the layer.
-        void setIsolines (const std::vector<float>& verts);
+        void setIsolines (const std::vector<LineInstance>& segs);
 
         // Scalar-field colormap layer (empty clears it).
         void setField (const FieldLayer& field);
@@ -107,9 +121,9 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // vertex (screen pixels). Empty clears the layer.
         void setCoastFill (const std::vector<float>& verts);
 
-        // Stroke segments (coast outlines, borders, rivers): expanded
-        // line-geometry vertices, same layout as the isolines. Empty clears.
-        void setStrokes (const std::vector<float>& verts);
+        // Stroke segments (coast outlines, borders, rivers), same layout as
+        // the isolines. Empty clears the layer.
+        void setStrokes (const std::vector<LineInstance>& segs);
 
     protected:
         void initializeGL () override;
@@ -117,13 +131,32 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         void resizeGL (int w, int h) override;
 
     private:
-        void uploadLayer (unsigned int& tex, const QImage& img);
+        void uploadLayer (unsigned int& tex, const QImage& img, bool realloc);
+        void uploadSegments (QOpenGLBuffer& vbo, int& count,
+                             const std::vector<LineInstance>& segs);
+        void drawSegments (QOpenGLBuffer& vbo, int count,
+                           double biasX, double biasY);
+        void cacheUniforms ();
         QOpenGLShaderProgram *createShaderProgram (const char *vert, const char *frag);
+
+        // Uniform locations, resolved once after linking: glGetUniformLocation
+        // is a driver-side name lookup (a synchronisation point on some
+        // stacks) and the frame path asks for ~20 of them per paint.
+        struct Uniforms {
+            int tex = -1, uvScale = -1, uvBias = -1;            // layer program
+            int coastViewport = -1, coastOffset = -1;           // coast fill
+            int lineViewport = -1, lineHalfWidth = -1, lineOffset = -1;
+            int fieldUvScale = -1, fieldUvBias = -1, fieldGridSize = -1,
+                fieldGeo = -1, fieldVRange = -1, fieldGrid = -1,
+                fieldMap = -1, fieldMapX = -1, fieldMapY = -1,
+                fieldSeparable = -1, fieldLut = -1;
+        } m_u;
 
         QOpenGLShaderProgram *m_progOwn = nullptr;
         QOpenGLBuffer         m_vbo     { QOpenGLBuffer::VertexBuffer };
         QOpenGLVertexArrayObject m_vao;    // core profile requires a bound VAO
         QOpenGLShaderProgram *m_lineProg = nullptr;
+        QOpenGLBuffer         m_lineCornerVbo { QOpenGLBuffer::VertexBuffer };
         QOpenGLBuffer         m_lineVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_isolCount = 0;
         QOpenGLBuffer         m_strokeVbo  { QOpenGLBuffer::VertexBuffer };
@@ -131,9 +164,14 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         QOpenGLShaderProgram *m_fieldProg = nullptr;
         QOpenGLBuffer         m_fieldVbo  { QOpenGLBuffer::VertexBuffer };
         unsigned int m_texGrid = 0, m_texMap = 0, m_texLut = 0;
+        unsigned int m_texMapX = 0, m_texMapY = 0;
         int          m_fieldNi = 0, m_fieldNj = 0;
-        int          m_mapW = 0, m_mapH = 0;
+        // Allocation size of the 2-D lon/lat mapping texture. The separable
+        // path allocates m_texMapX/m_texMapY instead, so this size - not the
+        // field's mapW/mapH - decides whether m_texMap has storage.
+        int          m_mapTexW = 0, m_mapTexH = 0;
         bool         m_hasField = false;
+        bool         m_fieldSeparable = false;
         QOpenGLShaderProgram *m_coastProg = nullptr;
         QOpenGLBuffer         m_coastVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_coastCount = 0;

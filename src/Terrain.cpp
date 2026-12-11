@@ -35,6 +35,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "LonLatGrid.h"
 #include "map/GshhsReader.h"
 #include <QHash>
+#include <QElapsedTimer>
+#include <typeinfo>
 #include "GriddedReader.h"
 #include "GriddedRecord.h"
 #include <limits>
@@ -43,6 +45,24 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // Margin (pixels) around the widget that the GL layer cache carries, so a
 // pan can shift-blit the cached textures before a full re-render is needed.
 static const double kGLMargin = 384.0;
+
+// Opt-in profiling of the GL path: XYGRIB_GL_PROFILE=1 logs per-phase timings
+// (layer rasterisation, geometry build, texture upload, frame paint).
+static bool glProfile ()
+{
+    static const bool on = qEnvironmentVariableIsSet ("XYGRIB_GL_PROFILE");
+    return on;
+}
+
+// Opt-in headless benchmark: XYGRIB_GL_BENCH=1 drives a fixed redraw/zoom
+// sequence on the live map, so the timings above can be collected without a
+// display (xvfb-run). XYGRIB_GL_HOLD=1 keeps the app alive on the cached-base
+// state afterwards, for a screenshot.
+static bool glBench ()
+{
+    static const bool on = qEnvironmentVariableIsSet ("XYGRIB_GL_BENCH");
+    return on;
+}
 
 //---------------------------------------------------------
 // Constructeur
@@ -128,6 +148,47 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     createCrossCursor ();
 
     setMouseLeftSelect(true);
+
+    // Benchmark harness: drive a few redraws of the live map (unchanged
+    // projection, then zoom in/out) and quit.
+    if (glBench ()) {
+        auto *driver = new QTimer (this);
+        driver->setSingleShot (true);
+        connect (driver, &QTimer::timeout, this, [this] () {
+            if (glCanvas == nullptr) {
+                qInfo () << "--- profile: raster path, no GL canvas ---";
+                QCoreApplication::quit ();
+                return;
+            }
+            qInfo () << "--- profile: redraw, same projection ---";
+            mustRedraw = true;
+            repaint ();
+            for (int i = 0; i < 3; i++) {
+                qInfo () << "--- profile: zoom in" << i + 1 << "---";
+                slot_Zoom_In ();
+                mustRedraw = true;
+                repaint ();
+            }
+            for (int i = 0; i < 3; i++) {
+                qInfo () << "--- profile: zoom out" << i + 1 << "---";
+                slot_Zoom_Out ();
+                mustRedraw = true;
+                repaint ();
+            }
+            qInfo () << "--- profile: frames only ---";
+            for (int i = 0; i < 5; i++)
+                glCanvas->repaint ();
+            // Leave the last render on the cached-base path, so a screenshot
+            // taken during the hold window shows exactly that state.
+            qInfo () << "--- profile: final cache-hit redraw ---";
+            mustRedraw = true;
+            repaint ();
+            qInfo () << "--- profile: done ---";
+            if (! qEnvironmentVariableIsSet ("XYGRIB_GL_HOLD"))
+                QCoreApplication::quit ();
+        });
+        driver->start (9000);
+    }
 }
 //-------------------------------------------
 // (Re)create the GPU canvas and its selection overlay. Used by the
@@ -138,7 +199,10 @@ void Terrain::createGLCanvas ()
     glCanvas->setGeometry (rect ());
     glCanvas->onReady = [this] () {
         // The first paint may have run before the GL context existed;
-        // upload the layers now.
+        // upload the layers now. A re-created context also means the canvas
+        // texture contents are gone, so the base layer must be re-uploaded
+        // even if nothing about the view changed.
+        invalidateGLBase ();
         mustRedraw = true;
         update ();
     };
@@ -182,6 +246,7 @@ void Terrain::setUseOpenGL (bool useGL)
     }
     delete lastGLProj;           // the cached layers belong to the old renderer
     lastGLProj = nullptr;
+    invalidateGLBase ();         // the GL textures are gone with their context
     glShiftX = glShiftY = 0.0;
 
     if (useGL) {
@@ -1328,6 +1393,42 @@ void Terrain::drawOverlay (QPainter &pnt)
 }
 
 //-------------------------------------------------------------------------------
+// Are the cached base/foreground layers still valid for the current view?
+// Everything they are built from has to match: the layer size, the projection
+// (type, centre, scale, and the fill coefficient that picks the coastline
+// detail level) and the map display settings (colours, pens, visible vector
+// features, city-name level).
+//-------------------------------------------------------------------------------
+bool Terrain::glBaseKeyMatches () const
+{
+    const GLBaseCache& c = glBase;
+    if (!c.valid || drawer == nullptr || proj == nullptr)
+        return false;
+    if (c.w != width () + 2 * int (kGLMargin)
+        || c.h != height () + 2 * int (kGLMargin))
+        return false;
+    if (c.projType != typeid (*proj).name ())
+        return false;
+    if (! qFuzzyCompare (1.0 + c.cx, 1.0 + proj->getCX ())
+        || ! qFuzzyCompare (1.0 + c.cy, 1.0 + proj->getCY ())
+        || ! qFuzzyCompare (1.0 + c.scale, 1.0 + proj->getScale ())
+        || ! qFuzzyCompare (1.0 + c.coefremp, 1.0 + proj->getCoefremp ()))
+        return false;
+    if (c.cylindrical != proj->isCylindrical () || c.quality != quality)
+        return false;
+    if (c.sea != drawer->seaColor || c.land != drawer->landColor
+        || c.seaBorders != drawer->seaBordersPen
+        || c.borders != drawer->boundariesPen
+        || c.rivers != drawer->riversPen)
+        return false;
+    return c.strokeBorders == drawer->showCountriesBorders
+        && c.strokeRivers == drawer->showRivers
+        && c.showGrid == drawer->showLonLatGrid
+        && c.showCountries == drawer->showCountriesNames
+        && c.citiesLevel == drawer->showCitiesNamesLevel;
+}
+
+//-------------------------------------------------------------------------------
 // Renders the two cached scene layers (base map / meteo+foreground+
 // cartouche) at widget size plus a margin, for the GL canvas. Uses the
 // existing QPainter drawing code unchanged - only the paint device differs.
@@ -1340,41 +1441,56 @@ void Terrain::renderLayersGL ()
     if (W <= 0 || H <= 0 || !drawer)
         return;
 
+    QElapsedTimer tm;
+    if (glProfile ()) {
+        tm.start ();
+        qInfo () << "renderLayersGL" << W << "x" << H;
+    }
+    auto lap = [&] (const char *what) {
+        if (! glProfile ())
+            return;
+        qInfo ().nospace () << "  " << what << ": "
+                            << tm.nsecsElapsed () / 1.0e6 << " ms";
+        tm.restart ();
+    };
+
     Projection *p = proj->clone ();
     assert (p);
     // The layer spans the widget plus a margin on every side, i.e. more than
     // 360 degrees of longitude at world zoom. Keep the window centered on the
     // widget view: the normal setScreenSize() would normalize it by -360.
     p->setScreenSizeLayer (W, H);
+    lap ("projection clone");
 
-    // Coast fill as GL geometry (GSHHS path); the RANGS zoomed reader stays
-    // on the raster background. The base layer is then sea colour only -
-    // land/lake fills come from the tessellated coast geometry and the
-    // coast stroke from the foreground layer above. Layer re-renders always
-    // re-project the coastlines (a cached imgEarth belongs to the previous
-    // projection/size and would misalign coast and meteo content).
-    std::vector<float> coastVerts;
-    std::vector<float> strokeVerts;
-    // Expand one segment into the line-shader vertex layout (6 vertices).
-    auto pushSeg = [&strokeVerts] (int x0, int y0, int x1, int y1,
-                                   const QColor& col) {
-        static const float kT[6] = { 0, 1, 1, 0, 1, 0 };
-        static const float kS[6] = { -1, -1, 1, -1, 1, 1 };
-        for (int v = 0; v < 6; v++) {
-            strokeVerts.push_back (float (x0));
-            strokeVerts.push_back (float (y0));
-            strokeVerts.push_back (float (x1));
-            strokeVerts.push_back (float (y1));
-            strokeVerts.push_back (kS[v]);
-            strokeVerts.push_back (kT[v]);
-            strokeVerts.push_back (col.redF ());
-            strokeVerts.push_back (col.greenF ());
-            strokeVerts.push_back (col.blueF ());
-            strokeVerts.push_back (col.alphaF ());
-        }
+    // Coast fill and outlines as GL geometry (GSHHS path); the RANGS zoomed
+    // reader stays on the raster background. Land/lake fills come from the
+    // tessellated coast geometry, the outlines/borders/rivers/lon-lat grid
+    // from instanced line segments drawn above the meteo texture.
+    //
+    // None of this depends on the forecast data, so it lives in the glBase
+    // cache: stepping through dates or switching parameter only re-rasterises
+    // the meteo layer and re-uploads its texture.
+    std::vector<float>&        coastVerts  = glBase.coast;
+    std::vector<LineInstance>& strokeVerts = glBase.strokes;
+    QImage&                    baseImg     = glBase.base;
+    QImage&                    foreImg     = glBase.fore;
+
+    // One segment as instanced line geometry. Segments wholly outside the
+    // layer are dropped: the margin already covers the pannable area, and a
+    // zoomed-in view of a continent otherwise ships tens of thousands of
+    // off-screen coastline segments to the GPU every redraw.
+    auto pushSeg = [&strokeVerts, W, H] (int x0, int y0, int x1, int y1,
+                                         const QColor& col) {
+        const float pad = 8.0f;
+        if (float (qMax (x0, x1)) < -pad || float (qMin (x0, x1)) > W + pad
+            || float (qMax (y0, y1)) < -pad || float (qMin (y0, y1)) > H + pad)
+            return;
+        strokeVerts.push_back (LineInstance {
+                float (x0), float (y0), float (x1), float (y1),
+                uint8_t (col.red ()), uint8_t (col.green ()),
+                uint8_t (col.blue ()), uint8_t (col.alpha ())});
     };
 
-    QImage baseImg;
     GshhsReader* gshhs = drawer->getGshhsReader ();
     // The GL path never runs draw_Map_Background/drawSeaBorders, which are
     // what normally pick the coastline detail level for the current zoom.
@@ -1385,8 +1501,20 @@ void Terrain::renderLayersGL ()
     // The RANGS reader draws its own (detailed) base map and its coast
     // outlines; in that mode the strokes must stay on the painter path.
     const bool rangsBase = (gshhs == nullptr || gshhs->usesRangsReader ());
-    if (!rangsBase) {
-        baseImg = QImage (W, H, QImage::Format_ARGB32);
+
+    // Reuse the cached base/foreground layers when only the meteo content
+    // changed (forecast date, parameter, ...).
+    const bool reuseBase = !rangsBase && glBaseKeyMatches ();
+    if (!reuseBase) {
+        glBase.valid = false;      // partially rebuilt until the end
+        coastVerts.clear ();
+        strokeVerts.clear ();
+    }
+    if (!reuseBase && !rangsBase) {
+        // Premultiplied from the start: the canvas uploads it as-is, and the
+        // perceptual ARGB32->premultiplied conversion of a full layer costs
+        // more than the GL upload itself.
+        baseImg = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
         baseImg.fill (drawer->getSeaColor ());
         const double xmin = p->getXmin (), xmax = p->getXmax ();
         const double ymin = p->getYmin (), ymax = p->getYmax ();
@@ -1418,10 +1546,19 @@ void Terrain::renderLayersGL ()
                     }
                     // Project the ring once; fills and strokes share it.
                     std::vector<int> px (size_t (pol->n)), py (size_t (pol->n));
-                    for (int i = 0; i < pol->n; i++)
+                    int rxmin = W, rxmax = 0, rymin = H, rymax = 0;
+                    for (int i = 0; i < pol->n; i++) {
                         p->map2screen (pol->lsPoints[size_t (i)]->lon + sx,
                                        pol->lsPoints[size_t (i)]->lat,
                                        &px[size_t (i)], &py[size_t (i)]);
+                        rxmin = qMin (rxmin, px[size_t (i)]);
+                        rxmax = qMax (rxmax, px[size_t (i)]);
+                        rymin = qMin (rymin, py[size_t (i)]);
+                        rymax = qMax (rymax, py[size_t (i)]);
+                    }
+                    // Ring entirely outside the layer: no fill, no outline.
+                    if (rxmax < 0 || rxmin > W || rymax < 0 || rymin > H)
+                        continue;
                     const std::vector<uint32_t>& tris = it.value ();
                     for (size_t t = 0; t + 2 < tris.size (); t += 3) {
                         for (int k = 0; k < 3; k++) {
@@ -1476,21 +1613,62 @@ void Terrain::renderLayersGL ()
                         drawer->getBoundariesPen ());
         if (drawer->getShowRivers ())
             strokeList (gshhs->polygonsRivers (), drawer->getRiversPen ());
-    }
-    if (glCanvas) {
+
         // Lon/lat grid as GL strokes (raster path keeps its own copy).
         LonLatGrid grid;
         grid.segments (p, strokeVerts);
     }
-    if (rangsBase) {
-        drawer->draw_Map_Background (false, p);
-        baseImg = drawer->baseLayerImage ();
+    lap ("coast fill + strokes + grid");
+
+    if (!reuseBase) {
+        if (rangsBase) {
+            drawer->draw_Map_Background (false, p);
+            baseImg = drawer->baseLayerImage ();
+        }
+        // Place names. They belong to the base map, not to the meteo layer,
+        // so they are built (and cached) with it.
+        foreImg = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
+        foreImg.fill (qRgba (0, 0, 0, 0));
+        {
+            QPainter po (&foreImg);
+            po.setRenderHint (QPainter::Antialiasing, true);
+            // Strokes (coast/borders/rivers) are GL geometry on the GSHHS
+            // path; the RANGS base has no vector strokes of its own, so it
+            // keeps the painter lines. The cartouche is drawn by the
+            // screen-space overlay instead, so it stays put while panning.
+            drawer->draw_Map_Foreground (po, p, !rangsBase, true);
+        }
+        lap ("foreground layer (painter)");
+
+        // Remember what this rendering is valid for (see glBaseKeyMatches).
+        glBase.w = W;
+        glBase.h = H;
+        glBase.projType = typeid (*proj).name ();
+        glBase.cx = proj->getCX ();
+        glBase.cy = proj->getCY ();
+        glBase.scale = proj->getScale ();
+        glBase.coefremp = proj->getCoefremp ();
+        glBase.cylindrical = proj->isCylindrical ();
+        glBase.rangs = rangsBase;
+        glBase.sea = drawer->seaColor;
+        glBase.land = drawer->landColor;
+        glBase.seaBorders = drawer->seaBordersPen;
+        glBase.borders = drawer->boundariesPen;
+        glBase.rivers = drawer->riversPen;
+        glBase.strokeBorders = drawer->showCountriesBorders;
+        glBase.strokeRivers = drawer->showRivers;
+        glBase.showGrid = drawer->showLonLatGrid;
+        glBase.showCountries = drawer->showCountriesNames;
+        glBase.citiesLevel = drawer->showCitiesNamesLevel;
+        glBase.quality = quality;
+        // The RANGS background is rebuilt from its own cache and carries no
+        // setting snapshot: never reuse it.
+        glBase.valid = !rangsBase;
     }
 
     QImage overMeteo (W, H, QImage::Format_ARGB32_Premultiplied);
     overMeteo.fill (qRgba (0, 0, 0, 0));
-    QImage overFore (W, H, QImage::Format_ARGB32_Premultiplied);
-    overFore.fill (qRgba (0, 0, 0, 0));
+    lap ("overlay alloc");
     std::vector<IsoLine*> isolines;
     FieldLayer field;
     bool useFieldShader = false;
@@ -1546,20 +1724,41 @@ void Terrain::renderLayersGL ()
                 }
                 field.mapW = qMax (1, W / 2);
                 field.mapH = qMax (1, H / 2);
-                field.map.resize (size_t (field.mapW) * field.mapH * 2);
-                for (int y = 0; y < field.mapH; y++) {
+                // Cylindrical projections: longitude depends only on the
+                // column and latitude only on the row, so two 1-D tables are
+                // exact - and cost ~1.8k inverse projections instead of the
+                // ~750k the 2-D texture needs (18 ms per redraw).
+                field.separable = p->isCylindrical ();
+                if (field.separable) {
+                    field.mapX.resize (size_t (field.mapW));
+                    field.mapY.resize (size_t (field.mapH));
                     for (int x = 0; x < field.mapW; x++) {
                         double lon = 0, lat = 0;
-                        p->screen2map (x * 2, y * 2, &lon, &lat);
-                        field.map[size_t (y) * field.mapW * 2
-                                  + size_t (x) * 2 + 0] = float (lon);
-                        field.map[size_t (y) * field.mapW * 2
-                                  + size_t (x) * 2 + 1] = float (lat);
+                        p->screen2map (x * 2, 0, &lon, &lat);
+                        field.mapX[size_t (x)] = float (lon);
+                    }
+                    for (int y = 0; y < field.mapH; y++) {
+                        double lon = 0, lat = 0;
+                        p->screen2map (0, y * 2, &lon, &lat);
+                        field.mapY[size_t (y)] = float (lat);
+                    }
+                } else {
+                    field.map.resize (size_t (field.mapW) * field.mapH * 2);
+                    for (int y = 0; y < field.mapH; y++) {
+                        for (int x = 0; x < field.mapW; x++) {
+                            double lon = 0, lat = 0;
+                            p->screen2map (x * 2, y * 2, &lon, &lat);
+                            field.map[size_t (y) * field.mapW * 2
+                                      + size_t (x) * 2 + 0] = float (lon);
+                            field.map[size_t (y) * field.mapW * 2
+                                      + size_t (x) * 2 + 1] = float (lat);
+                        }
                     }
                 }
                 useFieldShader = true;
             }
         }
+        lap ("scalar field layer");
         {
             QPainter po (&overMeteo);
             po.setRenderHint (QPainter::Antialiasing, true);
@@ -1568,53 +1767,54 @@ void Terrain::renderLayersGL ()
             drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines,
                                             true, !useFieldShader);
         }
-        {
-            QPainter po (&overFore);
-            po.setRenderHint (QPainter::Antialiasing, true);
-            // Strokes (coast/borders/rivers) are GL geometry on the GSHHS
-            // path; the RANGS base has no vector strokes of its own, so it
-            // keeps the painter lines. The cartouche is drawn by the
-            // screen-space overlay instead, so it stays put while panning.
-            drawer->draw_Map_Foreground (po, p, !rangsBase, true);
-        }
+        lap ("meteo layer (painter)");
     }
 
-    // Project the isoline segments to screen space and hand them to the
-    // canvas as expanded-line geometry (two triangles per segment).
-    std::vector<float> isolVerts;
+    // Project the isoline segments to screen space as instanced line
+    // geometry (off-screen segments dropped, same as the coast strokes).
+    std::vector<LineInstance> isolSegs;
     for (IsoLine* iso : isolines) {
         const QColor col = iso->isoColor ();
-        const float cr = col.redF (), cg = col.greenF ();
-        const float cb = col.blueF (), ca = col.alphaF ();
+        const uint8_t cr = uint8_t (col.red ()), cg = uint8_t (col.green ());
+        const uint8_t cb = uint8_t (col.blue ()), ca = uint8_t (col.alpha ());
         for (Segment* s : iso->segments ()) {
             int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
             p->map2screen (s->px1, s->py1, &x0, &y0);
             p->map2screen (s->px2, s->py2, &x1, &y1);
-            static const float kT[6] = { 0, 1, 1, 0, 1, 0 };
-            static const float kS[6] = { -1, -1, 1, -1, 1, 1 };
-            for (int v = 0; v < 6; v++) {
-                isolVerts.push_back (float (x0));
-                isolVerts.push_back (float (y0));
-                isolVerts.push_back (float (x1));
-                isolVerts.push_back (float (y1));
-                isolVerts.push_back (kS[v]);
-                isolVerts.push_back (kT[v]);
-                isolVerts.push_back (cr);
-                isolVerts.push_back (cg);
-                isolVerts.push_back (cb);
-                isolVerts.push_back (ca);
-            }
+            if (qMax (x0, x1) < 0 || qMin (x0, x1) > W
+                || qMax (y0, y1) < 0 || qMin (y0, y1) > H)
+                continue;
+            isolSegs.push_back (LineInstance { float (x0), float (y0),
+                                               float (x1), float (y1),
+                                               cr, cg, cb, ca });
         }
     }
     qDeleteAll (isolines);
+    lap ("isolines -> geometry");
+
+    if (glProfile ()) {
+        qInfo ().nospace () << "  geometry: base "
+                            << (reuseBase ? "cached" : "rebuilt")
+                            << ", coast verts=" << coastVerts.size () / 6
+                            << ", stroke segments=" << strokeVerts.size ()
+                            << ", isoline segments=" << isolSegs.size ()
+                            << ", field " << field.mapW << "x" << field.mapH;
+    }
 
     if (glCanvas) {
-        glCanvas->setScene (baseImg, overMeteo, overFore, int (kGLMargin));
-        glCanvas->setIsolines (isolVerts);
+        // A meteo-only redraw leaves the base and foreground textures
+        // untouched (they hold the same layer images), and the stroke/coast
+        // buffers likewise: they are still bound from the cached render.
+        glCanvas->setScene (baseImg, overMeteo, foreImg, int (kGLMargin),
+                            !reuseBase, !reuseBase);
+        glCanvas->setIsolines (isolSegs);
         glCanvas->setField (useFieldShader ? field : FieldLayer ());
-        glCanvas->setCoastFill (coastVerts);
-        glCanvas->setStrokes (strokeVerts);
+        if (!reuseBase) {
+            glCanvas->setCoastFill (coastVerts);
+            glCanvas->setStrokes (strokeVerts);
+        }
     }
+    lap ("upload (textures + VBOs)");
     delete p;
 }
 

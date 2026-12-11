@@ -22,6 +22,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <vector>
 #include "Projection.h"
+#include "LineGeometry.h"
 
 
 //==============================================================================
@@ -33,9 +34,9 @@ public:
 
     void drawLonLatGrid (QPainter &pnt, Projection *proj);
 
-    // Same lines as GL stroke segments (expanded line-geometry layout,
-    // 10 floats per vertex) for the GL canvas path.
-    void segments (Projection *proj, std::vector<float>& segs);
+    // Same lines as the raster grid, as instanced GL line segments for the
+    // GL canvas path.
+    void segments (Projection *proj, std::vector<LineInstance>& segs);
 private:
     void drawLongitude (QPainter &pnt, Projection *proj);
     void drawLatitude (QPainter &pnt, Projection *proj);

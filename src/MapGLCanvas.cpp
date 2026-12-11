@@ -4,6 +4,7 @@
 #include <QOpenGLShaderProgram>
 #include <QOpenGLBuffer>
 #include <QMatrix4x4>
+#include <QElapsedTimer>
 
 //-------------------------------------------------------------------------------
 // Composite shader: one textured quad per layer. The fragment stage just
@@ -36,6 +37,9 @@ static const char *kFragSrc =
 
 static const float kQuad[8] = { -1,-1,  1,-1,  -1,1,  1,1 };
 
+// Quad corners for one instanced line segment: (t, side).
+static const float kLineCorners[8] = { 0,-1,  1,-1,  0,1,  1,1 };
+
 //-------------------------------------------------------------------------------
 // Isolines as geometry: each segment becomes two triangles expanded around
 // the segment axis in screen space, so width and antialiasing are done in the
@@ -44,11 +48,10 @@ static const float kQuad[8] = { -1,-1,  1,-1,  -1,1,  1,1 };
 //-------------------------------------------------------------------------------
 static const char *kLineVertSrc =
     "#version 330 core\n"
-    "layout(location=0) in vec2 aP0;\n"
-    "layout(location=1) in vec2 aP1;\n"
-    "layout(location=2) in float aSide;\n"
-    "layout(location=3) in float aT;\n"
-    "layout(location=4) in vec4 aColor;\n"
+    "layout(location=0) in vec2 aCorner;\n"   // x = t (0..1), y = side (-1/+1)
+    "layout(location=1) in vec2 aP0;\n"
+    "layout(location=2) in vec2 aP1;\n"
+    "layout(location=3) in vec4 aColor;\n"
     "uniform vec2 uViewport;\n"
     "uniform float uHalfWidth;\n"
     "uniform vec2 uOffsetPx;\n"
@@ -59,11 +62,11 @@ static const char *kLineVertSrc =
     "    float len = length(dir);\n"
     "    dir = (len > 0.0) ? dir / len : vec2(1.0, 0.0);\n"
     "    vec2 perp = vec2(-dir.y, dir.x);\n"
-    "    vec2 pos = mix(aP0, aP1, aT) - uOffsetPx\n"
-    "             + perp * (aSide * uHalfWidth);\n"
+    "    vec2 pos = mix(aP0, aP1, aCorner.x) - uOffsetPx\n"
+    "             + perp * (aCorner.y * uHalfWidth);\n"
     "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
     "                    1.0 - pos.y / uViewport.y * 2.0);\n"
-    "    vDist = aSide * uHalfWidth;\n"
+    "    vDist = aCorner.y * uHalfWidth;\n"
     "    vColor = aColor;\n"
     "    gl_Position = vec4(ndc, 0.0, 1.0);\n"
     "}\n";
@@ -102,13 +105,19 @@ static const char *kFieldFragSrc =
     "in vec2 vUv;\n"
     "uniform sampler2D uGrid;\n"
     "uniform sampler2D uMap;\n"
+    "uniform sampler2D uMapX;\n"
+    "uniform sampler2D uMapY;\n"
     "uniform sampler2D uLut;\n"
+    "uniform int uSeparable;\n"
     "uniform vec2 uGridSize;\n"
     "uniform vec4 uGeo;\n"
     "uniform vec2 uVRange;\n"
     "out vec4 oColor;\n"
     "void main() {\n"
-    "    vec2 ll = texture(uMap, vUv).xy;\n"
+    "    vec2 ll = (uSeparable != 0)\n"
+    "            ? vec2(texture(uMapX, vec2(vUv.x, 0.5)).x,\n"
+    "                   texture(uMapY, vec2(vUv.y, 0.5)).x)\n"
+    "            : texture(uMap, vUv).xy;\n"
     "    float gi = (ll.x - uGeo.x) / uGeo.z;\n"
     "    float gj = (ll.y - uGeo.y) / uGeo.w;\n"
     "    if (gi < -0.5 || gi > uGridSize.x - 0.5\n"
@@ -211,6 +220,11 @@ void MapGLCanvas::initializeGL ()
 {
     initializeOpenGLFunctions ();
 
+    // A re-created context (widget reparented, driver reset) loses every
+    // texture: force a full reallocation on the next upload.
+    m_layerW = m_layerH = 0;
+    m_mapTexW = m_mapTexH = 0;
+
     // A core profile context refuses vertex attribute state with no VAO
     // bound (GL_INVALID_OPERATION, and nothing draws). One VAO for the
     // whole canvas is enough: every draw re-specifies its pointers.
@@ -269,8 +283,11 @@ void MapGLCanvas::initializeGL ()
     else {
         glGenTextures (1, &m_texGrid);
         glGenTextures (1, &m_texMap);
+        glGenTextures (1, &m_texMapX);
+        glGenTextures (1, &m_texMapY);
         glGenTextures (1, &m_texLut);
-        for (unsigned int *t : { &m_texGrid, &m_texMap, &m_texLut }) {
+        for (unsigned int *t : { &m_texGrid, &m_texMap, &m_texMapX,
+                                 &m_texMapY, &m_texLut }) {
             glBindTexture (GL_TEXTURE_2D, *t);
             glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -283,11 +300,15 @@ void MapGLCanvas::initializeGL ()
         m_fieldVbo.allocate (kQuad, sizeof kQuad);
     }
 
-    // Isolines as geometry.
+    // Isolines / map strokes as instanced geometry.
     m_lineProg = createShaderProgram (kLineVertSrc, kLineFragSrc);
     if (m_lineProg == 0)
         qWarning () << "MapGLCanvas: isoline shader link failed";
     else {
+        m_lineCornerVbo.create ();
+        m_lineCornerVbo.bind ();
+        m_lineCornerVbo.setUsagePattern (QOpenGLBuffer::StaticDraw);
+        m_lineCornerVbo.allocate (kLineCorners, sizeof kLineCorners);
         m_lineVbo.create ();
         m_lineVbo.bind ();
         m_lineVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
@@ -296,8 +317,41 @@ void MapGLCanvas::initializeGL ()
     // The first Terrain paint can run before this context exists (setScene
     // then has nowhere to upload to). Let the owner re-render now that we
     // can accept a scene.
+    cacheUniforms ();
     if (onReady)
         onReady ();
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::cacheUniforms ()
+{
+    if (m_progOwn != nullptr) {
+        m_u.tex     = m_progOwn->uniformLocation ("uTex");
+        m_u.uvScale = m_progOwn->uniformLocation ("uUvScale");
+        m_u.uvBias  = m_progOwn->uniformLocation ("uUvBias");
+    }
+    if (m_coastProg != nullptr) {
+        m_u.coastViewport = m_coastProg->uniformLocation ("uViewport");
+        m_u.coastOffset   = m_coastProg->uniformLocation ("uOffsetPx");
+    }
+    if (m_lineProg != nullptr) {
+        m_u.lineViewport  = m_lineProg->uniformLocation ("uViewport");
+        m_u.lineHalfWidth = m_lineProg->uniformLocation ("uHalfWidth");
+        m_u.lineOffset    = m_lineProg->uniformLocation ("uOffsetPx");
+    }
+    if (m_fieldProg != nullptr) {
+        m_u.fieldUvScale  = m_fieldProg->uniformLocation ("uUvScale");
+        m_u.fieldUvBias   = m_fieldProg->uniformLocation ("uUvBias");
+        m_u.fieldGridSize = m_fieldProg->uniformLocation ("uGridSize");
+        m_u.fieldGeo      = m_fieldProg->uniformLocation ("uGeo");
+        m_u.fieldVRange   = m_fieldProg->uniformLocation ("uVRange");
+        m_u.fieldGrid     = m_fieldProg->uniformLocation ("uGrid");
+        m_u.fieldMap      = m_fieldProg->uniformLocation ("uMap");
+        m_u.fieldMapX     = m_fieldProg->uniformLocation ("uMapX");
+        m_u.fieldMapY     = m_fieldProg->uniformLocation ("uMapY");
+        m_u.fieldSeparable = m_fieldProg->uniformLocation ("uSeparable");
+        m_u.fieldLut      = m_fieldProg->uniformLocation ("uLut");
+    }
 }
 
 //-------------------------------------------------------------------------------
@@ -315,27 +369,42 @@ QOpenGLShaderProgram *MapGLCanvas::createShaderProgram (const char *vert, const 
 }
 
 //-------------------------------------------------------------------------------
-void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img)
+void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img, bool realloc)
 {
+    // Premultiplied on input (the renderers allocate it that way); the
+    // conversion is a no-op returning the same image if it already is.
     const QImage prem = img.convertToFormat (QImage::Format_ARGB32_Premultiplied);
     glBindTexture (GL_TEXTURE_2D, tex);
     glPixelStorei (GL_UNPACK_ALIGNMENT, 4);
-    glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8,
-                  prem.width (), prem.height (), 0,
-                  GL_BGRA, GL_UNSIGNED_BYTE, prem.constBits ());
+    if (realloc) {
+        glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8,
+                      prem.width (), prem.height (), 0,
+                      GL_BGRA, GL_UNSIGNED_BYTE, prem.constBits ());
+    } else {
+        // Same size as the existing allocation: overwrite the pixels instead
+        // of re-specifying (and reallocating) the whole texture.
+        glTexSubImage2D (GL_TEXTURE_2D, 0, 0, 0,
+                         prem.width (), prem.height (),
+                         GL_BGRA, GL_UNSIGNED_BYTE, prem.constBits ());
+    }
 }
 
 //-------------------------------------------------------------------------------
 void MapGLCanvas::setScene (const QImage& base, const QImage& meteo,
-                             const QImage& fore, int marginPx)
+                             const QImage& fore, int marginPx,
+                             bool uploadBase, bool uploadFore)
 {
     m_sceneRequested = true;
     if (m_glBroken || m_progOwn == nullptr)
         return;
+    const bool realloc = (base.width () != m_layerW
+                          || base.height () != m_layerH);
     makeCurrent ();
-    uploadLayer (m_texBase, base);
-    uploadLayer (m_texMeteo, meteo);
-    uploadLayer (m_texFore, fore);
+    if (uploadBase)
+        uploadLayer (m_texBase, base, realloc);
+    uploadLayer (m_texMeteo, meteo, realloc);
+    if (uploadFore)
+        uploadLayer (m_texFore, fore, realloc);
     m_layerW = base.width ();
     m_layerH = base.height ();
     m_margin = marginPx;
@@ -353,19 +422,26 @@ void MapGLCanvas::setShift (double dxPx, double dyPx)
 }
 
 //-------------------------------------------------------------------------------
-void MapGLCanvas::setIsolines (const std::vector<float>& verts)
+void MapGLCanvas::uploadSegments (QOpenGLBuffer& vbo, int& count,
+                                  const std::vector<LineInstance>& segs)
 {
-    m_isolCount = static_cast<int> (verts.size () / 10);
+    count = static_cast<int> (segs.size ());
     if (m_glBroken || m_lineProg == nullptr)
         return;
     makeCurrent ();
-    m_lineVbo.bind ();
-    m_lineVbo.allocate (verts.empty () ? nullptr
-                                       : static_cast<const void*> (verts.data ()),
-                        static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
-    m_lineVbo.release ();
+    vbo.bind ();
+    vbo.allocate (segs.empty () ? nullptr
+                                : static_cast<const void*> (segs.data ()),
+                  static_cast<int> (segs.size () * sizeof (LineInstance)));
+    vbo.release ();
     doneCurrent ();
     update ();
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setIsolines (const std::vector<LineInstance>& segs)
+{
+    uploadSegments (m_lineVbo, m_isolCount, segs);
 }
 
 //-------------------------------------------------------------------------------
@@ -385,25 +461,16 @@ void MapGLCanvas::setCoastFill (const std::vector<float>& verts)
 }
 
 //-------------------------------------------------------------------------------
-void MapGLCanvas::setStrokes (const std::vector<float>& verts)
+void MapGLCanvas::setStrokes (const std::vector<LineInstance>& segs)
 {
-    m_strokeCount = static_cast<int> (verts.size () / 10);
-    if (m_glBroken || m_lineProg == nullptr)
-        return;
-    makeCurrent ();
-    m_strokeVbo.bind ();
-    m_strokeVbo.allocate (verts.empty () ? nullptr
-                                        : static_cast<const void*> (verts.data ()),
-                          static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
-    m_strokeVbo.release ();
-    doneCurrent ();
-    update ();
+    uploadSegments (m_strokeVbo, m_strokeCount, segs);
 }
 
 //-------------------------------------------------------------------------------
 void MapGLCanvas::setField (const FieldLayer& field)
 {
     m_hasField = !field.empty ();
+    m_fieldSeparable = m_hasField && field.separable;
     if (m_glBroken || m_fieldProg == nullptr)
         return;
     makeCurrent ();
@@ -411,16 +478,35 @@ void MapGLCanvas::setField (const FieldLayer& field)
         glBindTexture (GL_TEXTURE_2D, m_texGrid);
         glTexImage2D (GL_TEXTURE_2D, 0, GL_R32F, field.ni, field.nj, 0,
                       GL_RED, GL_FLOAT, field.values.data ());
-        glBindTexture (GL_TEXTURE_2D, m_texMap);
-        glTexImage2D (GL_TEXTURE_2D, 0, GL_RG32F, field.mapW, field.mapH, 0,
-                      GL_RG, GL_FLOAT, field.map.data ());
+        if (field.separable) {
+            // Cylindrical projection: longitude per column, latitude per row.
+            glBindTexture (GL_TEXTURE_2D, m_texMapX);
+            glTexImage2D (GL_TEXTURE_2D, 0, GL_R32F, field.mapW, 1, 0,
+                          GL_RED, GL_FLOAT, field.mapX.data ());
+            glBindTexture (GL_TEXTURE_2D, m_texMapY);
+            glTexImage2D (GL_TEXTURE_2D, 0, GL_R32F, field.mapH, 1, 0,
+                          GL_RED, GL_FLOAT, field.mapY.data ());
+        } else {
+            glBindTexture (GL_TEXTURE_2D, m_texMap);
+            // The per-pixel lon/lat mapping texture is the big one (half the
+            // layer in x and y): overwrite it instead of reallocating when
+            // it already has storage of the right size.
+            if (field.mapW == m_mapTexW && field.mapH == m_mapTexH) {
+                glTexSubImage2D (GL_TEXTURE_2D, 0, 0, 0, field.mapW, field.mapH,
+                                 GL_RG, GL_FLOAT, field.map.data ());
+            } else {
+                glTexImage2D (GL_TEXTURE_2D, 0, GL_RG32F,
+                              field.mapW, field.mapH, 0,
+                              GL_RG, GL_FLOAT, field.map.data ());
+                m_mapTexW = field.mapW;
+                m_mapTexH = field.mapH;
+            }
+        }
         glBindTexture (GL_TEXTURE_2D, m_texLut);
         glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA32F, 256, 1, 0,
                       GL_RGBA, GL_FLOAT, field.lut.data ());
         m_fieldNi = field.ni;
         m_fieldNj = field.nj;
-        m_mapW = field.mapW;
-        m_mapH = field.mapH;
         m_fieldLon0 = field.lon0;
         m_fieldLat0 = field.lat0;
         m_fieldDlon = field.dlon;
@@ -430,6 +516,50 @@ void MapGLCanvas::setField (const FieldLayer& field)
     }
     doneCurrent ();
     update ();
+}
+
+//-------------------------------------------------------------------------------
+// One draw call for a whole set of screen-space segments: the four quad
+// corners are static, the per-segment endpoints/colour come from the
+// instance buffer (divisor 1).
+//-------------------------------------------------------------------------------
+void MapGLCanvas::drawSegments (QOpenGLBuffer& vbo, int count,
+                                double biasX, double biasY)
+{
+    m_lineProg->bind ();
+    m_lineProg->setUniformValue (m_u.lineViewport,
+                                 float (width ()), float (height ()));
+    m_lineProg->setUniformValue (m_u.lineHalfWidth,
+                                 m_halfWidth);
+    m_lineProg->setUniformValue (m_u.lineOffset,
+                                 float (biasX), float (biasY));
+
+    m_lineCornerVbo.bind ();
+    glEnableVertexAttribArray (0);
+    glVertexAttribDivisor (0, 0);
+    glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+
+    vbo.bind ();
+    const int stride = int (sizeof (LineInstance));
+    glEnableVertexAttribArray (1);
+    glEnableVertexAttribArray (2);
+    glEnableVertexAttribArray (3);
+    glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
+    glVertexAttribPointer (2, 2, GL_FLOAT, GL_FALSE, stride,
+                           reinterpret_cast<const void *> (offsetof (LineInstance, x1)));
+    glVertexAttribPointer (3, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride,
+                           reinterpret_cast<const void *> (offsetof (LineInstance, r)));
+    glVertexAttribDivisor (1, 1);
+    glVertexAttribDivisor (2, 1);
+    glVertexAttribDivisor (3, 1);
+    glDrawArraysInstanced (GL_TRIANGLE_STRIP, 0, 4, count);
+    glVertexAttribDivisor (1, 0);
+    glVertexAttribDivisor (2, 0);
+    glVertexAttribDivisor (3, 0);
+    glDisableVertexAttribArray (1);
+    glDisableVertexAttribArray (2);
+    glDisableVertexAttribArray (3);
+    glDisableVertexAttribArray (0);
 }
 
 //-------------------------------------------------------------------------------
@@ -444,6 +574,13 @@ void MapGLCanvas::paintGL ()
 {
     if (m_glBroken || m_progOwn == nullptr || m_layerW <= 0)
         return;
+
+    // Opt-in frame timing (XYGRIB_GL_PROFILE=1), reported with the phase
+    // timings in Terrain::renderLayersGL().
+    static const bool profile = qEnvironmentVariableIsSet ("XYGRIB_GL_PROFILE");
+    QElapsedTimer frameTimer;
+    if (profile)
+        frameTimer.start ();
 
     m_vao.bind ();
 
@@ -466,11 +603,11 @@ void MapGLCanvas::paintGL ()
     // applies to the currently bound program).
     auto drawTexLayer = [&] (unsigned int tex) {
         m_progOwn->bind ();
-        m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uTex"), 0);
-        m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uUvScale"),
+        m_progOwn->setUniformValue (m_u.tex, 0);
+        m_progOwn->setUniformValue (m_u.uvScale,
                                     float (width ()) / lw,
                                     float (height ()) / lh);
-        m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uUvBias"),
+        m_progOwn->setUniformValue (m_u.uvBias,
                                     float (biasX) / lw, float (biasY) / lh);
         m_vbo.bind ();
         glEnableVertexAttribArray (0);
@@ -488,13 +625,15 @@ void MapGLCanvas::paintGL ()
         glEnable (GL_BLEND);
         glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         m_coastProg->bind ();
-        m_coastProg->setUniformValue (m_coastProg->uniformLocation ("uViewport"),
+        m_coastProg->setUniformValue (m_u.coastViewport,
                                       float (width ()), float (height ()));
-        m_coastProg->setUniformValue (m_coastProg->uniformLocation ("uOffsetPx"),
+        m_coastProg->setUniformValue (m_u.coastOffset,
                                       float (biasX), float (biasY));
         m_coastVbo.bind ();
         glEnableVertexAttribArray (0);
         glEnableVertexAttribArray (1);
+        glVertexAttribDivisor (0, 0);
+        glVertexAttribDivisor (1, 0);   // the line draws below set 1..3 to 1
         glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 24, nullptr);
         glVertexAttribPointer (1, 4, GL_FLOAT, GL_FALSE, 24,
                                reinterpret_cast<void *> (8));
@@ -508,26 +647,40 @@ void MapGLCanvas::paintGL ()
         glEnable (GL_BLEND);
         glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         m_fieldProg->bind ();
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uUvScale"),
+        m_fieldProg->setUniformValue (m_u.fieldUvScale,
                                       float (width ()) / lw, float (height ()) / lh);
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uUvBias"),
+        m_fieldProg->setUniformValue (m_u.fieldUvBias,
                                       float (biasX) / lw, float (biasY) / lh);
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGridSize"),
+        m_fieldProg->setUniformValue (m_u.fieldGridSize,
                                       float (m_fieldNi), float (m_fieldNj));
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGeo"),
+        m_fieldProg->setUniformValue (m_u.fieldGeo,
                                       float (m_fieldLon0), float (m_fieldLat0),
                                       float (m_fieldDlon), float (m_fieldDlat));
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uVRange"),
+        m_fieldProg->setUniformValue (m_u.fieldVRange,
                                       float (m_fieldVmin), float (m_fieldVmax));
         glActiveTexture (GL_TEXTURE0);
         glBindTexture (GL_TEXTURE_2D, m_texGrid);
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uGrid"), 0);
-        glActiveTexture (GL_TEXTURE1);
-        glBindTexture (GL_TEXTURE_2D, m_texMap);
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uMap"), 1);
-        glActiveTexture (GL_TEXTURE2);
-        glBindTexture (GL_TEXTURE_2D, m_texLut);
-        m_fieldProg->setUniformValue (m_fieldProg->uniformLocation ("uLut"), 2);
+        m_fieldProg->setUniformValue (m_u.fieldGrid, 0);
+        if (m_fieldSeparable) {
+            glActiveTexture (GL_TEXTURE1);
+            glBindTexture (GL_TEXTURE_2D, m_texMapX);
+            m_fieldProg->setUniformValue (m_u.fieldMapX, 1);
+            glActiveTexture (GL_TEXTURE2);
+            glBindTexture (GL_TEXTURE_2D, m_texMapY);
+            m_fieldProg->setUniformValue (m_u.fieldMapY, 2);
+            glActiveTexture (GL_TEXTURE3);
+            glBindTexture (GL_TEXTURE_2D, m_texLut);
+            m_fieldProg->setUniformValue (m_u.fieldLut, 3);
+        } else {
+            glActiveTexture (GL_TEXTURE1);
+            glBindTexture (GL_TEXTURE_2D, m_texMap);
+            m_fieldProg->setUniformValue (m_u.fieldMap, 1);
+            glActiveTexture (GL_TEXTURE2);
+            glBindTexture (GL_TEXTURE_2D, m_texLut);
+            m_fieldProg->setUniformValue (m_u.fieldLut, 2);
+        }
+        m_fieldProg->setUniformValue (m_u.fieldSeparable,
+                                      m_fieldSeparable ? 1 : 0);
         glActiveTexture (GL_TEXTURE0);
         m_fieldVbo.bind ();
         glEnableVertexAttribArray (0);
@@ -540,28 +693,7 @@ void MapGLCanvas::paintGL ()
     if (m_isolCount > 0 && m_lineProg != nullptr) {
         glEnable (GL_BLEND);
         glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        m_lineProg->bind ();
-        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uViewport"),
-                                     float (width ()), float (height ()));
-        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uHalfWidth"),
-                                     m_halfWidth);
-        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uOffsetPx"),
-                                     float (biasX), float (biasY));
-        m_lineVbo.bind ();
-        for (unsigned int a = 0; a <= 4; a++)
-            glEnableVertexAttribArray (a);
-        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 40, nullptr);
-        glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (8));
-        glVertexAttribPointer (2, 1, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (16));
-        glVertexAttribPointer (3, 1, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (20));
-        glVertexAttribPointer (4, 4, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (24));
-        glDrawArrays (GL_TRIANGLES, 0, m_isolCount);
-        for (unsigned int a = 0; a <= 4; a++)
-            glDisableVertexAttribArray (a);
+        drawSegments (m_lineVbo, m_isolCount, biasX, biasY);
     }
 
     // Meteo layer (colormap vectors, arrows): premultiplied alpha.
@@ -570,30 +702,8 @@ void MapGLCanvas::paintGL ()
     drawTexLayer (m_texMeteo);
 
     // Strokes (coast outlines, borders, rivers) above the meteo layer.
-    if (m_strokeCount > 0 && m_lineProg != nullptr) {
-        m_lineProg->bind ();
-        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uViewport"),
-                                     float (width ()), float (height ()));
-        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uHalfWidth"),
-                                     m_halfWidth);
-        m_lineProg->setUniformValue (m_lineProg->uniformLocation ("uOffsetPx"),
-                                     float (biasX), float (biasY));
-        m_strokeVbo.bind ();
-        for (unsigned int a = 0; a <= 4; a++)
-            glEnableVertexAttribArray (a);
-        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 40, nullptr);
-        glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (8));
-        glVertexAttribPointer (2, 1, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (16));
-        glVertexAttribPointer (3, 1, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (20));
-        glVertexAttribPointer (4, 4, GL_FLOAT, GL_FALSE, 40,
-                               reinterpret_cast<void *> (24));
-        glDrawArrays (GL_TRIANGLES, 0, m_strokeCount);
-        for (unsigned int a = 0; a <= 4; a++)
-            glDisableVertexAttribArray (a);
-    }
+    if (m_strokeCount > 0 && m_lineProg != nullptr)
+        drawSegments (m_strokeVbo, m_strokeCount, biasX, biasY);
 
     glDisableVertexAttribArray (0);
 
@@ -604,6 +714,13 @@ void MapGLCanvas::paintGL ()
     glDisableVertexAttribArray (0);
 
     m_painted = true;
+
+    if (profile) {
+        qInfo ().nospace () << "  paintGL: "
+                            << frameTimer.nsecsElapsed () / 1.0e6 << " ms ("
+                            << width () << "x" << height () << ", "
+                            << m_isolCount << " isoline segments)";
+    }
 }
 
 //===============================================================================
