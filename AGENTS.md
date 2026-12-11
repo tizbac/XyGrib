@@ -118,6 +118,27 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
 - Layer re-renders always re-project the coastlines
   (`draw_Map_Background(false, …)` — the cached `imgEarth` belongs to the
   previous projection/size).
+- `Terrain::renderLayersGL` caches the **base layer** (sea + tessellated
+  land fill + coast stroke geometry) and the **place-name layer** in
+  `glBase`, keyed on a snapshot of everything they are built from
+  (`Terrain::glBaseKeyMatches`: layer size, projection type/centre/scale/
+  coefremp, colours, pens, visible features, city level, `quality`). A
+  forecast-step or parameter change therefore only re-rasterises the meteo
+  layer. **Any new map setting that `draw_Map_Background` or
+  `draw_Map_Foreground` reads has to be added to that key**, and anything
+  that discards the GL context must call `invalidateGLBase()` (already done
+  in `createGLCanvas`'s `onReady` and `setUseOpenGL`).
+- Lines (coast outlines, borders, rivers, lon/lat grid, isolines) are
+  **instanced**: `src/LineGeometry.h` `LineInstance` (x0,y0,x1,y1,rgba =
+  20 B) per segment, drawn as one `glDrawArraysInstanced`; the old expanded
+  six-vertex layout was 240 B/segment. The canvas therefore inherits
+  `QOpenGLExtraFunctions`, not `QOpenGLFunctions`.
+- Profiling: `XYGRIB_GL_PROFILE=1` logs per-phase timings (coast raster,
+  foreground painter, meteo painter, upload, `paintGL`); `XYGRIB_GL_BENCH=1`
+  drives a fixed redraw + zoom in/out sequence headlessly (combine with
+  `XYGRIB_GL_HOLD=1` to keep the last cached-base frame on screen for a
+  screenshot). Numbers under llvmpipe reflect the CPU-side phases, not the
+  GPU.
 - Fallbacks: startup context probe + a 2.5 s watchdog that flips to the
   classic raster `paintEvent`; `QT_XYGRIB_NO_GL=1` forces raster. The
   Options menu has an **OpenGL map rendering** toggle (setting
