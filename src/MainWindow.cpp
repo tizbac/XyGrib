@@ -244,7 +244,11 @@ void MainWindow::connectSignals()
     connect(mb->acFile_Info_GRIB, SIGNAL(triggered()), this, SLOT(slotFile_Info_GRIB()));
 
     connect(mb->acFile_Quit, SIGNAL(triggered()), this, SLOT(slotFile_Quit()));
-    connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(slotFile_Quit()));
+    // No aboutToQuit -> quit() connection here: aboutToQuit is emitted while
+    // the application is already quitting, and quit() from that slot re-enters
+    // QCoreApplication::exit(). Qt 6 answers that by closing all windows again
+    // from inside the emission, which recurses until the stack/heap dies
+    // (segfault on exit).
 
     //-------------------------------------------------------
     connect(mb->acMap_GroupQuality, SIGNAL(triggered(QAction *)),
