@@ -19,8 +19,20 @@
  * 4.x compatibility context (GLSL 330 happens to work), but the NVIDIA
  * blob honors it literally (2.1), where every shader fails to compile and
  * the widget stays black. Request the version explicitly instead.
+ *
+ * This format is also installed as the application default (see main.cpp),
+ * because the widget context and the context Qt composites the window with
+ * must use the same API: on Wayland a desktop-GL widget inside a GLES
+ * composited window is never shown (black map).
  */
 QSurfaceFormat mapGLCanvasFormat ();
+
+/**
+ * True when a context with mapGLCanvasFormat() can be created and reports
+ * desktop OpenGL >= 3.3 (logs the version it got otherwise). A Qt setup that
+ * cannot provide it must stay on the raster map.
+ */
+bool mapGLContextAvailable ();
 
 /**
  * GPU canvas for the map: composites cached scene layers with a shader

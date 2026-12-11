@@ -18,12 +18,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <QApplication>
 #include <QScreen>
+#include <QSurfaceFormat>
 #include <QTranslator>
 #include <QTime>
 #include <QMessageBox>
 #include <QImageWriter>
 
 #include "MainWindow.h"
+#include "MapGLCanvas.h"
 #include "Settings.h"
 #include "Version.h"
 #include "Font.h"
@@ -251,6 +253,23 @@ int main (int argc, char *argv[])
     // Open main window
     //====================================================
     Util::setApplicationProxy ();
+
+    // The map canvas shaders are desktop GLSL (#version 330 core), and the
+    // canvas is a QOpenGLWidget: Qt composites it into the window with its
+    // own context. Both must use the same API. Qt's default request is an
+    // unspecified 2.0/compatibility format, which Wayland answers with an
+    // OpenGL ES context -- a desktop-GL widget texture is then never
+    // composited and the map stays black. On X11 / Mesa a 4.x compatibility
+    // context happens to work, which is why the bug looked NVIDIA-only.
+    // Install the canvas format as the application default so every context
+    // belongs to the same API, but only when the driver can actually provide
+    // it: otherwise Qt's defaults are left alone and the map falls back to
+    // the raster renderer.
+    if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")
+        && Util::getSetting ("mapUseOpenGL", true).toBool ()
+        && mapGLContextAvailable ()) {
+        QSurfaceFormat::setDefaultFormat (mapGLCanvasFormat ());
+    }
 
     MainWindow *win = new MainWindow (800, 600);
     assert (win);

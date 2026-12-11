@@ -39,32 +39,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "GriddedRecord.h"
 #include <limits>
 #include "MapGLCanvas.h"
-#include <QOpenGLContext>
 
 // Margin (pixels) around the widget that the GL layer cache carries, so a
 // pan can shift-blit the cached textures before a full re-render is needed.
 static const double kGLMargin = 384.0;
-
-// Probe for a context the map canvas can actually run on. The shaders are
-// #version 330 core, but Qt's default request is a 2.0 compatibility context:
-// Mesa answers that with a 4.x context (GLSL 330 works), while the NVIDIA
-// driver honors it literally (2.1) and every shader fails to compile. Ask for
-// 3.3 core explicitly and reject anything older.
-static bool probeMapGL ()
-{
-    QOpenGLContext probe;
-    probe.setFormat (mapGLCanvasFormat ());
-    if (! probe.create ())
-        return false;
-    const QSurfaceFormat got = probe.format ();
-    const bool v33 = got.majorVersion () > 3
-            || (got.majorVersion () == 3 && got.minorVersion () >= 3);
-    if (! v33) {
-        qWarning () << "MapGLCanvas: OpenGL 3.3 required, got"
-                    << got.majorVersion () << "." << got.minorVersion ();
-    }
-    return v33;
-}
 
 //---------------------------------------------------------
 // Constructeur
@@ -132,7 +110,7 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     // QT_XYGRIB_NO_GL=1 stays a hard override forcing the raster path.
     if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")
         && Util::getSetting ("mapUseOpenGL", true).toBool ()) {
-        glMode = probeMapGL ();
+        glMode = mapGLContextAvailable ();
     }
     if (glMode)
         createGLCanvas ();
@@ -187,7 +165,7 @@ void Terrain::setUseOpenGL (bool useGL)
         return;
     }
     if (useGL && ! glMode) {
-        if (! probeMapGL ()) {
+        if (! mapGLContextAvailable ()) {
             emit mapRendererChanged (false);   // no usable GL 3.3 context
             return;
         }

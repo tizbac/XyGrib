@@ -124,12 +124,20 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
   `mapUseOpenGL`, default on) that switches renderers at runtime; the
   watchdog fallback also clears it so the next start is software-rendered.
 - The canvas requests an explicit **desktop OpenGL 3.3 core** format
-  (`mapGLCanvasFormat()`); the shaders are `#version 330 core` and a core
-  profile needs a bound VAO. Qt's default 2.0 request is answered by Mesa
-  with a 4.x compatibility context (works by luck) but by NVIDIA with a
-  2.1 context or GLES, where the old code drew a black widget. The startup
-  probe (`probeMapGL()`) checks the returned version and falls back to
-  raster below 3.3.
+  (`mapGLCanvasFormat()`), and that same format is installed as the
+  **application default** in `main()` (only when `mapGLContextAvailable()`
+  confirms the driver can create it). This is load-bearing, not cosmetic:
+  the shaders are `#version 330 core`, a core profile needs a bound VAO,
+  and a `QOpenGLWidget` texture can only be composited into the window by
+  Qt's own context if both contexts use the same API. Qt's default request
+  is an unspecified 2.0 format; Wayland answers it with **OpenGL ES**, so a
+  desktop-GL widget inside a GLES-composited window is never shown (map
+  black, UI fine, GL init logs look healthy). Mesa on X11 promotes the same
+  request to a 4.x core/compat context, which is why the bug looked
+  NVIDIA-only. Symptom history: 2.1 context on NVIDIA → shaders failed →
+  black; forcing 3.3 core per widget → shaders fine but still black until
+  the app default was switched too. If the probe fails, Qt's defaults are
+  left alone and the map stays on the raster renderer.
 - Crash root cause (found via core dump 2026-12-10): `loadMeteoDataFile`
   spins a nested event loop (LongTaskProgress), so **paint events re-enter
   `Terrain::paintEvent` while the plotter is being rebuilt** — the inner

@@ -1,5 +1,6 @@
 #include "MapGLCanvas.h"
 
+#include <QOpenGLContext>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLBuffer>
 #include <QMatrix4x4>
@@ -158,9 +159,37 @@ QSurfaceFormat mapGLCanvasFormat ()
     fmt.setRenderableType (QSurfaceFormat::OpenGL);
     fmt.setVersion (3, 3);
     fmt.setProfile (QSurfaceFormat::CoreProfile);
-    fmt.setDepthBufferSize (0);
-    fmt.setStencilBufferSize (0);
+    // Qt's own default. The canvas does not need them, but the window format
+    // that the application default is derived from does (QPainter-on-GL
+    // clipping), and using one format everywhere keeps every context in the
+    // same share group.
+    fmt.setDepthBufferSize (24);
+    fmt.setStencilBufferSize (8);
     return fmt;
+}
+
+//-------------------------------------------------------------------------------
+bool mapGLContextAvailable ()
+{
+    // Cached: the answer cannot change within a process, and both main() and
+    // the Terrain constructor ask for it at startup.
+    static const bool available = [] () {
+        QOpenGLContext probe;
+        probe.setFormat (mapGLCanvasFormat ());
+        if (! probe.create ()) {
+            qWarning () << "MapGLCanvas: no OpenGL 3.3 context available";
+            return false;
+        }
+        const QSurfaceFormat got = probe.format ();
+        const bool v33 = got.majorVersion () > 3
+                || (got.majorVersion () == 3 && got.minorVersion () >= 3);
+        if (! v33) {
+            qWarning () << "MapGLCanvas: OpenGL 3.3 required, got"
+                        << got.majorVersion () << "." << got.minorVersion ();
+        }
+        return v33;
+    } ();
+    return available;
 }
 
 //===============================================================================
