@@ -85,6 +85,18 @@ class GisCity : public GisPoint
         int     x0, y0;   // for drawing
 };
 
+// One map label for the GL label layer: anchor in map degrees, the text's
+// screen rect relative to the anchor (top-left offset + size), font and
+// colour. An empty text means "city dot" (a 5x5 disc at the anchor).
+struct MapLabel
+{
+    double  lon = 0, lat = 0;
+    QString text;
+    int     fontCode = 0;
+    QColor  color;
+    int     dx = 0, dy = 0, w = 0, h = 0;
+};
+
 //==========================================================
 class GisReader
 {
@@ -94,6 +106,12 @@ class GisReader
         
         void drawCountriesNames (QPainter &pnt, Projection *proj);
         void drawCitiesNames (QPainter &pnt, Projection *proj, int level);
+
+        // Same placement (and city collision test) as the painter path above,
+        // but emitted as data for the GL label layer.
+        void collectCountryLabels (Projection *proj, std::vector<MapLabel>& out);
+        void collectCityLabels (Projection *proj, int level,
+                                std::vector<MapLabel>& out);
     
     private:
         std::vector <GisPoint*> lsCountries;

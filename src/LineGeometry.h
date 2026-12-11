@@ -42,6 +42,21 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // operation (texture shift + geometry view uniforms).
 constexpr double kGLMargin = 384.0;
 
+// One map label (place name, city dot) as a textured quad. The anchor is in
+// projection units, the rect is a screen-space offset + size from it, and uv
+// picks the glyph bitmap out of the shared label atlas. Text is rasterized
+// white-on-transparent, so the atlas alpha is the coverage and the colour
+// comes from the instance.
+struct LabelInstance
+{
+    float u = 0.0f, v = 0.0f;         // anchor, projection units
+    float dx = 0.0f, dy = 0.0f;       // quad top-left offset from the anchor, px
+    float w = 0.0f, h = 0.0f;         // quad size, px
+    float u0 = 0.0f, v0 = 0.0f;       // atlas rect, normalized
+    float u1 = 0.0f, v1 = 0.0f;
+    uint8_t r = 0, g = 0, b = 0, a = 255;
+};
+
 struct LineInstance
 {
     float x0 = 0.0f, y0 = 0.0f;

@@ -622,15 +622,21 @@ void GshhsReader::drawRivers( QPainter &pnt, Projection *proj)
 }
 
 //-----------------------------------------------------------------------
-void GshhsReader::selectBestQuality(Projection *proj)
+void GshhsReader::selectBestQuality(Projection *proj, bool allowRangs)
 {
     double gshhsRangsThreshold = 200;	// FIXME
-    isUsingRangsReader = proj->getCoefremp()<gshhsRangsThreshold;
-    
+    // The GL path always uses the vector rings (they are GPU geometry and pan
+    // for free); the RANGS raster map is only for the software renderer.
+    isUsingRangsReader = allowRangs
+                         && proj->getCoefremp() < gshhsRangsThreshold;
+
     int bestQuality = 0;
+    // Step up the coastline detail earlier than upstream did: with only three
+    // levels shipped (25 km / 5 km / 1 km) the old thresholds left the coarse
+    // ring in place until ~6x zoom, so zooming in looked like nothing changed.
     if (proj->getCoefremp() > 50)
         bestQuality = 0;
-    else if (proj->getCoefremp() > 5)
+    else if (proj->getCoefremp() > 15)
         bestQuality = 1;
     else if (proj->getCoefremp() > 0.2)
         bestQuality = 2;

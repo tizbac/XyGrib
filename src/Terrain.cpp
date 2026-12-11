@@ -1427,26 +1427,91 @@ bool Terrain::glGeomKeyMatches () const
 }
 
 //-------------------------------------------------------------------------------
-bool Terrain::glForeKeyMatches () const
+// The label atlas: one rasterized bitmap per (string, font), packed into a
+// single texture. It grows on demand and is only re-uploaded when it changed.
+//-------------------------------------------------------------------------------
+void Terrain::LabelAtlas::reset ()
 {
-    const GLForeCache& c = glFore;
-    if (!c.valid || drawer == nullptr || proj == nullptr)
-        return false;
-    if (c.w != width () + 2 * int (kGLMargin)
-        || c.h != height () + 2 * int (kGLMargin))
-        return false;
-    if (c.key != proj->projKey ())
-        return false;
-    if (!qFuzzyCompare (1.0 + c.cx, 1.0 + proj->getCX ())
-        || !qFuzzyCompare (1.0 + c.cy, 1.0 + proj->getCY ())
-        || !qFuzzyCompare (1.0 + c.scale, 1.0 + proj->getScale ()))
-        return false;
-    if (c.showCountries != drawer->showCountriesNames
-        || c.citiesLevel != drawer->showCitiesNamesLevel)
-        return false;
-    GshhsReader* gshhs = drawer->getGshhsReader ();
-    const bool rangs = (gshhs == nullptr || gshhs->usesRangsReader ());
-    return c.rangs == rangs;
+    image = QImage (1024, 1024, QImage::Format_ARGB32_Premultiplied);
+    image.fill (qRgba (0, 0, 0, 0));
+    entries.clear ();
+    penX = penY = 1;
+    rowH = 0;
+    dirty = true;
+}
+
+//-------------------------------------------------------------------------------
+QRect Terrain::LabelAtlas::add (const QString& key, const QString& text,
+                                const QFont& font, bool dot)
+{
+    auto it = entries.constFind (key);
+    if (it != entries.constEnd ())
+        return it.value ();
+    if (image.isNull ())
+        reset ();
+
+    QFontMetrics fm (font);
+    QRect br = dot ? QRect (0, 0, 5, 5) : fm.boundingRect (text);
+    const int w = qMax (1, br.width ());
+    const int h = qMax (1, br.height ());
+    if (w + 2 > image.width ())
+        return QRect ();            // wider than the atlas: skip
+    if (penX + w + 1 > image.width ()) {
+        penX = 1;
+        penY += rowH + 1;
+        rowH = 0;
+    }
+    if (penY + h + 1 > image.height ()) {
+        if (image.height () >= 4096) {
+            reset ();               // start over: the strings are re-added
+        } else {
+            QImage bigger (image.width (), image.height () * 2,
+                           QImage::Format_ARGB32_Premultiplied);
+            bigger.fill (qRgba (0, 0, 0, 0));
+            QPainter pa (&bigger);
+            pa.drawImage (0, 0, image);
+            pa.end ();
+            image = bigger;
+            dirty = true;
+        }
+    }
+    if (penY + h + 1 > image.height ())
+        return QRect ();
+
+    QRect px (penX, penY, w, h);
+    {
+        QPainter pa (&image);
+        pa.setRenderHint (QPainter::TextAntialiasing, true);
+        pa.setRenderHint (QPainter::Antialiasing, true);
+        if (dot) {
+            pa.setPen (Qt::NoPen);
+            pa.setBrush (Qt::white);
+            pa.drawEllipse (px);
+        } else {
+            pa.setFont (font);
+            pa.setPen (Qt::white);
+            pa.drawText (penX - br.x (), penY - br.y (), text);
+        }
+    }
+    entries.insert (key, px);
+    penX += w + 1;
+    rowH = qMax (rowH, h);
+    dirty = true;
+    return px;
+}
+
+//-------------------------------------------------------------------------------
+bool Terrain::labelAtlasEntry (const MapLabel& lbl, QRect *px)
+{
+    const bool dot = lbl.text.isEmpty ();
+    if (dot) {
+        *px = labelAtlas.add ("dot", QString (), QFont (), true);
+        return ! px->isEmpty ();
+    }
+    const QFont font = Font::getFont (lbl.fontCode);
+    const QString key = lbl.text + QChar (0x1f) + font.toString ();
+    *px = labelAtlas.add (key, lbl.text, font);
+    return ! px->isEmpty ();
 }
 
 //-------------------------------------------------------------------------------
@@ -1538,6 +1603,8 @@ void Terrain::buildGLGeometry ()
     if (drawer->showRivers)
         buildRings (glGeom.riverPoly, gshhs->polygonsRivers (),
                     drawer->getSeaBordersPen ().color ());
+    glGeom.valid = !glGeom.landPoly.empty ();
+    glGeomUploaded = false;      // the buffer no longer matches the cache
 }
 
 //-------------------------------------------------------------------------------
@@ -1581,39 +1648,106 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
         && cy - dv >= glGeomV0 && cy + dv <= glGeomV1)
         return;             // the GPU buffer already covers this view
 
-    auto ensureTess = [] (GLGeomPoly& gp) {
-        if (gp.fillDone)
-            return;
-        gp.fillDone = true;
-        if (gp.src == nullptr || gp.src->n < 3)
-            return;
-        // Ear-cut on the lon/lat ring (not on the projected one: a projection
-        // can fold a wide ring and make it self-intersecting).
-        std::vector<double> ring;
-        ring.reserve (2 * size_t (gp.src->n));
-        for (int i = 0; i < gp.src->n; i++) {
-            ring.push_back (gp.src->lsPoints[size_t (i)]->lon);
-            ring.push_back (gp.src->lsPoints[size_t (i)]->lat);
+    // Sutherland-Hodgman clip of a polygon (flat u,v pairs) against the
+    // view rect. Used for the fills: a continent ring has tens of thousands
+    // of points, and ear clipping is superlinear, so instead of tessellating
+    // the whole ring once we clip it to the padded view and tessellate the
+    // (small) visible piece per view. The bridges the clipper adds run along
+    // the clip edge, i.e. outside the visible area.
+    auto clipRing = [&] (const std::vector<float>& in,
+                         std::vector<double>& out) {
+        const double x0 = u0, x1 = u1, y0 = v0, y1 = v1;
+        std::vector<double> a, b;
+        a.reserve (in.size () / 2);
+        for (size_t i = 0; i + 1 < in.size (); i += 2) {
+            a.push_back (in[i]);
+            a.push_back (in[i + 1]);
         }
-        const std::vector<uint32_t>& tris = EarCut::clip (ring);
-        gp.fill.reserve (3 * tris.size () * 2);
-        for (size_t t = 0; t + 2 < tris.size (); t += 3) {
-            size_t vi[3];
-            bool ok = true;
-            for (int k = 0; k < 3; k++) {
-                vi[k] = tris[t + size_t (k)];
-                if (vi[k] >= size_t (gp.src->n))
-                    ok = false;
+        auto pass = [&] (int plane) {
+            b.clear ();
+            const size_t n = a.size () / 2;
+            if (n == 0)
+                return;
+            auto coord = [&] (size_t i) {
+                return plane < 2 ? a[2 * i + plane] : a[2 * i + (plane - 2)];
+            };
+            auto bound = [&] () {
+                if (plane == 0) return x0;
+                if (plane == 1) return x1;
+                if (plane == 2) return y0;
+                return y1;
+            };
+            auto inside = [&] (double c) {
+                return (plane == 0 || plane == 2) ? c >= bound ()
+                                                  : c <= bound ();
+            };
+            double px = a[2 * (n - 1)], py = a[2 * (n - 1) + 1];
+            bool pin = inside (plane < 2 ? px : py);
+            for (size_t i = 0; i < n; i++) {
+                const double cx = a[2 * i], cy = a[2 * i + 1];
+                const double c = plane < 2 ? cx : cy;
+                const bool cin = inside (c);
+                if (cin != pin) {
+                    const double pc = plane < 2 ? px : py;
+                    const double t = (bound () - pc) / (c - pc);
+                    const double ix = px + (cx - px) * t;
+                    const double iy = py + (cy - py) * t;
+                    b.push_back (ix);
+                    b.push_back (iy);
+                }
+                if (cin) {
+                    b.push_back (cx);
+                    b.push_back (cy);
+                }
+                px = cx;
+                py = cy;
+                pin = cin;
             }
-            if (!ok)
+            a.swap (b);
+        };
+        for (int plane = 0; plane < 4 && ! a.empty (); plane++)
+            pass (plane);
+        out.swap (a);
+    };
+
+    auto appendFill = [&] (GLGeomPoly& gp, double su) {
+        std::vector<double> ring;
+        clipRing (gp.ring, ring);
+        const size_t n = ring.size () / 2;
+        if (n < 3)
+            return;
+        // Drop duplicate points the clipper leaves along the clip edges.
+        std::vector<double> clean;
+        clean.reserve (ring.size ());
+        for (size_t i = 0; i < n; i++) {
+            const double x = ring[2 * i], y = ring[2 * i + 1];
+            const size_t j = (i + n - 1) % n;
+            if (x == ring[2 * j] && y == ring[2 * j + 1])
+                continue;
+            clean.push_back (x + su);
+            clean.push_back (y);
+        }
+        if (clean.size () / 2 < 3)
+            return;
+        const std::vector<uint32_t>& tris = EarCut::clip (clean);
+        const float cr = gp.fillCol.redF (), cg = gp.fillCol.greenF ();
+        const float cb = gp.fillCol.blueF (), ca = gp.fillCol.alphaF ();
+        const size_t m = clean.size () / 2;
+        for (size_t t = 0; t + 2 < tris.size (); t += 3) {
+            bool ok = true;
+            for (int k = 0; k < 3; k++)
+                if (tris[t + size_t (k)] >= m)
+                    ok = false;
+            if (! ok)
                 continue;
             for (int k = 0; k < 3; k++) {
-                gp.fill.push_back (gp.ring[2 * vi[k] + 0]);
-                gp.fill.push_back (gp.ring[2 * vi[k] + 1]);
-                gp.fill.push_back (gp.fillCol.redF ());
-                gp.fill.push_back (gp.fillCol.greenF ());
-                gp.fill.push_back (gp.fillCol.blueF ());
-                gp.fill.push_back (gp.fillCol.alphaF ());
+                const size_t vi = tris[t + size_t (k)];
+                fill.push_back (float (clean[2 * vi]));
+                fill.push_back (float (clean[2 * vi + 1]));
+                fill.push_back (cr);
+                fill.push_back (cg);
+                fill.push_back (cb);
+                fill.push_back (ca);
             }
         }
     };
@@ -1635,7 +1769,8 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
                                                 uint8_t (col.red ()),
                                                 uint8_t (col.green ()),
                                                 uint8_t (col.blue ()),
-                                                uint8_t (col.alpha ()) });
+                                                uint8_t (col.alpha ()),
+                                                2.0f });
         }
     };
 
@@ -1650,23 +1785,21 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
                 if (gp.umax + su < u0 || gp.umin + su > u1
                     || gp.vmax < v0 || gp.vmin > v1)
                     continue;
-                if (withFill) {
-                    ensureTess (gp);
-                    for (size_t i = 0; i + 5 < gp.fill.size (); i += 6) {
-                        fill.push_back (gp.fill[i] + float (su));
-                        fill.push_back (gp.fill[i + 1]);
-                        fill.push_back (gp.fill[i + 2]);
-                        fill.push_back (gp.fill[i + 3]);
-                        fill.push_back (gp.fill[i + 4]);
-                        fill.push_back (gp.fill[i + 5]);
-                    }
-                }
+                if (withFill)
+                    appendFill (gp, su);
                 ensureStroke (gp, strokeCol);
                 for (const LineInstance& s : gp.stroke) {
+                    // Drop segments outside the padded view: a continent ring
+                    // is mostly off-screen when zoomed in.
+                    if ((s.x0 + su < u0 && s.x1 + su < u0)
+                        || (s.x0 + su > u1 && s.x1 + su > u1)
+                        || (s.y0 < v0 && s.y1 < v0)
+                        || (s.y0 > v1 && s.y1 > v1))
+                        continue;
                     strokes.push_back (LineInstance { s.x0 + float (su),
                                                       s.y0, s.x1 + float (su),
                                                       s.y1, s.r, s.g, s.b,
-                                                      s.a });
+                                                      s.a, s.w });
                 }
             }
         }
@@ -1741,54 +1874,24 @@ void Terrain::renderLayersGL ()
     // Do it here, against the widget projection (the layer clone has a
     // bigger screen and would select the wrong level).
     if (gshhs != nullptr)
-        gshhs->selectQualityFor (proj);
+        gshhs->selectQualityFor (proj, /*allowRangs=*/false);
+    // Different coastline detail level / colours / visible features: the
+    // projection-unit rings no longer describe what should be drawn.
+    if (! glGeomKeyMatches ()) {
+        glGeom.valid = false;
+        glGeomUploaded = false;
+    }
     // The RANGS reader draws its own (detailed) base map and its coast
     // outlines; in that mode the strokes must stay on the painter path.
     const bool rangsBase = (gshhs == nullptr || gshhs->usesRangsReader ());
 
-    // Place names. They belong to the base map, not to the meteo layer, so
-    // they are built (and cached) with it: stepping through forecast dates or
-    // switching parameter only re-rasterises the meteo layer.
-    const bool reuseFore = glForeKeyMatches ();
-    QImage foreImg;
-    if (!reuseFore) {
-        foreImg = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
-        foreImg.fill (qRgba (0, 0, 0, 0));
-        {
-            QPainter po (&foreImg);
-            po.setRenderHint (QPainter::Antialiasing, true);
-            // Strokes (coast/borders/rivers) are GL geometry on the GSHHS
-            // path; the RANGS base has no vector strokes of its own, so it
-            // keeps the painter lines. The cartouche is drawn by the
-            // screen-space overlay instead, so it stays put while panning.
-            drawer->draw_Map_Foreground (po, p, !rangsBase, true);
-        }
-        glFore = GLForeCache ();
-        glFore.w = W;
-        glFore.h = H;
-        glFore.key = proj->projKey ();
-        glFore.cx = proj->getCX ();
-        glFore.cy = proj->getCY ();
-        glFore.scale = proj->getScale ();
-        glFore.rangs = rangsBase;
-        glFore.showCountries = drawer->showCountriesNames;
-        glFore.citiesLevel = drawer->showCitiesNamesLevel;
-        glFore.fore = foreImg;
-        glFore.valid = true;
-    }
-    else {
-        foreImg = glFore.fore;
-    }
-    lap ("foreground layer (painter)");
+    // Place names and city dots: collected as data and drawn as textured GPU
+    // quads from the label atlas, so there is no place-name raster layer to
+    // re-render when the view moves (a pan only moves the view uniforms).
+    std::vector<MapLabel> mapLabels;
+    drawer->collectMapLabels (p, mapLabels);
+    lap ("labels (collect)");
 
-    QImage baseImg;
-    if (rangsBase) {
-        // RANGS background: a detailed raster map, rebuilt with its own cache.
-        if (!reuseFore) {
-            drawer->draw_Map_Background (false, p);
-            baseImg = drawer->baseLayerImage ();
-        }
-    }
     lap ("background layer");
 
     QImage overMeteo;
@@ -1931,17 +2034,47 @@ void Terrain::renderLayersGL ()
     qDeleteAll (isolines);
     lap ("isolines -> geometry");
 
+    // Labels as textured quads (atlas entries are added on demand; the atlas
+    // texture itself is only re-uploaded when a new string showed up).
+    std::vector<LabelInstance> labelInsts;
+    labelInsts.reserve (mapLabels.size ());
+    for (const MapLabel& lbl : mapLabels) {
+        QRect px;
+        if (! labelAtlasEntry (lbl, &px))
+            continue;
+        double u = 0, v = 0;
+        proj->projUnits (lbl.lon, lbl.lat, &u, &v);
+        const double aw = labelAtlas.image.width ();
+        const double ah = labelAtlas.image.height ();
+        LabelInstance li;
+        li.u = float (u);
+        li.v = float (v);
+        li.dx = float (lbl.dx);
+        li.dy = float (lbl.dy);
+        li.w = float (px.width ());
+        li.h = float (px.height ());
+        li.u0 = float (px.x () / aw);
+        li.v0 = float (px.y () / ah);
+        li.u1 = float ((px.x () + px.width ()) / aw);
+        li.v1 = float ((px.y () + px.height ()) / ah);
+        li.r = uint8_t (lbl.color.red ());
+        li.g = uint8_t (lbl.color.green ());
+        li.b = uint8_t (lbl.color.blue ());
+        li.a = uint8_t (lbl.color.alpha ());
+        labelInsts.push_back (li);
+    }
+    lap ("labels -> quads");
+
     if (glCanvas) {
         MapGLCanvas::Scene scene;
-        scene.base = baseImg;
         scene.meteo = meteoRaster ? overMeteo : QImage ();
         scene.uploadMeteo = meteoRaster;
-        scene.fore = foreImg;
         scene.margin = M;
-        // A meteo-only redraw leaves the base and foreground textures
-        // untouched (they hold the same layer images), and the geometry
-        // buffers likewise: they are view-independent, only the uniforms move.
-        scene.uploadFore = !reuseFore;
+        scene.w = W;
+        scene.h = H;
+        if (! scene.meteo.isNull ())
+            scene.uploadMeteo = true;
+
         glCanvas->setSeaColor (drawer->getSeaColor ());
         glCanvas->setScene (scene);
         lap ("upload: scene textures");
@@ -1953,6 +2086,11 @@ void Terrain::renderLayersGL ()
         lap ("upload: isolines + field + meteo vectors");
         uploadGLGeometry (proj, !glGeomUploaded);
         lap ("upload: geometry vbo");
+        if (labelAtlas.dirty) {
+            glCanvas->setLabelAtlas (labelAtlas.image);
+            labelAtlas.dirty = false;
+        }
+        glCanvas->setLabels (labelInsts);
         // The lon/lat grid depends on the visible area, so it is rebuilt (and
         // re-uploaded) with the view; it is a few dozen segments.
         std::vector<LineInstance> gridSegs;

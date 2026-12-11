@@ -267,6 +267,17 @@ void MapDrawer::draw_Map_Foreground(QPainter &pnt, Projection *proj,
 //=======================================================================
 // GSHHS Map
 //=======================================================================
+void MapDrawer::collectMapLabels (Projection *proj, std::vector<MapLabel>& out)
+{
+    if (gisReader.get () == nullptr)
+        return;
+    if (showCountriesNames)
+        gisReader.get ()->collectCountryLabels (proj, out);
+    if (showCitiesNamesLevel > 0)
+        gisReader.get ()->collectCityLabels (proj, showCitiesNamesLevel, out);
+}
+
+//-------------------------------------------------------------------------------
 void MapDrawer::collectMeteoVectors (Projection *proj,
                                      GriddedPlotter *plotter,
                                      std::vector<LineInstance>& segs,

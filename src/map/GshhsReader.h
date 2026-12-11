@@ -108,7 +108,8 @@ class GshhsReader
         bool  usesRangsReader () const {return isUsingRangsReader;}
         // Public wrapper: pick the coastline detail level for a projection
         // (the raster path does this inside draw_Map_Background).
-        void  selectQualityFor (Projection *proj) {selectBestQuality (proj);}
+        void  selectQualityFor (Projection *proj, bool allowRangs = true)
+                {selectBestQuality (proj, allowRangs);}
         // Effective coastline detail level (after selectQualityFor).
         int   getQuality () const {return quality;}
         std::vector <GshhsPolygon*> &polygonsBoundaries ()
@@ -135,7 +136,7 @@ class GshhsReader
     private:
         int quality, userPreferredQuality;  // 5 levels: 0=low ... 4=full
         void setQuality (int quality);
-        void selectBestQuality (Projection *proj);
+        void selectBestQuality (Projection *proj, bool allowRangs = true);
 
         QString fpath;     // directory containing gshhs files
         QString extraPath; // optional high-res pack, searched first

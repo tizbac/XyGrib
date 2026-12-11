@@ -193,6 +193,10 @@ friend class Terrain;	// TODO (or not) getters setters
                                      std::vector<LineInstance>& segs,
                                      std::vector<float>& fills);
 
+        // Place names + city dots for the GL label layer (same placement as
+        // draw_Map_Foreground's name pass).
+        void    collectMapLabels (Projection *proj, std::vector<MapLabel>& out);
+
         void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
         void    draw_Map_Foreground (QPainter &pnt, Projection *proj,
                              bool skipLines = false,

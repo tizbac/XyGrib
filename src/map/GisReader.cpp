@@ -225,6 +225,89 @@ bool compareCities_sup(GisCity *a, GisCity *b)
     return a->population > b->population;
 }
 //-----------------------------------------------------------------------
+void GisReader::collectCountryLabels (Projection *proj,
+                                      std::vector<MapLabel>& out)
+{
+    QFont font = Font::getFont (FONT_MapCountry);
+    QFontMetrics fm (font);
+    const QColor col (120, 100, 60);
+    for (GisPoint *p : lsCountries) {
+        GisCountry *c = static_cast<GisCountry *> (p);
+        if (! proj->isPointVisible (c->x, c->y))
+            continue;
+        QRect br = fm.boundingRect (c->name);
+        MapLabel lbl;
+        lbl.lon = c->x;
+        lbl.lat = c->y;
+        lbl.text = c->name;
+        lbl.fontCode = FONT_MapCountry;
+        lbl.color = col;
+        lbl.w = br.width ();
+        lbl.h = br.height ();
+        lbl.dx = -lbl.w / 2;      // centred on the anchor (drawText AlignCenter)
+        lbl.dy = -lbl.h / 2;
+        out.push_back (lbl);
+    }
+}
+
+//-----------------------------------------------------------------------
+void GisReader::collectCityLabels (Projection *proj, int level,
+                                   std::vector<MapLabel>& out)
+{
+    std::vector<GisCity*> lsVisibleCities;
+    for (GisCity *c : lsCities) {
+        if (c->level <= level && proj->isPointVisible (c->x, c->y))
+            lsVisibleCities.push_back (c);
+    }
+    std::sort (lsVisibleCities.begin (), lsVisibleCities.end (),
+               compareCities_sup);
+
+    // Same collision avoidance as drawCitiesNames: a label is only kept if it
+    // does not overlap one already accepted (richest cities first).
+    std::vector<QRect> occupied;
+    for (GisCity *city : lsVisibleCities) {
+        int x0 = 0, y0 = 0;
+        proj->map2screen (city->x, city->y, &x0, &y0);
+        QFont font = Font::getFont (city->fontCode);
+        QRect prect = QFontMetrics (font).boundingRect (city->name);
+        QRect rect (x0 - prect.width () / 2, y0 - prect.height (),
+                    prect.width (), prect.height ());
+        bool freePlace = true;
+        for (const QRect& r : occupied) {
+            if (rect.intersects (r)) {
+                freePlace = false;
+                break;
+            }
+        }
+        if (! freePlace)
+            continue;
+        occupied.push_back (rect);
+
+        MapLabel dot;
+        dot.lon = city->x;
+        dot.lat = city->y;
+        dot.color = QColor (0, 0, 0);
+        dot.w = dot.h = 5;
+        dot.dx = -2;
+        dot.dy = -2;
+        out.push_back (dot);
+
+        MapLabel lbl;
+        lbl.lon = city->x;
+        lbl.lat = city->y;
+        lbl.text = city->name;
+        lbl.fontCode = city->fontCode;
+        lbl.color = QColor (40, 40, 40);
+        lbl.w = rect.width ();
+        lbl.h = rect.height ();
+        lbl.dx = rect.x () - x0;
+        lbl.dy = rect.y () - y0;
+        out.push_back (lbl);
+    }
+}
+
+//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
 void GisReader::drawCitiesNames (QPainter &pnt, Projection *proj, int level)
 {
     pnt.setPen(QColor(40,40,40));

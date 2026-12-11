@@ -149,6 +149,46 @@ static const char *kFieldFragSrc =
     "}\n";
 
 //-------------------------------------------------------------------------------
+// Map labels: one textured quad per label, anchored in projection units and
+// offset/sized in screen pixels (text size is screen-fixed), sampling the
+// white-on-transparent label atlas and tinting it with the instance colour.
+//-------------------------------------------------------------------------------
+static const char *kLabelVertSrc =
+    "#version 330 core\n"
+    "layout(location=0) in vec2 aCorner;\n"   // (0..1, 0..1)
+    "layout(location=1) in vec4 aPos;\n"      // u, v, dx, dy
+    "layout(location=2) in vec4 aRect;\n"     // w, h, u0, v0
+    "layout(location=3) in vec4 aUv1;\n"      // u1, v1, -, -
+    "layout(location=4) in vec4 aColor;\n"
+    "uniform vec2 uViewport;\n"
+    "uniform vec2 uCenter;\n"
+    "uniform vec2 uScale;\n"
+    "out vec2 vUv;\n"
+    "out vec4 vColor;\n"
+    "void main() {\n"
+    "    vec2 anchor = vec2(uViewport.x * 0.5 + uScale.x * (aPos.x - uCenter.x),\n"
+    "                       uViewport.y * 0.5 - uScale.y * (aPos.y - uCenter.y));\n"
+    "    vec2 pos = anchor + vec2(aPos.z + aCorner.x * aRect.x,\n"
+    "                             aPos.w + aCorner.y * aRect.y);\n"
+    "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
+    "                    1.0 - pos.y / uViewport.y * 2.0);\n"
+    "    vUv = mix(aRect.zw, aUv1.xy, aCorner);\n"
+    "    vColor = aColor;\n"
+    "    gl_Position = vec4(ndc, 0.0, 1.0);\n"
+    "}\n";
+
+static const char *kLabelFragSrc =
+    "#version 330 core\n"
+    "in vec2 vUv;\n"
+    "in vec4 vColor;\n"
+    "uniform sampler2D uAtlas;\n"
+    "out vec4 oColor;\n"
+    "void main() {\n"
+    "    float a = texture(uAtlas, vUv).a * vColor.a;\n"
+    "    oColor = vec4(vColor.rgb * a, a);\n"
+    "}\n";
+
+//-------------------------------------------------------------------------------
 // Coast fill: flat-coloured triangles (land / lake levels), no texture.
 //-------------------------------------------------------------------------------
 static const char *kCoastVertSrc =
@@ -323,6 +363,27 @@ void MapGLCanvas::initializeGL ()
         m_fieldVbo.allocate (kQuad, sizeof kQuad);
     }
 
+    // Map labels.
+    m_labelProg = createShaderProgram (kLabelVertSrc, kLabelFragSrc);
+    if (m_labelProg == nullptr)
+        qWarning () << "MapGLCanvas: label shader link failed";
+    else {
+        glGenTextures (1, &m_texAtlas);
+        glBindTexture (GL_TEXTURE_2D, m_texAtlas);
+        glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        m_labelCornerVbo.create ();
+        m_labelCornerVbo.bind ();
+        m_labelCornerVbo.setUsagePattern (QOpenGLBuffer::StaticDraw);
+        const float corners[8] = { 0, 0,  1, 0,  0, 1,  1, 1 };
+        m_labelCornerVbo.allocate (corners, sizeof corners);
+        m_labelVbo.create ();
+        m_labelVbo.bind ();
+        m_labelVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+    }
+
     // Isolines / map strokes as instanced geometry.
     m_lineProg = createShaderProgram (kLineVertSrc, kLineFragSrc);
     if (m_lineProg == 0)
@@ -362,6 +423,12 @@ void MapGLCanvas::cacheUniforms ()
         m_u.lineViewport  = m_lineProg->uniformLocation ("uViewport");
         m_u.lineCentre    = m_lineProg->uniformLocation ("uCenter");
         m_u.lineScale     = m_lineProg->uniformLocation ("uScale");
+    }
+    if (m_labelProg != nullptr) {
+        m_u.labelViewport = m_labelProg->uniformLocation ("uViewport");
+        m_u.labelCentre   = m_labelProg->uniformLocation ("uCenter");
+        m_u.labelScale    = m_labelProg->uniformLocation ("uScale");
+        m_u.labelAtlas    = m_labelProg->uniformLocation ("uAtlas");
     }
     if (m_fieldProg != nullptr) {
         m_u.fieldUvScale  = m_fieldProg->uniformLocation ("uUvScale");
@@ -419,15 +486,20 @@ void MapGLCanvas::setScene (const Scene& scene)
     m_sceneRequested = true;
     if (m_glBroken || m_progOwn == nullptr)
         return;
-    // The meteo raster is optional (vector fields have none): the place-name
-    // layer then defines the layer size.
-    const QImage& sizeRef = scene.meteo.isNull () ? scene.fore : scene.meteo;
-    if (sizeRef.isNull ())
-        return;
-    const bool realloc = (sizeRef.width () != m_layerW
-                          || sizeRef.height () != m_layerH);
+    // Both raster layers are optional (vector fields have no meteo raster,
+    // and place names are GL labels): the scene also carries the layer size.
+    int lw = scene.w, lh = scene.h;
+    if (lw <= 0 || lh <= 0) {
+        const QImage& sizeRef = scene.meteo.isNull () ? scene.base : scene.meteo;
+        if (sizeRef.isNull ())
+            return;
+        lw = sizeRef.width ();
+        lh = sizeRef.height ();
+    }
+    const bool realloc = (lw != m_layerW || lh != m_layerH);
     m_hasBase = !scene.base.isNull ();
     m_hasMeteo = !scene.meteo.isNull ();
+    m_hasFore = !scene.fore.isNull ();
     makeCurrent ();
     if (m_hasBase)
         uploadLayer (m_texBase, scene.base, realloc);
@@ -435,8 +507,8 @@ void MapGLCanvas::setScene (const Scene& scene)
         uploadLayer (m_texMeteo, scene.meteo, realloc);
     if (scene.uploadFore)
         uploadLayer (m_texFore, scene.fore, realloc);
-    m_layerW = sizeRef.width ();
-    m_layerH = sizeRef.height ();
+    m_layerW = lw;
+    m_layerH = lh;
     m_margin = scene.margin;
     m_shiftX = m_shiftY = 0.0;
     m_hasScene = true;
@@ -542,6 +614,46 @@ void MapGLCanvas::setMeteoFill (const std::vector<float>& verts)
 }
 
 //-------------------------------------------------------------------------------
+void MapGLCanvas::setLabels (const std::vector<LabelInstance>& labels)
+{
+    m_labelCount = static_cast<int> (labels.size ());
+    if (m_glBroken || m_labelProg == nullptr)
+        return;
+    makeCurrent ();
+    m_labelVbo.bind ();
+    m_labelVbo.allocate (labels.empty () ? nullptr
+                          : static_cast<const void *> (labels.data ()),
+                         static_cast<int> (labels.size () * sizeof (LabelInstance)));
+    m_labelVbo.release ();
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setLabelAtlas (const QImage& atlas)
+{
+    if (atlas.isNull ())
+        return;
+    if (m_glBroken || m_labelProg == nullptr)
+        return;
+    const QImage prem = atlas.convertToFormat (QImage::Format_ARGB32_Premultiplied);
+    makeCurrent ();
+    glBindTexture (GL_TEXTURE_2D, m_texAtlas);
+    glPixelStorei (GL_UNPACK_ALIGNMENT, 4);
+    if (m_atlasSize == prem.size ()) {
+        glTexSubImage2D (GL_TEXTURE_2D, 0, 0, 0, prem.width (), prem.height (),
+                         GL_BGRA, GL_UNSIGNED_BYTE, prem.constBits ());
+    } else {
+        glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, prem.width (), prem.height (),
+                      0, GL_BGRA, GL_UNSIGNED_BYTE, prem.constBits ());
+        m_atlasSize = prem.size ();
+    }
+    m_hasAtlas = true;
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
 void MapGLCanvas::setField (const FieldLayer& field)
 {
     m_hasField = !field.empty ();
@@ -634,6 +746,43 @@ void MapGLCanvas::applyGeomView (QOpenGLShaderProgram *prog, int viewport,
     prog->setUniformValue (viewport, float (width ()), float (height ()));
     prog->setUniformValue (centre, float (m_cx), float (m_cy));
     prog->setUniformValue (scale, float (m_sx), float (m_sy));
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::drawLabels ()
+{
+    m_labelProg->bind ();
+    applyGeomView (m_labelProg, m_u.labelViewport, m_u.labelCentre,
+                   m_u.labelScale);
+    m_labelProg->setUniformValue (m_u.labelAtlas, 0);
+    glActiveTexture (GL_TEXTURE0);
+    glBindTexture (GL_TEXTURE_2D, m_texAtlas);
+
+    m_labelCornerVbo.bind ();
+    glEnableVertexAttribArray (0);
+    glVertexAttribDivisor (0, 0);
+    glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+
+    m_labelVbo.bind ();
+    const int stride = int (sizeof (LabelInstance));
+    for (int loc = 1; loc <= 4; loc++) {
+        glEnableVertexAttribArray (loc);
+        glVertexAttribDivisor (loc, 1);
+    }
+    glVertexAttribPointer (1, 4, GL_FLOAT, GL_FALSE, stride,
+                           reinterpret_cast<const void *> (offsetof (LabelInstance, u)));
+    glVertexAttribPointer (2, 4, GL_FLOAT, GL_FALSE, stride,
+                           reinterpret_cast<const void *> (offsetof (LabelInstance, w)));
+    glVertexAttribPointer (3, 4, GL_FLOAT, GL_FALSE, stride,
+                           reinterpret_cast<const void *> (offsetof (LabelInstance, u1)));
+    glVertexAttribPointer (4, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride,
+                           reinterpret_cast<const void *> (offsetof (LabelInstance, r)));
+    glDrawArraysInstanced (GL_TRIANGLE_STRIP, 0, 4, m_labelCount);
+    for (int loc = 1; loc <= 4; loc++) {
+        glVertexAttribDivisor (loc, 0);
+        glDisableVertexAttribArray (loc);
+    }
+    glDisableVertexAttribArray (0);
 }
 
 //-------------------------------------------------------------------------------
@@ -834,11 +983,20 @@ void MapGLCanvas::paintGL ()
 
     glDisableVertexAttribArray (0);
 
-    // Foreground texture (place names) on top.
-    glEnable (GL_BLEND);
-    glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    drawTexLayer (m_texFore);
-    glDisableVertexAttribArray (0);
+    // Foreground texture (place names), when the RANGS path still uses one.
+    if (m_hasFore) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        drawTexLayer (m_texFore);
+        glDisableVertexAttribArray (0);
+    }
+
+    // Map labels (place names, city dots) as textured quads on top.
+    if (m_labelCount > 0 && m_hasAtlas && m_labelProg != nullptr) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        drawLabels ();
+    }
 
     m_painted = true;
 

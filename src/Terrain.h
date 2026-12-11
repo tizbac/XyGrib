@@ -25,6 +25,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QBitmap>
 #include <QTimer>
 #include <QPen>
+#include <QHash>
+#include <QFont>
 
 #include "GshhsReader.h"
 #include "GisReader.h"
@@ -202,18 +204,16 @@ private:
     // once per (projection, coastline detail level, display settings) and
     // placed by shader uniforms, so panning and zooming never re-project it.
     //
-    // Rings are kept per polygon and the fills are tessellated lazily: a
-    // render only needs the polygons whose bounding box intersects the
-    // pannable area, and a polygon is projected/tessellated at most once per
-    // cache instead of on every render.
+    // Rings are kept per polygon in projection units, and the strokes are
+    // built once per cache; the fills are clipped to the padded view rect and
+    // tessellated per view (see uploadGLGeometry - ear clipping whole
+    // continent rings is superlinear).
     struct GLGeomPoly {
         GshhsPolygon* src = nullptr;          // source ring (lon/lat)
         QColor        fillCol;                // fill colour (level dependent)
         bool   built = false;                 // ring projected into proj units
         double umin = 0, vmin = 0, umax = 0, vmax = 0;
         std::vector<float> ring;              // u,v pairs (2 per point)
-        bool   fillDone = false;
-        std::vector<float> fill;              // u,v,r,g,b,a per vertex
         bool   strokeDone = false;
         std::vector<LineInstance> stroke;     // proj units
     };
@@ -230,28 +230,27 @@ private:
         std::vector<GLGeomPoly> landPoly;     // GSHHS levels 1..4
         std::vector<GLGeomPoly> borderPoly, riverPoly;
     } glGeom;
-    // Place names: a raster layer, so it *is* view-dependent. Cached on a
-    // snapshot of everything draw_Map_Foreground reads.
-    struct GLForeCache {
-        bool     valid = false;
-        int      w = 0, h = 0;
-        QByteArray key;
-        double   cx = 0, cy = 0, scale = 0;
-        bool     rangs = false;
-        QPen     seaBorders, borders, rivers;
-        bool     strokeBorders = false, strokeRivers = false;
-        bool     showCountries = false;
-        int      citiesLevel = 0;
-        QImage   fore;
-    } glFore;
+    // Place names are not a raster layer any more: every string is
+    // rasterized once into an atlas (white on transparent) and drawn as a
+    // textured quad anchored in projection units, so panning only moves the
+    // view uniforms.
+    struct LabelAtlas {
+        QImage image;
+        QHash<QString, QRect> entries;
+        int  penX = 1, penY = 1, rowH = 0;
+        bool dirty = true;
+        void  reset ();
+        QRect add (const QString& key, const QString& text,
+                   const QFont& font, bool dot = false);
+    } labelAtlas;
+    bool        labelAtlasEntry (const MapLabel& lbl, QRect *px);
     bool        glGeomUploaded = false;   // canvas holds the GSHHS geometry
     // Projection-space rect of the geometry currently on the GPU (with the
     // upload pad baked in): a view that stays inside it needs no re-upload.
     double      glGeomU0 = 0, glGeomV0 = 0, glGeomU1 = 0, glGeomV1 = 0;
     void        invalidateGLCaches ()
-                {glGeom.valid = false; glFore.valid = false; glGeomUploaded = false;}
+                {glGeom.valid = false; glGeomUploaded = false;}
     bool        glGeomKeyMatches () const;
-    bool        glForeKeyMatches () const;
     void        buildGLGeometry ();
     void        uploadGLGeometry (Projection *view, bool full);
     void        glSetView (Projection *p);

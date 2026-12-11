@@ -109,11 +109,20 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
 - `Terrain` keeps all input/projection logic; when a GL context exists it
   delegates painting to `MapGLCanvas` (QOpenGLWidget). The scene is drawn
   from GPU-resident state: coast/border/river fill + strokes, the lon/lat
-  grid, the isolines and the meteo vectors (wind/wave/current arrows and the
-  covered zone) are **geometry in projection units** placed by four view
-  uniforms (`MapGLCanvas::setGeomView`), so panning and zooming never
-  re-project or re-upload them. Only the raster layers (place names, and the
-  meteo colormap/labels when they are active) are textures.
+  grid, the isolines, the meteo vectors (wind/wave/current arrows and the
+  covered zone) and the place names (textured quads from a label atlas) are
+  **geometry in projection units** placed by four view uniforms
+  (`MapGLCanvas::setGeomView`), so panning only moves uniforms: nothing is
+  re-projected, re-rasterized or re-uploaded while dragging. The only raster
+  layer left is the meteo colormap/label layer, and only when it is active
+  (vector fields have none).
+- The GL path always uses the **vector GSHHS rings**; the RANGS raster map
+  (`selectQualityFor(proj, allowRangs=false)`) is only for the software
+  renderer, because a raster base map has to be re-rendered per view change.
+- Coast fills are **clipped to the padded view rect** (Sutherland-Hodgman)
+  and only the clipped ring is ear-clipped: a continent ring has tens of
+  thousands of points and `EarCut` is superlinear, so tessellating whole
+  rings hung the UI once the detail level stepped up.
 - Panning on cylindrical projections is a pure GPU operation: the textures
   sample at `uv + shift` (the shift accumulates the **negated** screen delta
   of a map point - sign error = dragging moves the map opposite to the
@@ -129,11 +138,10 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
 - The GSHHS rings are kept per polygon in projection units (`Terrain::glGeom`,
   built by `buildGLGeometry`) and tessellated lazily per visible polygon
   (`uploadGLGeometry`), so a pan or a same-detail zoom only moves uniforms.
-  **Any new map setting that `draw_Map_Foreground` or the meteo painters read
-  has to be added to the cache keys** (`glGeomKeyMatches` /
-  `glForeKeyMatches`), and anything that discards the GL context must call
-  `invalidateGLCaches()` (already done in `createGLCanvas`'s `onReady` and
-  `setUseOpenGL`).
+  **Any new map setting that the meteo painters read has to be added to the
+  geometry cache key** (`glGeomKeyMatches`), and anything that discards the
+  GL context must call `invalidateGLCaches()` (already done in
+  `createGLCanvas`'s `onReady` and `setUseOpenGL`).
 - The meteo raster layer is optional: `draw_MeteoData_Gridded(...,
   skipVectors=true, &rasterOut)` leaves the arrows/covered zone to
   `MapDrawer::collectMeteoVectors` (GL segments) and reports whether the
@@ -141,6 +149,14 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
   texture entirely (`m_hasMeteo`). The arrow shapes live in
   `GriddedPlotter::windArrowShapes` & co, shared by the painter path and the
   GL collectors, so both draw the same strokes.
+- Place names and city dots are collected by `MapDrawer::collectMapLabels`
+  (same placement and city-collision test as the painter) and rasterized once
+  per string into `Terrain::labelAtlas`, a white-on-transparent texture the
+  label quads sample (`LabelInstance`). New strings only extend the atlas.
+- The coastline detail level steps up earlier than upstream
+  (`GshhsReader::selectBestQuality`: 25 km until `coefremp > 50`, 5 km until
+  `> 15`, then 1 km), because with only three GSHHS levels shipped the old
+  thresholds made zooming look like nothing changed.
 - Profiling: `XYGRIB_GL_PROFILE=1` logs per-phase timings (layer painters,
   uploads, `paintGL`, pan deltas); `XYGRIB_GL_BENCH=1` drives a fixed redraw +
   zoom in/out sequence headlessly (combine with `XYGRIB_GL_HOLD=1` to keep

@@ -89,6 +89,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         struct Scene {
             QImage base, meteo, fore;
             int    margin = 0;
+            int    w = 0, h = 0;      // layer size (when no raster defines it)
             // A redraw that only changed one layer skips uploading the
             // others: they are the bulk of the per-redraw PCIe traffic.
             bool   uploadBase = true;
@@ -154,6 +155,12 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         void setMeteoVectors (const std::vector<LineInstance>& segs);
         void setMeteoFill (const std::vector<float>& verts);
 
+        // Map labels as textured quads. The atlas holds every rasterized
+        // string white-on-transparent; it is uploaded only when it changed
+        // (new labels), the instances only when the view changed.
+        void setLabels (const std::vector<LabelInstance>& labels);
+        void setLabelAtlas (const QImage& atlas);
+
     protected:
         void initializeGL () override;
         void paintGL () override;
@@ -169,6 +176,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         void drawCoastFill ();
         void drawFillGeometry (QOpenGLBuffer& vbo, int count);
         void drawMeteoFill ();
+        void drawLabels ();
         void cacheUniforms ();
         QOpenGLShaderProgram *createShaderProgram (const char *vert, const char *frag);
 
@@ -179,6 +187,8 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
             int tex = -1, uvScale = -1, uvBias = -1;            // layer program
             int coastViewport = -1, coastCentre = -1, coastScale = -1;
             int lineViewport = -1, lineCentre = -1, lineScale = -1;
+            int labelViewport = -1, labelCentre = -1, labelScale = -1,
+                labelAtlas = -1;
             int fieldUvScale = -1, fieldUvBias = -1, fieldGridSize = -1,
                 fieldGeo = -1, fieldVRange = -1, fieldGrid = -1,
                 fieldMap = -1, fieldMapX = -1, fieldMapY = -1,
@@ -200,6 +210,13 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         int                  m_metCount = 0;
         QOpenGLBuffer         m_metFillVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_metFillCount = 0;
+        QOpenGLShaderProgram *m_labelProg = nullptr;
+        QOpenGLBuffer         m_labelCornerVbo { QOpenGLBuffer::VertexBuffer };
+        QOpenGLBuffer         m_labelVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_labelCount = 0;
+        unsigned int         m_texAtlas = 0;
+        bool                 m_hasAtlas = false;
+        QSize                m_atlasSize;
         QOpenGLShaderProgram *m_fieldProg = nullptr;
         QOpenGLBuffer         m_fieldVbo  { QOpenGLBuffer::VertexBuffer };
         unsigned int m_texGrid = 0, m_texMap = 0, m_texLut = 0;
@@ -224,6 +241,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         unsigned int m_texFore  = 0;
         bool         m_hasBase = false;  // false: clear to the sea colour
         bool         m_hasMeteo = false; // false: no meteo raster texture
+        bool         m_hasFore = false;  // false: no place-name raster
         QColor       m_sea = Qt::darkCyan;
         // View transform of the geometry (Projection::projUnits).
         double       m_sx = 1.0, m_sy = 1.0;
