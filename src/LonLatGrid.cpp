@@ -187,15 +187,25 @@ void LonLatGrid::drawLabel(QPainter &pnt,
 //-------------------------------------------------------------------------------
 void LonLatGrid::segments (Projection *proj, std::vector<LineInstance>& segs)
 {
-    // Half the widget size would do, but the canvas margin is not known here;
-    // cull generously and let the shader clip the rest.
+    // Same lines as the raster grid, but the endpoints are emitted in
+    // projection units (the GL canvas places them with the view uniforms, so
+    // they survive a pan without a re-upload) and the culling happens in
+    // screen space with a margin, because the canvas uploads geometry for the
+    // pannable area around the widget, not just for the widget itself.
     const int w = proj->getW (), h = proj->getH ();
-    auto push = [&] (int x0, int y0, int x1, int y1) {
-        if ((x0 < 0 && x1 < 0) || (x0 > w && x1 > w)
-            || (y0 < 0 && y1 < 0) || (y0 > h && y1 > h))
+    const double pad = kGLMargin;
+    auto push = [&] (double lon0, double lat0, double lon1, double lat1) {
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        proj->map2screen (lon0, lat0, &x0, &y0);
+        proj->map2screen (lon1, lat1, &x1, &y1);
+        if ((x0 < -pad && x1 < -pad) || (x0 > w + pad && x1 > w + pad)
+            || (y0 < -pad && y1 < -pad) || (y0 > h + pad && y1 > h + pad))
             return;
-        segs.push_back (LineInstance { float (x0), float (y0),
-                                       float (x1), float (y1),
+        double u0 = 0, v0 = 0, u1 = 0, v1 = 0;
+        proj->projUnits (lon0, lat0, &u0, &v0);
+        proj->projUnits (lon1, lat1, &u1, &v1);
+        segs.push_back (LineInstance { float (u0), float (v0),
+                                       float (u1), float (v1),
                                        40, 40, 40, 255 });
     };
 
@@ -205,11 +215,8 @@ void LonLatGrid::segments (Projection *proj, std::vector<LineInstance>& segs)
         double pixperdeg = (int)(proj->getW()/std::abs(max-min));
         double delta = computeDeltaGrid(&min, pixperdeg);
         double x;
-        int i, j0, j1;
         for (x=min; x<=max; x += delta) {
-            proj->map2screen(x, floor(proj->getYmin()), &i, &j0);
-            proj->map2screen(x, ceil (proj->getYmax()), &i, &j1);
-            push (i, j0, i, j1);
+            push (x, floor(proj->getYmin()), x, ceil (proj->getYmax()));
         }
     }
     {
@@ -218,11 +225,8 @@ void LonLatGrid::segments (Projection *proj, std::vector<LineInstance>& segs)
         double pixperdeg = (int)(proj->getW()/std::abs(max-min));
         double delta = computeDeltaGrid(&min, pixperdeg);
         double y;
-        int i0, i1, j;
         for (y=min; y<=max; y += delta) {
-            proj->map2screen( floor(proj->getXmin()), y, &i0, &j);
-            proj->map2screen( ceil (proj->getXmax()), y, &i1, &j);
-            push (i0, j, i1, j);
+            push (floor(proj->getXmin()), y, ceil (proj->getXmax()), y);
         }
     }
 }

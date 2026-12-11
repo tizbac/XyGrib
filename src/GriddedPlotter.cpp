@@ -121,62 +121,120 @@ void GriddedPlotter::drawTransformedLine( QPainter &pnt,
 }
 
 //-----------------------------------------------------------------------------
-void GriddedPlotter::drawWaveArrow (QPainter &pnt,
-            int i, int j, double dir)
+void GriddedPlotter::waveArrowShapes (double dir, int size,
+                                      const QColor& color,
+                                      std::vector<MeteoSeg>& out)
 {
-    double ang = (dir-90)/180.0*M_PI;
-    QPen pen (QColor(255,0,255)); // color fuchsia
-    pen.setWidth (1);
-    pnt.setPen (pen);
-    // Flèche centrée sur l'origine
-    drawTransformedLine(pnt, ang, i, j, windArrowSize, 5, 2);
+    // Fixed-size fuchsia arrow (drawWaveArrow): shaft + two head strokes,
+    // rotated by the wave direction.
+    const double ang = (dir - 90) / 180.0 * M_PI;
+    const double si = sin (ang), co = cos (ang);
+    const int dec = -size / 2;
+    const int width = 1;
+    auto add = [&] (double ox0, double oy0, double ox1, double oy1) {
+        out.push_back (MeteoSeg { ox0 * co - oy0 * si, ox0 * si + oy0 * co,
+                                  ox1 * co - oy1 * si, ox1 * si + oy1 * co,
+                                  width, color });
+    };
+    add (dec, 0, dec + size, 0);
+    add (dec, 0, dec + 5, 2);
+    add (dec, 0, dec + 5, -2);
 }
+
 //-----------------------------------------------------------------------------
-void GriddedPlotter::drawCurrentArrow (QPainter &pnt, int i, int j, double cx, double cy)
+void GriddedPlotter::drawWaveArrow (QPainter &pnt, int i, int j, double dir)
 {
-    double vkn = sqrt(cx*cx+cy*cy)*3.6/1.852;
-    // double ang = atan2(cy, -cx)-M_PI;  // unlike wind, arrows follows the current
-    double ang = atan2(cy, -cx);  // unlike wind, arrows follows the current
-    
+    std::vector<MeteoSeg> segs;
+    waveArrowShapes (dir, windArrowSize, QColor (255, 0, 255), segs);
+    for (const MeteoSeg& sg : segs) {
+        QPen pen (sg.color);
+        pen.setWidth (sg.width);
+        pnt.setPen (pen);
+        pnt.drawLine (i + int (sg.ox0), j + int (sg.oy0),
+                      i + int (sg.ox1), j + int (sg.oy1));
+    }
+}
+
+//-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
+void GriddedPlotter::currentArrowShapes (double vx, double vy,
+                                         const QColor& color,
+                                         std::vector<MeteoSeg>& out)
+{
+    const double vkn = sqrt (vx * vx + vy * vy) * 3.6 / 1.852;
+    // Unlike the wind, the current arrow follows the current vector.
+    const double ang = atan2 (vy, -vx);
+    const double si = sin (ang), co = cos (ang);
+
     double tf_a = (TF_MAXC_A - TF_MINC_A) / (TF_MAXC - TF_MINC);
-    double tf_b = TF_MAXC_A-TF_MAXC*tf_a;
+    double tf_b = TF_MAXC_A - TF_MAXC * tf_a;
     double qf_a = (QF_MAXC_A - QF_MINC_A) / (QF_MAXC - QF_MINC);
-    double qf_b = QF_MAXC_A-QF_MAXC*qf_a;
+    double qf_b = QF_MAXC_A - QF_MAXC * qf_a;
     double lf_a = (LF_MAXC_A - LF_MINC_A) / (LF_MAXC - LF_MINC);
-    double lf_b = LF_MAXC_A-LF_MAXC*lf_a;
+    double lf_b = LF_MAXC_A - LF_MAXC * lf_a;
     double coefLen;
-    double ytt,yqt;
+    double ytt, yqt;
 
     if (vkn > LF_MAXC)
-        coefLen = lf_a*LF_MAXC + lf_b;
+        coefLen = lf_a * LF_MAXC + lf_b;
     else if (vkn < LF_MINC)
-        coefLen = lf_a*LF_MINC + lf_b;
+        coefLen = lf_a * LF_MINC + lf_b;
     else
-        coefLen = lf_a*vkn + lf_b;
+        coefLen = lf_a * vkn + lf_b;
 
     if (vkn > QF_MAXC)
-        yqt = qf_a*QF_MAXC + qf_b;
+        yqt = qf_a * QF_MAXC + qf_b;
     else if (vkn < QF_MINC)
-        yqt = qf_a*QF_MINC + qf_b;
+        yqt = qf_a * QF_MINC + qf_b;
     else
-        yqt = qf_a*vkn + qf_b;
+        yqt = qf_a * vkn + qf_b;
 
     if (vkn > TF_MAXC)
-        ytt = tf_a*TF_MAXC + tf_b;
+        ytt = tf_a * TF_MAXC + tf_b;
     else if (vkn < TF_MINC)
-        ytt = tf_a*TF_MINC + tf_b;
+        ytt = tf_a * TF_MINC + tf_b;
     else
-        ytt = tf_a*vkn + tf_b;
+        ytt = tf_a * vkn + tf_b;
 
-    currentArrowColor = QColor(0,0,255); // color blue
-    coefLen = 1.4*coefLen;	
-    
-    QPen pen (currentArrowColor);
-    pen.setWidth (yqt);
-    pnt.setPen (pen);
-    // Flèche centrée sur l'origine
-    drawTransformedLine(pnt, ang, i, j, coefLen, 5, 2*ytt);
+    coefLen = 1.4 * coefLen;
+    const int width = int (yqt);
+    const int len = int (coefLen);
+    const int dec = -len / 2;
+    auto add = [&] (double ox0, double oy0, double ox1, double oy1) {
+        out.push_back (MeteoSeg { ox0 * co - oy0 * si, ox0 * si + oy0 * co,
+                                  ox1 * co - oy1 * si, ox1 * si + oy1 * co,
+                                  width, color });
+    };
+    if (vkn < LF_MINC) {
+        // Very weak current: a small circle.
+        const int r = 5;
+        for (int k = 0; k < 12; k++) {
+            const double a0 = 2 * M_PI * k / 12, a1 = 2 * M_PI * (k + 1) / 12;
+            add (r * cos (a0), r * sin (a0), r * cos (a1), r * sin (a1));
+        }
+        return;
+    }
+    add (dec, 0, dec + len, 0);
+    add (dec, 0, dec + 5, 2 * ytt);
+    add (dec, 0, dec + 5, -2 * ytt);
 }
+
+//-----------------------------------------------------------------------------
+void GriddedPlotter::drawCurrentArrow (QPainter &pnt, int i, int j,
+                                       double cx, double cy)
+{
+    std::vector<MeteoSeg> segs;
+    currentArrowShapes (cx, cy, QColor (0, 0, 255), segs);
+    for (const MeteoSeg& sg : segs) {
+        QPen pen (sg.color);
+        pen.setWidth (sg.width);
+        pnt.setPen (pen);
+        pnt.drawLine (i + int (sg.ox0), j + int (sg.oy0),
+                      i + int (sg.ox1), j + int (sg.oy1));
+    }
+}
+
+//-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 // Called from MeteoTable
 void GriddedPlotter::drawCurrentArrow (
@@ -188,7 +246,7 @@ void GriddedPlotter::drawCurrentArrow (
 {
     double vkn = sqrt(cx*cx+cy*cy)*3.6/1.852;
     double ang = atan2(cy, -cx);  // unlike wind, arrows follows the current
- 
+
     QPen pen( arrowColor);
     pen.setWidth (2);
     pnt.setPen(pen);
@@ -202,145 +260,125 @@ void GriddedPlotter::drawCurrentArrow (
     else {
         // Flèche centrée sur l'origine
         drawTransformedLine(pnt, ang, i, j, windArrowSize, 5, 2);
-    }        
+    }
 }
+
 //-----------------------------------------------------------------------------
-void GriddedPlotter::drawWindArrow (QPainter &pnt, int i, int j, double vx, double vy)
+//-----------------------------------------------------------------------------
+void GriddedPlotter::windArrowShapes (double vx, double vy, bool south,
+                                      bool barbules, bool thin,
+                                      const QColor& color, int barbuleSize,
+                                      std::vector<MeteoSeg>& out)
 {
-    double ang = atan2(vy, -vx);
-    QPen pen (windArrowColor);
-    if (thinWindArrows)
-        pen.setWidth (1);
-    else
-        pen.setWidth (2);
-    pnt.setPen (pen);
-    // Flèche centrée sur l'origine
-    drawTransformedLine(pnt, ang, i, j, windArrowSize, 5, 2);
+    if (! GribDataIsDef (vx) || ! GribDataIsDef (vy))
+        return;
+    const double vkn = sqrt (vx * vx + vy * vy) * 3.6 / 1.852;
+    const double ang = atan2 (vy, -vx);
+    const double si = sin (ang), co = cos (ang);
+
+    QColor col = color;
+    const int width = thin ? 1 : 2;
+    if (thin && barbules)
+        col = QColor (40, 40, 40);     // thin barbs are drawn dark
+    auto add = [&] (double ox0, double oy0, double ox1, double oy1) {
+        out.push_back (MeteoSeg { ox0 * co - oy0 * si, ox0 * si + oy0 * co,
+                                  ox1 * co - oy1 * si, ox1 * si + oy1 * co,
+                                  width, col });
+    };
+
+    if (vkn < 1) {
+        // Very weak wind: a small circle.
+        const int r = 5;
+        for (int k = 0; k < 12; k++) {
+            const double a0 = 2 * M_PI * k / 12, a1 = 2 * M_PI * (k + 1) / 12;
+            add (r * cos (a0), r * sin (a0), r * cos (a1), r * sin (a1));
+        }
+        return;
+    }
+
+    const int dec = -barbuleSize / 2;
+    add (dec, 0, dec + barbuleSize, 0);          // shaft
+    if (!barbules) {
+        add (dec, 0, dec + 5, 2);
+        add (dec, 0, dec + 5, -2);
+        return;
+    }
+    if (!thin) {
+        add (dec, 0, dec + 5, 2);
+        add (dec, 0, dec + 5, -2);
+    }
+    const int s = south ? -1 : 1;
+    auto petite   = [&] (int b) { add (b, 0, b + 2, s * 5); };
+    auto grande   = [&] (int b) { add (b, 0, b + 4, s * 10); };
+    auto triangle = [&] (int b) { add (b, 0, b + 4, s * 10);
+                                  add (b + 8, 0, b + 4, s * 10); };
+
+    int b1 = dec + barbuleSize - 4;
+    if (vkn >= 7.5 && vkn < 45)
+        b1 = dec + barbuleSize;   // first barbule further out above 10 kts
+    if (vkn < 7.5)            { petite (b1); }
+    else if (vkn < 12.5)      { grande (b1); }
+    else if (vkn < 17.5)      { grande (b1); petite (b1 - 4); }
+    else if (vkn < 22.5)      { grande (b1); grande (b1 - 4); }
+    else if (vkn < 27.5)      { grande (b1); grande (b1 - 4); petite (b1 - 8); }
+    else if (vkn < 32.5)      { grande (b1); grande (b1 - 4); grande (b1 - 8); }
+    else if (vkn < 37.5)      { grande (b1); grande (b1 - 4); grande (b1 - 8);
+                                petite (b1 - 12); }
+    else if (vkn < 45)        { grande (b1); grande (b1 - 4); grande (b1 - 8);
+                                grande (b1 - 12); }
+    else if (vkn < 55)        { triangle (b1 - 4); }
+    else if (vkn < 65)        { triangle (b1 - 4); grande (b1 - 8); }
+    else if (vkn < 75)        { triangle (b1 - 4); grande (b1 - 8); grande (b1 - 12); }
+    else if (vkn < 85)        { triangle (b1 - 4); grande (b1 - 8); grande (b1 - 12);
+                                grande (b1 - 16); }
+    else                      { triangle (b1 - 4); triangle (b1 - 12); }
 }
+
+//-----------------------------------------------------------------------------
+void GriddedPlotter::drawWindArrow (QPainter &pnt, int i, int j,
+                                    double vx, double vy)
+{
+    std::vector<MeteoSeg> segs;
+    windArrowShapes (vx, vy, false, false, thinWindArrows, windArrowColor,
+                     windArrowSize, segs);
+    for (const MeteoSeg& sg : segs) {
+        QPen pen (sg.color);
+        pen.setWidth (sg.width);
+        pnt.setPen (pen);
+        pnt.drawLine (i + int (sg.ox0), j + int (sg.oy0),
+                      i + int (sg.ox1), j + int (sg.oy1));
+    }
+}
+
 //-----------------------------------------------------------------------------
 void GriddedPlotter::drawWindArrowWithBarbs (
-            QPainter &pnt,
-            int i, int j, double vx, double vy,
-            bool south,
-            const QColor& arrowColor
-    )
+            QPainter &pnt, int i, int j, double vx, double vy,
+            bool south, const QColor& arrowColor)
 {
     GriddedPlotter::drawWindArrowWithBarbs_static (
-                    pnt,
-                    i, j, vx, vy,
-                    south,
-                    arrowColor,
-                    this->windBarbuleSize,
-                    this->thinWindArrows);
+                    pnt, i, j, vx, vy, south, arrowColor,
+                    this->windBarbuleSize, this->thinWindArrows);
 }
+
 //-----------------------------------------------------------------------------
 void GriddedPlotter::drawWindArrowWithBarbs_static (
-                    QPainter &pnt,
-                    int i, int j, double vx, double vy,
-                    bool south,
-                    const QColor& arrowColor,
-                    int  windBarbuleSize,
-                    bool thinWindArrows
-    )
+                    QPainter &pnt, int i, int j, double vx, double vy,
+                    bool south, const QColor& arrowColor,
+                    int  windBarbuleSize, bool thinWindArrows)
 {
-    if (! GribDataIsDef(vx) || ! GribDataIsDef(vy))
-        return;
-    double vkn = sqrt(vx*vx+vy*vy)*3.6/1.852;
-    double ang = atan2(vy, -vx);
-    double si=sin(ang),  co=cos(ang);
-    
-    QPen pen (arrowColor);
-    if (thinWindArrows) {
-        pen.setColor (QColor(40,40,40)); // color dark jungle green
-        //pen.setColor (QColor(255,255,255));
-        pen.setWidth (1);
-    }
-    else {
-        //pen.setColor (QColor(0,0,0));
-        pen.setWidth (2);
-    }
-    pnt.setPen(pen);
-    pnt.setBrush(Qt::NoBrush);
-    
-    if (vkn < 1)
-    {
-        int r = 5;     // vent très faible, dessine un cercle
-        pnt.drawEllipse(i-r,j-r,2*r,2*r);
-    }
-    else {
-        // Flèche centrée sur l'origine
-        int dec = -windBarbuleSize/2;
-
-        drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+windBarbuleSize, 0);   // hampe
-        if (! thinWindArrows) {
-            drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+5, 2);    // flèche
-            drawTransformedLine(pnt, si,co, i,j,  dec,0,  dec+5, -2);   // flèche
-        }
-        int b1 = dec+windBarbuleSize -4;  // position de la 1ère barbule
-        if (vkn >= 7.5  &&  vkn < 45 ) {
-            b1 = dec+windBarbuleSize;  // position de la 1ère barbule si >= 10 noeuds
-        }
-
-        if (vkn < 7.5) {  // 5 ktn
-            drawPetiteBarbule(pnt,south, si,co, i,j, b1);
-        }
-        else if (vkn < 12.5) { // 10 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-        }
-        else if (vkn < 17.5) { // 15 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-            drawPetiteBarbule(pnt,south, si,co, i,j, b1-4);
-        }
-        else if (vkn < 22.5) { // 20 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-4);
-        }
-        else if (vkn < 27.5) { // 25 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-4);
-            drawPetiteBarbule(pnt,south, si,co, i,j, b1-8);
-        }
-        else if (vkn < 32.5) { // 30 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-4);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-8);
-        }
-        else if (vkn < 37.5) { // 35 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-4);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-8);
-            drawPetiteBarbule(pnt,south, si,co, i,j, b1-12);
-        }
-        else if (vkn < 45) { // 40 ktn
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-4);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-8);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-12);
-        }
-        else if (vkn < 55) { // 50 ktn
-            drawTriangle(pnt,south, si,co, i,j, b1-4);
-        }
-        else if (vkn < 65) { // 60 ktn
-            drawTriangle(pnt,south, si,co, i,j, b1-4);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-8);
-        }
-        else if (vkn < 75) { // 70 ktn
-            drawTriangle(pnt,south, si,co, i,j, b1-4);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-8);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-12);
-        }
-        else if (vkn < 85) { // 80 ktn
-            drawTriangle(pnt,south, si,co, i,j, b1-4);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-8);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-12);
-            drawGrandeBarbule(pnt,south, si,co, i,j, b1-16);
-        }
-        else { // > 90 ktn
-            drawTriangle(pnt,south, si,co, i,j, b1-4);
-            drawTriangle(pnt,south, si,co, i,j, b1-12);
-        }
+    std::vector<MeteoSeg> segs;
+    windArrowShapes (vx, vy, south, true, thinWindArrows, arrowColor,
+                     windBarbuleSize, segs);
+    for (const MeteoSeg& sg : segs) {
+        QPen pen (sg.color);
+        pen.setWidth (sg.width);
+        pnt.setPen (pen);
+        pnt.setBrush (Qt::NoBrush);
+        pnt.drawLine (i + int (sg.ox0), j + int (sg.oy0),
+                      i + int (sg.ox1), j + int (sg.oy1));
     }
 }
+
 //---------------------------------------------------------------
 void GriddedPlotter::drawPetiteBarbule(QPainter &pnt, bool south,
                     double si, double co, int di, int dj, int b)
@@ -394,6 +432,58 @@ void GriddedPlotter::draw_CoveredZone
         proj->map2screen(x0-360.0,y0, &i, &j);
         proj->map2screen(x1-360.0,y1, &k, &l);
         pnt.drawRect(i, j, k-i, l-j);
+    }
+}
+
+//-----------------------------------------------------------------------------
+// GL version of draw_CoveredZone: the translucent rectangle and its outline
+// in projection units, so a pan only moves shader uniforms. The quad corners
+// come from screenToUnits() on the projected screen rect, i.e. exactly the
+// rectangle the painter draws, on any projection.
+//-----------------------------------------------------------------------------
+void GriddedPlotter::collectCoveredZone (const Projection *proj,
+                                         std::vector<LineInstance>& segs,
+                                         std::vector<float>& fills)
+{
+    GriddedReader *reader = getReader ();
+    if (reader == nullptr)
+        return;
+    double x0, y0, x1, y1;
+    if (! reader->getZoneExtension (&x0, &y0, &x1, &y1))
+        return;
+
+    const QColor fillCol (255, 255, 255, 40);
+    const QColor lineCol (120, 120, 120);
+    for (int shift = 0; shift <= 1; shift++) {
+        const double sx = -360.0 * shift;
+        int i, j, k, l;
+        proj->map2screen (x0 + sx, y0, &i, &j);
+        proj->map2screen (x1 + sx, y1, &k, &l);
+        double u0, v0, u1, v1;
+        proj->screenToUnits (i, j, &u0, &v0);
+        proj->screenToUnits (k, l, &u1, &v1);
+        const float fr = float (fillCol.redF ()),   fg = float (fillCol.greenF ());
+        const float fb = float (fillCol.blueF ()),  fa = float (fillCol.alphaF ());
+        const float uv[4][2] = { { u0, v0 }, { u1, v0 }, { u0, v1 }, { u1, v1 } };
+        const int tri[6] = { 0, 1, 2, 1, 3, 2 };
+        for (int t = 0; t < 6; t++) {
+            fills.push_back (uv[tri[t]][0]);
+            fills.push_back (uv[tri[t]][1]);
+            fills.push_back (fr); fills.push_back (fg);
+            fills.push_back (fb); fills.push_back (fa);
+        }
+        const int edge[4][2] = { { 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 } };
+        for (int e = 0; e < 4; e++) {
+            const float *a = uv[edge[e][0]];
+            const float *b = uv[edge[e][1]];
+            segs.push_back (LineInstance { float (a[0]), float (a[1]),
+                                           float (b[0]), float (b[1]),
+                                           uint8_t (lineCol.red ()),
+                                           uint8_t (lineCol.green ()),
+                                           uint8_t (lineCol.blue ()),
+                                           uint8_t (lineCol.alpha ()),
+                                           1.0f });
+        }
     }
 }
 

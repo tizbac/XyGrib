@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #ifndef PROJECTION_H
 #define PROJECTION_H
+#include <QByteArray>
 #include <QObject>
 #include <cstdio>
 //#define ACCEPT_USE_OF_DEPRECATED_PROJ_API_H
@@ -41,6 +42,38 @@ Q_OBJECT
         virtual void screen2map (int i, int j, double *x, double *y) const = 0;
         virtual void map2screen (double x, double y, int *i, int *j) const = 0;
         bool map2screen_glob (double x, double y, int *i, int *j) const;
+
+        // Projection units: the view-independent affine part of map2screen.
+        // Every projection in this tree satisfies
+        //     screen_x = W/2 + sx * (u - CX)
+        //     screen_y = H/2 - sy * (v - CY)
+        // where (u,v) = projUnits(lon,lat) and (sx,sy) = screenScales() do not
+        // depend on the view centre or scale. Coastlines and other geometry
+        // can therefore be built once in (u,v) and placed with four uniforms
+        // in the vertex shader, instead of being re-projected on the CPU on
+        // every pan, zoom or redraw (which is a whole-world re-projection).
+        virtual void projUnits (double lon, double lat, double *u, double *v) const = 0;
+        virtual void screenScales (double *sx, double *sy) const = 0;
+
+        // Identity of the projection *space* - i.e. of everything projUnits()
+        // depends on (type and its parameters), but not the view centre or
+        // scale. Geometry built in projection units is valid as long as this
+        // key and the screen scales are unchanged.
+        virtual QByteArray projKey () const = 0;
+
+        // Inverse of the affine view transform: the screen pixel (i,j) of a
+        // projection of size (W,H) centred at (CX,CY) with scales (sx,sy),
+        // back to projection units. Exact for every projection in this tree
+        // (map2screen is this affine map, up to a half-pixel rounding).
+        void screenToUnits (int i, int j, double *u, double *v) const
+        {
+            double sx = 0, sy = 0;
+            screenScales (&sx, &sy);
+            if (sx == 0.0) sx = 1.0;
+            if (sy == 0.0) sy = 1.0;
+            *u = CX + (i - W / 2.0) / sx;
+            *v = CY - (j - H / 2.0) / sy;
+        }
         
         virtual void setScale (double sc)  = 0;
         virtual void setScreenSize (int w, int h);
@@ -125,6 +158,9 @@ class Projection_ZYGRIB : public Projection
 
         virtual void screen2map(int i, int j, double *x, double *y) const;
         virtual void map2screen(double x, double y, int *i, int *j) const;
+        virtual void projUnits(double x, double y, double *u, double *v) const;
+        virtual void screenScales(double *sx, double *sy) const;
+        virtual QByteArray projKey () const {return "zygrib";}
         virtual void setMapPointInScreen(double x, double y, int pi, int pj);
         
         virtual void setVisibleArea(double x0, double y0, double x1, double y1);
@@ -147,12 +183,17 @@ class Projection_libproj : public Projection
     
         virtual void screen2map(int i, int j, double *x, double *y) const;
         virtual void map2screen(double x, double y, int *i, int *j) const;
+        virtual void projUnits(double x, double y, double *u, double *v) const;
+        virtual void screenScales(double *sx, double *sy) const;
         
         virtual void setVisibleArea(double x0, double y0, double x1, double y1);
         virtual void setScale(double sc);
         
         void  setProjection(int codeProj);
         int   getProjection()   {return currentProj;}
+
+        QByteArray projKey () const
+                {return QByteArray ("libproj") + QByteArray::number (currentProj);}
 
     private :
 #ifdef ACCEPT_USE_OF_DEPRECATED_PROJ_API_H

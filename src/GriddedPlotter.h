@@ -27,7 +27,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <map>
 
 #include <QPainter>
+#include <QColor>
 
+#include "LineGeometry.h"
 #include "DataMeteoAbstract.h"
 #include "DataColors.h"
 #include "GriddedReader.h"
@@ -226,6 +228,39 @@ class GriddedPlotter :
         //----------------------------------------------------------------
         void draw_CoveredZone (QPainter &pnt, const Projection *proj);
 
+        // One arrow stroke as screen-space offsets around the arrow origin
+        // (the point the field is sampled at), with its final colour and full
+        // width in pixels. Shared by the painter path (draw*Arrow below) and
+        // the GL geometry collectors (GribPlot::collect*Arrows), so both
+        // render exactly the same strokes.
+        struct MeteoSeg {
+            double ox0 = 0, oy0 = 0, ox1 = 0, oy1 = 0;
+            int    width = 2;
+            QColor color = Qt::black;
+        };
+        // Wind arrow: shaft (+ barbs / triangle pennant above 50 kts), or the
+        // plain 3-stroke arrow when barbules is false. Weak wind (< 1 kt)
+        // becomes a small circle.
+        static void windArrowShapes (double vx, double vy, bool south,
+                                     bool barbules, bool thin,
+                                     const QColor& color, int barbuleSize,
+                                     std::vector<MeteoSeg>& out);
+        // Wave arrow: fixed fuchsia arrow of the given size.
+        static void waveArrowShapes (double dir, int size,
+                                     const QColor& color,
+                                     std::vector<MeteoSeg>& out);
+        // Current arrow: length/width from the speed, blue by default.
+        static void currentArrowShapes (double vx, double vy,
+                                        const QColor& color,
+                                        std::vector<MeteoSeg>& out);
+
+        // Covered zone (translucent rectangle over the data extent) as GL
+        // geometry: fill triangles (u,v,r,g,b,a) + outline segments, in
+        // projection units. Same two copies (and -360 wrap) as the painter.
+        void collectCoveredZone (const Projection *proj,
+                                 std::vector<LineInstance>& segs,
+                                 std::vector<float>& fills);
+
         void drawWindArrowWithBarbs (
                     QPainter &pnt, int i, int j,
                     double vx, double vy,
@@ -309,7 +344,7 @@ class GriddedPlotter :
                                         int size) const;
 
         
-    private:
+    protected:
         int    windArrowSize;         // longueur des flèches
         int    windBarbuleSize;       // longueur des flèches
 

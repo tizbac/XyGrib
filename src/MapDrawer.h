@@ -179,7 +179,19 @@ friend class Terrain;	// TODO (or not) getters setters
                       bool skipIsolines = false,
                       bool skipColorMap = false,
                       bool skipLines = false,
-                      bool skipGrid = false );
+                      bool skipGrid = false,
+                      bool skipVectors = false,
+                      bool *rasterOut = nullptr );
+
+        // GL geometry version of the meteo vectors: covered zone + wind/wave/
+        // current arrows, in projection units (LineInstance segments + fill
+        // triangles). Call after draw_MeteoData_Gridded (it fills the
+        // has*ForArrows flags). Must match draw_MeteoData_Gridded called with
+        // skipVectors = true.
+        void    collectMeteoVectors (Projection *proj,
+                                     GriddedPlotter *plotter,
+                                     std::vector<LineInstance>& segs,
+                                     std::vector<float>& fills);
 
         void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
         void    draw_Map_Foreground (QPainter &pnt, Projection *proj,

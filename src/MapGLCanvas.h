@@ -1,6 +1,7 @@
 #ifndef MAPGLCANVAS_H
 #define MAPGLCANVAS_H
 
+#include <QColor>
 #include <QOpenGLWidget>
 #include <QOpenGLExtraFunctions>
 #include <QOpenGLShaderProgram>
@@ -79,20 +80,37 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
     public:
         explicit MapGLCanvas (QWidget *parent = nullptr);
 
-        // Upload the layer images (ARGB32, converted to premultiplied here).
-        // All must have the same size: the widget plus marginPx on every
-        // side (the margin is real map area around the viewport, so pans
-        // can be done on the GPU without re-rendering). Clears the shift.
-        // uploadBase/uploadFore let a redraw that only changed the meteo
-        // layer (forecast step, parameter) skip the other two: they are the
-        // bulk of the per-redraw PCIe traffic.
-        void setScene (const QImage& base, const QImage& meteo,
-                       const QImage& fore, int marginPx,
-                       bool uploadBase = true, bool uploadFore = true);
+        // The raster layers of one scene. meteo and fore share a size: the
+        // widget plus marginPx on every side (the margin is real map area
+        // around the viewport, so pans are done on the GPU without
+        // re-rendering). base is optional: an opaque background image (the
+        // RANGS reader); without one the canvas clears to the sea colour and
+        // the GSHHS land comes from the coast-fill geometry.
+        struct Scene {
+            QImage base, meteo, fore;
+            int    margin = 0;
+            // A redraw that only changed one layer skips uploading the
+            // others: they are the bulk of the per-redraw PCIe traffic.
+            bool   uploadBase = true;
+            bool   uploadMeteo = true;
+            bool   uploadFore = true;
+        };
+        // Clears the pan shift.
+        void setScene (const Scene& scene);
 
         // Pan offset in pixels applied at sample time (widget pixel (x,y)
-        // reads layer pixel (x+dx, y+dy)).
+        // reads layer pixel (x+dx, y+dy)). Only the textures move: geometry
+        // is placed by setGeomView().
         void setShift (double dxPx, double dyPx);
+
+        // View transform for all geometry (coast fill, strokes, grid,
+        // isolines), which arrives in projection units (Projection::projUnits):
+        //     screen = (W/2 + sx*(u-cx), H/2 - sy*(v-cy))
+        // Pan and zoom only change these four numbers.
+        void setGeomView (double sx, double sy, double cx, double cy);
+
+        // Background colour, used where no base image is set (GSHHS path).
+        void setSeaColor (const QColor& c);
 
         // Invoked once the GL context/shaders are ready, so the owner can
         // re-render layers that were refused before initialization.
@@ -117,13 +135,24 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         // Scalar-field colormap layer (empty clears it).
         void setField (const FieldLayer& field);
 
-        // Coast fill as flat geometry: interleaved x, y, r, g, b, a per
-        // vertex (screen pixels). Empty clears the layer.
+        // Coast fill as flat geometry: interleaved u, v, r, g, b, a per
+        // vertex (projection units). Empty clears the layer.
         void setCoastFill (const std::vector<float>& verts);
 
         // Stroke segments (coast outlines, borders, rivers), same layout as
         // the isolines. Empty clears the layer.
         void setStrokes (const std::vector<LineInstance>& segs);
+
+        // Lon/lat grid: same layout as the strokes, but it is rebuilt per
+        // view, so it lives in its own buffer and only re-uploads when the
+        // view (not the geometry) changed.
+        void setGrid (const std::vector<LineInstance>& segs);
+
+        // Meteo vectors (wind/wave/current arrows) as instanced segments,
+        // and the covered-zone fill as triangles. Re-emitted per view change,
+        // never per pan.
+        void setMeteoVectors (const std::vector<LineInstance>& segs);
+        void setMeteoFill (const std::vector<float>& verts);
 
     protected:
         void initializeGL () override;
@@ -134,8 +163,12 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         void uploadLayer (unsigned int& tex, const QImage& img, bool realloc);
         void uploadSegments (QOpenGLBuffer& vbo, int& count,
                              const std::vector<LineInstance>& segs);
-        void drawSegments (QOpenGLBuffer& vbo, int count,
-                           double biasX, double biasY);
+        void applyGeomView (QOpenGLShaderProgram *prog, int viewport,
+                            int centre, int scale);
+        void drawSegments (QOpenGLBuffer& vbo, int count);
+        void drawCoastFill ();
+        void drawFillGeometry (QOpenGLBuffer& vbo, int count);
+        void drawMeteoFill ();
         void cacheUniforms ();
         QOpenGLShaderProgram *createShaderProgram (const char *vert, const char *frag);
 
@@ -144,8 +177,8 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         // stacks) and the frame path asks for ~20 of them per paint.
         struct Uniforms {
             int tex = -1, uvScale = -1, uvBias = -1;            // layer program
-            int coastViewport = -1, coastOffset = -1;           // coast fill
-            int lineViewport = -1, lineHalfWidth = -1, lineOffset = -1;
+            int coastViewport = -1, coastCentre = -1, coastScale = -1;
+            int lineViewport = -1, lineCentre = -1, lineScale = -1;
             int fieldUvScale = -1, fieldUvBias = -1, fieldGridSize = -1,
                 fieldGeo = -1, fieldVRange = -1, fieldGrid = -1,
                 fieldMap = -1, fieldMapX = -1, fieldMapY = -1,
@@ -161,6 +194,12 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         int                  m_isolCount = 0;
         QOpenGLBuffer         m_strokeVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_strokeCount = 0;
+        QOpenGLBuffer         m_gridVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_gridCount = 0;
+        QOpenGLBuffer         m_metVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_metCount = 0;
+        QOpenGLBuffer         m_metFillVbo  { QOpenGLBuffer::VertexBuffer };
+        int                  m_metFillCount = 0;
         QOpenGLShaderProgram *m_fieldProg = nullptr;
         QOpenGLBuffer         m_fieldVbo  { QOpenGLBuffer::VertexBuffer };
         unsigned int m_texGrid = 0, m_texMap = 0, m_texLut = 0;
@@ -180,10 +219,15 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         double       m_fieldLon0 = 0, m_fieldLat0 = 0;
         double       m_fieldDlon = 0, m_fieldDlat = 0;
         double       m_fieldVmin = 0, m_fieldVmax = 0;
-        float                m_halfWidth = 1.0f;   // isoline half width, px
         unsigned int m_texBase   = 0;
         unsigned int m_texMeteo = 0;
         unsigned int m_texFore  = 0;
+        bool         m_hasBase = false;  // false: clear to the sea colour
+        bool         m_hasMeteo = false; // false: no meteo raster texture
+        QColor       m_sea = Qt::darkCyan;
+        // View transform of the geometry (Projection::projUnits).
+        double       m_sx = 1.0, m_sy = 1.0;
+        double       m_cx = 0.0, m_cy = 0.0;
         int          m_layerW = 0;
         int          m_layerH = 0;
         int          m_margin = 0;      // layer extends this far past widget

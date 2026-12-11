@@ -197,30 +197,64 @@ private:
     QTimer     *glWatchdog = nullptr;
     bool        glWatchdogArmed = false;
 
-    // Cached base + foreground GL layers: the coast fill/outline geometry, the
-    // sea-coloured base image and the place-name layer only change when the
-    // projection, the size or a map setting changes - not when the user steps
-    // through forecast dates or switches parameter. Keyed on a snapshot of
-    // everything they are built from (see glBaseKeyMatches).
-    struct GLBaseCache {
+    // Coast/border/river geometry, in projection units (Projection::projUnits),
+    // i.e. in a space that does not depend on the view centre or scale. Built
+    // once per (projection, coastline detail level, display settings) and
+    // placed by shader uniforms, so panning and zooming never re-project it.
+    //
+    // Rings are kept per polygon and the fills are tessellated lazily: a
+    // render only needs the polygons whose bounding box intersects the
+    // pannable area, and a polygon is projected/tessellated at most once per
+    // cache instead of on every render.
+    struct GLGeomPoly {
+        GshhsPolygon* src = nullptr;          // source ring (lon/lat)
+        QColor        fillCol;                // fill colour (level dependent)
+        bool   built = false;                 // ring projected into proj units
+        double umin = 0, vmin = 0, umax = 0, vmax = 0;
+        std::vector<float> ring;              // u,v pairs (2 per point)
+        bool   fillDone = false;
+        std::vector<float> fill;              // u,v,r,g,b,a per vertex
+        bool   strokeDone = false;
+        std::vector<LineInstance> stroke;     // proj units
+    };
+    struct GLGeomCache {
+        bool     valid = false;
+        QByteArray key;                       // Projection::projKey()
+        int      quality = -1;
+        bool     borders = false, rivers = false;
+        QColor   sea, land, coast;
+        QColor   bordersCol, riversCol;
+        // Longitude wrap of the projection space: u(lon+360)-u(lon), 0 when
+        // the projection does not wrap (each polygon then exists once).
+        double   period = 0.0;
+        std::vector<GLGeomPoly> landPoly;     // GSHHS levels 1..4
+        std::vector<GLGeomPoly> borderPoly, riverPoly;
+    } glGeom;
+    // Place names: a raster layer, so it *is* view-dependent. Cached on a
+    // snapshot of everything draw_Map_Foreground reads.
+    struct GLForeCache {
         bool     valid = false;
         int      w = 0, h = 0;
-        QByteArray projType;
-        double   cx = 0, cy = 0, scale = 0, coefremp = 0;
-        bool     cylindrical = false;
+        QByteArray key;
+        double   cx = 0, cy = 0, scale = 0;
         bool     rangs = false;
-        QColor   sea, land;
         QPen     seaBorders, borders, rivers;
         bool     strokeBorders = false, strokeRivers = false;
-        bool     showGrid = false, showCountries = false;
+        bool     showCountries = false;
         int      citiesLevel = 0;
-        int      quality = 0;
-        QImage   base, fore;
-        std::vector<float>        coast;   // triangle vertices (x,y,rgba)
-        std::vector<LineInstance> strokes; // coast outlines, borders, rivers, grid
-    } glBase;
-    void        invalidateGLBase () {glBase.valid = false;}
-    bool        glBaseKeyMatches () const;
+        QImage   fore;
+    } glFore;
+    bool        glGeomUploaded = false;   // canvas holds the GSHHS geometry
+    // Projection-space rect of the geometry currently on the GPU (with the
+    // upload pad baked in): a view that stays inside it needs no re-upload.
+    double      glGeomU0 = 0, glGeomV0 = 0, glGeomU1 = 0, glGeomV1 = 0;
+    void        invalidateGLCaches ()
+                {glGeom.valid = false; glFore.valid = false; glGeomUploaded = false;}
+    bool        glGeomKeyMatches () const;
+    bool        glForeKeyMatches () const;
+    void        buildGLGeometry ();
+    void        uploadGLGeometry (Projection *view, bool full);
+    void        glSetView (Projection *p);
 
     void        createGLCanvas ();
     void        renderLayersGL ();

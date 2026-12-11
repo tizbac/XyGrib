@@ -41,32 +41,44 @@ static const float kQuad[8] = { -1,-1,  1,-1,  -1,1,  1,1 };
 static const float kLineCorners[8] = { 0,-1,  1,-1,  0,1,  1,1 };
 
 //-------------------------------------------------------------------------------
-// Isolines as geometry: each segment becomes two triangles expanded around
-// the segment axis in screen space, so width and antialiasing are done in the
+// Lines as geometry: each segment becomes two triangles expanded around the
+// segment axis in screen space, so width and antialiasing are done in the
 // shader (the painter path needed AA strokes per segment). Premultiplied
 // output matches the composite blend function.
+//
+// Endpoints arrive in projection units and are placed by the view uniforms
+// (see Projection::projUnits): pan and zoom only change uniforms, so the
+// geometry is uploaded once and never re-projected.
 //-------------------------------------------------------------------------------
 static const char *kLineVertSrc =
     "#version 330 core\n"
     "layout(location=0) in vec2 aCorner;\n"   // x = t (0..1), y = side (-1/+1)
-    "layout(location=1) in vec2 aP0;\n"
-    "layout(location=2) in vec2 aP1;\n"
+    "layout(location=1) in vec2 aP0;\n"       // projection units
+    "layout(location=2) in vec2 aP1;\n"       // projection units
     "layout(location=3) in vec4 aColor;\n"
+    "layout(location=4) in float aWidth;\n"   // full stroke width, px
     "uniform vec2 uViewport;\n"
-    "uniform float uHalfWidth;\n"
-    "uniform vec2 uOffsetPx;\n"
+    "uniform vec2 uCenter;\n"
+    "uniform vec2 uScale;\n"
     "out float vDist;\n"
+    "out float vHalf;\n"
     "out vec4 vColor;\n"
     "void main() {\n"
-    "    vec2 dir = aP1 - aP0;\n"
+    "    vec2 s0 = vec2(uViewport.x * 0.5 + uScale.x * (aP0.x - uCenter.x),\n"
+    "                   uViewport.y * 0.5 - uScale.y * (aP0.y - uCenter.y));\n"
+    "    vec2 s1 = vec2(uViewport.x * 0.5 + uScale.x * (aP1.x - uCenter.x),\n"
+    "                   uViewport.y * 0.5 - uScale.y * (aP1.y - uCenter.y));\n"
+    "    vec2 dir = s1 - s0;\n"
     "    float len = length(dir);\n"
     "    dir = (len > 0.0) ? dir / len : vec2(1.0, 0.0);\n"
     "    vec2 perp = vec2(-dir.y, dir.x);\n"
-    "    vec2 pos = mix(aP0, aP1, aCorner.x) - uOffsetPx\n"
-    "             + perp * (aCorner.y * uHalfWidth);\n"
+    "    float hw = aWidth * 0.5;\n"
+    "    vec2 pos = mix(s0, s1, aCorner.x)\n"
+    "             + perp * (aCorner.y * hw);\n"
     "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
     "                    1.0 - pos.y / uViewport.y * 2.0);\n"
-    "    vDist = aCorner.y * uHalfWidth;\n"
+    "    vDist = aCorner.y * hw;\n"
+    "    vHalf = hw;\n"
     "    vColor = aColor;\n"
     "    gl_Position = vec4(ndc, 0.0, 1.0);\n"
     "}\n";
@@ -74,12 +86,12 @@ static const char *kLineVertSrc =
 static const char *kLineFragSrc =
     "#version 330 core\n"
     "in float vDist;\n"
+    "in float vHalf;\n"
     "in vec4 vColor;\n"
-    "uniform float uHalfWidth;\n"
     "out vec4 oColor;\n"
     "void main() {\n"
     "    float d = abs(vDist);\n"
-    "    float a = clamp(uHalfWidth + 0.5 - d, 0.0, 1.0);\n"
+    "    float a = clamp(vHalf + 0.5 - d, 0.0, 1.0);\n"
     "    oColor = vec4(vColor.rgb * a, vColor.a * a);\n"
     "}\n";
 
@@ -141,13 +153,15 @@ static const char *kFieldFragSrc =
 //-------------------------------------------------------------------------------
 static const char *kCoastVertSrc =
     "#version 330 core\n"
-    "layout(location=0) in vec2 aPos;\n"
+    "layout(location=0) in vec2 aPos;\n"     // projection units
     "layout(location=1) in vec4 aColor;\n"
     "uniform vec2 uViewport;\n"
-    "uniform vec2 uOffsetPx;\n"
+    "uniform vec2 uCenter;\n"
+    "uniform vec2 uScale;\n"
     "out vec4 vColor;\n"
     "void main() {\n"
-    "    vec2 pos = aPos - uOffsetPx;\n"
+    "    vec2 pos = vec2(uViewport.x * 0.5 + uScale.x * (aPos.x - uCenter.x),\n"
+    "                    uViewport.y * 0.5 - uScale.y * (aPos.y - uCenter.y));\n"
     "    vec2 ndc = vec2(pos.x / uViewport.x * 2.0 - 1.0,\n"
     "                    1.0 - pos.y / uViewport.y * 2.0);\n"
     "    vColor = aColor;\n"
@@ -274,6 +288,15 @@ void MapGLCanvas::initializeGL ()
         m_strokeVbo.create ();
         m_strokeVbo.bind ();
         m_strokeVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+        m_gridVbo.create ();
+        m_gridVbo.bind ();
+        m_gridVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+        m_metVbo.create ();
+        m_metVbo.bind ();
+        m_metVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
+        m_metFillVbo.create ();
+        m_metFillVbo.bind ();
+        m_metFillVbo.setUsagePattern (QOpenGLBuffer::DynamicDraw);
     }
 
     // Scalar-field colormap.
@@ -332,12 +355,13 @@ void MapGLCanvas::cacheUniforms ()
     }
     if (m_coastProg != nullptr) {
         m_u.coastViewport = m_coastProg->uniformLocation ("uViewport");
-        m_u.coastOffset   = m_coastProg->uniformLocation ("uOffsetPx");
+        m_u.coastCentre   = m_coastProg->uniformLocation ("uCenter");
+        m_u.coastScale    = m_coastProg->uniformLocation ("uScale");
     }
     if (m_lineProg != nullptr) {
         m_u.lineViewport  = m_lineProg->uniformLocation ("uViewport");
-        m_u.lineHalfWidth = m_lineProg->uniformLocation ("uHalfWidth");
-        m_u.lineOffset    = m_lineProg->uniformLocation ("uOffsetPx");
+        m_u.lineCentre    = m_lineProg->uniformLocation ("uCenter");
+        m_u.lineScale     = m_lineProg->uniformLocation ("uScale");
     }
     if (m_fieldProg != nullptr) {
         m_u.fieldUvScale  = m_fieldProg->uniformLocation ("uUvScale");
@@ -390,27 +414,50 @@ void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img, bool reallo
 }
 
 //-------------------------------------------------------------------------------
-void MapGLCanvas::setScene (const QImage& base, const QImage& meteo,
-                             const QImage& fore, int marginPx,
-                             bool uploadBase, bool uploadFore)
+void MapGLCanvas::setScene (const Scene& scene)
 {
     m_sceneRequested = true;
     if (m_glBroken || m_progOwn == nullptr)
         return;
-    const bool realloc = (base.width () != m_layerW
-                          || base.height () != m_layerH);
+    // The meteo raster is optional (vector fields have none): the place-name
+    // layer then defines the layer size.
+    const QImage& sizeRef = scene.meteo.isNull () ? scene.fore : scene.meteo;
+    if (sizeRef.isNull ())
+        return;
+    const bool realloc = (sizeRef.width () != m_layerW
+                          || sizeRef.height () != m_layerH);
+    m_hasBase = !scene.base.isNull ();
+    m_hasMeteo = !scene.meteo.isNull ();
     makeCurrent ();
-    if (uploadBase)
-        uploadLayer (m_texBase, base, realloc);
-    uploadLayer (m_texMeteo, meteo, realloc);
-    if (uploadFore)
-        uploadLayer (m_texFore, fore, realloc);
-    m_layerW = base.width ();
-    m_layerH = base.height ();
-    m_margin = marginPx;
+    if (m_hasBase)
+        uploadLayer (m_texBase, scene.base, realloc);
+    if (scene.uploadMeteo)
+        uploadLayer (m_texMeteo, scene.meteo, realloc);
+    if (scene.uploadFore)
+        uploadLayer (m_texFore, scene.fore, realloc);
+    m_layerW = sizeRef.width ();
+    m_layerH = sizeRef.height ();
+    m_margin = scene.margin;
     m_shiftX = m_shiftY = 0.0;
     m_hasScene = true;
     doneCurrent ();
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setGeomView (double sx, double sy, double cx, double cy)
+{
+    m_sx = sx;
+    m_sy = sy;
+    m_cx = cx;
+    m_cy = cy;
+    update ();
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setSeaColor (const QColor& c)
+{
+    m_sea = c;
+    update ();
 }
 
 //-------------------------------------------------------------------------------
@@ -467,6 +514,34 @@ void MapGLCanvas::setStrokes (const std::vector<LineInstance>& segs)
 }
 
 //-------------------------------------------------------------------------------
+void MapGLCanvas::setGrid (const std::vector<LineInstance>& segs)
+{
+    uploadSegments (m_gridVbo, m_gridCount, segs);
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setMeteoVectors (const std::vector<LineInstance>& segs)
+{
+    uploadSegments (m_metVbo, m_metCount, segs);
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::setMeteoFill (const std::vector<float>& verts)
+{
+    m_metFillCount = static_cast<int> (verts.size () / 6);
+    if (m_glBroken || m_coastProg == nullptr)
+        return;
+    makeCurrent ();
+    m_metFillVbo.bind ();
+    m_metFillVbo.allocate (verts.empty () ? nullptr
+                                          : static_cast<const void*> (verts.data ()),
+                           static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
+    m_metFillVbo.release ();
+    doneCurrent ();
+    update ();
+}
+
+//-------------------------------------------------------------------------------
 void MapGLCanvas::setField (const FieldLayer& field)
 {
     m_hasField = !field.empty ();
@@ -519,20 +594,57 @@ void MapGLCanvas::setField (const FieldLayer& field)
 }
 
 //-------------------------------------------------------------------------------
-// One draw call for a whole set of screen-space segments: the four quad
-// corners are static, the per-segment endpoints/colour come from the
-// instance buffer (divisor 1).
+void MapGLCanvas::drawFillGeometry (QOpenGLBuffer& vbo, int count)
+{
+    m_coastProg->bind ();
+    applyGeomView (m_coastProg, m_u.coastViewport, m_u.coastCentre,
+                   m_u.coastScale);
+    vbo.bind ();
+    glEnableVertexAttribArray (0);
+    glEnableVertexAttribArray (1);
+    glVertexAttribDivisor (0, 0);
+    glVertexAttribDivisor (1, 0);   // the line draws set 1..3 to divisor 1
+    glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 24, nullptr);
+    glVertexAttribPointer (1, 4, GL_FLOAT, GL_FALSE, 24,
+                           reinterpret_cast<void *> (8));
+    glDrawArrays (GL_TRIANGLES, 0, count);
+    glDisableVertexAttribArray (0);
+    glDisableVertexAttribArray (1);
+}
+
 //-------------------------------------------------------------------------------
-void MapGLCanvas::drawSegments (QOpenGLBuffer& vbo, int count,
-                                double biasX, double biasY)
+void MapGLCanvas::drawCoastFill ()
+{
+    drawFillGeometry (m_coastVbo, m_coastCount);
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::drawMeteoFill ()
+{
+    drawFillGeometry (m_metFillVbo, m_metFillCount);
+}
+
+//-------------------------------------------------------------------------------
+// Place the geometry programs' view uniforms: the projection-units transform
+// from Projection::projUnits / screenScales.
+//-------------------------------------------------------------------------------
+void MapGLCanvas::applyGeomView (QOpenGLShaderProgram *prog, int viewport,
+                                 int centre, int scale)
+{
+    prog->setUniformValue (viewport, float (width ()), float (height ()));
+    prog->setUniformValue (centre, float (m_cx), float (m_cy));
+    prog->setUniformValue (scale, float (m_sx), float (m_sy));
+}
+
+//-------------------------------------------------------------------------------
+// One draw call for a whole set of segments: the four quad corners are
+// static, the per-segment endpoints/colour come from the instance buffer
+// (divisor 1).
+//-------------------------------------------------------------------------------
+void MapGLCanvas::drawSegments (QOpenGLBuffer& vbo, int count)
 {
     m_lineProg->bind ();
-    m_lineProg->setUniformValue (m_u.lineViewport,
-                                 float (width ()), float (height ()));
-    m_lineProg->setUniformValue (m_u.lineHalfWidth,
-                                 m_halfWidth);
-    m_lineProg->setUniformValue (m_u.lineOffset,
-                                 float (biasX), float (biasY));
+    applyGeomView (m_lineProg, m_u.lineViewport, m_u.lineCentre, m_u.lineScale);
 
     m_lineCornerVbo.bind ();
     glEnableVertexAttribArray (0);
@@ -544,21 +656,27 @@ void MapGLCanvas::drawSegments (QOpenGLBuffer& vbo, int count,
     glEnableVertexAttribArray (1);
     glEnableVertexAttribArray (2);
     glEnableVertexAttribArray (3);
+    glEnableVertexAttribArray (4);
     glVertexAttribPointer (1, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
     glVertexAttribPointer (2, 2, GL_FLOAT, GL_FALSE, stride,
                            reinterpret_cast<const void *> (offsetof (LineInstance, x1)));
     glVertexAttribPointer (3, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride,
                            reinterpret_cast<const void *> (offsetof (LineInstance, r)));
+    glVertexAttribPointer (4, 1, GL_FLOAT, GL_FALSE, stride,
+                           reinterpret_cast<const void *> (offsetof (LineInstance, w)));
     glVertexAttribDivisor (1, 1);
     glVertexAttribDivisor (2, 1);
     glVertexAttribDivisor (3, 1);
+    glVertexAttribDivisor (4, 1);
     glDrawArraysInstanced (GL_TRIANGLE_STRIP, 0, 4, count);
     glVertexAttribDivisor (1, 0);
     glVertexAttribDivisor (2, 0);
     glVertexAttribDivisor (3, 0);
+    glVertexAttribDivisor (4, 0);
     glDisableVertexAttribArray (1);
     glDisableVertexAttribArray (2);
     glDisableVertexAttribArray (3);
+    glDisableVertexAttribArray (4);
     glDisableVertexAttribArray (0);
 }
 
@@ -572,7 +690,7 @@ void MapGLCanvas::resizeGL (int, int)
 //-------------------------------------------------------------------------------
 void MapGLCanvas::paintGL ()
 {
-    if (m_glBroken || m_progOwn == nullptr || m_layerW <= 0)
+    if (m_glBroken || m_progOwn == nullptr)
         return;
 
     // Opt-in frame timing (XYGRIB_GL_PROFILE=1), reported with the phase
@@ -588,7 +706,10 @@ void MapGLCanvas::paintGL ()
     // are logical-sized and get upscaled by the viewport.
     glViewport (0, 0, int (width () * devicePixelRatioF ()),
                 int (height () * devicePixelRatioF ()));
-    glClearColor (0.0f, 0.0f, 0.0f, 0.0f);
+    // No base image on the GSHHS path: the sea colour is simply the clear
+    // colour, which saves allocating and uploading a whole layer per render.
+    glClearColor (float (m_sea.redF ()), float (m_sea.greenF ()),
+                  float (m_sea.blueF ()), 1.0f);
     glClear (GL_COLOR_BUFFER_BIT);
 
     // Widget window inside the margin-padded layer: uv*widget/layer plus
@@ -616,34 +737,27 @@ void MapGLCanvas::paintGL ()
         glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
     };
 
-    // Base layer: opaque, no blending.
-    glDisable (GL_BLEND);
-    drawTexLayer (m_texBase);
+    if (m_hasBase) {
+        // Opaque background image (RANGS reader).
+        glDisable (GL_BLEND);
+        drawTexLayer (m_texBase);
+    }
 
-    // Coast fill over the sea-coloured base.
+    // Coast fill over the sea-coloured background, then the covered-zone
+    // rectangle (same flat-colour triangles, translucent).
     if (m_coastCount > 0 && m_coastProg != nullptr) {
         glEnable (GL_BLEND);
         glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        m_coastProg->bind ();
-        m_coastProg->setUniformValue (m_u.coastViewport,
-                                      float (width ()), float (height ()));
-        m_coastProg->setUniformValue (m_u.coastOffset,
-                                      float (biasX), float (biasY));
-        m_coastVbo.bind ();
-        glEnableVertexAttribArray (0);
-        glEnableVertexAttribArray (1);
-        glVertexAttribDivisor (0, 0);
-        glVertexAttribDivisor (1, 0);   // the line draws below set 1..3 to 1
-        glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 24, nullptr);
-        glVertexAttribPointer (1, 4, GL_FLOAT, GL_FALSE, 24,
-                               reinterpret_cast<void *> (8));
-        glDrawArrays (GL_TRIANGLES, 0, m_coastCount);
-        glDisableVertexAttribArray (0);
-        glDisableVertexAttribArray (1);
+        drawCoastFill ();
+    }
+    if (m_metFillCount > 0 && m_coastProg != nullptr) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        drawMeteoFill ();
     }
 
-    // Scalar-field colormap over the base, transparent where undefined.
-    if (m_hasField && m_fieldProg != nullptr && m_layerW > 0) {
+    // Scalar-field colormap over the background, transparent where undefined.
+    if (m_hasField && m_fieldProg != nullptr) {
         glEnable (GL_BLEND);
         glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         m_fieldProg->bind ();
@@ -693,21 +807,34 @@ void MapGLCanvas::paintGL ()
     if (m_isolCount > 0 && m_lineProg != nullptr) {
         glEnable (GL_BLEND);
         glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        drawSegments (m_lineVbo, m_isolCount, biasX, biasY);
+        drawSegments (m_lineVbo, m_isolCount);
     }
 
-    // Meteo layer (colormap vectors, arrows): premultiplied alpha.
-    glEnable (GL_BLEND);
-    glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    drawTexLayer (m_texMeteo);
+    // Meteo raster layer (colormap fills, labels), when there is one.
+    if (m_hasMeteo) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        drawTexLayer (m_texMeteo);
+    }
 
-    // Strokes (coast outlines, borders, rivers) above the meteo layer.
+    // Meteo vectors (arrows): instanced geometry on top of the raster layer,
+    // placed by the view uniforms so a pan never re-uploads them.
+    if (m_metCount > 0 && m_lineProg != nullptr) {
+        glEnable (GL_BLEND);
+        glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        drawSegments (m_metVbo, m_metCount);
+    }
+
+    // Strokes (coast outlines, borders, rivers) above the meteo layer, then
+    // the lon/lat grid on top of them (painter order from the raster path).
     if (m_strokeCount > 0 && m_lineProg != nullptr)
-        drawSegments (m_strokeVbo, m_strokeCount, biasX, biasY);
+        drawSegments (m_strokeVbo, m_strokeCount);
+    if (m_gridCount > 0 && m_lineProg != nullptr)
+        drawSegments (m_gridVbo, m_gridCount);
 
     glDisableVertexAttribArray (0);
 
-    // Foreground texture (names, cartouche) on top.
+    // Foreground texture (place names) on top.
     glEnable (GL_BLEND);
     glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     drawTexLayer (m_texFore);

@@ -107,43 +107,51 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
 ### Map rendering (GL canvas)
 
 - `Terrain` keeps all input/projection logic; when a GL context exists it
-  delegates painting to `MapGLCanvas` (QOpenGLWidget): two cached scene
-  layers (base map; meteo vectors/foreground/cartouche) are composited per
-  frame by a shader program, and isolines are drawn as GL line geometry
-  (segments expanded to triangles, width + AA in the fragment shader).
-- Panning on cylindrical projections is a pure GPU shift-blit of the
-  margin-cached layers: the shader samples at `uv + shift`, and the shift
-  accumulates the **negated** screen delta of a map point (sign error =
-  dragging moves the map opposite to the cursor).
-- Layer re-renders always re-project the coastlines
-  (`draw_Map_Background(false, …)` — the cached `imgEarth` belongs to the
-  previous projection/size).
-- `Terrain::renderLayersGL` caches the **base layer** (sea + tessellated
-  land fill + coast stroke geometry) and the **place-name layer** in
-  `glBase`, keyed on a snapshot of everything they are built from
-  (`Terrain::glBaseKeyMatches`: layer size, projection type/centre/scale/
-  coefremp, colours, pens, visible features, city level, `quality`). A
-  forecast-step or parameter change therefore only re-rasterises the meteo
-  layer. **Any new map setting that `draw_Map_Background` or
-  `draw_Map_Foreground` reads has to be added to that key**, and anything
-  that discards the GL context must call `invalidateGLBase()` (already done
-  in `createGLCanvas`'s `onReady` and `setUseOpenGL`).
-- Lines (coast outlines, borders, rivers, lon/lat grid, isolines) are
-  **instanced**: `src/LineGeometry.h` `LineInstance` (x0,y0,x1,y1,rgba =
-  20 B) per segment, drawn as one `glDrawArraysInstanced`; the old expanded
+  delegates painting to `MapGLCanvas` (QOpenGLWidget). The scene is drawn
+  from GPU-resident state: coast/border/river fill + strokes, the lon/lat
+  grid, the isolines and the meteo vectors (wind/wave/current arrows and the
+  covered zone) are **geometry in projection units** placed by four view
+  uniforms (`MapGLCanvas::setGeomView`), so panning and zooming never
+  re-project or re-upload them. Only the raster layers (place names, and the
+  meteo colormap/labels when they are active) are textures.
+- Panning on cylindrical projections is a pure GPU operation: the textures
+  sample at `uv + shift` (the shift accumulates the **negated** screen delta
+  of a map point - sign error = dragging moves the map opposite to the
+  cursor) and the geometry only changes its view uniforms. Beyond the margin
+  the raster layers re-render, and the geometry buffer is re-uploaded only
+  when the new view left the uploaded projection-space rect
+  (`glGeomU0..glGeomV1`, padded by four margins per side).
+- All line work is **instanced**: `src/LineGeometry.h` `LineInstance`
+  (x0,y0,x1,y1,rgba,w = 24 B) per segment in projection units, drawn as one
+  `glDrawArraysInstanced` with a per-instance stroke width; the old expanded
   six-vertex layout was 240 B/segment. The canvas therefore inherits
   `QOpenGLExtraFunctions`, not `QOpenGLFunctions`.
-- Profiling: `XYGRIB_GL_PROFILE=1` logs per-phase timings (coast raster,
-  foreground painter, meteo painter, upload, `paintGL`); `XYGRIB_GL_BENCH=1`
-  drives a fixed redraw + zoom in/out sequence headlessly (combine with
-  `XYGRIB_GL_HOLD=1` to keep the last cached-base frame on screen for a
-  screenshot). Numbers under llvmpipe reflect the CPU-side phases, not the
-  GPU.
+- The GSHHS rings are kept per polygon in projection units (`Terrain::glGeom`,
+  built by `buildGLGeometry`) and tessellated lazily per visible polygon
+  (`uploadGLGeometry`), so a pan or a same-detail zoom only moves uniforms.
+  **Any new map setting that `draw_Map_Foreground` or the meteo painters read
+  has to be added to the cache keys** (`glGeomKeyMatches` /
+  `glForeKeyMatches`), and anything that discards the GL context must call
+  `invalidateGLCaches()` (already done in `createGLCanvas`'s `onReady` and
+  `setUseOpenGL`).
+- The meteo raster layer is optional: `draw_MeteoData_Gridded(...,
+  skipVectors=true, &rasterOut)` leaves the arrows/covered zone to
+  `MapDrawer::collectMeteoVectors` (GL segments) and reports whether the
+  painter drew anything; when it drew nothing the canvas skips the meteo
+  texture entirely (`m_hasMeteo`). The arrow shapes live in
+  `GriddedPlotter::windArrowShapes` & co, shared by the painter path and the
+  GL collectors, so both draw the same strokes.
+- Profiling: `XYGRIB_GL_PROFILE=1` logs per-phase timings (layer painters,
+  uploads, `paintGL`, pan deltas); `XYGRIB_GL_BENCH=1` drives a fixed redraw +
+  zoom in/out sequence headlessly (combine with `XYGRIB_GL_HOLD=1` to keep
+  the last frame on screen for a screenshot). Numbers under llvmpipe reflect
+  the CPU-side phases, not the GPU.
 - Fallbacks: startup context probe + a 2.5 s watchdog that flips to the
-  classic raster `paintEvent`; `QT_XYGRIB_NO_GL=1` forces raster. The
-  Options menu has an **OpenGL map rendering** toggle (setting
-  `mapUseOpenGL`, default on) that switches renderers at runtime; the
-  watchdog fallback also clears it so the next start is software-rendered.
+  classic raster `paintEvent`; `QT_XYGRIB_NO_GL=1` forces raster. The Options
+  menu has an **OpenGL map rendering (beta)** toggle (setting
+  `mapUseOpenGL`, **default off** while the GPU path is beta) that switches
+  renderers at runtime; the watchdog fallback also clears it so the next
+  start is software-rendered.
 - The canvas requests an explicit **desktop OpenGL 3.3 core** format
   (`mapGLCanvasFormat()`), and that same format is installed as the
   **application default** in `main()` (only when `mapGLContextAvailable()`

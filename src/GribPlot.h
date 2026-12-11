@@ -76,6 +76,29 @@ class GribPlot : public RegularGridPlot
                         const DataCode &dtc,
                         QPainter &pnt, const Projection *proj );
 
+        // GL geometry collectors: the same arrows as draw_*_Arrows, but as
+        // LineInstance segments in projection units (the canvas places them
+        // with view uniforms, so panning never re-emits them). The shape math
+        // lives in GriddedPlotter::windArrowShapes & co, shared with the
+        // painter path.
+        void collectWindArrows (Altitude altitude,
+                                const Projection *proj,
+                                std::vector<LineInstance>& segs,
+                                bool barbules, const QColor& color);
+        void collectWaveArrows (const DataCode &dtc,
+                                const Projection *proj,
+                                std::vector<LineInstance>& segs);
+        void collectCurrentArrows (Altitude altitude,
+                                   const Projection *proj,
+                                   std::vector<LineInstance>& segs,
+                                   const QColor& color);
+
+    protected:
+        // Wave direction record + its optional period/height filters, shared
+        // by draw_WAVES_Arrows and collectWaveArrows.
+        GribRecord* waveDirRecord (const DataCode &dtc,
+                                   GribRecord *&recPer, GribRecord *&recHt);
+
         //-----------------------------------------------------        
         // draw a mark a each grid vertex
         virtual void draw_GridPoints (

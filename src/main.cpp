@@ -266,7 +266,7 @@ int main (int argc, char *argv[])
     // it: otherwise Qt's defaults are left alone and the map falls back to
     // the raster renderer.
     if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")
-        && Util::getSetting ("mapUseOpenGL", true).toBool ()
+        && Util::getSetting ("mapUseOpenGL", false).toBool ()
         && mapGLContextAvailable ()) {
         QSurfaceFormat::setDefaultFormat (mapGLCanvasFormat ());
     }

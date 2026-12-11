@@ -417,8 +417,8 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
         acOptions_GraphicsParams = addAction (menuOptions,
                         tr("Graphical parameters"), "Ctrl+G", "","");
         acOptions_OpenGL = addActionCheck (menuOptions,
-                        tr("OpenGL map rendering"), "", 
-                        tr("Use the GPU (OpenGL) map renderer instead of software rendering"));
+                        tr("OpenGL map rendering (beta)"), "", 
+                        tr("Use the GPU (OpenGL) map renderer instead of software rendering. Beta: off by default."));
     acOptions_PanSelectToggle = addActionCheck (menuOptions,
                         tr("Click to Pan"), "", "");
         //----------------------------------------------------

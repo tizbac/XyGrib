@@ -36,15 +36,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "map/GshhsReader.h"
 #include <QHash>
 #include <QElapsedTimer>
+#include <QDateTime>
 #include <typeinfo>
 #include "GriddedReader.h"
 #include "GriddedRecord.h"
 #include <limits>
 #include "MapGLCanvas.h"
-
-// Margin (pixels) around the widget that the GL layer cache carries, so a
-// pan can shift-blit the cached textures before a full re-render is needed.
-static const double kGLMargin = 384.0;
+#include "LineGeometry.h"
 
 // Opt-in profiling of the GL path: XYGRIB_GL_PROFILE=1 logs per-phase timings
 // (layer rasterisation, geometry build, texture upload, frame paint).
@@ -126,10 +124,11 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     //---------------------------------------------------------------
     // GPU canvas when a GL context is available; otherwise the classic
     // raster paintEvent keeps working (headless/CI, missing drivers).
-    // The Options menu switches renderers at runtime ("mapUseOpenGL");
-    // QT_XYGRIB_NO_GL=1 stays a hard override forcing the raster path.
+    // The Options menu switches renderers at runtime ("mapUseOpenGL", off by
+    // default while the GPU path is beta); QT_XYGRIB_NO_GL=1 stays a hard
+    // override forcing the raster path.
     if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")
-        && Util::getSetting ("mapUseOpenGL", true).toBool ()) {
+        && Util::getSetting ("mapUseOpenGL", false).toBool ()) {
         glMode = mapGLContextAvailable ();
     }
     if (glMode)
@@ -202,7 +201,7 @@ void Terrain::createGLCanvas ()
         // upload the layers now. A re-created context also means the canvas
         // texture contents are gone, so the base layer must be re-uploaded
         // even if nothing about the view changed.
-        invalidateGLBase ();
+        invalidateGLCaches ();
         mustRedraw = true;
         update ();
     };
@@ -246,7 +245,7 @@ void Terrain::setUseOpenGL (bool useGL)
     }
     delete lastGLProj;           // the cached layers belong to the old renderer
     lastGLProj = nullptr;
-    invalidateGLBase ();         // the GL textures are gone with their context
+    invalidateGLCaches ();         // the GL textures are gone with their context
     glShiftX = glShiftY = 0.0;
 
     if (useGL) {
@@ -441,8 +440,15 @@ void Terrain::setProjection(Projection *proj)
             proj->map2screen (clon, clat, &nx, &ny);
             glShiftX = ox - nx;
             glShiftY = oy - ny;
+            if (glProfile ())
+                qInfo ().nospace () << "pan: delta " << glShiftX << ","
+                                    << glShiftY << " (margin " << kGLMargin
+                                    << ")";
             if (qFabs (glShiftX) <= kGLMargin && qFabs (glShiftY) <= kGLMargin) {
                 glCanvas->setShift (glShiftX, glShiftY);
+                // Geometry is held in projection units, so it follows the new
+                // centre through four uniforms - no re-upload, no re-projection.
+                glSetView (proj);
                 glCanvas->update ();
                 pleaseWait = false;   // the pan needs no render: nothing to wait for
                 // The selection/route overlay is drawn in screen space: it
@@ -454,6 +460,8 @@ void Terrain::setProjection(Projection *proj)
                 return;
             }
             glShiftX = glShiftY = 0.0;   // out of margin: re-render recenters
+            if (glProfile ())
+                qInfo () << "pan: out of margin -> full layer rebuild";
         } else {
             isEarthMapValid = false;     // zoom/quality change or non-cylindrical
         }
@@ -1393,45 +1401,310 @@ void Terrain::drawOverlay (QPainter &pnt)
 }
 
 //-------------------------------------------------------------------------------
-// Are the cached base/foreground layers still valid for the current view?
-// Everything they are built from has to match: the layer size, the projection
-// (type, centre, scale, and the fill coefficient that picks the coastline
-// detail level) and the map display settings (colours, pens, visible vector
-// features, city-name level).
+// Cache keys. The geometry cache is keyed on the projection-space identity
+// (everything projUnits() depends on), the coastline detail level and the map
+// display settings: none of them change while the user pans, zooms within a
+// detail level or steps through forecast dates. The place-name layer is a
+// raster, so it additionally depends on the view and on the layer size.
 //-------------------------------------------------------------------------------
-bool Terrain::glBaseKeyMatches () const
+bool Terrain::glGeomKeyMatches () const
 {
-    const GLBaseCache& c = glBase;
+    const GLGeomCache& c = glGeom;
+    if (!c.valid || drawer == nullptr || proj == nullptr)
+        return false;
+    GshhsReader* gshhs = drawer->getGshhsReader ();
+    if (c.key != proj->projKey ()
+        || c.quality != (gshhs != nullptr ? gshhs->getQuality () : -1))
+        return false;
+    if (c.borders != drawer->showCountriesBorders
+        || c.rivers != drawer->showRivers)
+        return false;
+    return c.sea == drawer->getSeaColor ()
+        && c.land == drawer->getLandColor ()
+        && c.coast == drawer->getSeaBordersPen ().color ()
+        && c.bordersCol == drawer->getBoundariesPen ().color ()
+        && c.riversCol == drawer->getRiversPen ().color ();
+}
+
+//-------------------------------------------------------------------------------
+bool Terrain::glForeKeyMatches () const
+{
+    const GLForeCache& c = glFore;
     if (!c.valid || drawer == nullptr || proj == nullptr)
         return false;
     if (c.w != width () + 2 * int (kGLMargin)
         || c.h != height () + 2 * int (kGLMargin))
         return false;
-    if (c.projType != typeid (*proj).name ())
+    if (c.key != proj->projKey ())
         return false;
-    if (! qFuzzyCompare (1.0 + c.cx, 1.0 + proj->getCX ())
-        || ! qFuzzyCompare (1.0 + c.cy, 1.0 + proj->getCY ())
-        || ! qFuzzyCompare (1.0 + c.scale, 1.0 + proj->getScale ())
-        || ! qFuzzyCompare (1.0 + c.coefremp, 1.0 + proj->getCoefremp ()))
+    if (!qFuzzyCompare (1.0 + c.cx, 1.0 + proj->getCX ())
+        || !qFuzzyCompare (1.0 + c.cy, 1.0 + proj->getCY ())
+        || !qFuzzyCompare (1.0 + c.scale, 1.0 + proj->getScale ()))
         return false;
-    if (c.cylindrical != proj->isCylindrical () || c.quality != quality)
+    if (c.showCountries != drawer->showCountriesNames
+        || c.citiesLevel != drawer->showCitiesNamesLevel)
         return false;
-    if (c.sea != drawer->seaColor || c.land != drawer->landColor
-        || c.seaBorders != drawer->seaBordersPen
-        || c.borders != drawer->boundariesPen
-        || c.rivers != drawer->riversPen)
-        return false;
-    return c.strokeBorders == drawer->showCountriesBorders
-        && c.strokeRivers == drawer->showRivers
-        && c.showGrid == drawer->showLonLatGrid
-        && c.showCountries == drawer->showCountriesNames
-        && c.citiesLevel == drawer->showCitiesNamesLevel;
+    GshhsReader* gshhs = drawer->getGshhsReader ();
+    const bool rangs = (gshhs == nullptr || gshhs->usesRangsReader ());
+    return c.rangs == rangs;
 }
 
 //-------------------------------------------------------------------------------
-// Renders the two cached scene layers (base map / meteo+foreground+
-// cartouche) at widget size plus a margin, for the GL canvas. Uses the
-// existing QPainter drawing code unchanged - only the paint device differs.
+// Coast/border/river rings in projection units (Projection::projUnits), i.e.
+// in a space that does not depend on the view centre or scale. Built once per
+// (projection, coastline detail level, display settings): a pan or a zoom then
+// only moves shader uniforms instead of walking the whole GSHHS set again.
+//
+// The fills are *not* tessellated here - only the polygons actually drawn get
+// them (see uploadGLGeometry), because a zoomed-in view of a continent has
+// tens of thousands of off-screen rings.
+//-------------------------------------------------------------------------------
+void Terrain::buildGLGeometry ()
+{
+    glGeom = GLGeomCache ();
+    GshhsReader* gshhs = (drawer != nullptr) ? drawer->getGshhsReader ()
+                                             : nullptr;
+    if (drawer == nullptr || proj == nullptr || gshhs == nullptr
+        || gshhs->usesRangsReader ())
+        return;
+
+    glGeom.key = proj->projKey ();
+    glGeom.quality = gshhs->getQuality ();
+    glGeom.borders = drawer->showCountriesBorders;
+    glGeom.rivers = drawer->showRivers;
+    glGeom.sea = drawer->getSeaColor ();
+    glGeom.land = drawer->getLandColor ();
+    glGeom.coast = drawer->getSeaBordersPen ().color ();
+    glGeom.bordersCol = drawer->getBoundariesPen ().color ();
+    glGeom.riversCol = drawer->getRiversPen ().color ();
+    if (proj->isCylindrical ()) {
+        // Longitude wrap of the projection space. Cylindrical projections move
+        // by a constant amount per 360 degrees, so the same ring drawn at
+        // u, u +/- period covers the whole visible window while panning.
+        double u0 = 0, v0 = 0, u1 = 0, v1 = 0;
+        proj->projUnits (0.0, 0.0, &u0, &v0);
+        proj->projUnits (360.0, 0.0, &u1, &v1);
+        glGeom.period = u1 - u0;
+    }
+
+    const QColor land = drawer->getLandColor ();
+    const QColor sea  = drawer->getSeaColor ();
+    auto buildRings = [&] (std::vector<GLGeomPoly>& out,
+                           const std::vector<GshhsPolygon*>& lst,
+                           const QColor& fillCol) {
+        for (GshhsPolygon* pol : lst) {
+            if (pol == nullptr || !pol->isOk ())
+                continue;
+            bool nullPoint = false;
+            for (int i = 0; i < pol->n; i++) {
+                if (pol->lsPoints[size_t (i)] == nullptr) {
+                    nullPoint = true;
+                    break;
+                }
+            }
+            // Polar rings are completed with null points by the reader (the
+            // "rectangle through the pole" hack): nothing to tessellate here.
+            if (nullPoint)
+                continue;
+            GLGeomPoly gp;
+            gp.src = pol;
+            gp.fillCol = fillCol;
+            gp.ring.resize (2 * size_t (pol->n));
+            gp.umin = 1e30; gp.vmin = 1e30;
+            gp.umax = -1e30; gp.vmax = -1e30;
+            for (int i = 0; i < pol->n; i++) {
+                double u = 0, v = 0;
+                proj->projUnits (pol->lsPoints[size_t (i)]->lon,
+                                 pol->lsPoints[size_t (i)]->lat, &u, &v);
+                gp.ring[2 * size_t (i) + 0] = float (u);
+                gp.ring[2 * size_t (i) + 1] = float (v);
+                gp.umin = qMin (gp.umin, u);
+                gp.umax = qMax (gp.umax, u);
+                gp.vmin = qMin (gp.vmin, v);
+                gp.vmax = qMax (gp.vmax, v);
+            }
+            gp.built = true;
+            out.push_back (std::move (gp));
+        }
+    };
+
+    for (int level = 1; level <= 4; level++) {
+        buildRings (glGeom.landPoly, gshhs->polygonsAtLevel (level),
+                    (level == 1 || level == 3) ? land : sea);
+    }
+    if (drawer->showCountriesBorders)
+        buildRings (glGeom.borderPoly, gshhs->polygonsBoundaries (),
+                    drawer->getSeaBordersPen ().color ());
+    if (drawer->showRivers)
+        buildRings (glGeom.riverPoly, gshhs->polygonsRivers (),
+                    drawer->getSeaBordersPen ().color ());
+}
+
+//-------------------------------------------------------------------------------
+// Uploads the geometry that intersects the pannable area (widget + kGLMargin)
+// to the canvas. This is a cull pass plus a memcpy of vertices that were
+// projected once by buildGLGeometry(): no map2screen, no tessellation of the
+// whole world. A pan reuses whatever is already on the GPU (the geometry is
+// placed by uniforms, so it moves with the map without being touched).
+//-------------------------------------------------------------------------------
+void Terrain::uploadGLGeometry (Projection *view, bool full)
+{
+    if (glCanvas == nullptr)
+        return;
+    if (!glGeom.valid)
+        buildGLGeometry ();
+
+    std::vector<float>        fill;
+    std::vector<LineInstance> strokes;
+
+    double sx = 0, sy = 0;
+    view->screenScales (&sx, &sy);
+    const double cx = view->getCX (), cy = view->getCY ();
+    // The view transform is affine in (u,v), so the padded screen window is an
+    // axis-aligned rectangle in projection space too. The buffer is uploaded
+    // with a pad of three margins while the reuse test only needs one: the
+    // geometry already on the GPU then survives a couple of out-of-margin pans
+    // without being re-uploaded (it is view-independent, only the view
+    // uniforms move).
+    const double duUp = 0.5 * (double (width ())  + 8 * kGLMargin)
+                       / (sx != 0 ? sx : 1.0);
+    const double dvUp = 0.5 * (double (height ()) + 8 * kGLMargin)
+                       / (sy != 0 ? sy : 1.0);
+    const double u0 = cx - duUp, u1 = cx + duUp;
+    const double v0 = cy - dvUp, v1 = cy + dvUp;
+    const double du = 0.5 * (double (width ())  + 2 * kGLMargin)
+                       / (sx != 0 ? sx : 1.0);
+    const double dv = 0.5 * (double (height ()) + 2 * kGLMargin)
+                       / (sy != 0 ? sy : 1.0);
+    if (!full && glGeomUploaded
+        && cx - du >= glGeomU0 && cx + du <= glGeomU1
+        && cy - dv >= glGeomV0 && cy + dv <= glGeomV1)
+        return;             // the GPU buffer already covers this view
+
+    auto ensureTess = [] (GLGeomPoly& gp) {
+        if (gp.fillDone)
+            return;
+        gp.fillDone = true;
+        if (gp.src == nullptr || gp.src->n < 3)
+            return;
+        // Ear-cut on the lon/lat ring (not on the projected one: a projection
+        // can fold a wide ring and make it self-intersecting).
+        std::vector<double> ring;
+        ring.reserve (2 * size_t (gp.src->n));
+        for (int i = 0; i < gp.src->n; i++) {
+            ring.push_back (gp.src->lsPoints[size_t (i)]->lon);
+            ring.push_back (gp.src->lsPoints[size_t (i)]->lat);
+        }
+        const std::vector<uint32_t>& tris = EarCut::clip (ring);
+        gp.fill.reserve (3 * tris.size () * 2);
+        for (size_t t = 0; t + 2 < tris.size (); t += 3) {
+            size_t vi[3];
+            bool ok = true;
+            for (int k = 0; k < 3; k++) {
+                vi[k] = tris[t + size_t (k)];
+                if (vi[k] >= size_t (gp.src->n))
+                    ok = false;
+            }
+            if (!ok)
+                continue;
+            for (int k = 0; k < 3; k++) {
+                gp.fill.push_back (gp.ring[2 * vi[k] + 0]);
+                gp.fill.push_back (gp.ring[2 * vi[k] + 1]);
+                gp.fill.push_back (gp.fillCol.redF ());
+                gp.fill.push_back (gp.fillCol.greenF ());
+                gp.fill.push_back (gp.fillCol.blueF ());
+                gp.fill.push_back (gp.fillCol.alphaF ());
+            }
+        }
+    };
+
+    auto ensureStroke = [&] (GLGeomPoly& gp, const QColor& col) {
+        if (gp.strokeDone)
+            return;
+        gp.strokeDone = true;
+        const size_t n = gp.ring.size () / 2;
+        if (n < 2)
+            return;
+        gp.stroke.reserve (n);
+        for (size_t i = 0; i < n; i++) {
+            const size_t j = (i + 1) % n;
+            gp.stroke.push_back (LineInstance { gp.ring[2 * i + 0],
+                                                gp.ring[2 * i + 1],
+                                                gp.ring[2 * j + 0],
+                                                gp.ring[2 * j + 1],
+                                                uint8_t (col.red ()),
+                                                uint8_t (col.green ()),
+                                                uint8_t (col.blue ()),
+                                                uint8_t (col.alpha ()) });
+        }
+    };
+
+    auto append = [&] (std::vector<GLGeomPoly>& polys, const QColor& strokeCol,
+                       bool withFill) {
+        for (GLGeomPoly& gp : polys) {
+            if (!gp.built)
+                continue;
+            const int shifts = (glGeom.period != 0.0) ? 1 : 0;
+            for (int shift = -shifts; shift <= shifts; shift++) {
+                const double su = glGeom.period * shift;
+                if (gp.umax + su < u0 || gp.umin + su > u1
+                    || gp.vmax < v0 || gp.vmin > v1)
+                    continue;
+                if (withFill) {
+                    ensureTess (gp);
+                    for (size_t i = 0; i + 5 < gp.fill.size (); i += 6) {
+                        fill.push_back (gp.fill[i] + float (su));
+                        fill.push_back (gp.fill[i + 1]);
+                        fill.push_back (gp.fill[i + 2]);
+                        fill.push_back (gp.fill[i + 3]);
+                        fill.push_back (gp.fill[i + 4]);
+                        fill.push_back (gp.fill[i + 5]);
+                    }
+                }
+                ensureStroke (gp, strokeCol);
+                for (const LineInstance& s : gp.stroke) {
+                    strokes.push_back (LineInstance { s.x0 + float (su),
+                                                      s.y0, s.x1 + float (su),
+                                                      s.y1, s.r, s.g, s.b,
+                                                      s.a });
+                }
+            }
+        }
+    };
+
+    append (glGeom.landPoly, glGeom.coast, true);
+    append (glGeom.borderPoly, glGeom.bordersCol, false);
+    append (glGeom.riverPoly,  glGeom.riversCol,  false);
+
+    glCanvas->setCoastFill (fill);
+    glCanvas->setStrokes (strokes);
+    glGeomU0 = u0; glGeomV0 = v0; glGeomU1 = u1; glGeomV1 = v1;
+    glGeomUploaded = true;
+    if (glProfile ())
+        qInfo ().nospace () << "  geometry upload: fill verts="
+                            << fill.size () / 6
+                            << ", stroke segments=" << strokes.size ();
+}
+
+//-------------------------------------------------------------------------------
+// Places all geometry (coast fill, strokes, grid, isolines) for the view: the
+// canvas holds it in projection units and turns these four numbers into a
+// screen transform, so a pan only updates them.
+//-------------------------------------------------------------------------------
+void Terrain::glSetView (Projection *p)
+{
+    if (glCanvas == nullptr || p == nullptr)
+        return;
+    double sx = 0, sy = 0;
+    p->screenScales (&sx, &sy);
+    glCanvas->setGeomView (sx, sy, p->getCX (), p->getCY ());
+}
+
+//-------------------------------------------------------------------------------
+// Renders the scene for the GL canvas: the meteo raster layer and the
+// place-name layer (both view-dependent) plus the view-independent coast
+// geometry. Only the raster layers are re-drawn when the view moves; the
+// geometry just gets new view uniforms.
 //-------------------------------------------------------------------------------
 void Terrain::renderLayersGL ()
 {
@@ -1462,35 +1735,6 @@ void Terrain::renderLayersGL ()
     p->setScreenSizeLayer (W, H);
     lap ("projection clone");
 
-    // Coast fill and outlines as GL geometry (GSHHS path); the RANGS zoomed
-    // reader stays on the raster background. Land/lake fills come from the
-    // tessellated coast geometry, the outlines/borders/rivers/lon-lat grid
-    // from instanced line segments drawn above the meteo texture.
-    //
-    // None of this depends on the forecast data, so it lives in the glBase
-    // cache: stepping through dates or switching parameter only re-rasterises
-    // the meteo layer and re-uploads its texture.
-    std::vector<float>&        coastVerts  = glBase.coast;
-    std::vector<LineInstance>& strokeVerts = glBase.strokes;
-    QImage&                    baseImg     = glBase.base;
-    QImage&                    foreImg     = glBase.fore;
-
-    // One segment as instanced line geometry. Segments wholly outside the
-    // layer are dropped: the margin already covers the pannable area, and a
-    // zoomed-in view of a continent otherwise ships tens of thousands of
-    // off-screen coastline segments to the GPU every redraw.
-    auto pushSeg = [&strokeVerts, W, H] (int x0, int y0, int x1, int y1,
-                                         const QColor& col) {
-        const float pad = 8.0f;
-        if (float (qMax (x0, x1)) < -pad || float (qMin (x0, x1)) > W + pad
-            || float (qMax (y0, y1)) < -pad || float (qMin (y0, y1)) > H + pad)
-            return;
-        strokeVerts.push_back (LineInstance {
-                float (x0), float (y0), float (x1), float (y1),
-                uint8_t (col.red ()), uint8_t (col.green ()),
-                uint8_t (col.blue ()), uint8_t (col.alpha ())});
-    };
-
     GshhsReader* gshhs = drawer->getGshhsReader ();
     // The GL path never runs draw_Map_Background/drawSeaBorders, which are
     // what normally pick the coastline detail level for the current zoom.
@@ -1502,131 +1746,12 @@ void Terrain::renderLayersGL ()
     // outlines; in that mode the strokes must stay on the painter path.
     const bool rangsBase = (gshhs == nullptr || gshhs->usesRangsReader ());
 
-    // Reuse the cached base/foreground layers when only the meteo content
-    // changed (forecast date, parameter, ...).
-    const bool reuseBase = !rangsBase && glBaseKeyMatches ();
-    if (!reuseBase) {
-        glBase.valid = false;      // partially rebuilt until the end
-        coastVerts.clear ();
-        strokeVerts.clear ();
-    }
-    if (!reuseBase && !rangsBase) {
-        // Premultiplied from the start: the canvas uploads it as-is, and the
-        // perceptual ARGB32->premultiplied conversion of a full layer costs
-        // more than the GL upload itself.
-        baseImg = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
-        baseImg.fill (drawer->getSeaColor ());
-        const double xmin = p->getXmin (), xmax = p->getXmax ();
-        const double ymin = p->getYmin (), ymax = p->getYmax ();
-        const QColor land = drawer->getLandColor ();
-        const QColor sea = drawer->getSeaColor ();
-        for (int level = 1; level <= 4; level++) {
-            const QColor col = (level == 1 || level == 3) ? land : sea;
-            std::vector<GshhsPolygon*>& lst = gshhs->polygonsAtLevel (level);
-            for (GshhsPolygon* pol : lst) {
-                if (pol == nullptr || !pol->isOk ())
-                    continue;
-                for (int shift = -1; shift <= 1; shift++) {
-                    const double sx = shift * 360.0;
-                    if (pol->east + sx < xmin || pol->west + sx > xmax)
-                        continue;
-                    if (pol->south > ymax || pol->north < ymin)
-                        continue;
-                    static QHash<const GshhsPolygon*,
-                                 std::vector<uint32_t>> tessCache;
-                    auto it = tessCache.constFind (pol);
-                    if (it == tessCache.constEnd ()) {
-                        std::vector<double> ring;
-                        ring.reserve (static_cast<size_t> (pol->n) * 2);
-                        for (int i = 0; i < pol->n; i++) {
-                            ring.push_back (pol->lsPoints[i]->lon);
-                            ring.push_back (pol->lsPoints[i]->lat);
-                        }
-                        it = tessCache.insert (pol, EarCut::clip (ring));
-                    }
-                    // Project the ring once; fills and strokes share it.
-                    std::vector<int> px (size_t (pol->n)), py (size_t (pol->n));
-                    int rxmin = W, rxmax = 0, rymin = H, rymax = 0;
-                    for (int i = 0; i < pol->n; i++) {
-                        p->map2screen (pol->lsPoints[size_t (i)]->lon + sx,
-                                       pol->lsPoints[size_t (i)]->lat,
-                                       &px[size_t (i)], &py[size_t (i)]);
-                        rxmin = qMin (rxmin, px[size_t (i)]);
-                        rxmax = qMax (rxmax, px[size_t (i)]);
-                        rymin = qMin (rymin, py[size_t (i)]);
-                        rymax = qMax (rymax, py[size_t (i)]);
-                    }
-                    // Ring entirely outside the layer: no fill, no outline.
-                    if (rxmax < 0 || rxmin > W || rymax < 0 || rymin > H)
-                        continue;
-                    const std::vector<uint32_t>& tris = it.value ();
-                    for (size_t t = 0; t + 2 < tris.size (); t += 3) {
-                        for (int k = 0; k < 3; k++) {
-                            const size_t vi = tris[t + size_t (k)];
-                            coastVerts.push_back (float (px[vi]));
-                            coastVerts.push_back (float (py[vi]));
-                            coastVerts.push_back (col.redF ());
-                            coastVerts.push_back (col.greenF ());
-                            coastVerts.push_back (col.blueF ());
-                            coastVerts.push_back (col.alphaF ());
-                        }
-                    }
-                    // Coast outline stroke (raster drew it from the same
-                    // rings with the sea-borders pen).
-                    if (pol->n >= 2) {
-                        for (int i = 0; i < pol->n; i++) {
-                            const int j = (i + 1) % pol->n;
-                            pushSeg (px[size_t (i)], py[size_t (i)],
-                                     px[size_t (j)], py[size_t (j)],
-                                     drawer->getSeaBordersPen ().color ());
-                        }
-                    }
-                }
-            }
-        }
-        // Country borders and rivers as GL strokes.
-        auto strokeList = [&] (std::vector<GshhsPolygon*>& lst,
-                               const QPen& pen) {
-            for (GshhsPolygon* pol : lst) {
-                if (pol == nullptr || !pol->isOk ())
-                    continue;
-                for (int shift = -1; shift <= 1; shift++) {
-                    const double sx = shift * 360.0;
-                    if (pol->east + sx < xmin || pol->west + sx > xmax)
-                        continue;
-                    if (pol->south > ymax || pol->north < ymin)
-                        continue;
-                    for (int i = 0; i < pol->n; i++) {
-                        const int j = (i + 1) % pol->n;
-                        int xi = 0, yi = 0, xj = 0, yj = 0;
-                        p->map2screen (pol->lsPoints[size_t (i)]->lon + sx,
-                                       pol->lsPoints[size_t (i)]->lat, &xi, &yi);
-                        p->map2screen (pol->lsPoints[size_t (j)]->lon + sx,
-                                       pol->lsPoints[size_t (j)]->lat, &xj, &yj);
-                        pushSeg (xi, yi, xj, yj, pen.color ());
-                    }
-                }
-            }
-        };
-        if (drawer->getShowCountriesBorders ())
-            strokeList (gshhs->polygonsBoundaries (),
-                        drawer->getBoundariesPen ());
-        if (drawer->getShowRivers ())
-            strokeList (gshhs->polygonsRivers (), drawer->getRiversPen ());
-
-        // Lon/lat grid as GL strokes (raster path keeps its own copy).
-        LonLatGrid grid;
-        grid.segments (p, strokeVerts);
-    }
-    lap ("coast fill + strokes + grid");
-
-    if (!reuseBase) {
-        if (rangsBase) {
-            drawer->draw_Map_Background (false, p);
-            baseImg = drawer->baseLayerImage ();
-        }
-        // Place names. They belong to the base map, not to the meteo layer,
-        // so they are built (and cached) with it.
+    // Place names. They belong to the base map, not to the meteo layer, so
+    // they are built (and cached) with it: stepping through forecast dates or
+    // switching parameter only re-rasterises the meteo layer.
+    const bool reuseFore = glForeKeyMatches ();
+    QImage foreImg;
+    if (!reuseFore) {
         foreImg = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
         foreImg.fill (qRgba (0, 0, 0, 0));
         {
@@ -1638,37 +1763,36 @@ void Terrain::renderLayersGL ()
             // screen-space overlay instead, so it stays put while panning.
             drawer->draw_Map_Foreground (po, p, !rangsBase, true);
         }
-        lap ("foreground layer (painter)");
-
-        // Remember what this rendering is valid for (see glBaseKeyMatches).
-        glBase.w = W;
-        glBase.h = H;
-        glBase.projType = typeid (*proj).name ();
-        glBase.cx = proj->getCX ();
-        glBase.cy = proj->getCY ();
-        glBase.scale = proj->getScale ();
-        glBase.coefremp = proj->getCoefremp ();
-        glBase.cylindrical = proj->isCylindrical ();
-        glBase.rangs = rangsBase;
-        glBase.sea = drawer->seaColor;
-        glBase.land = drawer->landColor;
-        glBase.seaBorders = drawer->seaBordersPen;
-        glBase.borders = drawer->boundariesPen;
-        glBase.rivers = drawer->riversPen;
-        glBase.strokeBorders = drawer->showCountriesBorders;
-        glBase.strokeRivers = drawer->showRivers;
-        glBase.showGrid = drawer->showLonLatGrid;
-        glBase.showCountries = drawer->showCountriesNames;
-        glBase.citiesLevel = drawer->showCitiesNamesLevel;
-        glBase.quality = quality;
-        // The RANGS background is rebuilt from its own cache and carries no
-        // setting snapshot: never reuse it.
-        glBase.valid = !rangsBase;
+        glFore = GLForeCache ();
+        glFore.w = W;
+        glFore.h = H;
+        glFore.key = proj->projKey ();
+        glFore.cx = proj->getCX ();
+        glFore.cy = proj->getCY ();
+        glFore.scale = proj->getScale ();
+        glFore.rangs = rangsBase;
+        glFore.showCountries = drawer->showCountriesNames;
+        glFore.citiesLevel = drawer->showCitiesNamesLevel;
+        glFore.fore = foreImg;
+        glFore.valid = true;
     }
+    else {
+        foreImg = glFore.fore;
+    }
+    lap ("foreground layer (painter)");
 
-    QImage overMeteo (W, H, QImage::Format_ARGB32_Premultiplied);
-    overMeteo.fill (qRgba (0, 0, 0, 0));
-    lap ("overlay alloc");
+    QImage baseImg;
+    if (rangsBase) {
+        // RANGS background: a detailed raster map, rebuilt with its own cache.
+        if (!reuseFore) {
+            drawer->draw_Map_Background (false, p);
+            baseImg = drawer->baseLayerImage ();
+        }
+    }
+    lap ("background layer");
+
+    QImage overMeteo;
+    bool meteoRaster = false;      // the painter left something in it
     std::vector<IsoLine*> isolines;
     FieldLayer field;
     bool useFieldShader = false;
@@ -1760,18 +1884,30 @@ void Terrain::renderLayersGL ()
         }
         lap ("scalar field layer");
         {
+            overMeteo = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
+            overMeteo.fill (qRgba (0, 0, 0, 0));
             QPainter po (&overMeteo);
             po.setRenderHint (QPainter::Antialiasing, true);
             // Isolines are drawn as GL geometry, not painter strokes: collect
-            // the marching-squares segments (ownership moves to us).
+            // the marching-squares segments (ownership moves to us). The
+            // arrows/covered zone are GL geometry too (collectMeteoVectors
+            // below); the painter only keeps the colormap fills and labels,
+            // and reports whether it drew anything (meteoRaster).
             drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines,
-                                            true, !useFieldShader);
+                                            true, !useFieldShader, false,
+                                            false, true, &meteoRaster);
         }
         lap ("meteo layer (painter)");
     }
 
-    // Project the isoline segments to screen space as instanced line
-    // geometry (off-screen segments dropped, same as the coast strokes).
+    // Meteo vectors as instanced GL geometry (covered zone + arrows), in
+    // projection units: re-emitted per view change, never per pan.
+    std::vector<LineInstance> metSegs;
+    std::vector<float> metFill;
+    drawer->collectMeteoVectors (p, griddedPlot, metSegs, metFill);
+
+    // Isoline segments in projection units (so they move with the map on a
+    // pan); off-screen ones are dropped, as before.
     std::vector<LineInstance> isolSegs;
     for (IsoLine* iso : isolines) {
         const QColor col = iso->isoColor ();
@@ -1779,46 +1915,55 @@ void Terrain::renderLayersGL ()
         const uint8_t cb = uint8_t (col.blue ()), ca = uint8_t (col.alpha ());
         for (Segment* s : iso->segments ()) {
             int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-            p->map2screen (s->px1, s->py1, &x0, &y0);
-            p->map2screen (s->px2, s->py2, &x1, &y1);
+            proj->map2screen (s->px1, s->py1, &x0, &y0);
+            proj->map2screen (s->px2, s->py2, &x1, &y1);
             if (qMax (x0, x1) < 0 || qMin (x0, x1) > W
                 || qMax (y0, y1) < 0 || qMin (y0, y1) > H)
                 continue;
-            isolSegs.push_back (LineInstance { float (x0), float (y0),
-                                               float (x1), float (y1),
+            double u0 = 0, v0 = 0, u1 = 0, v1 = 0;
+            proj->projUnits (s->px1, s->py1, &u0, &v0);
+            proj->projUnits (s->px2, s->py2, &u1, &v1);
+            isolSegs.push_back (LineInstance { float (u0), float (v0),
+                                               float (u1), float (v1),
                                                cr, cg, cb, ca });
         }
     }
     qDeleteAll (isolines);
     lap ("isolines -> geometry");
 
-    if (glProfile ()) {
-        qInfo ().nospace () << "  geometry: base "
-                            << (reuseBase ? "cached" : "rebuilt")
-                            << ", coast verts=" << coastVerts.size () / 6
-                            << ", stroke segments=" << strokeVerts.size ()
-                            << ", isoline segments=" << isolSegs.size ()
-                            << ", field " << field.mapW << "x" << field.mapH;
-    }
-
     if (glCanvas) {
+        MapGLCanvas::Scene scene;
+        scene.base = baseImg;
+        scene.meteo = meteoRaster ? overMeteo : QImage ();
+        scene.uploadMeteo = meteoRaster;
+        scene.fore = foreImg;
+        scene.margin = M;
         // A meteo-only redraw leaves the base and foreground textures
-        // untouched (they hold the same layer images), and the stroke/coast
-        // buffers likewise: they are still bound from the cached render.
-        glCanvas->setScene (baseImg, overMeteo, foreImg, int (kGLMargin),
-                            !reuseBase, !reuseBase);
+        // untouched (they hold the same layer images), and the geometry
+        // buffers likewise: they are view-independent, only the uniforms move.
+        scene.uploadFore = !reuseFore;
+        glCanvas->setSeaColor (drawer->getSeaColor ());
+        glCanvas->setScene (scene);
+        lap ("upload: scene textures");
+        glSetView (proj);
         glCanvas->setIsolines (isolSegs);
         glCanvas->setField (useFieldShader ? field : FieldLayer ());
-        if (!reuseBase) {
-            glCanvas->setCoastFill (coastVerts);
-            glCanvas->setStrokes (strokeVerts);
-        }
+        glCanvas->setMeteoVectors (metSegs);
+        glCanvas->setMeteoFill (metFill);
+        lap ("upload: isolines + field + meteo vectors");
+        uploadGLGeometry (proj, !glGeomUploaded);
+        lap ("upload: geometry vbo");
+        // The lon/lat grid depends on the visible area, so it is rebuilt (and
+        // re-uploaded) with the view; it is a few dozen segments.
+        std::vector<LineInstance> gridSegs;
+        LonLatGrid grid;
+        grid.segments (proj, gridSegs);
+        glCanvas->setGrid (gridSegs);
+        lap ("upload: grid");
     }
     lap ("upload (textures + VBOs)");
     delete p;
-}
-
-//---------------------------------------------------------
+}//---------------------------------------------------------
 // Map scene with load-state guards: during a file load (or without a
 // plotter) only the background/coast is drawn, never the meteo layer or
 // cartouche built from a half-initialized plotter.

@@ -147,6 +147,45 @@ void Projection_libproj::map2screen(double x, double y, int *i, int *j) const
     //printf("PROJ   map2screen (%f %f) -> (%3d %3d)\n", x,y, *i,*j);
 }
 
+//-------------------------------------------------------------------------------
+// The projection units are the forward-projected coordinates map2screen()
+// scales and offsets:  screen = (W/2 + scale*(u-CX), H/2 - scale*(v-CY)).
+// They depend on the projection (created once, with fixed parameters) but not
+// on the view centre or scale, so geometry in this space stays valid across
+// pans and zooms.
+void Projection_libproj::projUnits(double x, double y, double *u, double *v) const
+{
+#ifdef ACCEPT_USE_OF_DEPRECATED_PROJ_API_H
+    projUV data, res;
+#else
+    PJ_COORD data, res;
+#endif
+    if (y <= -90.0)
+        y = -90.0+1e-5;
+    if (y >= 90.0)
+        y = 90.0-1e-5;
+#ifdef ACCEPT_USE_OF_DEPRECATED_PROJ_API_H
+    data.v =  y * DEG_TO_RAD;
+    data.u =  x * DEG_TO_RAD;
+    res = pj_fwd(data, libProj);
+    *u = res.u / 111319.0;
+    *v = res.v / 111319.0;
+#else
+    data.uv.v =  y;
+    data.uv.u =  x;
+    res = proj_trans(libProj, PJ_FWD, data);
+    *u = res.uv.u / 111319.0;
+    *v = res.uv.v / 111319.0;
+#endif
+}
+
+//-------------------------------------------------------------------------------
+void Projection_libproj::screenScales(double *sx, double *sy) const
+{
+    *sx = scale;
+    *sy = scale;
+}
+
 
 //-------------------------------------------------------------------------------
 void Projection_libproj::screen2map(int i, int j, double *x, double *y) const

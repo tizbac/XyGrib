@@ -455,18 +455,12 @@ void GribPlot::draw_ColoredMapPlain (
 //==================================================================================
 // Waves arrows
 //==================================================================================
-void GribPlot::draw_WAVES_Arrows (
-                const DataCode &dtc,
-                QPainter &pnt, const Projection *proj )
+GribRecord* GribPlot::waveDirRecord (const DataCode &dtc,
+                                     GribRecord *&recPer, GribRecord *&recHt)
 {
-    if (!isReaderOk() || dtc.dataType == GRB_TYPE_NOT_DEFINED)
-        return;
-    QColor waveArrowColor (0,0,0);
-    GribRecord *recDir, *recPer, *recHt;
-    recDir = nullptr;
+    GribRecord *recDir = nullptr;
     recPer = nullptr;
     recHt  = nullptr;
-
     if (dtc.dataType == GRB_PRV_WAV_SIG) {
         recDir = gribReader->getRecord (DataCode(GRB_WAV_DIR,LV_GND_SURF,0), currentDate);
         recPer = gribReader->getRecord (DataCode(GRB_WAV_PER,LV_GND_SURF,0), currentDate);
@@ -495,6 +489,18 @@ void GribPlot::draw_WAVES_Arrows (
         recPer = gribReader->getRecord (DataCode(GRB_WAV_WND_PER,LV_GND_SURF,0), currentDate);
         recHt   = gribReader->getRecord (DataCode(GRB_WAV_WND_HT,LV_GND_SURF,0), currentDate);
     }
+    return recDir;
+}
+
+void GribPlot::draw_WAVES_Arrows (
+                const DataCode &dtc,
+                QPainter &pnt, const Projection *proj )
+{
+    if (!isReaderOk() || dtc.dataType == GRB_TYPE_NOT_DEFINED)
+        return;
+    QColor waveArrowColor (0,0,0);
+    GribRecord *recPer, *recHt;
+    GribRecord *recDir = waveDirRecord (dtc, recPer, recHt);
 //    if (recDir==NULL || recPer==NULL)
     if (recDir==nullptr)
         return;
@@ -549,6 +555,275 @@ void GribPlot::draw_WAVES_Arrows (
                     lon += 360.0;   // tour du monde ?
 
                 draw_wave_arrow();
+            }
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------
+// GL geometry collectors (see GribPlot.h). They walk exactly the same points
+// and shapes as the painter's draw_*_Arrows, but hand the strokes to the
+// canvas as instanced segments in projection units instead of rasterizing
+// them, so panning is a uniform change and nothing is re-uploaded.
+//-----------------------------------------------------------------------------
+static void emitMeteoSeg (const Projection *proj,
+                          std::vector<LineInstance>& segs,
+                          int i, int j,
+                          const GriddedPlotter::MeteoSeg& sg)
+{
+    double u0, v0, u1, v1;
+    proj->screenToUnits (i + int (sg.ox0), j + int (sg.oy0), &u0, &v0);
+    proj->screenToUnits (i + int (sg.ox1), j + int (sg.oy1), &u1, &v1);
+    segs.push_back (LineInstance { float (u0), float (v0),
+                                   float (u1), float (v1),
+                                   uint8_t (sg.color.red ()),
+                                   uint8_t (sg.color.green ()),
+                                   uint8_t (sg.color.blue ()),
+                                   uint8_t (sg.color.alpha ()),
+                                   float (sg.width) });
+}
+
+//-----------------------------------------------------------------------------
+void GribPlot::collectWindArrows (Altitude altitude,
+                                  const Projection *proj,
+                                  std::vector<LineInstance>& segs,
+                                  bool barbules, const QColor& color)
+{
+    if (! isReaderOk ())
+        return;
+    GribRecord *recx = gribReader->getRecord (
+                                DataCode (GRB_WIND_VX, altitude), currentDate);
+    GribRecord *recy = gribReader->getRecord (
+                                DataCode (GRB_WIND_VY, altitude), currentDate);
+    bool polar = false;
+    if (recx == nullptr || recy == nullptr) {
+        polar = true;
+        recx = gribReader->getRecord (
+                                DataCode (GRB_WIND_SPEED, altitude), currentDate);
+        recy = gribReader->getRecord (
+                                DataCode (GRB_WIND_DIR, altitude), currentDate);
+    }
+    if (recx == nullptr || recy == nullptr)
+        return;
+
+    auto emitArrow = [&] (int i, int j, double lon, double lat,
+                          double vx, double vy) {
+        if (polar) {
+            // vx is a speed, vy an angle
+            const double ang = vy / 180.0 * M_PI;
+            const double si = vx * sin (ang), co = vx * cos (ang);
+            vx = -si;
+            vy = -co;
+        }
+        std::vector<GriddedPlotter::MeteoSeg> shapes;
+        GriddedPlotter::windArrowShapes (vx, vy, lat < 0, barbules,
+                                         thinWindArrows, color,
+                                         windBarbuleSize, shapes);
+        for (const GriddedPlotter::MeteoSeg& sg : shapes)
+            emitMeteoSeg (proj, segs, i, j, sg);
+    };
+
+    int space;
+    if (barbules)
+        space = drawWindArrowsOnGrid ? windBarbuleSpaceOnGrid : windBarbuleSpace;
+    else
+        space = drawWindArrowsOnGrid ? windArrowSpaceOnGrid : windArrowSpace;
+
+    bool draw_on_grid = drawWindArrowsOnGrid;
+    if (draw_on_grid && ! analyseVisibleGridDensity (proj, recx, space / 2)) {
+        draw_on_grid = false;
+        space = barbules ? windBarbuleSpace : windArrowSpace;
+    }
+
+    const int W = proj->getW (), H = proj->getH ();
+    if (draw_on_grid) {
+        for (int gj = 0; gj < recx->getNj (); gj++) {
+            for (int gi = 0; gi < recx->getNi (); gi++) {
+                double lon, lat;
+                recx->getXY (gi, gj, &lon, &lat);
+                if (! recx->isXInMap (lon))
+                    lon += 360.0;
+                int i, j;
+                proj->map2screen (lon, lat, &i, &j);
+                if (i > W)
+                    proj->map2screen (lon - 360, lat, &i, &j);
+                if (! recx->isPointInMap (lon, lat))
+                    continue;
+                const double vx = recx->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                const double vy = recy->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                if (GribDataIsDef (vx) && GribDataIsDef (vy))
+                    emitArrow (i, j, lon, lat, vx, vy);
+            }
+        }
+    }
+    else {
+        for (int j = 0; j < H; j += space) {
+            for (int i = 0; i < W; i += space) {
+                double lon, lat;
+                proj->screen2map (i, j, &lon, &lat);
+                if (! recx->isXInMap (lon))
+                    lon += 360.0;
+                if (! recx->isPointInMap (lon, lat))
+                    continue;
+                const double vx = recx->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                const double vy = recy->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                if (GribDataIsDef (vx) && GribDataIsDef (vy))
+                    emitArrow (i, j, lon, lat, vx, vy);
+            }
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------
+void GribPlot::collectWaveArrows (const DataCode &dtc,
+                                  const Projection *proj,
+                                  std::vector<LineInstance>& segs)
+{
+    if (! isReaderOk () || dtc.dataType == GRB_TYPE_NOT_DEFINED)
+        return;
+    GribRecord *recPer, *recHt;
+    GribRecord *recDir = waveDirRecord (dtc, recPer, recHt);
+    if (recDir == nullptr)
+        return;
+
+    auto emitArrow = [&] (int i, int j, double lon, double lat) {
+        if (! recDir->isPointInMap (lon, lat))
+            return;
+        const double vxy = recDir->getInterpolatedValue (lon, lat,
+                                    mustInterpolateValues);
+        if (! GribDataIsDef (vxy))
+            return;
+        if (recHt && recHt->getInterpolatedValue (lon, lat,
+                        mustInterpolateValues) < 0.01)
+            return;
+        if (recPer && recPer->getInterpolatedValue (lon, lat,
+                        mustInterpolateValues) < 0.01)
+            return;
+        std::vector<GriddedPlotter::MeteoSeg> shapes;
+        GriddedPlotter::waveArrowShapes (vxy, windArrowSize,
+                                         QColor (255, 0, 255), shapes);
+        for (const GriddedPlotter::MeteoSeg& sg : shapes)
+            emitMeteoSeg (proj, segs, i, j, sg);
+    };
+
+    const int W = proj->getW (), H = proj->getH ();
+    bool draw_on_grid = drawWindArrowsOnGrid;
+    if (draw_on_grid
+        && ! analyseVisibleGridDensity (proj, recDir, currentArrowSpaceOnGrid / 2))
+        draw_on_grid = false;
+
+    if (draw_on_grid) {
+        for (int gj = 0; gj < recDir->getNj (); gj++) {
+            for (int gi = 0; gi < recDir->getNi (); gi++) {
+                double lon, lat;
+                recDir->getXY (gi, gj, &lon, &lat);
+                if (! recDir->isXInMap (lon))
+                    lon += 360.0;
+                int i, j;
+                proj->map2screen (lon, lat, &i, &j);
+                if (i > W)
+                    proj->map2screen (lon - 360, lat, &i, &j);
+                emitArrow (i, j, lon, lat);
+            }
+        }
+    }
+    else {
+        const int space = currentArrowSpace;
+        for (int j = 0; j < H; j += space) {
+            for (int i = 0; i < W; i += space) {
+                double lon, lat;
+                proj->screen2map (i, j, &lon, &lat);
+                if (! recDir->isXInMap (lon))
+                    lon += 360.0;
+                emitArrow (i, j, lon, lat);
+            }
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------
+void GribPlot::collectCurrentArrows (Altitude altitude,
+                                     const Projection *proj,
+                                     std::vector<LineInstance>& segs,
+                                     const QColor& color)
+{
+    if (! isReaderOk ())
+        return;
+    GribRecord *recx = gribReader->getRecord (
+                                DataCode (GRB_CUR_VX, altitude), currentDate);
+    GribRecord *recy = gribReader->getRecord (
+                                DataCode (GRB_CUR_VY, altitude), currentDate);
+    bool polar = false;
+    if (recx == nullptr || recy == nullptr) {
+        polar = true;
+        recx = gribReader->getRecord (
+                                DataCode (GRB_CUR_SPEED, altitude), currentDate);
+        recy = gribReader->getRecord (
+                                DataCode (GRB_CUR_DIR, altitude), currentDate);
+    }
+    if (recx == nullptr || recy == nullptr)
+        return;
+
+    auto emitArrow = [&] (int i, int j, double lon, double lat,
+                          double vx, double vy) {
+        if (polar) {
+            const double ang = vy / 180.0 * M_PI;
+            const double si = vx * sin (ang), co = vx * cos (ang);
+            vx = -si;
+            vy = -co;
+        }
+        std::vector<GriddedPlotter::MeteoSeg> shapes;
+        GriddedPlotter::currentArrowShapes (vx, vy, color, shapes);
+        for (const GriddedPlotter::MeteoSeg& sg : shapes)
+            emitMeteoSeg (proj, segs, i, j, sg);
+    };
+
+    bool draw_on_grid = drawCurrentArrowsOnGrid;
+    if (draw_on_grid
+        && ! analyseVisibleGridDensity (proj, recx, currentArrowSpaceOnGrid / 2))
+        draw_on_grid = false;
+
+    const int W = proj->getW (), H = proj->getH ();
+    if (draw_on_grid) {
+        for (int gj = 0; gj < recx->getNj (); gj++) {
+            for (int gi = 0; gi < recx->getNi (); gi++) {
+                double lon, lat;
+                recx->getXY (gi, gj, &lon, &lat);
+                if (! recx->isXInMap (lon))
+                    lon += 360.0;
+                int i, j;
+                proj->map2screen (lon, lat, &i, &j);
+                if (! recx->isPointInMap (lon, lat))
+                    continue;
+                const double vx = recx->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                const double vy = recy->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                if (GribDataIsDef (vx) && GribDataIsDef (vy))
+                    emitArrow (i, j, lon, lat, vx, vy);
+            }
+        }
+    }
+    else {
+        const int space = currentArrowSpace;
+        for (int j = 0; j < H; j += space) {
+            for (int i = 0; i < W; i += space) {
+                double lon, lat;
+                proj->screen2map (i, j, &lon, &lat);
+                if (! recx->isXInMap (lon))
+                    lon += 360.0;
+                if (! recx->isPointInMap (lon, lat))
+                    continue;
+                const double vx = recx->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                const double vy = recy->getInterpolatedValue (lon, lat,
+                                            mustInterpolateValues);
+                if (GribDataIsDef (vx) && GribDataIsDef (vy))
+                    emitArrow (i, j, lon, lat, vx, vy);
             }
         }
     }

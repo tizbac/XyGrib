@@ -240,6 +240,21 @@ void Projection_ZYGRIB::screen2map (int i, int j, double *x, double *y) const
 //printf("screen2map : i=%d j=%d  ->  x=%f y=%f \n", i,j, *x,*y);
 }
 
+//-------------------------------------------------------------------------------
+// This projection is screen = (W/2 + scale*(lon-CX), H/2 - scaley*(lat-CY)):
+// the units are plain degrees, with an anisotropic vertical scale.
+void Projection_ZYGRIB::projUnits (double x, double y, double *u, double *v) const
+{
+    *u = x;
+    *v = y;
+}
+//-------------------------------------------------------------------------------
+void Projection_ZYGRIB::screenScales (double *sx, double *sy) const
+{
+    *sx = scale;
+    *sy = scale * dscale;
+}
+
 //--------------------------------------------------------------
 // Keep the centre latitude inside the sphere. Without this, dragging or a
 // series of window resizes can leave CY below the south pole; the projection

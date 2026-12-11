@@ -267,6 +267,28 @@ void MapDrawer::draw_Map_Foreground(QPainter &pnt, Projection *proj,
 //=======================================================================
 // GSHHS Map
 //=======================================================================
+void MapDrawer::collectMeteoVectors (Projection *proj,
+                                     GriddedPlotter *plotter,
+                                     std::vector<LineInstance>& segs,
+                                     std::vector<float>& fills)
+{
+    if (plotter == nullptr)
+        return;
+    GribPlot *gp = dynamic_cast<GribPlot *> (plotter);
+    if (gp == nullptr)
+        return;
+    plotter->collectCoveredZone (proj, segs, fills);
+    if (showWaveArrowsType != GRB_TYPE_NOT_DEFINED && hasWaveForArrows)
+        gp->collectWaveArrows (showWaveArrowsType, proj, segs);
+    if (showWindArrows && hasWindForArrows)
+        gp->collectWindArrows (windArrowsAltitude, proj, segs,
+                               showBarbules, windArrowsColor);
+    if (showCurrentArrows && hasCurrentForArrows)
+        gp->collectCurrentArrows (currentArrowsAltitude, proj, segs,
+                                  currentArrowsColor);
+}
+
+//-------------------------------------------------------------------------------
 void MapDrawer::draw_GSHHS (
             QPainter &pntGlobal,
             bool mustRedraw, bool isEarthMapValid,
@@ -347,18 +369,21 @@ void MapDrawer::addUsedDataCenterModel (const DataCode &dtc, GriddedPlotter *plo
 //===================================================================
 void MapDrawer::draw_MeteoData_Gridded 
             ( QPainter &pnt, Projection *proj,
-            GriddedPlotter   *plotter,
+              GriddedPlotter   *plotter,
               std::vector <IsoLine *> *isolinesOut,
               bool skipIsolines,
               bool skipColorMap,
               bool skipLines,
-              bool skipGrid )
+              bool skipGrid,
+              bool skipVectors,
+              bool *rasterOut )
 {
     // Defensive: the plotter is only created together with a loaded file.
     if (plotter == nullptr)
         return;
     setUsedDataCenters.clear ();
-    plotter->draw_CoveredZone (pnt, proj);
+    if (! skipVectors)
+        plotter->draw_CoveredZone (pnt, proj);
     
     Altitude mapAltitude =  colorMapData.getAltitude ();
     
@@ -489,8 +514,11 @@ void MapDrawer::draw_MeteoData_Gridded
     //-------------------------------------------------------
     // draw complete colored map
     //-------------------------------------------------------
-    if (!skipColorMap)
+    if (!skipColorMap) {
         plotter->draw_ColoredMapPlain (colorMapData, colorMapSmooth, pnt, proj);
+        if (rasterOut != nullptr)
+            *rasterOut = true;
+    }
     addUsedDataCenterModel (colorMapData, plotter);
     //-------------------------------------------------------
 
@@ -601,22 +629,25 @@ void MapDrawer::draw_MeteoData_Gridded
         }
     }
 
-    if (showWaveArrowsType != GRB_TYPE_NOT_DEFINED && hasWaveForArrows) {
-        plotter->draw_WAVES_Arrows (showWaveArrowsType, pnt, proj);
-    }
-    
-    if (showWindArrows && hasWindForArrows) {
-        plotter->draw_WIND_Arrows (windArrowsAltitude, showBarbules, windArrowsColor, pnt, proj);
-    }
-    if (showCurrentArrows && hasCurrentForArrows) {
-        plotter->draw_CURRENT_Arrows (currentArrowsAltitude, currentArrowsColor, pnt, proj);
+    if (!skipVectors) {
+        if (showWaveArrowsType != GRB_TYPE_NOT_DEFINED && hasWaveForArrows) {
+            plotter->draw_WAVES_Arrows (showWaveArrowsType, pnt, proj);
+        }
+        if (showWindArrows && hasWindForArrows) {
+            plotter->draw_WIND_Arrows (windArrowsAltitude, showBarbules, windArrowsColor, pnt, proj);
+        }
+        if (showCurrentArrows && hasCurrentForArrows) {
+            plotter->draw_CURRENT_Arrows (currentArrowsAltitude, currentArrowsColor, pnt, proj);
+        }
     }
 
     if (showIsobarsLabels && showIsobars) {
         QColor color (40,40,40);
         plotter->draw_listIsolines_labels (listIsobars, 0.01,0, color, pnt,proj);
+        if (rasterOut != nullptr) *rasterOut = true;
     }
     if (showIsotherms0Labels && showIsotherms0) {
+        if (rasterOut != nullptr) *rasterOut = true;
         QColor color(200,80,80);
         DataCode dtc (GRB_GEOPOT_HGT,LV_ISOTHERM0,0);
         addUsedDataCenterModel (dtc, plotter);
@@ -624,12 +655,14 @@ void MapDrawer::draw_MeteoData_Gridded
         plotter->draw_listIsolines_labels (listIsotherms0, coef,0, color, pnt,proj);
     }
     if (showGeopotentialLabels && showGeopotential) {
+        if (rasterOut != nullptr) *rasterOut = true;
         QColor color(200,80,80);
         addUsedDataCenterModel (geopotentialData, plotter);
         double coef = Util::getDataCoef (geopotentialData);
         plotter->draw_listIsolines_labels (listGeopotential, coef,0, color, pnt,proj);
     }
     if (showIsotherms_Labels && showIsotherms) {
+        if (rasterOut != nullptr) *rasterOut = true;
         QColor color(40,40,150); 
         plotter->draw_listIsolines_labels (listIsotherms,
                                         1.,-273.15,
@@ -638,6 +671,7 @@ void MapDrawer::draw_MeteoData_Gridded
                                         );
     } 
     if (showLinesThetaE_Labels && showLinesThetaE) {
+        if (rasterOut != nullptr) *rasterOut = true;
         QColor color(40,40,150); 
         plotter->draw_listIsolines_labels (listLinesThetaE,
                                         1.,-273.15,
@@ -649,12 +683,14 @@ void MapDrawer::draw_MeteoData_Gridded
     if (showPressureMinMax) {
         DataCode dtc (GRB_PRESSURE_MSL,LV_MSL,0);
         addUsedDataCenterModel (dtc, plotter);
+        if (rasterOut != nullptr) *rasterOut = true;
         plotter->draw_DATA_MinMax ( 
                         dtc, 101200, "L", "H",
                         Font::getFont(FONT_GRIB_PressHL),
                         QColor(0,0,0), pnt, proj);
     }
     if (showTemperatureLabels ) {
+        if (rasterOut != nullptr) *rasterOut = true;
         auto dataType = colorMapData.dataType == GRB_WTMP?GRB_WTMP:GRB_TEMP;
 
         DataCode dtc (dataType, temperatureLabelsAlt);
@@ -671,6 +707,7 @@ void MapDrawer::draw_MeteoData_Gridded
     // Grille
     //===================================================
     if (showGribGrid) {
+        if (rasterOut != nullptr) *rasterOut = true;
         pnt.setPen(QColor (40,40,40));
         plotter->draw_GridPoints (colorMapData, pnt, proj);
     }
