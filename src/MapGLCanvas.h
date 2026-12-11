@@ -5,10 +5,22 @@
 #include <QOpenGLFunctions>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLBuffer>
+#include <QOpenGLVertexArrayObject>
+#include <QSurfaceFormat>
 #include <QImage>
 #include <QPainter>
 #include <functional>
 #include <vector>
+
+/**
+ * Surface format the map canvas shaders require (#version 330 core).
+ *
+ * Qt's default is a 2.x compatibility request. Mesa answers that with a
+ * 4.x compatibility context (GLSL 330 happens to work), but the NVIDIA
+ * blob honors it literally (2.1), where every shader fails to compile and
+ * the widget stays black. Request the version explicitly instead.
+ */
+QSurfaceFormat mapGLCanvasFormat ();
 
 /**
  * GPU canvas for the map: composites cached scene layers with a shader
@@ -62,6 +74,11 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         // True once a scene has been uploaded and the context is alive.
         bool hasScene () const { return m_hasScene; }
 
+        // True once the owner asked for a scene, even if the upload was
+        // refused (no context yet / shaders failed). The Terrain watchdog
+        // uses it to tell "nothing to show yet" from "GL is not working".
+        bool sceneRequested () const { return m_sceneRequested; }
+
         // True once paintGL actually ran - the watchdog in Terrain uses this
         // to fall back to the raster path when the GL canvas never paints.
         bool hasPainted () const { return m_painted; }
@@ -93,6 +110,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
 
         QOpenGLShaderProgram *m_progOwn = nullptr;
         QOpenGLBuffer         m_vbo     { QOpenGLBuffer::VertexBuffer };
+        QOpenGLVertexArrayObject m_vao;    // core profile requires a bound VAO
         QOpenGLShaderProgram *m_lineProg = nullptr;
         QOpenGLBuffer         m_lineVbo  { QOpenGLBuffer::VertexBuffer };
         int                  m_isolCount = 0;
@@ -122,6 +140,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLFunctions
         double       m_shiftX = 0.0;   // pixels
         double       m_shiftY = 0.0;
         bool         m_hasScene = false;
+        bool         m_sceneRequested = false;
         bool         m_painted = false;
         bool         m_glBroken = false;
 };

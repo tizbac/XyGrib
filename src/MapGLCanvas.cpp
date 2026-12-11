@@ -12,7 +12,7 @@
 //-------------------------------------------------------------------------------
 static const char *kVertSrc =
     "#version 330 core\n"
-    "in vec2 aPos;\n"
+    "layout(location=0) in vec2 aPos;\n"
     "out vec2 vUv;\n"
     "// The layer texture is the widget plus a margin on every side: map the\n"
     "// widget's 0..1 uv onto the layer sub-rect [margin+shift, margin+shift+w].\n"
@@ -152,10 +152,25 @@ static const char *kCoastFragSrc =
     "    oColor = vColor;\n"
     "}\n";
 
+QSurfaceFormat mapGLCanvasFormat ()
+{
+    QSurfaceFormat fmt;
+    fmt.setRenderableType (QSurfaceFormat::OpenGL);
+    fmt.setVersion (3, 3);
+    fmt.setProfile (QSurfaceFormat::CoreProfile);
+    fmt.setDepthBufferSize (0);
+    fmt.setStencilBufferSize (0);
+    return fmt;
+}
+
 //===============================================================================
 MapGLCanvas::MapGLCanvas (QWidget *parent)
     : QOpenGLWidget (parent)
 {
+    // Must be set before the widget is shown: this decides the context the
+    // platform hands us (see mapGLCanvasFormat()).
+    setFormat (mapGLCanvasFormat ());
+
     // All interaction belongs to the parent (Terrain); POI children stack
     // above this canvas and must keep receiving their events.
     setAttribute (Qt::WA_TransparentForMouseEvents, true);
@@ -166,6 +181,18 @@ MapGLCanvas::MapGLCanvas (QWidget *parent)
 void MapGLCanvas::initializeGL ()
 {
     initializeOpenGLFunctions ();
+
+    // A core profile context refuses vertex attribute state with no VAO
+    // bound (GL_INVALID_OPERATION, and nothing draws). One VAO for the
+    // whole canvas is enough: every draw re-specifies its pointers.
+    if (m_vao.isCreated ())
+        m_vao.destroy ();          // context was recreated: old name is dead
+    if (!m_vao.create ()) {
+        qWarning () << "MapGLCanvas: VAO creation failed";
+        m_glBroken = true;
+        return;
+    }
+    m_vao.bind ();
 
     m_progOwn = createShaderProgram (kVertSrc, kFragSrc);
     if (m_progOwn == nullptr) {
@@ -273,6 +300,7 @@ void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img)
 void MapGLCanvas::setScene (const QImage& base, const QImage& meteo,
                              const QImage& fore, int marginPx)
 {
+    m_sceneRequested = true;
     if (m_glBroken || m_progOwn == nullptr)
         return;
     makeCurrent ();
@@ -388,6 +416,8 @@ void MapGLCanvas::paintGL ()
     if (m_glBroken || m_progOwn == nullptr || m_layerW <= 0)
         return;
 
+    m_vao.bind ();
+
     // The framebuffer is devicePixelRatio times the widget size; the layers
     // are logical-sized and get upscaled by the viewport.
     glViewport (0, 0, int (width () * devicePixelRatioF ()),
@@ -413,7 +443,6 @@ void MapGLCanvas::paintGL ()
                                     float (height ()) / lh);
         m_progOwn->setUniformValue (m_progOwn->uniformLocation ("uUvBias"),
                                     float (biasX) / lw, float (biasY) / lh);
-        m_progOwn->setAttributeValue ("aPos", 0);
         m_vbo.bind ();
         glEnableVertexAttribArray (0);
         glVertexAttribPointer (0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);

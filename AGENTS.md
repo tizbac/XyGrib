@@ -123,6 +123,13 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
   Options menu has an **OpenGL map rendering** toggle (setting
   `mapUseOpenGL`, default on) that switches renderers at runtime; the
   watchdog fallback also clears it so the next start is software-rendered.
+- The canvas requests an explicit **desktop OpenGL 3.3 core** format
+  (`mapGLCanvasFormat()`); the shaders are `#version 330 core` and a core
+  profile needs a bound VAO. Qt's default 2.0 request is answered by Mesa
+  with a 4.x compatibility context (works by luck) but by NVIDIA with a
+  2.1 context or GLES, where the old code drew a black widget. The startup
+  probe (`probeMapGL()`) checks the returned version and falls back to
+  raster below 3.3.
 - Crash root cause (found via core dump 2026-12-10): `loadMeteoDataFile`
   spins a nested event loop (LongTaskProgress), so **paint events re-enter
   `Terrain::paintEvent` while the plotter is being rebuilt** — the inner
