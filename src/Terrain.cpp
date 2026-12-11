@@ -62,31 +62,11 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     setAutoFillBackground (false);
     drawCartouche = true;
 
-    // GPU canvas when a GL context is available; otherwise the classic
-    // raster paintEvent keeps working (headless/CI, missing drivers).
-    // QT_XYGRIB_NO_GL=1 forces the raster path.
     glMode = false;
     glCanvas = nullptr;
     selOverlay = nullptr;
     lastGLProj = nullptr;
     glShiftX = glShiftY = 0.0;
-    if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")) {
-        QOpenGLContext probe;
-        glMode = probe.create ();
-    }
-    if (glMode) {
-        glCanvas = new MapGLCanvas (this);
-        glCanvas->setGeometry (rect ());
-        glCanvas->onReady = [this] () {
-            // The first paint may have run before the GL context existed;
-            // upload the layers now.
-            mustRedraw = true;
-            update ();
-        };
-        selOverlay = new SelectOverlay (this);
-        selOverlay->setGeometry (rect ());
-        selOverlay->drawFn = [this] (QPainter &pnt) { drawOverlay (pnt); };
-    }
     
     timerResize = new QTimer(this);
     assert(timerResize);
@@ -125,6 +105,19 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     taskProgress = nullptr;
 
     //---------------------------------------------------------------
+    // GPU canvas when a GL context is available; otherwise the classic
+    // raster paintEvent keeps working (headless/CI, missing drivers).
+    // The Options menu switches renderers at runtime ("mapUseOpenGL");
+    // QT_XYGRIB_NO_GL=1 stays a hard override forcing the raster path.
+    if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")
+        && Util::getSetting ("mapUseOpenGL", true).toBool ()) {
+        QOpenGLContext probe;
+        glMode = probe.create ();
+    }
+    if (glMode)
+        createGLCanvas ();
+
+    //---------------------------------------------------------------
     updateGraphicsParameters();
     setIsobarsStep(drawer->isobarsStep);
     
@@ -137,6 +130,88 @@ Terrain::Terrain (QWidget *parent, Projection *proj, std::shared_ptr<GshhsReader
     createCrossCursor ();
 
     setMouseLeftSelect(true);
+}
+//-------------------------------------------
+// (Re)create the GPU canvas and its selection overlay. Used by the
+// constructor and when the renderer is switched on at runtime.
+void Terrain::createGLCanvas ()
+{
+    glCanvas = new MapGLCanvas (this);
+    glCanvas->setGeometry (rect ());
+    glCanvas->onReady = [this] () {
+        // The first paint may have run before the GL context existed;
+        // upload the layers now.
+        mustRedraw = true;
+        update ();
+    };
+    glCanvas->show ();
+
+    selOverlay = new SelectOverlay (this);
+    selOverlay->setGeometry (rect ());
+    selOverlay->drawFn = [this] (QPainter &pnt) { drawOverlay (pnt); };
+    selOverlay->show ();
+
+    // At startup the canvas was created before the POI children; when it
+    // is switched on at runtime it is created last, so put it back under
+    // them (the selection overlay stays just above the canvas).
+    glCanvas->lower ();
+}
+//-------------------------------------------
+// Switch between the GPU canvas and the classic software raster painter.
+// The choice is persisted ("mapUseOpenGL"); QT_XYGRIB_NO_GL stays a hard
+// override that keeps the raster path regardless of the setting.
+void Terrain::setUseOpenGL (bool useGL)
+{
+    if (qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")) {
+        emit mapRendererChanged (false);   // hard override: raster only
+        return;
+    }
+    if (useGL && ! glMode) {
+        QOpenGLContext probe;
+        if (! probe.create ()) {
+            emit mapRendererChanged (false);   // no usable GL context
+            return;
+        }
+    }
+    Util::setSetting ("mapUseOpenGL", useGL);
+    if (useGL == glMode)
+        return;
+
+    if (glWatchdog) {
+        glWatchdog->stop ();
+        glWatchdog->deleteLater ();
+        glWatchdog = nullptr;
+        glWatchdogArmed = false;
+    }
+    delete lastGLProj;           // the cached layers belong to the old renderer
+    lastGLProj = nullptr;
+    glShiftX = glShiftY = 0.0;
+
+    if (useGL) {
+        glMode = true;
+        createGLCanvas ();
+    }
+    else {
+        glMode = false;
+        if (glCanvas) {
+            glCanvas->hide ();
+            glCanvas->deleteLater ();
+            glCanvas = nullptr;
+        }
+        if (selOverlay) {
+            selOverlay->hide ();
+            selOverlay->deleteLater ();
+            selOverlay = nullptr;
+        }
+    }
+
+    isEarthMapValid = false;
+    mustRedraw = true;
+    pleaseWait = false;
+    update ();
+    if (selOverlay)
+        selOverlay->update ();
+    emit mapRendererChanged (glMode);
 }
 //-------------------------------------------
 void Terrain::updateGraphicsParameters()
@@ -1597,10 +1672,9 @@ void Terrain::paintEvent(QPaintEvent *)
                         && !glCanvas->hasPainted ()) {
                         qWarning () << "MapGLCanvas never painted; "
                                        "falling back to the raster renderer.";
-                        glMode = false;
-                        glCanvas->hide ();
-                        mustRedraw = true;
-                        update ();
+                        // Also persists mapUseOpenGL=false so the next start
+                        // goes straight to software rendering.
+                        setUseOpenGL (false);
                     }
                 });
                 glWatchdog->start (2500);

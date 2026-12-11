@@ -416,6 +416,9 @@ MenuBar::MenuBar (QWidget *parent, bool mbe)
                         tr("Dark Skin"), "", "","");
         acOptions_GraphicsParams = addAction (menuOptions,
                         tr("Graphical parameters"), "Ctrl+G", "","");
+        acOptions_OpenGL = addActionCheck (menuOptions,
+                        tr("OpenGL map rendering"), "", 
+                        tr("Use the GPU (OpenGL) map renderer instead of software rendering"));
     acOptions_PanSelectToggle = addActionCheck (menuOptions,
                         tr("Click to Pan"), "", "");
         //----------------------------------------------------

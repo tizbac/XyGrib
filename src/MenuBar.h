@@ -310,6 +310,7 @@ public:
     QAction *acOptions_DarkSkin;
 
     QAction *acOptions_GraphicsParams;
+    QAction *acOptions_OpenGL;       // GPU canvas vs software raster
     QAction *acOptions_Language;
     QAction *acOptions_DownloadMaps;
 

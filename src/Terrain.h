@@ -50,6 +50,7 @@ public:
     
     MapDrawer   *getDrawer()      {return drawer;}
     Projection  *getProjection()  {return proj;}
+    bool         isUsingOpenGL() const {return glMode;}
     
     FileDataType  loadMeteoDataFile (const QString& fileName, bool zoom);
     FileDataType  getMeteoFileType()  {return currentFileType;}
@@ -110,6 +111,8 @@ public slots :
     void setShowPOIs (bool);
     void updateGraphicsParameters ();
     
+    void setUseOpenGL (bool);   // Options menu: GPU canvas vs software raster
+
     void setColorMapSmooth 	  (bool);
     void setInterpolateMissingRecords(bool);
     void setDuplicateFirstCumulativeRecord 	  (bool);
@@ -159,6 +162,7 @@ signals:
     void mouseClicked (QMouseEvent * e);
     void mouseMoved   (QMouseEvent * e);
     void mouseLeave   (QEvent * e);
+    void mapRendererChanged (bool useOpenGL);   // GL on/off (also on fallback)
 
 
 private:
@@ -189,6 +193,7 @@ private:
     int         zoomAnchorY = -1;
     QTimer     *glWatchdog = nullptr;
     bool        glWatchdogArmed = false;
+    void        createGLCanvas ();
     void        renderLayersGL ();
     void        drawOverlay (QPainter &pnt);
     bool    	isResizing;

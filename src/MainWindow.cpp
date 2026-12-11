@@ -183,6 +183,8 @@ void MainWindow::InitActionsStatus ()
 
     menuBar->acOptions_DarkSkin->setChecked(Util::getSetting("showDarkSkin", true).toBool());
 
+    menuBar->acOptions_OpenGL->setChecked(terre->isUsingOpenGL());
+
     setSelectPanToggle(true);
 
 
@@ -404,6 +406,12 @@ mb->acMap_SelectMETARs->setVisible (false);	// TODO
             this, SLOT(slotDownloadMaps()));
 
     connect(mb->acOptions_DarkSkin, SIGNAL(triggered(bool)), this, SLOT(slotChangeSkin(bool)));
+
+    connect(mb->acOptions_OpenGL, SIGNAL(triggered(bool)),
+            terre, SLOT(setUseOpenGL(bool)));
+    // Keep the menu in sync when the renderer falls back or changes itself.
+    connect(terre, SIGNAL(mapRendererChanged(bool)),
+            mb->acOptions_OpenGL, SLOT(setChecked(bool)));
 
     //-------------------------------------------------------
     connect(mb->acHelp_Help, SIGNAL(triggered()), this, SLOT(slotHelp_Help()));
