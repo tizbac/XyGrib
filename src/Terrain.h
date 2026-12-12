@@ -204,16 +204,21 @@ private:
     // once per (projection, coastline detail level, display settings) and
     // placed by shader uniforms, so panning and zooming never re-project it.
     //
-    // Rings are kept per polygon in projection units, and the strokes are
-    // built once per cache; the fills are clipped to the padded view rect and
-    // tessellated per view (see uploadGLGeometry - ear clipping whole
-    // continent rings is superlinear).
+    // Rings are kept per polygon in projection units, with their fill
+    // tessellated and their strokes built once per cache. Nothing is culled
+    // for the land: the whole ring set is uploaded and the GPU clips it, so a
+    // zoom can never leave a piece of coast out (clipping the rings to the
+    // view and ear-clipping the result produced holes at high zoom, because a
+    // convex clip of a ring that leaves and re-enters the view cuts straight
+    // across it).
     struct GLGeomPoly {
         GshhsPolygon* src = nullptr;          // source ring (lon/lat)
         QColor        fillCol;                // fill colour (level dependent)
         bool   built = false;                 // ring projected into proj units
         double umin = 0, vmin = 0, umax = 0, vmax = 0;
         std::vector<float> ring;              // u,v pairs (2 per point)
+        bool   fillDone = false;
+        std::vector<float> fill;              // u,v,r,g,b,a per vertex
         bool   strokeDone = false;
         std::vector<LineInstance> stroke;     // proj units
     };

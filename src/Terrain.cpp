@@ -1603,6 +1603,19 @@ void Terrain::buildGLGeometry ()
     if (drawer->showRivers)
         buildRings (glGeom.riverPoly, gshhs->polygonsRivers (),
                     drawer->getSeaBordersPen ().color ());
+    if (glProfile ()) {
+        auto count = [] (const std::vector<GLGeomPoly>& v) {
+            size_t n = 0;
+            for (const GLGeomPoly& g : v) n += g.ring.size () / 2;
+            return n;
+        };
+        qInfo ().nospace () << "  geom build: land=" << glGeom.landPoly.size ()
+                            << " (" << count (glGeom.landPoly) << " pts), borders="
+                            << glGeom.borderPoly.size () << " ("
+                            << count (glGeom.borderPoly) << "), rivers="
+                            << glGeom.riverPoly.size () << " ("
+                            << count (glGeom.riverPoly) << ")";
+    }
     glGeom.valid = !glGeom.landPoly.empty ();
     glGeomUploaded = false;      // the buffer no longer matches the cache
 }
@@ -1648,111 +1661,45 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
         && cy - dv >= glGeomV0 && cy + dv <= glGeomV1)
         return;             // the GPU buffer already covers this view
 
-    // Sutherland-Hodgman clip of a polygon (flat u,v pairs) against the
-    // view rect. Used for the fills: a continent ring has tens of thousands
-    // of points, and ear clipping is superlinear, so instead of tessellating
-    // the whole ring once we clip it to the padded view and tessellate the
-    // (small) visible piece per view. The bridges the clipper adds run along
-    // the clip edge, i.e. outside the visible area.
-    auto clipRing = [&] (const std::vector<float>& in,
-                         std::vector<double>& out) {
-        const double x0 = u0, x1 = u1, y0 = v0, y1 = v1;
-        std::vector<double> a, b;
-        a.reserve (in.size () / 2);
-        for (size_t i = 0; i + 1 < in.size (); i += 2) {
-            a.push_back (in[i]);
-            a.push_back (in[i + 1]);
-        }
-        auto pass = [&] (int plane) {
-            b.clear ();
-            const size_t n = a.size () / 2;
-            if (n == 0)
-                return;
-            auto coord = [&] (size_t i) {
-                return plane < 2 ? a[2 * i + plane] : a[2 * i + (plane - 2)];
-            };
-            auto bound = [&] () {
-                if (plane == 0) return x0;
-                if (plane == 1) return x1;
-                if (plane == 2) return y0;
-                return y1;
-            };
-            auto inside = [&] (double c) {
-                return (plane == 0 || plane == 2) ? c >= bound ()
-                                                  : c <= bound ();
-            };
-            double px = a[2 * (n - 1)], py = a[2 * (n - 1) + 1];
-            bool pin = inside (plane < 2 ? px : py);
-            for (size_t i = 0; i < n; i++) {
-                const double cx = a[2 * i], cy = a[2 * i + 1];
-                const double c = plane < 2 ? cx : cy;
-                const bool cin = inside (c);
-                if (cin != pin) {
-                    const double pc = plane < 2 ? px : py;
-                    const double t = (bound () - pc) / (c - pc);
-                    const double ix = px + (cx - px) * t;
-                    const double iy = py + (cy - py) * t;
-                    b.push_back (ix);
-                    b.push_back (iy);
-                }
-                if (cin) {
-                    b.push_back (cx);
-                    b.push_back (cy);
-                }
-                px = cx;
-                py = cy;
-                pin = cin;
-            }
-            a.swap (b);
-        };
-        for (int plane = 0; plane < 4 && ! a.empty (); plane++)
-            pass (plane);
-        out.swap (a);
-    };
-
-    auto appendFill = [&] (GLGeomPoly& gp, double su) {
-        std::vector<double> ring;
-        clipRing (gp.ring, ring);
-        const size_t n = ring.size () / 2;
+    // Fill of a whole ring, tessellated once per cache. Ear clipping is
+    // superlinear in the point count, so this is the expensive part of a
+    // zoom that changes the detail level - but it happens once per polygon,
+    // never per view.
+    auto ensureFill = [&] (GLGeomPoly& gp) {
+        if (gp.fillDone)
+            return;
+        gp.fillDone = true;
+        const size_t n = gp.ring.size () / 2;
         if (n < 3)
             return;
-        // Drop duplicate points the clipper leaves along the clip edges.
-        std::vector<double> clean;
-        clean.reserve (ring.size ());
-        for (size_t i = 0; i < n; i++) {
-            const double x = ring[2 * i], y = ring[2 * i + 1];
-            const size_t j = (i + n - 1) % n;
-            if (x == ring[2 * j] && y == ring[2 * j + 1])
-                continue;
-            clean.push_back (x + su);
-            clean.push_back (y);
-        }
-        if (clean.size () / 2 < 3)
-            return;
-        const std::vector<uint32_t>& tris = EarCut::clip (clean);
+        std::vector<double> ring (gp.ring.begin (), gp.ring.end ());
+        const std::vector<uint32_t>& tris = EarCut::clip (ring);
         const float cr = gp.fillCol.redF (), cg = gp.fillCol.greenF ();
         const float cb = gp.fillCol.blueF (), ca = gp.fillCol.alphaF ();
-        const size_t m = clean.size () / 2;
+        gp.fill.reserve (3 * tris.size () * 2);
         for (size_t t = 0; t + 2 < tris.size (); t += 3) {
             bool ok = true;
             for (int k = 0; k < 3; k++)
-                if (tris[t + size_t (k)] >= m)
+                if (tris[t + size_t (k)] >= n)
                     ok = false;
             if (! ok)
                 continue;
             for (int k = 0; k < 3; k++) {
                 const size_t vi = tris[t + size_t (k)];
-                fill.push_back (float (clean[2 * vi]));
-                fill.push_back (float (clean[2 * vi + 1]));
-                fill.push_back (cr);
-                fill.push_back (cg);
-                fill.push_back (cb);
-                fill.push_back (ca);
+                gp.fill.push_back (gp.ring[2 * vi + 0]);
+                gp.fill.push_back (gp.ring[2 * vi + 1]);
+                gp.fill.push_back (cr);
+                gp.fill.push_back (cg);
+                gp.fill.push_back (cb);
+                gp.fill.push_back (ca);
             }
         }
     };
 
-    auto ensureStroke = [&] (GLGeomPoly& gp, const QColor& col) {
+    // GSHHS stores the coast rings closed but the borders and rivers as open
+    // polylines (often just two points per river); closing those drew every
+    // river segment twice, once in each direction.
+    auto ensureStroke = [&] (GLGeomPoly& gp, const QColor& col, bool closed) {
         if (gp.strokeDone)
             return;
         gp.strokeDone = true;
@@ -1760,7 +1707,8 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
         if (n < 2)
             return;
         gp.stroke.reserve (n);
-        for (size_t i = 0; i < n; i++) {
+        const size_t last = closed ? n : n - 1;
+        for (size_t i = 0; i < last; i++) {
             const size_t j = (i + 1) % n;
             gp.stroke.push_back (LineInstance { gp.ring[2 * i + 0],
                                                 gp.ring[2 * i + 1],
@@ -1775,26 +1723,36 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
     };
 
     auto append = [&] (std::vector<GLGeomPoly>& polys, const QColor& strokeCol,
-                       bool withFill) {
+                       bool withFill, bool closed, bool cull) {
         for (GLGeomPoly& gp : polys) {
             if (!gp.built)
                 continue;
             const int shifts = (glGeom.period != 0.0) ? 1 : 0;
             for (int shift = -shifts; shift <= shifts; shift++) {
                 const double su = glGeom.period * shift;
-                if (gp.umax + su < u0 || gp.umin + su > u1
-                    || gp.vmax < v0 || gp.vmin > v1)
+                if (cull && (gp.umax + su < u0 || gp.umin + su > u1
+                             || gp.vmax < v0 || gp.vmin > v1))
                     continue;
-                if (withFill)
-                    appendFill (gp, su);
-                ensureStroke (gp, strokeCol);
+                if (withFill) {
+                    ensureFill (gp);
+                    for (size_t i = 0; i + 5 < gp.fill.size (); i += 6) {
+                        fill.push_back (gp.fill[i] + float (su));
+                        fill.push_back (gp.fill[i + 1]);
+                        fill.push_back (gp.fill[i + 2]);
+                        fill.push_back (gp.fill[i + 3]);
+                        fill.push_back (gp.fill[i + 4]);
+                        fill.push_back (gp.fill[i + 5]);
+                    }
+                }
+                ensureStroke (gp, strokeCol, closed);
                 for (const LineInstance& s : gp.stroke) {
-                    // Drop segments outside the padded view: a continent ring
-                    // is mostly off-screen when zoomed in.
-                    if ((s.x0 + su < u0 && s.x1 + su < u0)
+                    // Line segments (borders/rivers) off the padded view are
+                    // dropped: unlike the fills, that test is exact and can
+                    // never leave a hole.
+                    if (cull && ((s.x0 + su < u0 && s.x1 + su < u0)
                         || (s.x0 + su > u1 && s.x1 + su > u1)
                         || (s.y0 < v0 && s.y1 < v0)
-                        || (s.y0 > v1 && s.y1 > v1))
+                        || (s.y0 > v1 && s.y1 > v1)))
                         continue;
                     strokes.push_back (LineInstance { s.x0 + float (su),
                                                       s.y0, s.x1 + float (su),
@@ -1805,13 +1763,17 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
         }
     };
 
-    append (glGeom.landPoly, glGeom.coast, true);
-    append (glGeom.borderPoly, glGeom.bordersCol, false);
-    append (glGeom.riverPoly,  glGeom.riversCol,  false);
+    // Land: no culling at all (whole rings, GPU clips). Borders/rivers: a
+    // per-segment cull, which is exact.
+    append (glGeom.landPoly,   glGeom.coast,      true,  true,  false);
+    append (glGeom.borderPoly, glGeom.bordersCol, false, false, true);
+    append (glGeom.riverPoly,  glGeom.riversCol,  false, false, true);
 
     glCanvas->setCoastFill (fill);
     glCanvas->setStrokes (strokes);
-    glGeomU0 = u0; glGeomV0 = v0; glGeomU1 = u1; glGeomV1 = v1;
+    // The land is not culled, so the buffer covers the whole projection: only
+    // a cache rebuild (detail level, colours, features) needs another upload.
+    glGeomU0 = -1e30; glGeomV0 = -1e30; glGeomU1 = 1e30; glGeomV1 = 1e30;
     glGeomUploaded = true;
     if (glProfile ())
         qInfo ().nospace () << "  geometry upload: fill verts="

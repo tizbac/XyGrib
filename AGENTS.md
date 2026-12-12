@@ -119,10 +119,21 @@ must land it where `findAppDataDir()` looks, or set the `appDataDir` setting.
 - The GL path always uses the **vector GSHHS rings**; the RANGS raster map
   (`selectQualityFor(proj, allowRangs=false)`) is only for the software
   renderer, because a raster base map has to be re-rendered per view change.
-- Coast fills are **clipped to the padded view rect** (Sutherland-Hodgman)
-  and only the clipped ring is ear-clipped: a continent ring has tens of
-  thousands of points and `EarCut` is superlinear, so tessellating whole
-  rings hung the UI once the detail level stepped up.
+- Land is **never culled**: the whole ring set is uploaded and the GPU clips
+  it, because clipping a ring to the visible rect (Sutherland-Hodgman) cuts
+  straight across it when it leaves and re-enters the view, which left holes
+  in the land fill at high zoom. Borders and rivers are culled per segment
+  (an exact test, they are not filled). Ring fills are tessellated once per
+  cache; `EarCut` uses a uniform vertex grid for the "is any vertex inside
+  this ear" test, because the plain O(n^2) scan froze the UI for seconds on
+  continent-sized rings (16k points).
+- GSHHS coast rings are closed, but borders and rivers are **open polylines**
+  (often two points per river): closing those in the GL stroke builder drew
+  every river segment twice.
+- The isoline lists are handed to the GL caller by `draw_MeteoData_Gridded`
+  (`skipIsolines`/`isolinesOut`); it must not delete them afterwards - it did,
+  which was a use-after-free that crashed on large GRIB files once the
+  allocator reused the memory.
 - Panning on cylindrical projections is a pure GPU operation: the textures
   sample at `uv + shift` (the shift accumulates the **negated** screen delta
   of a map point - sign error = dragging moves the map opposite to the

@@ -723,12 +723,18 @@ void MapDrawer::draw_MeteoData_Gridded
         plotter->draw_GridPoints (colorMapData, pnt, proj);
     }
 
-    // cleanup
-    for (auto const &it :listIsobars) { delete it;}
-    for (auto const &it :listIsotherms0) { delete it;}
-    for (auto const &it :listGeopotential) { delete it;}
-    for (auto const &it :listIsotherms) { delete it;}
-    for (auto const &it :listLinesThetaE) { delete it;}
+    // cleanup. When the isolines were handed over for the GL geometry pass the
+    // caller owns them (it deletes them after converting the segments);
+    // deleting them here left the caller with dangling pointers - a
+    // use-after-free that only showed up once the allocator reused the memory
+    // (large GRIB files).
+    if (! (skipIsolines && isolinesOut != nullptr)) {
+        for (auto const &it :listIsobars) { delete it;}
+        for (auto const &it :listIsotherms0) { delete it;}
+        for (auto const &it :listGeopotential) { delete it;}
+        for (auto const &it :listIsotherms) { delete it;}
+        for (auto const &it :listLinesThetaE) { delete it;}
+    }
 }
 //-------------------------------------------------------------
 // Cartouche : dates de la prévision courante + infos générales

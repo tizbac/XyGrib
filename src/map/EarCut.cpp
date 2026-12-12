@@ -1,11 +1,72 @@
 #include "EarCut.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace EarCut
 {
 
 //-------------------------------------------------------------------------------
-static bool pointInTriangle (const std::vector<double>& r, int v,
-                             int a, int b, int c)
+// Ear clipping with a linked list and a uniform vertex grid.
+//
+// GSHHS rings can be tens of thousands of points (a continent at the finest
+// shipped level), and the test "is any other vertex inside this candidate
+// triangle" is what makes ear clipping superlinear. Scanning the whole ring
+// for every candidate cost seconds and froze the UI while zooming; a uniform
+// grid over the ring's bounding box lets the test look only at the cells the
+// triangle touches.
+//-------------------------------------------------------------------------------
+namespace
+{
+
+struct Grid
+{
+    double x0 = 0, y0 = 0, cw = 1, ch = 1;
+    int    nx = 1, ny = 1;
+    std::vector<std::vector<int>> cells;
+
+    void build (const std::vector<double>& ring, int n)
+    {
+        double xmin = ring[0], xmax = ring[0];
+        double ymin = ring[1], ymax = ring[1];
+        for (int i = 1; i < n; i++) {
+            const double x = ring[2 * i], y = ring[2 * i + 1];
+            xmin = std::min (xmin, x);
+            xmax = std::max (xmax, x);
+            ymin = std::min (ymin, y);
+            ymax = std::max (ymax, y);
+        }
+        nx = std::max (1, std::min (128, int (std::sqrt (double (n)))));
+        ny = nx;
+        x0 = xmin;
+        y0 = ymin;
+        cw = (xmax - xmin) / nx;
+        ch = (ymax - ymin) / ny;
+        if (cw <= 0) cw = 1;
+        if (ch <= 0) ch = 1;
+        cells.assign (size_t (nx) * size_t (ny), {});
+        for (int i = 0; i < n; i++)
+            cells[cellOf (ring[2 * i], ring[2 * i + 1])].push_back (i);
+    }
+
+    int cellX (double x) const
+    {
+        int cx = int ((x - x0) / cw);
+        return std::max (0, std::min (nx - 1, cx));
+    }
+    int cellY (double y) const
+    {
+        int cy = int ((y - y0) / ch);
+        return std::max (0, std::min (ny - 1, cy));
+    }
+    size_t cellOf (double x, double y) const
+    {
+        return size_t (cellY (y)) * size_t (nx) + size_t (cellX (x));
+    }
+};
+
+bool pointInTriangle (const std::vector<double>& r, int v,
+                      int a, int b, int c)
 {
     const double ax = r[2 * a], ay = r[2 * a + 1];
     const double bx = r[2 * b], by = r[2 * b + 1];
@@ -19,6 +80,8 @@ static bool pointInTriangle (const std::vector<double>& r, int v,
     return !(hasNeg && hasPos);
 }
 
+} // namespace
+
 //-------------------------------------------------------------------------------
 std::vector<uint32_t> clip (const std::vector<double>& ring)
 {
@@ -26,10 +89,6 @@ std::vector<uint32_t> clip (const std::vector<double>& ring)
     const int n = static_cast<int> (ring.size () / 2);
     if (n < 3)
         return tris;
-
-    std::vector<int> idx (static_cast<size_t> (n));
-    for (int i = 0; i < n; i++)
-        idx[static_cast<size_t> (i)] = i;
 
     // Ring orientation: ear tests depend on it.
     double area = 0;
@@ -40,48 +99,89 @@ std::vector<uint32_t> clip (const std::vector<double>& ring)
     }
     const bool ccw = area > 0;
 
-    int guard = n * n + 16;
-    while (idx.size () > 3 && guard-- > 0) {
-        bool clipped = false;
-        const int m = static_cast<int> (idx.size ());
-        for (int i = 0; i < m && !clipped; i++) {
-            const int prev = idx[static_cast<size_t> ((i + m - 1) % m)];
-            const int cur  = idx[static_cast<size_t> (i)];
-            const int next = idx[static_cast<size_t> ((i + 1) % m)];
-            const double ax = ring[2 * static_cast<size_t> (prev)];
-            const double ay = ring[2 * static_cast<size_t> (prev) + 1];
-            const double bx = ring[2 * static_cast<size_t> (cur)];
-            const double by = ring[2 * static_cast<size_t> (cur) + 1];
-            const double cx = ring[2 * static_cast<size_t> (next)];
-            const double cy = ring[2 * static_cast<size_t> (next) + 1];
-            const double cross = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-            if (ccw ? cross <= 0 : cross >= 0)
-                continue;   // reflex vertex
-            bool inside = false;
-            for (int j = 0; j < m; j++) {
-                const int v = idx[static_cast<size_t> (j)];
-                if (v == prev || v == cur || v == next)
-                    continue;
-                if (pointInTriangle (ring, v, prev, cur, next)) {
-                    inside = true;
-                    break;
+    std::vector<int>  prevI, nextI;
+    prevI.resize (size_t (n));
+    nextI.resize (size_t (n));
+    std::vector<char> removed (size_t (n), 0);
+    for (int i = 0; i < n; i++) {
+        prevI[size_t (i)] = (i + n - 1) % n;
+        nextI[size_t (i)] = (i + 1) % n;
+    }
+
+    Grid grid;
+    grid.build (ring, n);
+
+    auto isEar = [&] (int cur) {
+        const int a = prevI[size_t (cur)];
+        const int b = cur;
+        const int c = nextI[size_t (cur)];
+        const double ax = ring[2 * a], ay = ring[2 * a + 1];
+        const double bx = ring[2 * b], by = ring[2 * b + 1];
+        const double cx = ring[2 * c], cy = ring[2 * c + 1];
+        const double cross = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        if (ccw ? cross <= 0 : cross >= 0)
+            return false;               // reflex vertex
+        // Candidate vertices: the grid cells covered by the triangle's bbox.
+        const double xmin = std::min (ax, std::min (bx, cx));
+        const double xmax = std::max (ax, std::max (bx, cx));
+        const double ymin = std::min (ay, std::min (by, cy));
+        const double ymax = std::max (ay, std::max (by, cy));
+        const int cx0 = grid.cellX (xmin), cx1 = grid.cellX (xmax);
+        const int cy0 = grid.cellY (ymin), cy1 = grid.cellY (ymax);
+        for (int gy = cy0; gy <= cy1; gy++) {
+            for (int gx = cx0; gx <= cx1; gx++) {
+                for (int v : grid.cells[size_t (gy) * size_t (grid.nx) + size_t (gx)]) {
+                    if (removed[size_t (v)] || v == a || v == b || v == c)
+                        continue;
+                    const double vx = ring[2 * v], vy = ring[2 * v + 1];
+                    if (vx < xmin || vx > xmax || vy < ymin || vy > ymax)
+                        continue;
+                    if (pointInTriangle (ring, v, a, b, c))
+                        return false;
                 }
             }
-            if (inside)
-                continue;
-            tris.push_back (static_cast<uint32_t> (prev));
-            tris.push_back (static_cast<uint32_t> (cur));
-            tris.push_back (static_cast<uint32_t> (next));
-            idx.erase (idx.begin () + i);
-            clipped = true;
         }
-        if (!clipped)
-            break;   // degenerate ring: give up rather than spin
+        return true;
+    };
+
+    int cur = 0;
+    int remaining = n;
+    int fails = 0;
+    while (remaining > 3) {
+        if (isEar (cur)) {
+            tris.push_back (static_cast<uint32_t> (prevI[size_t (cur)]));
+            tris.push_back (static_cast<uint32_t> (cur));
+            tris.push_back (static_cast<uint32_t> (nextI[size_t (cur)]));
+            const int p = prevI[size_t (cur)];
+            const int q = nextI[size_t (cur)];
+            nextI[size_t (p)] = q;
+            prevI[size_t (q)] = p;
+            removed[size_t (cur)] = 1;
+            remaining--;
+            cur = q;
+            fails = 0;
+        }
+        else {
+            cur = nextI[size_t (cur)];
+            if (++fails > remaining)
+                break;      // no ear left (self-intersecting/degenerate ring)
+        }
     }
-    if (idx.size () == 3) {
-        tris.push_back (idx[0]);
-        tris.push_back (idx[1]);
-        tris.push_back (idx[2]);
+    if (remaining == 3) {
+        int a = -1, b = -1, c = -1;
+        for (int i = 0; i < n && a < 0; i++) {
+            if (! removed[size_t (i)])
+                a = i;
+        }
+        if (a >= 0) {
+            b = nextI[size_t (a)];
+            c = nextI[size_t (b)];
+            if (! removed[size_t (b)] && ! removed[size_t (c)]) {
+                tris.push_back (static_cast<uint32_t> (a));
+                tris.push_back (static_cast<uint32_t> (b));
+                tris.push_back (static_cast<uint32_t> (c));
+            }
+        }
     }
     return tris;
 }
