@@ -47,6 +47,7 @@ bytes of the file currently in flight.
 | ICON (global) | yes | DWD open data, hourly; +180 h on 00/12Z runs, +120 h on 06/18Z runs |
 | ICON-EU | yes | DWD open data, hourly to +120 h |
 | ICON-D2 | yes | DWD open data, 2.2 km central Europe, runs every 3 h, hourly to +48 h; no 925 hPa level |
+| ICON-2I | yes | ItaliaMeteo/ARPAE open data, Italy and central Mediterranean on a regular 0.025 x 0.02 deg grid, runs 00/12Z, hourly to +72 h. One whole-domain file per parameter/level holds every forecast step (~85 MB per file), so there is no server-side crop; pressure levels are 500/700/850/925 hPa (upstream also publishes 250/1000 hPa, which the viewer does not display) |
 | EWAM | yes | DWD open-data waves, Europe 0.05x0.1 deg, runs 00/12Z, hourly to +78 h |
 | CWAM | yes | DWD open-data waves, German Bight ~900 m, runs 00/12Z, hourly to +78 h |
 | ECMWF | yes | ECMWF open data 0.25 deg, runs 00/06/12/18Z; per-step files hold every public parameter (~100 MB), so fields are pulled individually via the `.index` byte-range descriptors |
@@ -65,6 +66,16 @@ run's published range simply return 404 and are skipped, so the rest of the
 download still completes.
 
 ## Why this works without a broker
+
+ItaliaMeteo/ARPAE publishes ICON-2I (centre 80, generating process 62) on a regular
+lat/lon grid over Italy and the central Mediterranean, so no client-side resampling is
+needed. The upstream tree stores one whole-domain GRIB2 file per parameter and level
+with every hourly forecast step already concatenated inside, so the provider requests
+one file per selected field and deduplicates URLs; it cannot crop by area or step.
+`GribRecord` normalizes centre-80 fields for the viewer: total cloud is moved from the
+surface to the whole-atmosphere level, CAPE/CIN multi-layer surface codes become
+surface fields, and isobaric geopotential (FI, m²/s²) is converted to geopotential
+height in metres.
 
 NOAA NOMADS crops by bounding box, parameter **and** level server-side:
 `filter_gfs_<res>.pl` for GFS and NAM, and `filter_gfswave.pl` / `filter_gwam.pl` for

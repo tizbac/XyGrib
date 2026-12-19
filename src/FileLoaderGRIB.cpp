@@ -23,6 +23,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "FileLoaderGRIB.h"
 #include "NoaaNomadsProvider.h"
 #include "IconProvider.h"
+#include "ItaliaMeteoProvider.h"
 #include "DwdWaveProvider.h"
 #include "EcmwfProvider.h"
 #include "MeteoFranceProvider.h"
@@ -62,11 +63,14 @@ static GribProvider* atmosphericProviderFor (const QString& model)
 {
     // Providers are stateless; function-local singletons keep pointers stable.
     static IconProvider icon;
+    static ItaliaMeteoProvider italiameteo;
     static NoaaNomadsProvider noaa;
     static EcmwfProvider ecmwf;
     static MeteoFranceProvider meteofrance;
     if (IconProvider::supportsModel (model))
         return &icon;
+    if (ItaliaMeteoProvider::supportsModel (model))
+        return &italiameteo;
     if (EcmwfProvider::supportsModel (model))
         return &ecmwf;
     if (MeteoFranceProvider::supportsModel (model))

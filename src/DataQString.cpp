@@ -39,6 +39,7 @@ QString DataCodeStr::toString (const DataCenterModel &dcm)
         case DWD_EWAM :          return "DWD-EWAM";
         case DWD_CWAM :          return "DWD-CWAM";
         case DWD_ICON :          return "DWD-ICON";
+        case ITALIAMETEO_ICON_2I : return "ItaliaMeteo-ICON-2I";
         case ECMWF :             return "ECMWF";
         case ECMWF_WAVE :        return "ECMWF-WAVE";
         case ECMWF_ERA5:         return "ECMWF-ERA5";

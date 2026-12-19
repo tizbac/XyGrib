@@ -473,7 +473,13 @@ void DialogLoadGRIB::updateSourceNote ()
     if (! lblSourceNote)
         return;
     const QString m = cbModel->currentText ();
-    lblSourceNote->setVisible (m == "ICON" || m == "ICON-EU" || m == "ICON-D2");
+    const bool dwdIcon = (m == "ICON" || m == "ICON-EU" || m == "ICON-D2");
+    const bool icon2i  = (m == "ICON-2I");
+    lblSourceNote->setVisible (dwdIcon || icon2i);
+    if (icon2i)
+        lblSourceNote->setText (tr("Note: ItaliaMeteo publishes ICON-2I as one whole-domain file per parameter and level, containing every hourly forecast step to +72 h (roughly 85 MB per file). Downloads are not cropped to the zone; humidity also fetches 2 m temperature (relative humidity is derived from specific humidity), and selecting a pressure level fetches all five pressure fields (T, U, V, RH, geopotential) separately, so large selections can be hundreds of megabytes."));
+    else if (dwdIcon)
+        lblSourceNote->setText (tr("Note: DWD throttles ICON downloads to about 320 kbit/s after a while, and serves ICON as whole-grid files (no server-side cropping), so downloads always fetch the full grid for the selected parameters - large areas or long horizons simply take longer. The zone box only crops providers that subset server-side (NOMADS, Météo-France, ECMWF)."));
 }
 
 //-------------------------------------------------------------------------------
@@ -994,6 +1000,63 @@ void DialogLoadGRIB::slotAtmModelSettings()
         // no 925 hPa level in the D2 output
         chkAltitude925->setEnabled(false); chkAltitude925->setChecked(false);
     }
+    else if (amod == "ICON-2I")
+    {
+        // ItaliaMeteo/ARPAE ICON-2I: regular 0.025 x 0.02 deg domain over
+        // Italy, runs 00/12Z, hourly to +72 h. Upstream serves one whole-
+        // domain file per parameter/level with all hourly steps inside.
+        cbResolution->clear();
+        cbResolution->addItem("0.025");
+        cbResolution->setEnabled(false);
+        cbDays->clear();
+        cbDays->addItems(QStringList()<< "1"<<"2"<<"3");
+        ind = Util::getSetting("downloadIndNbDays", 2).toInt();
+        ind = Util::inRange(ind, 0, cbDays->count()-1);
+        cbDays->setCurrentIndex(ind);
+        ind = 0;
+        cbInterval->clear();
+        cbInterval->addItems(QStringList()<<"1");
+        cbInterval->setMinimumWidth(0);
+        cbInterval->setCurrentIndex(0);
+        cbInterval->setEnabled(false);
+        ind = 0;
+        cbRunCycle->clear();
+        cbRunCycle->insertItem(ind++, tr("Last"), "last");
+        cbRunCycle->insertItem(ind++, tr("0 hr"), "00");
+        cbRunCycle->insertItem(ind++, tr("12 hr"), "12");
+
+        // reactivate supported parameters
+        chkWind->setEnabled(true);
+        chkGUSTsfc->setEnabled(true);
+        chkPressure->setEnabled(true);
+        chkTemp->setEnabled(true);
+        chkCAPEsfc->setEnabled(true);
+        chkCINsfc->setEnabled(true);
+        chkCloud->setEnabled(true);
+        chkHumid->setEnabled(true);
+        chkRain->setEnabled(true);
+        chkIsotherm0->setEnabled(true);
+        chkSnowDepth->setEnabled(true);
+
+        // ICON-2I publishes 250/500/700/850/925/1000 hPa; the app only
+        // displays levels that GribReader accepts, so 200/300/400/600 are
+        // unavailable and 500/700/850/925 are offered.
+        chkAltitude200->setEnabled(false); chkAltitude200->setChecked(false);
+        chkAltitude300->setEnabled(false); chkAltitude300->setChecked(false);
+        chkAltitude400->setEnabled(false); chkAltitude400->setChecked(false);
+        chkAltitude500->setEnabled(true);
+        chkAltitude600->setEnabled(false); chkAltitude600->setChecked(false);
+        chkAltitude700->setEnabled(true);
+        chkAltitude850->setEnabled(true);
+        chkAltitude925->setEnabled(true);
+        chkAltitude_All->setEnabled(true);
+        chkAltitude_SkewT->setEnabled(true);
+
+        // deactivate unsupported parameters
+        chkSnowCateg->setEnabled(false); chkSnowCateg->setChecked(false);
+        chkFrzRainCateg->setEnabled(false); chkFrzRainCateg->setChecked(false);
+        chkReflectivity->setEnabled(false); chkReflectivity->setChecked(false);
+    }
     else if (amod == "Arpege-EU")
     {
         // set res, days, cyc options
@@ -1365,6 +1428,7 @@ void DialogLoadGRIB::slotParameterUpdated ()
     {
         if (atmosphericModel == "GFS") nbskewt = 70;
         if (atmosphericModel == "ICON") nbskewt = 26;
+        if (atmosphericModel == "ICON-2I") nbskewt = 10;
         if (atmosphericModel == "Arpege") nbskewt = 66;
         estimate += nbrec*nbskewt*(head+(nbits*npts)/8+2 );
     }
@@ -1615,7 +1679,7 @@ QFrame *DialogLoadGRIB::createFrameButtonsZone(QWidget *parent)
     assert(cbModel);
     cbModel->addItems(QStringList()<< tr("None") << "GFS"<< "ICON" << "Arpege" << "ECMWF"
                                     << "NAM CONUS" << "NAM CACBN" << "NAM PACIFIC" << "ICON-EU"
-                                    << "Arpege-EU" << "Arome 0.025°" << "ICON-D2" );
+                                    << "Arpege-EU" << "Arome 0.025°" << "ICON-D2" << "ICON-2I" );
     cbModel->setMinimumWidth (sizemin);
     cbModel->setMaxVisibleItems(15);
     ind = Util::getSetting("downloadIndModel", 0).toInt();

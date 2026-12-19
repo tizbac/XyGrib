@@ -14,6 +14,11 @@ Changes in version 1.3.0 (release candidate)
     DWD also serves ICON as whole-grid files (no server-side cropping),
     so a download always fetches the full grid for the selected
     parameters.
+  - ICON-2I: ItaliaMeteo/ARPAE open data over Italy and the central
+    Mediterranean (regular 0.025 x 0.02 deg grid, runs 00/12 UTC, hourly
+    to +72 h). Upstream serves one whole-domain file per parameter and
+    level containing every forecast step (~85 MB per file), so downloads
+    are not cropped and large selections can be hundreds of megabytes.
   - EWAM, CWAM: DWD open-data wave models (bzip2-compressed, unpacked on
     the fly)
   - ECMWF: the ECMWF open-data archive; only the requested fields are

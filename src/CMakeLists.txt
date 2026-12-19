@@ -30,6 +30,7 @@ FileLoaderGRIB.h
 GribProvider.h
 NoaaNomadsProvider.h
 IconProvider.h
+ItaliaMeteoProvider.h
 IconGrid.h
 DwdWaveProvider.h
 EcmwfProvider.h
@@ -88,6 +89,7 @@ DialogDownloadMaps.cpp
 FileLoaderGRIB.cpp
 NoaaNomadsProvider.cpp
 IconProvider.cpp
+ItaliaMeteoProvider.cpp
 IconGrid.cpp
 DwdWaveProvider.cpp
 EcmwfProvider.cpp

@@ -42,6 +42,7 @@ enum DataCenterModel {
     DWD_EWAM,
     DWD_CWAM,
     DWD_ICON,
+    ITALIAMETEO_ICON_2I,
     MF_ARPEGE_GLOBAL,
     MF_ARPEGE_EU,
     MF_ARPEGE,

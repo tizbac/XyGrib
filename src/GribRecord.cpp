@@ -216,6 +216,29 @@ void  GribRecord::translateDataType ()
 
     }
     //----------------------------------------------
+    // ItaliaMeteo / ARPAE ICON-2I (centre 80, generating process 62)
+    //----------------------------------------------
+    else if (idCenter==80 && idModel==62)
+    {
+        dataCenterModel = ITALIAMETEO_ICON_2I;
+        if ( (getDataType()==GRB_CLOUD_TOT)
+            && getLevelType()==LV_GND_SURF
+            && getLevelValue()==0) {
+                levelType  = LV_ATMOS_ALL;
+                levelValue = 0;
+        }
+        if ( (getDataType()==GRB_CAPE || getDataType()==GRB_CIN)
+             && getLevelType()==LV_PRIVATE) {
+            levelType  = LV_GND_SURF;
+            levelValue = 0;
+        }
+        if ( getDataType()==GRB_GEOPOT
+             && getLevelType()==LV_ISOBARIC) {
+            dataType = GRB_GEOPOT_HGT;
+            multiplyAllData (1.0 / 9.80665);   // m2/s2 -> geopotential metres
+        }
+    }
+    //----------------------------------------------
     // FNMOC WW3
     //----------------------------------------------
     else if (idCenter==58 && idModel==110 && idGrid==240)
