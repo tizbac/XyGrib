@@ -1058,7 +1058,12 @@ void  Terrain::setSpecialZone  (double x0, double y0, double x1, double y1)
 //---------------------------------------------------------
 void  Terrain::showSpecialZone (bool b)
 {
+    if (mustShowSpecialZone == b)
+        return;
     mustShowSpecialZone = b;
+    update();
+    if (selOverlay)
+        selOverlay->update ();
 }
 
 //---------------------------------------------------------
@@ -1246,6 +1251,8 @@ void Terrain::mouseReleaseEvent (QMouseEvent * e) {
         isSelectionZoneEnCours = false;
         if (selOverlay)
             selOverlay->update ();
+        else
+            update ();
         proj->screen2map(e->position().toPoint().x(),e->position().toPoint().y(), &selX1, &selY1);
         if (getSelectedRectangle(&x0,&y0, &x1,&y1))
         {
@@ -1347,15 +1354,16 @@ void Terrain::slotTimerResize () {
 
 //-------------------------------------------------------------------------------
 // Everything drawn on top of the map scene: zone selection rectangle,
-// orthodrome line, special-zone highlight and the "please wait" box. Drawn
-// by the SelectOverlay child in both GL and raster modes, so none of it ever
-// forces a map re-render.
+// orthodrome line, special-zone highlight and the "please wait" box. In GL
+// mode this is painted by the SelectOverlay child, so it never forces a map
+// re-render; in raster mode paintEvent calls it directly at the end of the
+// frame (with the cartouche already in the cached map image).
 //-------------------------------------------------------------------------------
-void Terrain::drawOverlay (QPainter &pnt)
+void Terrain::drawOverlay (QPainter &pnt, bool withCartouche)
 {
     // Cartouche: an annotation on top of the map, so it must not pan with
     // the layers (the raster path draws it into the map image instead).
-    if (drawCartouche && griddedPlot != nullptr
+    if (withCartouche && drawCartouche && griddedPlot != nullptr
         && currentFileType == DATATYPE_GRIB) {
         drawer->draw_Cartouche_Gridded (pnt, proj, griddedPlot);
     }
@@ -2146,6 +2154,9 @@ void Terrain::paintEvent(QPaintEvent *)
     else {
         drawMapScene (pnt, false, true);
     }
+    // In raster mode the map scene still carries the cartouche; draw the
+    // selection/crop rectangle and the other overlays on top of it.
+    drawOverlay (pnt, false);
 }
 //------------------------------------------------------------------
 time_t Terrain::getCurrentDate()

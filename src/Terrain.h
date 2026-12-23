@@ -262,7 +262,7 @@ private:
 
     void        createGLCanvas ();
     void        renderLayersGL ();
-    void        drawOverlay (QPainter &pnt);
+    void        drawOverlay (QPainter &pnt, bool withCartouche = true);
     bool    	isResizing;
     bool    	firstDrawingIsDone;
     int 		lastMouseX, lastMouseY;
