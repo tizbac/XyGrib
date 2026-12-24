@@ -2084,10 +2084,13 @@ void Terrain::renderLayersGL ()
         }
         glCanvas->setLabels (labelInsts);
         // The lon/lat grid depends on the visible area, so it is rebuilt (and
-        // re-uploaded) with the view; it is a few dozen segments.
+        // re-uploaded) with the view; it is a few dozen segments. The toggle
+        // must be honoured here too: the raster painter checks the same flag.
         std::vector<LineInstance> gridSegs;
-        LonLatGrid grid;
-        grid.segments (proj, gridSegs);
+        if (drawer->showLonLatGrid) {
+            LonLatGrid grid;
+            grid.segments (proj, gridSegs);
+        }
         glCanvas->setGrid (gridSegs);
         lap ("upload: grid");
     }
