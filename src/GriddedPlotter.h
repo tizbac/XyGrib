@@ -128,6 +128,7 @@ class GriddedPlotter :
                             {mustDuplicateMissingWaveRecords = b;}
         virtual void setUseJetStreamColorMap (bool b)
                             {useJetStreamColorMap = b;}
+        bool isJetStreamColorMap () const {return useJetStreamColorMap;}
         virtual void setUseGustColorAbsolute (bool b);
 
         virtual Altitude getWindAltitude () 

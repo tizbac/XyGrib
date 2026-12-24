@@ -281,6 +281,7 @@ void MapGLCanvas::initializeGL ()
     m_texBaseW = m_texBaseH = 0;
     m_texMeteoW = m_texMeteoH = 0;
     m_texForeW = m_texForeH = 0;
+    m_uploadBatch = false;
 
     // A core profile context refuses vertex attribute state with no VAO
     // bound (GL_INVALID_OPERATION, and nothing draws). One VAO for the
@@ -463,6 +464,24 @@ QOpenGLShaderProgram *MapGLCanvas::createShaderProgram (const char *vert, const 
 }
 
 //-------------------------------------------------------------------------------
+void MapGLCanvas::beginUpload ()
+{
+    if (m_uploadBatch)
+        return;
+    makeCurrent ();
+    m_uploadBatch = true;
+}
+
+//-------------------------------------------------------------------------------
+void MapGLCanvas::endUpload ()
+{
+    if (! m_uploadBatch)
+        return;
+    m_uploadBatch = false;
+    doneCurrent ();
+}
+
+//-------------------------------------------------------------------------------
 void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img, bool realloc)
 {
     // Premultiplied on input (the renderers allocate it that way); the
@@ -504,7 +523,7 @@ void MapGLCanvas::setScene (const Scene& scene)
     m_hasBase = !scene.base.isNull ();
     m_hasMeteo = !scene.meteo.isNull ();
     m_hasFore = !scene.fore.isNull ();
-    makeCurrent ();
+    beginUpload ();
     if (m_hasBase && scene.uploadBase) {
         const bool needAlloc = realloc
                 || m_texBaseW != scene.base.width ()
@@ -534,7 +553,7 @@ void MapGLCanvas::setScene (const Scene& scene)
     m_margin = scene.margin;
     m_shiftX = m_shiftY = 0.0;
     m_hasScene = true;
-    doneCurrent ();
+    endUpload ();
 }
 
 //-------------------------------------------------------------------------------
@@ -569,13 +588,13 @@ void MapGLCanvas::uploadSegments (QOpenGLBuffer& vbo, int& count,
     count = static_cast<int> (segs.size ());
     if (m_glBroken || m_lineProg == nullptr)
         return;
-    makeCurrent ();
+    beginUpload ();
     vbo.bind ();
     vbo.allocate (segs.empty () ? nullptr
                                 : static_cast<const void*> (segs.data ()),
                   static_cast<int> (segs.size () * sizeof (LineInstance)));
     vbo.release ();
-    doneCurrent ();
+    endUpload ();
     update ();
 }
 
@@ -591,13 +610,13 @@ void MapGLCanvas::setCoastFill (const std::vector<float>& verts)
     m_coastCount = static_cast<int> (verts.size () / 6);
     if (m_glBroken || m_coastProg == nullptr)
         return;
-    makeCurrent ();
+    beginUpload ();
     m_coastVbo.bind ();
     m_coastVbo.allocate (verts.empty () ? nullptr
                                        : static_cast<const void*> (verts.data ()),
                          static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
     m_coastVbo.release ();
-    doneCurrent ();
+    endUpload ();
     update ();
 }
 
@@ -625,13 +644,13 @@ void MapGLCanvas::setMeteoFill (const std::vector<float>& verts)
     m_metFillCount = static_cast<int> (verts.size () / 6);
     if (m_glBroken || m_coastProg == nullptr)
         return;
-    makeCurrent ();
+    beginUpload ();
     m_metFillVbo.bind ();
     m_metFillVbo.allocate (verts.empty () ? nullptr
                                           : static_cast<const void*> (verts.data ()),
                            static_cast<int> (verts.size ()) * static_cast<int> (sizeof (float)));
     m_metFillVbo.release ();
-    doneCurrent ();
+    endUpload ();
     update ();
 }
 
@@ -641,13 +660,13 @@ void MapGLCanvas::setLabels (const std::vector<LabelInstance>& labels)
     m_labelCount = static_cast<int> (labels.size ());
     if (m_glBroken || m_labelProg == nullptr)
         return;
-    makeCurrent ();
+    beginUpload ();
     m_labelVbo.bind ();
     m_labelVbo.allocate (labels.empty () ? nullptr
                           : static_cast<const void *> (labels.data ()),
                          static_cast<int> (labels.size () * sizeof (LabelInstance)));
     m_labelVbo.release ();
-    doneCurrent ();
+    endUpload ();
     update ();
 }
 
@@ -659,7 +678,7 @@ void MapGLCanvas::setLabelAtlas (const QImage& atlas)
     if (m_glBroken || m_labelProg == nullptr)
         return;
     const QImage prem = atlas.convertToFormat (QImage::Format_ARGB32_Premultiplied);
-    makeCurrent ();
+    beginUpload ();
     glActiveTexture (GL_TEXTURE0);
     glBindTexture (GL_TEXTURE_2D, m_texAtlas);
     glPixelStorei (GL_UNPACK_ALIGNMENT, 4);
@@ -672,7 +691,7 @@ void MapGLCanvas::setLabelAtlas (const QImage& atlas)
         m_atlasSize = prem.size ();
     }
     m_hasAtlas = true;
-    doneCurrent ();
+    endUpload ();
     update ();
 }
 
@@ -686,8 +705,8 @@ void MapGLCanvas::setField (const FieldLayer& field)
     }
     m_hasField = !field.empty ();
     m_fieldSeparable = m_hasField && field.separable;
-    makeCurrent ();
     if (m_hasField) {
+        beginUpload ();
         glActiveTexture (GL_TEXTURE0);
         glBindTexture (GL_TEXTURE_2D, m_texGrid);
         glTexImage2D (GL_TEXTURE_2D, 0, GL_R32F, field.ni, field.nj, 0,
@@ -727,8 +746,8 @@ void MapGLCanvas::setField (const FieldLayer& field)
         m_fieldDlat = field.dlat;
         m_fieldVmin = field.vmin;
         m_fieldVmax = field.vmax;
+        endUpload ();
     }
-    doneCurrent ();
     update ();
 }
 

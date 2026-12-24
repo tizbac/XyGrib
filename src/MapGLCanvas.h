@@ -99,6 +99,14 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         // Clears the pan shift.
         void setScene (const Scene& scene);
 
+        // Group several uploads into one context bind: each setter normally
+        // makes the QOpenGLWidget context current and releases it again,
+        // which is expensive on some compositors (several milliseconds per
+        // call for a few bytes of vertex data). Between beginUpload() and
+        // endUpload() the setters assume the caller already holds it.
+        void beginUpload ();
+        void endUpload ();
+
         // Pan offset in pixels applied at sample time (widget pixel (x,y)
         // reads layer pixel (x+dx, y+dy)). Only the textures move: geometry
         // is placed by setGeomView().
@@ -262,6 +270,7 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         bool         m_sceneRequested = false;
         bool         m_painted = false;
         bool         m_glBroken = false;
+        bool         m_uploadBatch = false;
 };
 
 /**

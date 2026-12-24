@@ -509,30 +509,54 @@ void  GriddedPlotter::drawColorMapGeneric_1D (
     int W = proj->getW();
     int H = proj->getH();
     QRgb   rgb;
-    QImage *image = new QImage(W,H,QImage::Format_ARGB32);
-    image->fill( qRgba(0,0,0,0));
-    for (i=0; i<W-1; i+=2) {
-        for (j=0; j<H-1; j+=2)
-        {
-            proj->screen2map(i,j, &lon, &lat);
-            if (! rec->isXInMap(lon))
-                lon += 360.0;    // tour complet ?
-            if (rec->isPointInMap(lon, lat))
-            {
+    QImage image(W, H, QImage::Format_ARGB32);
+    image.fill (qRgba (0, 0, 0, 0));
+    // On cylindrical projections longitude only depends on the column and
+    // latitude only on the row: computing them once per axis avoids calling
+    // screen2map() for every 2x2 block of the (large) layer image. Write the
+    // four pixels of each block straight into the scanlines instead of the
+    // bounds-checked QImage::setPixel() calls.
+    const bool cylindrical = proj->isCylindrical ();
+    std::vector<double> colLon, rowLat;
+    if (cylindrical) {
+        colLon.resize (size_t ((W + 1) / 2));
+        rowLat.resize (size_t ((H + 1) / 2));
+        for (i = 0; i < W - 1; i += 2) {
+            double x = 0, y = 0;
+            proj->screen2map (i, 0, &x, &y);
+            if (! rec->isXInMap (x))
+                x += 360.0;    // tour complet ?
+            colLon[size_t (i / 2)] = x;
+        }
+        for (j = 0; j < H - 1; j += 2) {
+            double x = 0, y = 0;
+            proj->screen2map (0, j, &x, &y);
+            rowLat[size_t (j / 2)] = y;
+        }
+    }
+    for (j = 0; j < H - 1; j += 2) {
+        QRgb *row0 = reinterpret_cast<QRgb *> (image.scanLine (j));
+        QRgb *row1 = reinterpret_cast<QRgb *> (image.scanLine (j + 1));
+        for (i = 0; i < W - 1; i += 2) {
+            if (cylindrical) {
+                lon = colLon[size_t (i / 2)];
+                lat = rowLat[size_t (j / 2)];
+            } else {
+                proj->screen2map (i, j, &lon, &lat);
+                if (! rec->isXInMap (lon))
+                    lon += 360.0;    // tour complet ?
+            }
+            if (rec->isPointInMap (lon, lat)) {
                 v = rec->getInterpolatedValue (lon, lat, mustInterpolateValues);
-                if (GribDataIsDef(v))
-                {
+                if (GribDataIsDef (v)) {
                     rgb = (this->*function_getColor) (v, smooth);
-                    image->setPixel(i,  j, rgb);
-                    image->setPixel(i+1,j, rgb);
-                    image->setPixel(i,  j+1, rgb);
-                    image->setPixel(i+1,j+1, rgb);
+                    row0[i] = row0[i + 1] = rgb;
+                    row1[i] = row1[i + 1] = rgb;
                 }
             }
         }
     }
-    pnt.drawImage(0,0,*image);
-    delete image;
+    pnt.drawImage (0, 0, image);
 }
 //--------------------------------------------------------------------------
 // Carte de couleurs générique en dimension 2
@@ -554,34 +578,53 @@ void  GriddedPlotter::drawColorMapGeneric_2D (
     int W = proj->getW();
     int H = proj->getH();
     QRgb   rgb;
-    QImage *image = new QImage(W,H,QImage::Format_ARGB32);
-    image->fill( qRgba(0,0,0,0));
-    for (i=0; i<W-1; i+=2) {
-        for (j=0; j<H-1; j+=2)
-        {
-            proj->screen2map(i,j, &lon, &lat);
-            
-            if (! recX->isXInMap(lon))
-                lon += 360.0;    // tour complet ?
-            if (recX->isPointInMap(lon, lat))
-            {
+    QImage image(W, H, QImage::Format_ARGB32);
+    image.fill (qRgba (0, 0, 0, 0));
+    // Same separable-coordinate + direct-scanline optimization as the 1D
+    // colormap above (wind speed is the hot path on large layers).
+    const bool cylindrical = proj->isCylindrical ();
+    std::vector<double> colLon, rowLat;
+    if (cylindrical) {
+        colLon.resize (size_t ((W + 1) / 2));
+        rowLat.resize (size_t ((H + 1) / 2));
+        for (i = 0; i < W - 1; i += 2) {
+            double x = 0, y = 0;
+            proj->screen2map (i, 0, &x, &y);
+            if (! recX->isXInMap (x))
+                x += 360.0;    // tour complet ?
+            colLon[size_t (i / 2)] = x;
+        }
+        for (j = 0; j < H - 1; j += 2) {
+            double x = 0, y = 0;
+            proj->screen2map (0, j, &x, &y);
+            rowLat[size_t (j / 2)] = y;
+        }
+    }
+    for (j = 0; j < H - 1; j += 2) {
+        QRgb *row0 = reinterpret_cast<QRgb *> (image.scanLine (j));
+        QRgb *row1 = reinterpret_cast<QRgb *> (image.scanLine (j + 1));
+        for (i = 0; i < W - 1; i += 2) {
+            if (cylindrical) {
+                lon = colLon[size_t (i / 2)];
+                lat = rowLat[size_t (j / 2)];
+            } else {
+                proj->screen2map (i, j, &lon, &lat);
+                if (! recX->isXInMap (lon))
+                    lon += 360.0;    // tour complet ?
+            }
+            if (recX->isPointInMap (lon, lat)) {
                 vx = recX->getInterpolatedValue (lon, lat, mustInterpolateValues);
                 vy = recY->getInterpolatedValue (lon, lat, mustInterpolateValues);
-                
-                if (GribDataIsDef(vx) && GribDataIsDef(vy))
-                {
-                    v = sqrt(vx*vx+vy*vy);
+                if (GribDataIsDef (vx) && GribDataIsDef (vy)) {
+                    v = sqrt (vx*vx + vy*vy);
                     rgb = (this->*function_getColor) (v, smooth);
-                    image->setPixel(i,  j, rgb);
-                    image->setPixel(i+1,j, rgb);
-                    image->setPixel(i,  j+1, rgb);
-                    image->setPixel(i+1,j+1, rgb);
+                    row0[i] = row0[i + 1] = rgb;
+                    row1[i] = row1[i + 1] = rgb;
                 }
             }
         }
     }
-    pnt.drawImage(0,0,*image);
-    delete image;
+    pnt.drawImage (0, 0, image);
 }
 
 //--------------------------------------------------------------------------

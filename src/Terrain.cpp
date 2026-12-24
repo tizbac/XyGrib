@@ -408,13 +408,17 @@ Terrain::~Terrain ()
 //-------------------------------------------------------------------------------
 void Terrain::setProjection(Projection *proj)
 { 
-    indicateWaitingMap();
     this->proj = proj;
     proj->setScreenSize( width(), height());
     
+    // Keep the setting cache up to date on every pan event, but only flush
+    // the two QSettings files once the drag ends: syncing them on every
+    // mouse move rewrote the INI/Native settings hundreds of times per
+    // second during a drag.
+    const bool syncProjection = !isDraggingMapEnCours;
     Util::setSetting("projectionCX", proj->getCX(), false);
     Util::setSetting("projectionCY", proj->getCY(), false);
-    Util::setSetting("projectionScale",  proj->getScale());	
+    Util::setSetting("projectionScale",  proj->getScale(), syncProjection);
     
     QList<POI*> lpois = getListPOIs();
     for (auto lpoi : lpois) {
@@ -445,6 +449,7 @@ void Terrain::setProjection(Projection *proj)
                                     << glShiftY << " (margin " << kGLMargin
                                     << ")";
             if (qFabs (glShiftX) <= kGLMargin && qFabs (glShiftY) <= kGLMargin) {
+                const bool waitWasShown = pleaseWait;
                 glCanvas->setShift (glShiftX, glShiftY);
                 // Geometry is held in projection units, so it follows the new
                 // centre through four uniforms - no re-upload, no re-projection.
@@ -452,10 +457,18 @@ void Terrain::setProjection(Projection *proj)
                 glCanvas->update ();
                 pleaseWait = false;   // the pan needs no render: nothing to wait for
                 // The selection/route overlay is drawn in screen space: it
-                // must be refreshed when the projection moves. (Never from
+                // must be refreshed when the projection moves. The cartouche
+                // alone is fixed in screen space and its pixels are reused
+                // by the backing store, so do not repaint the whole
+                // translucent overlay on every pan event. (Never from
                 // paintEvent: the translucent overlay would repaint the
                 // parent and loop forever.)
-                if (selOverlay)
+                const bool overlayMoves =
+                        (selX0 != selX1 && selY0 != selY1)
+                        || (mustShowSpecialZone
+                            && specialZoneX0 != specialZoneX1
+                            && specialZoneY0 != specialZoneY1);
+                if (selOverlay && (overlayMoves || waitWasShown))
                     selOverlay->update ();
                 return;
             }
@@ -468,6 +481,7 @@ void Terrain::setProjection(Projection *proj)
     } else {
         isEarthMapValid = false;
     }
+    indicateWaitingMap();
     mustRedraw = true;
     update();
     if (selOverlay)
@@ -1245,6 +1259,7 @@ void Terrain::mouseReleaseEvent (QMouseEvent * e) {
         // TODO use  tiles to drag map
         isDraggingMapEnCours = false;
         setProjection (proj);
+        emit mouseMoved(e);   // refresh the data panel once the drag ends
     }
     if (isSelectionZoneEnCours)
     {
@@ -1891,22 +1906,85 @@ void Terrain::renderLayersGL ()
     FieldLayer field;
     bool useFieldShader = false;
     if (!m_loading && currentFileType == DATATYPE_GRIB && griddedPlot) {
-        // Scalar colormap fields go through the fragment shader (grid +
-        // mapping + LUT textures); the multi-record variants (2D vectors,
-        // deltas, gusts) stay on the painter path.
+        // Scalar colormap fields and regular-grid 2D wind/current speed
+        // fields go through the fragment shader (grid + mapping + LUT
+        // textures); other multi-record variants (deltas, gusts) stay on the
+        // painter path. Wind is the default colormap, so computing its speed
+        // grid once and letting the GPU colour it avoids a ~70 ms per-pixel
+        // CPU rasterisation (plus texture upload) on every pan out of the
+        // cached layer margin.
         const DataCode dtc = drawer->getColorMapData ();
-        if (dtc.dataType != GRB_TYPE_NOT_DEFINED
-            && griddedPlot->isScalarColorMapField (dtc)) {
+        if (dtc.dataType != GRB_TYPE_NOT_DEFINED) {
             GriddedReader* reader = griddedPlot->getReader ();
-            GriddedRecord* rec = (reader != nullptr)
-                    ? reader->getRecord (dtc, griddedPlot->getCurrentDate ())
-                    : nullptr;
-            if (rec != nullptr && rec->isRegularGrid ()
-                && rec->getNi () > 0 && rec->getNj () > 0) {
+            GriddedRecord* rec = nullptr;
+            GriddedRecord* recY = nullptr;
+            DataCode colorDtc = dtc;
+            bool vector2d = false;
+            if (griddedPlot->isScalarColorMapField (dtc)) {
+                rec = (reader != nullptr)
+                        ? reader->getRecord (dtc, griddedPlot->getCurrentDate ())
+                        : nullptr;
+                if (griddedPlot->isJetStreamColorMap ()
+                    && dtc.dataType == GRB_WIND_SPEED)
+                    colorDtc.dataType = GRB_PRV_WIND_JET;
+            } else if (dtc.dataType == GRB_PRV_WIND_XY2D
+                       || dtc.dataType == GRB_PRV_WIND_JET) {
+                if (reader != nullptr) {
+                    const time_t date = griddedPlot->getCurrentDate ();
+                    rec = reader->getRecord (
+                            DataCode (GRB_WIND_VX, dtc.levelType,
+                                      dtc.levelValue), date);
+                    recY = reader->getRecord (
+                            DataCode (GRB_WIND_VY, dtc.levelType,
+                                      dtc.levelValue), date);
+                }
+                // Same colour function choice as GribPlot::draw_ColoredMapPlain.
+                DataCode windDtc = dtc;
+                if (windDtc.dataType == GRB_PRV_WIND_JET)
+                    windDtc.dataType = GRB_PRV_WIND_XY2D;
+                colorDtc = windDtc;
+                if (griddedPlot->isJetStreamColorMap ()
+                    && windDtc.dataType == GRB_PRV_WIND_XY2D)
+                    colorDtc.dataType = GRB_PRV_WIND_JET;
+                vector2d = true;
+            } else if (dtc.dataType == GRB_PRV_CUR_XY2D) {
+                if (reader != nullptr) {
+                    const time_t date = griddedPlot->getCurrentDate ();
+                    rec = reader->getRecord (
+                            DataCode (GRB_CUR_VX, dtc.levelType,
+                                      dtc.levelValue), date);
+                    recY = reader->getRecord (
+                            DataCode (GRB_CUR_VY, dtc.levelType,
+                                      dtc.levelValue), date);
+                }
+                vector2d = true;
+            }
+            bool gridOk = rec != nullptr && rec->isRegularGrid ()
+                    && rec->getNi () > 0 && rec->getNj () > 0;
+            double lon0 = 0, lat0 = 0;
+            if (gridOk) {
+                rec->getXY (0, 0, &lon0, &lat0);
+            }
+            if (gridOk && vector2d) {
+                double lonY = 0, latY = 0;
+                gridOk = recY != nullptr && recY->isRegularGrid ()
+                        && recY->getNi () == rec->getNi ()
+                        && recY->getNj () == rec->getNj ();
+                if (gridOk) {
+                    recY->getXY (0, 0, &lonY, &latY);
+                    auto sameMetric = [] (double a, double b) {
+                        return qAbs (a - b)
+                                <= 1e-6 * qMax (1.0, qMax (qAbs (a), qAbs (b)));
+                    };
+                    gridOk = sameMetric (lonY, lon0)
+                            && sameMetric (latY, lat0)
+                            && sameMetric (recY->getDeltaX (), rec->getDeltaX ())
+                            && sameMetric (recY->getDeltaY (), rec->getDeltaY ());
+                }
+            }
+            if (gridOk) {
                 const int ni = rec->getNi ();
                 const int nj = rec->getNj ();
-                double lon0 = 0, lat0 = 0;
-                rec->getXY (0, 0, &lon0, &lat0);
                 field.ni = ni;
                 field.nj = nj;
                 field.lon0 = lon0;
@@ -1917,7 +1995,14 @@ void Terrain::renderLayersGL ()
                 double vmin = 1e30, vmax = -1e30;
                 for (int j = 0; j < nj; j++) {
                     for (int i = 0; i < ni; i++) {
-                        const double v = rec->getValueOnRegularGrid (i, j);
+                        double v = rec->getValueOnRegularGrid (i, j);
+                        if (vector2d) {
+                            const double vy = recY->getValueOnRegularGrid (i, j);
+                            if (GribDataIsDef (v) && GribDataIsDef (vy))
+                                v = std::sqrt (v * v + vy * vy);
+                            else
+                                v = GRIB_NOTDEF;
+                        }
                         if (GribDataIsDef (v)) {
                             field.values[size_t (j) * ni + i] = float (v);
                             if (v < vmin) vmin = v;
@@ -1934,7 +2019,7 @@ void Terrain::renderLayersGL ()
                 field.lut.resize (256 * 4);
                 for (int i = 0; i < 256; i++) {
                     const QRgb c = griddedPlot->colorForValue (
-                            dtc, vmin + (vmax - vmin) * i / 255.0, true);
+                            colorDtc, vmin + (vmax - vmin) * i / 255.0, true);
                     field.lut[size_t (i) * 4 + 0] = qRed (c) / 255.0;
                     field.lut[size_t (i) * 4 + 1] = qGreen (c) / 255.0;
                     field.lut[size_t (i) * 4 + 2] = qBlue (c) / 255.0;
@@ -1978,8 +2063,31 @@ void Terrain::renderLayersGL ()
         }
         lap ("scalar field layer");
         {
-            overMeteo = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
-            overMeteo.fill (qRgba (0, 0, 0, 0));
+            // The painter layer is only needed when it will actually draw a
+            // raster: the scalar field shader owns the colormap, vectors and
+            // isolines are GL geometry, and the remaining painter outputs are
+            // the optional labels/min-max/grid overlays. Skipping the
+            // full-size ARGB image (and its memset) in the common scalar-field
+            // case saves a few milliseconds per rebuild during pans.
+            const bool painterMayRaster = ! useFieldShader
+                    || (drawer->showIsobars && drawer->showIsobarsLabels)
+                    || (drawer->showIsotherms0 && drawer->showIsotherms0Labels)
+                    || (drawer->showGeopotential && drawer->showGeopotentialLabels)
+                    || (drawer->showIsotherms && drawer->showIsotherms_Labels)
+                    || (drawer->showLinesThetaE && drawer->showLinesThetaE_Labels)
+                    || drawer->showPressureMinMax
+                    || drawer->showTemperatureLabels
+                    || drawer->showGribGrid;
+            if (painterMayRaster) {
+                overMeteo = QImage (W, H, QImage::Format_ARGB32_Premultiplied);
+                overMeteo.fill (qRgba (0, 0, 0, 0));
+            } else {
+                // Valid painter target at a trivial size: the call below
+                // still sets pens/runs the isoline pass even though it emits
+                // no painter output.
+                overMeteo = QImage (1, 1, QImage::Format_ARGB32_Premultiplied);
+                overMeteo.fill (qRgba (0, 0, 0, 0));
+            }
             QPainter po (&overMeteo);
             po.setRenderHint (QPainter::Antialiasing, true);
             // Isolines are drawn as GL geometry, not painter strokes: collect
@@ -1990,6 +2098,8 @@ void Terrain::renderLayersGL ()
             drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines,
                                             true, useFieldShader, false,
                                             false, true, &meteoRaster);
+            if (! painterMayRaster)
+                meteoRaster = false;
         }
         lap ("meteo layer (painter)");
     }
@@ -2067,6 +2177,9 @@ void Terrain::renderLayersGL ()
         if (! scene.meteo.isNull ())
             scene.uploadMeteo = true;
 
+        // One context bind for the whole batch: individual makeCurrent() /
+        // doneCurrent() calls per buffer cost milliseconds each.
+        glCanvas->beginUpload ();
         glCanvas->setSeaColor (drawer->getSeaColor ());
         glCanvas->setScene (scene);
         lap ("upload: scene textures");
@@ -2092,6 +2205,7 @@ void Terrain::renderLayersGL ()
             grid.segments (proj, gridSegs);
         }
         glCanvas->setGrid (gridSegs);
+        glCanvas->endUpload ();
         lap ("upload: grid");
     }
     lap ("upload (textures + VBOs)");

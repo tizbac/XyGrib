@@ -2057,7 +2057,7 @@ void MainWindow::slotMouseMoved (QMouseEvent *)
     if (terre->isSelectingZone()) {
         statusBar_showSelectedZone();
     }
-    else {
+    else if (! terre->isDraggingMap ()) {
         updateBoardPanel ();
     }
 }

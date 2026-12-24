@@ -71,6 +71,7 @@ public:
     void  forceRedraw () {mustRedraw = true; update ();}
     
     bool  isSelectingZone()      {return isSelectionZoneEnCours;}
+    bool  isDraggingMap() const  {return isDraggingMapEnCours;}
     
     void  getLastMousePosition (int *x, int *y) { *x = lastMouseX;
                                                   *y = lastMouseY; }
