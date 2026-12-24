@@ -14,7 +14,8 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ \
+          sudo apt-get install -y cmake ninja-build g++ xvfb xauth \
+            libgl1-mesa-dri libglx-mesa0 \
             qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-svg-dev \
             libproj-dev libnova-dev libopenjp2-7-dev libbz2-dev \
             libaec-dev zlib1g-dev libpng-dev
@@ -37,3 +38,8 @@ jobs:
           # 124 = timeout killed a still-running app, which is the pass
           # condition for a GUI program; anything else is a crash.
           [ "$rc" -eq 124 ] || [ "$rc" -eq 0 ]
+
+      - name: Screenshot regression tests
+        run: |
+          cd build
+          ctest --output-on-failure

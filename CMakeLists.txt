@@ -271,3 +271,25 @@ set(CPACK_DEBIAN_PACKAGE_SECTION "science")
 # Let dpkg-shlibdeps derive the Qt/libnova/proj/... dependencies itself.
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 include(CPack)
+
+#-----------------------------------------------------------------------------
+# Automated screenshot regression tests (raster + OpenGL map renderers).
+# They need a virtual X server (xvfb-run) and software OpenGL; registered with
+# CTest when both xvfb-run and python3 are available.
+#-----------------------------------------------------------------------------
+include(CTest)
+if (BUILD_TESTING AND UNIX AND NOT APPLE)
+    find_program(XVFB_RUN_EXECUTABLE xvfb-run)
+    find_program(PYTHON3_EXECUTABLE NAMES python3)
+    if (XVFB_RUN_EXECUTABLE AND PYTHON3_EXECUTABLE)
+        add_test(NAME screenshot_regressions
+                 COMMAND ${PYTHON3_EXECUTABLE}
+                         ${CMAKE_SOURCE_DIR}/tests/screenshot_regressions.py
+                         --app $<TARGET_FILE:${CMAKE_PROJECT_NAME}>
+                         --output-dir ${CMAKE_BINARY_DIR}/screenshot-tests
+                         --data-dir ${CMAKE_SOURCE_DIR})
+    else ()
+        message(STATUS "Screenshot regression tests not registered "
+                       "(install xvfb-run and python3 to enable)")
+    endif ()
+endif ()

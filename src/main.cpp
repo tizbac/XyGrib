@@ -23,9 +23,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <QTime>
 #include <QMessageBox>
 #include <QImageWriter>
+#include <QPixmap>
+#include <QTimer>
 
 #include "MainWindow.h"
 #include "MapGLCanvas.h"
+#include "Terrain.h"
 #include "Settings.h"
 #include "Version.h"
 #include "Font.h"
@@ -339,8 +342,44 @@ int main (int argc, char *argv[])
     }
 
 
-    // check for new versions
-    win->checkUpdates();
+    // Deterministic screenshot capture for the screenshot regression tests:
+    // XYGRIB_SCREENSHOT_FILE=/path/out.png renders the map once more after
+    // the window has settled, grabs the Terrain widget (GL framebuffer
+    // included) and quits. XYGRIB_SCREENSHOT_DELAY_MS tunes the settle wait.
+    const QString screenshotFile = qEnvironmentVariable ("XYGRIB_SCREENSHOT_FILE");
+    if (! screenshotFile.isEmpty ()) {
+        int delayMs = qEnvironmentVariableIntValue ("XYGRIB_SCREENSHOT_DELAY_MS");
+        if (delayMs <= 0)
+            delayMs = 1800;
+        QTimer::singleShot (delayMs, win, [win, screenshotFile] () {
+            Terrain *terre = win->findChild<Terrain *> ();
+            if (terre != nullptr) {
+                terre->forceRedraw ();
+                terre->repaint ();
+            }
+            QTimer::singleShot (250, win, [win, screenshotFile, terre] () {
+                QPixmap shot;
+                if (terre != nullptr) {
+                    const QPoint pos = terre->mapTo (win, QPoint (0, 0));
+                    if (QScreen *screen = win->screen ()) {
+                        shot = screen->grabWindow (win->winId (), pos.x (),
+                                                   pos.y (), terre->width (),
+                                                   terre->height ());
+                    }
+                }
+                if (shot.isNull () && terre != nullptr)
+                    shot = terre->grab ();
+                if (shot.isNull ())
+                    shot = win->grab ();
+                shot.save (screenshotFile, "PNG");
+                QCoreApplication::quit ();
+            });
+        });
+    }
+
+    // check for new versions (not in headless screenshot runs)
+    if (screenshotFile.isEmpty ())
+        win->checkUpdates ();
 
     return QApplication::exec();
 }
