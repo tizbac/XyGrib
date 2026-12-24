@@ -26,7 +26,7 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="100"/>
         <source>%1 m above mean sea level</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 m sul livello medio del mare</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="103"/>
@@ -46,17 +46,17 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="112"/>
         <source>low cloud layer</source>
-        <translation type="unfinished"></translation>
+        <translation>strato nuvoloso basso</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="115"/>
         <source>middle cloud layer</source>
-        <translation type="unfinished"></translation>
+        <translation>strato nuvoloso medio</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="118"/>
         <source>high cloud layer</source>
-        <translation type="unfinished"></translation>
+        <translation>strato nuvoloso alto</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="131"/>
@@ -83,12 +83,12 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="152"/>
         <source>%1 m ab.MSL</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 m s.l.m.</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="155"/>
         <source>-%1 m</source>
-        <translation type="unfinished"></translation>
+        <translation>-%1 m</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="161"/>
@@ -98,22 +98,22 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="164"/>
         <source>sigma%1</source>
-        <translation type="unfinished"></translation>
+        <translation>sigma%1</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="170"/>
         <source>lowCldLay</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuv. basse</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="173"/>
         <source>midCldLay</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuv. medie</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="176"/>
         <source>higCldLay</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuv. alte</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="167"/>
@@ -200,7 +200,7 @@
     <message>
         <location filename="../../src/GribAnimator.cpp" line="57"/>
         <source>Save all images</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva tutte le immagini</translation>
     </message>
     <message>
         <location filename="../../src/GribAnimator.cpp" line="65"/>
@@ -257,28 +257,28 @@
     <message>
         <location filename="../../src/BoardPanel.cpp" line="302"/>
         <source>Weather data</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati meteo</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="555"/>
         <source>Snow (depth)</source>
-        <translation type="unfinished">Neve (spessore)</translation>
+        <translation>Neve (spessore)</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="709"/>
         <source>CAPE</source>
-        <translation type="unfinished">CAPE</translation>
+        <translation>CAPE</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="559"/>
         <source>Altitude</source>
-        <translation type="unfinished">Altitudine</translation>
+        <translation>Altitudine</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="545"/>
         <location filename="../../src/BoardPanel.cpp" line="643"/>
         <source>Wind gust</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica di vento</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="547"/>
@@ -318,55 +318,55 @@
         <location filename="../../src/BoardPanel.cpp" line="251"/>
         <source>sig  :</source>
         <comment>Tr: VERY SHORT TAG, same size as &apos;swell&apos; translation: significant</comment>
-        <translation type="unfinished"></translation>
+        <translation>sig  :</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="252"/>
         <source>max  :</source>
         <comment>Tr: VERY SHORT TAG, same size as &apos;swell&apos; translation: maximum</comment>
-        <translation type="unfinished"></translation>
+        <translation>max  :</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="253"/>
         <source>swell:</source>
         <comment>Tr: VERY SHORT TAG: swell</comment>
-        <translation type="unfinished"></translation>
+        <translation>mare :</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="254"/>
         <source>wind :</source>
         <comment>Tr: VERY SHORT TAG, same size as &apos;swell&apos; translation: wind</comment>
-        <translation type="unfinished"></translation>
+        <translation>vento:</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="256"/>
         <source>prim :</source>
         <comment>Tr: VERY SHORT TAG, same size as &apos;swell&apos; translation: primary</comment>
-        <translation type="unfinished"></translation>
+        <translation>prim :</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="257"/>
         <source>scdy :</source>
         <comment>Tr: VERY SHORT TAG, same size as &apos;swell&apos; translation: secondary</comment>
-        <translation type="unfinished"></translation>
+        <translation>scdy :</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="261"/>
         <location filename="../../src/BoardPanel.cpp" line="264"/>
         <source>whitecap (prob)</source>
         <comment>Tr: SHORT TAG</comment>
-        <translation type="unfinished"></translation>
+        <translation>creste (prob)</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="543"/>
         <source>Location</source>
-        <translation type="unfinished">Posizione</translation>
+        <translation>Posizione</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="546"/>
         <location filename="../../src/BoardPanel.cpp" line="648"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="551"/>
@@ -389,17 +389,17 @@
     <message>
         <location filename="../../src/BoardPanel.cpp" line="556"/>
         <source>CAPE CIN</source>
-        <translation type="unfinished"></translation>
+        <translation>CAPE CIN</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="558"/>
         <source>Reflectivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="560"/>
         <source>Waves</source>
-        <translation type="unfinished"></translation>
+        <translation>Onde</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="697"/>
@@ -409,17 +409,17 @@
     <message>
         <location filename="../../src/BoardPanel.cpp" line="711"/>
         <source>CIN</source>
-        <translation type="unfinished"></translation>
+        <translation>CIN</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="713"/>
         <source>J/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation>J/kg</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="703"/>
         <source>Composite Reflectivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività composita</translation>
     </message>
     <message>
         <location filename="../../src/BoardPanel.cpp" line="554"/>
@@ -438,7 +438,7 @@
     <message>
         <location filename="../../src/GUI/ColorEditorWidget.ui" line="141"/>
         <source>Reset</source>
-        <translation type="unfinished">Reset</translation>
+        <translation>Ripristina</translation>
     </message>
 </context>
 <context>
@@ -446,7 +446,7 @@
     <message>
         <location filename="../../src/ColorScaleWidget.cpp" line="137"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Colori</translation>
     </message>
 </context>
 <context>
@@ -460,7 +460,7 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="194"/>
         <source>MSL</source>
-        <translation type="unfinished">MSL</translation>
+        <translation>MSL</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="196"/>
@@ -490,22 +490,22 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="201"/>
         <source>Current (Vx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente (Vx)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="202"/>
         <source>Current (Vy)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente (Vy)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="203"/>
         <source>Current (direction)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente (direzione)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="204"/>
         <source>Current (speed)</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente (velocità)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="205"/>
@@ -520,12 +520,12 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="207"/>
         <source>Wind (direction)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vento (direzione)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="208"/>
         <source>Wind (speed)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vento (velocità)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="209"/>
@@ -560,17 +560,17 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="215"/>
         <source>Cloud cover (low)</source>
-        <translation type="unfinished"></translation>
+        <translation>Copertura nuvolosa (bassa)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="216"/>
         <source>Cloud cover (middle)</source>
-        <translation type="unfinished"></translation>
+        <translation>Copertura nuvolosa (media)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="217"/>
         <source>Cloud cover (high)</source>
-        <translation type="unfinished"></translation>
+        <translation>Copertura nuvolosa (alta)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="218"/>
@@ -590,12 +590,12 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="221"/>
         <source>CIN</source>
-        <translation type="unfinished"></translation>
+        <translation>CIN</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="223"/>
         <source>Composite Reflectivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività composita</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="225"/>
@@ -610,162 +610,162 @@
     <message>
         <location filename="../../src/DataQString.cpp" line="228"/>
         <source>Theta-e</source>
-        <translation type="unfinished">Theta-e</translation>
+        <translation>Theta-e</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="233"/>
         <source>Wind gust (Vx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica (Vx)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="234"/>
         <source>Wind gust (VY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica (Vy)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="235"/>
         <source>Current direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione corrente</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="236"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="238"/>
         <source>Significant wave height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza d&apos;onda significativa</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="239"/>
         <source>Combined wind waves and swell direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione onde di vento e mareggiate combinate</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="240"/>
         <source>Combined wind waves and swell mean period</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo medio onde di vento e mareggiate combinate</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="241"/>
         <source>Wind wave direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione onda di vento</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="242"/>
         <source>Wind wave height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza onda di vento</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="243"/>
         <source>Wind wave period</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo onda di vento</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="244"/>
         <source>Swell wave direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="245"/>
         <source>Swell wave height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="246"/>
         <source>Swell wave period</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="247"/>
         <source>Primary wave direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione onda primaria</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="248"/>
         <source>Primary wave period</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo onda primaria</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="249"/>
         <source>Secondary wave direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione onda secondaria</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="250"/>
         <source>Secondary wave period</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo onda secondaria</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="254"/>
         <source>Whitecap probability</source>
-        <translation type="unfinished"></translation>
+        <translation>Probabilità creste bianche</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="256"/>
         <source>Wind waves and swell</source>
-        <translation type="unfinished"></translation>
+        <translation>Onde di vento e mareggiate</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="260"/>
         <source>Primary wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda primaria</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="261"/>
         <source>Secondary wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda secondaria</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="251"/>
         <source>Maximum wave direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione onda massima</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="252"/>
         <source>Maximum wave height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza d&apos;onda massima</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="253"/>
         <source>Maximum wave period</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo onda massima</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="195"/>
         <source>Geopotential height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza geopotenziale</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="226"/>
         <source>Wind (jet stream)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vento (corrente a getto)</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="231"/>
         <source>Absolute wind gust</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica assoluta</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="232"/>
         <source>Relative wind gust</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica relativa</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="257"/>
         <source>Maximum wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda massima</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="258"/>
         <source>Swell</source>
-        <translation type="unfinished"></translation>
+        <translation>Mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/DataQString.cpp" line="259"/>
         <source>Wind wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda di vento</translation>
     </message>
 </context>
 <context>
@@ -869,7 +869,7 @@
     <message>
         <location filename="../../src/DialogFonts.cpp" line="97"/>
         <source>Choice of fonts</source>
-        <translation type="unfinished"></translation>
+        <translation>Scelta dei caratteri</translation>
     </message>
     <message>
         <location filename="../../src/DialogFonts.cpp" line="187"/>
@@ -952,7 +952,7 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1149"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1534"/>
         <source>Last</source>
-        <translation type="unfinished"></translation>
+        <translation>Ultimo</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="473"/>
@@ -969,7 +969,7 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1150"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1535"/>
         <source>0 hr</source>
-        <translation type="unfinished"></translation>
+        <translation>0 h</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="474"/>
@@ -981,7 +981,7 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1151"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1536"/>
         <source>6 hr</source>
-        <translation type="unfinished"></translation>
+        <translation>6 h</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="475"/>
@@ -998,7 +998,7 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1152"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1537"/>
         <source>12 hr</source>
-        <translation type="unfinished"></translation>
+        <translation>12 h</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="476"/>
@@ -1010,23 +1010,23 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1153"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1538"/>
         <source>18 hr</source>
-        <translation type="unfinished"></translation>
+        <translation>18 h</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1337"/>
         <source> (max 50 MB) - NOTE: No sfc. or alt. parameters are selected!</source>
-        <translation type="unfinished"></translation>
+        <translation> (max 50 MB) - NOTA: nessun parametro di superficie o quota selezionato!</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1339"/>
         <source> (max 50 MB)</source>
-        <translation type="unfinished"></translation>
+        <translation> (max 50 MB)</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1483"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1495"/>
         <source>None</source>
-        <translation type="unfinished">Nessuno</translation>
+        <translation>Nessuno</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1552"/>
@@ -1042,12 +1042,12 @@
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1554"/>
         <source>total</source>
-        <translation type="unfinished"></translation>
+        <translation>totale</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1556"/>
         <source>layers</source>
-        <translation type="unfinished"></translation>
+        <translation>livelli</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1562"/>
@@ -1057,47 +1057,47 @@
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1741"/>
         <source>Run cycle:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ciclo di esecuzione:</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1790"/>
         <source>Surface Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati di superficie</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1801"/>
         <source>Warning: Selecting this data significantly increases the size of the GRIB file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Attenzione: selezionare questi dati aumenta notevolmente la dimensione del file GRIB.</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1828"/>
         <source>Altitude Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati in quota</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1846"/>
         <source>Wave Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati onda</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1641"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Tutti</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1651"/>
         <source>Significant height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza significativa</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1653"/>
         <source>Swell</source>
-        <translation type="unfinished"></translation>
+        <translation>Mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1655"/>
         <source>Wind waves</source>
-        <translation type="unfinished"></translation>
+        <translation>Onde di vento</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1667"/>
@@ -1142,17 +1142,17 @@
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="299"/>
         <source>kb/s</source>
-        <translation type="unfinished"></translation>
+        <translation>kb/s</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="303"/>
         <source>Mb/s</source>
-        <translation type="unfinished"></translation>
+        <translation>Mb/s</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="306"/>
         <source>Size: %1 kb      Done: %2 ko at %3 %4</source>
-        <translation type="unfinished"></translation>
+        <translation>Dimensione: %1 kb      Scaricati: %2 kB a %3 %4</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1548"/>
@@ -1163,7 +1163,7 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1337"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1339"/>
         <source>Size: ≃ </source>
-        <translation type="unfinished"></translation>
+        <translation>Dimensione: ≃ </translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1550"/>
@@ -1183,33 +1183,33 @@
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1575"/>
         <source>CAPE</source>
-        <translation type="unfinished">CAPE</translation>
+        <translation>CAPE</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1575"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1577"/>
         <source>surface</source>
-        <translation type="unfinished">suolo</translation>
+        <translation>suolo</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1577"/>
         <source>CIN</source>
-        <translation type="unfinished"></translation>
+        <translation>CIN</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1579"/>
         <source>Reflectivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1579"/>
         <source>atmosphere</source>
-        <translation type="unfinished">atmosfera</translation>
+        <translation>atmosfera</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1581"/>
         <source>Wind gust (surface)</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica di vento (superficie)</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1607"/>
@@ -1221,62 +1221,62 @@
         <location filename="../../src/DialogLoadGRIB.cpp" line="1630"/>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1633"/>
         <source>mb</source>
-        <translation type="unfinished"></translation>
+        <translation>mb</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1637"/>
         <source>Skewt-T</source>
-        <translation type="unfinished"></translation>
+        <translation>SkewT</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1663"/>
         <source>Download</source>
-        <translation type="unfinished">Scarica</translation>
+        <translation>Scarica</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1669"/>
         <source>Connection</source>
-        <translation type="unfinished"></translation>
+        <translation>Connessione</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1702"/>
         <source>Atmospheric Model :</source>
-        <translation type="unfinished"></translation>
+        <translation>Modello atmosferico :</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1710"/>
         <source>Wave Model :</source>
-        <translation type="unfinished"></translation>
+        <translation>Modello onde :</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1723"/>
         <source>Resolution:</source>
-        <translation type="unfinished"></translation>
+        <translation>Risoluzione:</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1725"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1729"/>
         <source>Interval:</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallo:</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1731"/>
         <source>hours</source>
-        <translation type="unfinished"></translation>
+        <translation>ore</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1735"/>
         <source>Period:</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo:</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1737"/>
         <source>days</source>
-        <translation type="unfinished"></translation>
+        <translation>giorni</translation>
     </message>
     <message>
         <location filename="../../src/DialogLoadGRIB.cpp" line="1571"/>
@@ -1294,12 +1294,12 @@
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="248"/>
         <source>Wind gust</source>
-        <translation></translation>
+        <translation>Raffica di vento</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="249"/>
         <source>Current</source>
-        <translation></translation>
+        <translation>Corrente</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="250"/>
@@ -1344,17 +1344,17 @@
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="269"/>
         <source>CIN (surface)</source>
-        <translation></translation>
+        <translation>CIN (superficie)</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="271"/>
         <source>Composite Reflectivity (atm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività composita (atm)</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="272"/>
         <source>SkewT-LogP</source>
-        <translation></translation>
+        <translation>SkewT-LogP</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="274"/>
@@ -1364,7 +1364,7 @@
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="274"/>
         <source>surface</source>
-        <translation type="unfinished">suolo</translation>
+        <translation>suolo</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="275"/>
@@ -1520,7 +1520,7 @@
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="323"/>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="324"/>
         <source>Waves</source>
-        <translation type="unfinished"></translation>
+        <translation>Onde</translation>
     </message>
     <message>
         <location filename="../../src/MeteotableOptionsDialog.cpp" line="263"/>
@@ -1593,22 +1593,22 @@
     <message>
         <location filename="../../src/DialogProxy.cpp" line="163"/>
         <source>Proxy type: </source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo di proxy: </translation>
     </message>
     <message>
         <location filename="../../src/DialogProxy.cpp" line="167"/>
         <source>System default proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>Proxy predefinito di sistema</translation>
     </message>
     <message>
         <location filename="../../src/DialogProxy.cpp" line="168"/>
         <source>HTTP proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>Proxy HTTP</translation>
     </message>
     <message>
         <location filename="../../src/DialogProxy.cpp" line="169"/>
         <source>SOCKS5 proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>Proxy SOCKS5</translation>
     </message>
     <message>
         <location filename="../../src/DialogProxy.cpp" line="177"/>
@@ -1642,22 +1642,22 @@
         <location filename="../../src/DialogSelectMetar.cpp" line="34"/>
         <location filename="../../src/DialogSelectMetar.cpp" line="45"/>
         <source>METAR stations</source>
-        <translation type="unfinished"></translation>
+        <translation>Stazioni METAR</translation>
     </message>
     <message>
         <location filename="../../src/DialogSelectMetar.cpp" line="58"/>
         <source>Ok</source>
-        <translation type="unfinished">Ok</translation>
+        <translation>Ok</translation>
     </message>
     <message>
         <location filename="../../src/DialogSelectMetar.cpp" line="126"/>
         <source>METAR Stations</source>
-        <translation type="unfinished"></translation>
+        <translation>Stazioni METAR</translation>
     </message>
     <message>
         <location filename="../../src/DialogSelectMetar.cpp" line="126"/>
         <source>Name</source>
-        <translation type="unfinished">Nome</translation>
+        <translation>Nome</translation>
     </message>
 </context>
 <context>
@@ -1670,7 +1670,7 @@
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="49"/>
         <source>File server status</source>
-        <translation type="unfinished"></translation>
+        <translation>Stato del server file</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="62"/>
@@ -1685,42 +1685,42 @@
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="107"/>
         <source>error</source>
-        <translation type="unfinished"></translation>
+        <translation>errore</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="112"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="133"/>
         <source>Working</source>
-        <translation type="unfinished"></translation>
+        <translation>Funzionante</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="135"/>
         <source>Waiting</source>
-        <translation type="unfinished"></translation>
+        <translation>In attesa</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="183"/>
         <source>Global</source>
-        <translation type="unfinished"></translation>
+        <translation>Globale</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="189"/>
         <source>Regional</source>
-        <translation type="unfinished"></translation>
+        <translation>Regionale</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="240"/>
         <source>Update time :</source>
-        <translation type="unfinished"></translation>
+        <translation>Ora aggiornamento :</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="247"/>
         <source>Activity :</source>
-        <translation type="unfinished"></translation>
+        <translation>Attività :</translation>
     </message>
     <message>
         <location filename="../../src/DialogServerStatus.cpp" line="167"/>
@@ -1898,7 +1898,7 @@
     <message>
         <location filename="../../src/DialogUnits.cpp" line="176"/>
         <source>Current speed :</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocità corrente :</translation>
     </message>
     <message>
         <location filename="../../src/DialogUnits.cpp" line="236"/>
@@ -1959,7 +1959,7 @@
     <message>
         <location filename="../../src/DialogUnits.cpp" line="303"/>
         <source>Current hour seen by xygrib with those parameters :</source>
-        <translation type="unfinished"></translation>
+        <translation>Ora corrente visualizzata da XyGrib con questi parametri :</translation>
     </message>
     <message>
         <location filename="../../src/DialogUnits.cpp" line="304"/>
@@ -1992,17 +1992,17 @@
     <message>
         <location filename="../../src/FileLoaderGRIB.cpp" line="230"/>
         <source>Preparing file on server... Please wait...</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparazione del file sul server... Attendere...</translation>
     </message>
     <message>
         <location filename="../../src/FileLoaderGRIB.cpp" line="268"/>
         <source>Bad Request</source>
-        <translation type="unfinished"></translation>
+        <translation>Richiesta non valida</translation>
     </message>
     <message>
         <location filename="../../src/FileLoaderGRIB.cpp" line="268"/>
         <source>No atmospheric or wave parameters were selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Nessun parametro atmosferico o onda selezionato</translation>
     </message>
     <message>
         <location filename="../../src/FileLoaderGRIB.cpp" line="333"/>
@@ -2012,7 +2012,7 @@
     <message>
         <location filename="../../src/FileLoaderGRIB.cpp" line="359"/>
         <source>Empty file.</source>
-        <translation type="unfinished"></translation>
+        <translation>File vuoto.</translation>
     </message>
     <message>
         <location filename="../../src/FileLoaderGRIB.cpp" line="362"/>
@@ -2054,7 +2054,7 @@
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="52"/>
         <source>Isotherms (altitude) :</source>
-        <translation type="unfinished"></translation>
+        <translation>Isoterme (quota) :</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="74"/>
@@ -2094,7 +2094,7 @@
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="286"/>
         <source>Isotherms 0°C :</source>
-        <translation type="unfinished"></translation>
+        <translation>Isoterme 0°C :</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="328"/>
@@ -2104,12 +2104,12 @@
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="377"/>
         <source>Theta-e :</source>
-        <translation type="unfinished"></translation>
+        <translation>Theta-e :</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="403"/>
         <source>Geopotentials :</source>
-        <translation type="unfinished"></translation>
+        <translation>Geopotenziali :</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GraphicsParamsDialog.ui" line="479"/>
@@ -2160,77 +2160,77 @@
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="13"/>
         <source>Réglages des Météotables</source>
-        <translation type="unfinished"></translation>
+        <translation>Impostazioni tabelle meteo</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="43"/>
         <source>Vent</source>
-        <translation type="unfinished"></translation>
+        <translation>Vento</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="56"/>
         <source>Précipitations</source>
-        <translation type="unfinished"></translation>
+        <translation>Precipitazioni</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="69"/>
         <source>Nébulosité</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuvolosità</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="82"/>
         <source>Température</source>
-        <translation type="unfinished"></translation>
+        <translation>Temperatura</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="95"/>
         <source>Pression</source>
-        <translation type="unfinished"></translation>
+        <translation>Pressione</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="108"/>
         <source>Point de rosée</source>
-        <translation type="unfinished"></translation>
+        <translation>Punto di rugiada</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="121"/>
         <source>Ecart température-point de rosée</source>
-        <translation type="unfinished"></translation>
+        <translation>Differenza temperatura-punto di rugiada</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="134"/>
         <source>Isotherme 0°C</source>
-        <translation type="unfinished"></translation>
+        <translation>Isoterma 0°C</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="147"/>
         <source>Neige (chute possible)</source>
-        <translation type="unfinished"></translation>
+        <translation>Neve (possibile caduta)</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="160"/>
         <source>Neige (hauteur)</source>
-        <translation type="unfinished"></translation>
+        <translation>Neve (spessore)</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="173"/>
         <source>Pluie verglaçante (chute possible)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pioggia gelata (possibile caduta)</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="186"/>
         <source>Température potentielle</source>
-        <translation type="unfinished"></translation>
+        <translation>Temperatura potenziale</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="203"/>
         <source>Valider</source>
-        <translation type="unfinished"></translation>
+        <translation>Convalida</translation>
     </message>
     <message>
         <location filename="../../src/GUI/GribLoadDialog.ui" line="210"/>
         <source>Annuler</source>
-        <translation type="unfinished"></translation>
+        <translation>Annulla</translation>
     </message>
 </context>
 <context>
@@ -2238,33 +2238,33 @@
     <message>
         <location filename="../../src/ImageWriter.cpp" line="193"/>
         <source>Save JPEG image</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva immagine JPEG</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="195"/>
         <location filename="../../src/ImageWriter.cpp" line="250"/>
         <source>Images (*.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Immagini (*.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="248"/>
         <source>Save all images (JPEG)</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva tutte le immagini (JPEG)</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="264"/>
         <source>Save all images</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva tutte le immagini</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="265"/>
         <source>This operation will create %1 files :</source>
-        <translation type="unfinished"></translation>
+        <translation>Questa operazione creerà %1 file :</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="269"/>
         <source>Warning: existing files will be deleted !</source>
-        <translation type="unfinished"></translation>
+        <translation>Attenzione: i file esistenti verranno eliminati !</translation>
     </message>
 </context>
 <context>
@@ -2273,42 +2273,42 @@
         <location filename="../../src/ImageWriter.cpp" line="35"/>
         <location filename="../../src/ImageWriter.cpp" line="36"/>
         <source>Image parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Parametri immagine</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="66"/>
         <source>Current size</source>
-        <translation type="unfinished"></translation>
+        <translation>Dimensione attuale</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="67"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Larghezza</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="68"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="69"/>
         <source>Quality</source>
-        <translation type="unfinished"></translation>
+        <translation>Qualità</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="70"/>
         <source>Resize after</source>
-        <translation type="unfinished"></translation>
+        <translation>Ridimensiona dopo</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="71"/>
         <source>Display date cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra cursore data</translation>
     </message>
     <message>
         <location filename="../../src/ImageWriter.cpp" line="72"/>
         <source>Display color scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra scala colori</translation>
     </message>
 </context>
 <context>
@@ -2321,7 +2321,7 @@
     <message>
         <location filename="../../src/GUI/LineEditorWidget.ui" line="160"/>
         <source>Reset</source>
-        <translation type="unfinished">Reset</translation>
+        <translation>Ripristina</translation>
     </message>
 </context>
 <context>
@@ -2329,7 +2329,7 @@
     <message>
         <location filename="../../src/LongTaskProgress.cpp" line="43"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Apri file</translation>
     </message>
 </context>
 <context>
@@ -2356,17 +2356,17 @@
     <message>
         <location filename="../../src/MainWindow.cpp" line="989"/>
         <source>The header of this GRIB file do not respect standard format.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;intestazione di questo file GRIB non rispetta il formato standard.</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="991"/>
         <source>Despite efforts to interpret it, output may be incorrect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nonostante i tentativi di interpretarla, il risultato potrebbe essere errato.</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="993"/>
         <source>Please inform the supplier of this file that the GDS section of the file header is ambiguous, particularly about data position.</source>
-        <translation type="unfinished"></translation>
+        <translation>Informare il fornitore di questo file che la sezione GDS dell&apos;intestazione è ambigua, in particolare riguardo alla posizione dei dati.</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1014"/>
@@ -2381,8 +2381,8 @@
     <message>
         <location filename="../src/MainWindow.cpp" line="996"/>
         <location filename="../src/MainWindow.cpp" line="998"/>
-        <source></source>
-        <translation></translation>
+        <source/>
+        <translation/>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1555"/>
@@ -2464,67 +2464,67 @@
         <location filename="../../src/MainWindow.cpp" line="2532"/>
         <location filename="../../src/MainWindow.cpp" line="2540"/>
         <source>Failure</source>
-        <translation type="unfinished"></translation>
+        <translation>Errore</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2526"/>
         <source>It is recommended to exit XyGrib while running the Maintenance Tool. Do you wish to exit XyGrib?</source>
-        <translation type="unfinished"></translation>
+        <translation>Si consiglia di chiudere XyGrib durante l&apos;esecuzione dello strumento di manutenzione. Uscire da XyGrib?</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2527"/>
         <source>Exit XyGrib?</source>
-        <translation type="unfinished"></translation>
+        <translation>Uscire da XyGrib?</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2595"/>
         <source>An updated version is available</source>
-        <translation type="unfinished"></translation>
+        <translation>È disponibile una versione aggiornata</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2599"/>
         <source>A new version</source>
-        <translation type="unfinished"></translation>
+        <translation>Una nuova versione</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2600"/>
         <source>is available for update.</source>
-        <translation type="unfinished"></translation>
+        <translation>è disponibile per l&apos;aggiornamento.</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2601"/>
         <source>Please use the XyGrib Maintenance Tool to upgrade. It can be activated from the Help Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilizzare lo strumento di manutenzione di XyGrib per aggiornare. È attivabile dal menu Aiuto</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2613"/>
         <source>Version is up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>La versione è aggiornata</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2614"/>
         <source>You have version</source>
-        <translation type="unfinished"></translation>
+        <translation>Si dispone della versione</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2615"/>
         <source>which is the most current version</source>
-        <translation type="unfinished"></translation>
+        <translation>che è la versione più recente</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="2629"/>
         <source>Network Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Errore di rete</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="986"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Attenzione</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1015"/>
         <source>It&apos;s not a GRIB file,</source>
-        <translation type="unfinished"></translation>
+        <translation>Non è un file GRIB,</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1652"/>
@@ -2591,32 +2591,32 @@
     <message>
         <location filename="../../src/MainWindow.cpp" line="1546"/>
         <source>Help is available at</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;aiuto è disponibile su</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1556"/>
         <source>XyGrib : GRIB files visualization</source>
-        <translation type="unfinished"></translation>
+        <translation>XyGrib : visualizzazione di file GRIB</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1561"/>
         <source>https://OpenGribs.org</source>
-        <translation type="unfinished"></translation>
+        <translation>https://OpenGribs.org</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1712"/>
         <source>Available data :</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati disponibili :</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1852"/>
         <source>Change Skin</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambia tema</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1853"/>
         <source>For skin change to take effect XyGrib needs to be restarted</source>
-        <translation type="unfinished"></translation>
+        <translation>Per applicare il cambio di tema è necessario riavviare XyGrib</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="1863"/>
@@ -2637,7 +2637,7 @@
         <location filename="../../src/MainWindow.cpp" line="2532"/>
         <location filename="../../src/MainWindow.cpp" line="2540"/>
         <source>Unable to find the XyGrib Maintenance Tool. Please start it from the desktop facilities</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile trovare lo strumento di manutenzione di XyGrib. Avviarlo dalle applicazioni del desktop</translation>
     </message>
     <message>
         <location filename="../../src/MainWindow.cpp" line="205"/>
@@ -2684,7 +2684,7 @@
     <message>
         <location filename="../../src/MapDrawer.cpp" line="665"/>
         <source>Data: </source>
-        <translation type="unfinished"></translation>
+        <translation>Dati: </translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="671"/>
@@ -2699,23 +2699,23 @@
     <message>
         <location filename="../../src/MapDrawer.cpp" line="677"/>
         <source>Isotherms</source>
-        <translation type="unfinished"></translation>
+        <translation>Isoterme</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="677"/>
         <location filename="../../src/MapDrawer.cpp" line="679"/>
         <source>(°C)</source>
-        <translation type="unfinished"></translation>
+        <translation>(°C)</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="679"/>
         <source>Theta-e</source>
-        <translation type="unfinished">Theta-e</translation>
+        <translation>Theta-e</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="683"/>
         <source>Temperature label</source>
-        <translation type="unfinished"></translation>
+        <translation>Etichetta temperatura</translation>
     </message>
     <message>
         <source>Temperature</source>
@@ -2734,42 +2734,42 @@
     <message>
         <location filename="../../src/MapDrawer.cpp" line="697"/>
         <source>Current arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce corrente</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="701"/>
         <source>Combined wind and swell wave arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce onde di vento e mareggiate combinate</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="704"/>
         <source>Primary wave arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce onda primaria</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="707"/>
         <source>Secondary wave arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce onda secondaria</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="710"/>
         <source>Maximum wave arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce onda massima</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="713"/>
         <source>Swell arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="716"/>
         <source>Wind wave arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce onda di vento</translation>
     </message>
     <message>
         <location filename="../../src/MapDrawer.cpp" line="798"/>
         <source>XyGrib</source>
-        <translation type="unfinished"></translation>
+        <translation>XyGrib</translation>
     </message>
 </context>
 <context>
@@ -2806,12 +2806,12 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="402"/>
         <source>Internet parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Parametri Internet</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="415"/>
         <source>Dark Skin</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema scuro</translation>
     </message>
     <message>
         <source>Ctrl+G</source>
@@ -2941,12 +2941,12 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="113"/>
         <source>Gusts</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffiche</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="156"/>
         <source>Absolute Gust speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocità raffica assoluta</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="167"/>
@@ -3026,32 +3026,32 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="368"/>
         <source>Combined wave and swell</source>
-        <translation type="unfinished"></translation>
+        <translation>Onde e mareggiata combinate</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="380"/>
         <source>Current map</source>
-        <translation type="unfinished"></translation>
+        <translation>Mappa corrente</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="363"/>
         <source>Significant wave height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza d&apos;onda significativa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="364"/>
         <source>Maximum wave height</source>
-        <translation type="unfinished"></translation>
+        <translation>Altezza d&apos;onda massima</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="381"/>
         <source>Current arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce corrente</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="382"/>
         <source>Show current arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra frecce corrente</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="186"/>
@@ -3071,22 +3071,22 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="141"/>
         <source>NOAA-GFS</source>
-        <translation type="unfinished"></translation>
+        <translation>NOAA-GFS</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="377"/>
         <source>Duplicate missing wave records</source>
-        <translation type="unfinished"></translation>
+        <translation>Duplica i record onda mancanti</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="150"/>
         <source>Thin wind arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce del vento sottili</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="384"/>
         <source>Current arrows on Grib grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce corrente sulla griglia GRIB</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="160"/>
@@ -3097,13 +3097,13 @@
         <location filename="../../src/MenuBar.cpp" line="161"/>
         <location filename="../../src/MenuBar.cpp" line="162"/>
         <source>Show color scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra scala colori</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="403"/>
         <location filename="../../src/MenuBar.cpp" line="404"/>
         <source>Show values panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra pannello valori</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="285"/>
@@ -3113,178 +3113,178 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="83"/>
         <source>New instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuova istanza</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="109"/>
         <source>Weather map</source>
-        <translation type="unfinished"></translation>
+        <translation>Mappa meteorologica</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="112"/>
         <source>Wind</source>
-        <translation type="unfinished">Vento</translation>
+        <translation>Vento</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="114"/>
         <source>Precipitation</source>
-        <translation type="unfinished">Precipitazioni</translation>
+        <translation>Precipitazioni</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="116"/>
         <source>Relative humidity</source>
-        <translation type="unfinished">Umidità relativa</translation>
+        <translation>Umidità relativa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="122"/>
         <source>CAPE</source>
-        <translation type="unfinished">CAPE</translation>
+        <translation>CAPE</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="123"/>
         <source>CIN</source>
-        <translation type="unfinished"></translation>
+        <translation>CIN</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="125"/>
         <source>Reflectivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="126"/>
         <source>Theta-e</source>
-        <translation type="unfinished">Theta-e</translation>
+        <translation>Theta-e</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="126"/>
         <source>Equivalent potential temperature</source>
-        <translation type="unfinished"></translation>
+        <translation>Temperatura potenziale equivalente</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="136"/>
         <source>Weather Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Opzioni meteo</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="154"/>
         <source>Jet stream colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Colori corrente a getto</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="177"/>
         <source>600 hPa (≈ 4200 m)</source>
-        <translation></translation>
+        <translation>600 hPa (≈ 4200 m)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="179"/>
         <source>400 hPa (≈ 7200 m)</source>
-        <translation></translation>
+        <translation>400 hPa (≈ 7200 m)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="184"/>
         <source>Isolines</source>
-        <translation type="unfinished"></translation>
+        <translation>Isoline</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="218"/>
         <source>Isotherms (altitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>Isoterme (quota)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="221"/>
         <source>2 m</source>
-        <translation type="unfinished"></translation>
+        <translation>2 m</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="222"/>
         <location filename="../../src/MenuBar.cpp" line="243"/>
         <location filename="../../src/MenuBar.cpp" line="267"/>
         <source>925 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>925 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="223"/>
         <location filename="../../src/MenuBar.cpp" line="244"/>
         <location filename="../../src/MenuBar.cpp" line="268"/>
         <source>850 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>850 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="224"/>
         <location filename="../../src/MenuBar.cpp" line="245"/>
         <location filename="../../src/MenuBar.cpp" line="269"/>
         <source>700 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>700 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="225"/>
         <location filename="../../src/MenuBar.cpp" line="246"/>
         <location filename="../../src/MenuBar.cpp" line="270"/>
         <source>600 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>600 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="226"/>
         <location filename="../../src/MenuBar.cpp" line="247"/>
         <location filename="../../src/MenuBar.cpp" line="271"/>
         <source>500 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>500 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="227"/>
         <location filename="../../src/MenuBar.cpp" line="248"/>
         <location filename="../../src/MenuBar.cpp" line="272"/>
         <source>400 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>400 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="228"/>
         <location filename="../../src/MenuBar.cpp" line="249"/>
         <location filename="../../src/MenuBar.cpp" line="273"/>
         <source>300 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>300 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="229"/>
         <location filename="../../src/MenuBar.cpp" line="250"/>
         <location filename="../../src/MenuBar.cpp" line="274"/>
         <source>200 hpa</source>
-        <translation type="unfinished"></translation>
+        <translation>200 hPa</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="230"/>
         <source>Isotherms spacing (°C)</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallo isoterme (°C)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="237"/>
         <source>Isotherms labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Etichette isoterme</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="240"/>
         <source>Geopotential altitude</source>
-        <translation type="unfinished">Altezza geopotenziale</translation>
+        <translation>Altezza geopotenziale</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="251"/>
         <source>Geopotentials spacing (m)</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallo geopotenziali (m)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="264"/>
         <source>Theta-e (altitude)</source>
-        <translation type="unfinished"></translation>
+        <translation>Theta-e (quota)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="275"/>
         <source>Theta-e spacing (°C)</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallo Theta-e (°C)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="282"/>
         <source>Theta-e labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Etichette Theta-e</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="289"/>
@@ -3303,12 +3303,12 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="308"/>
         <source>Auto zoom on grib area</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom automatico sull&apos;area GRIB</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="309"/>
         <source>Automatic zoom on grib area after file loading</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom automatico sull&apos;area GRIB dopo il caricamento del file</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="312"/>
@@ -3333,32 +3333,32 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="323"/>
         <source>Level 5</source>
-        <translation type="unfinished">Livello 5</translation>
+        <translation>Livello 5</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="325"/>
         <source>Find a city...</source>
-        <translation type="unfinished"></translation>
+        <translation>Trova una città...</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="328"/>
         <source>METAR: show stations</source>
-        <translation type="unfinished"></translation>
+        <translation>METAR: mostra stazioni</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="328"/>
         <source>Display METAR stations</source>
-        <translation type="unfinished"></translation>
+        <translation>Visualizza stazioni METAR</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="329"/>
         <source>METAR: select stations</source>
-        <translation type="unfinished"></translation>
+        <translation>METAR: seleziona stazioni</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="329"/>
         <source>Select METAR stations</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona stazioni METAR</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="333"/>
@@ -3425,72 +3425,72 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="366"/>
         <source>Waves arrows</source>
-        <translation type="unfinished"></translation>
+        <translation>Frecce onde</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="369"/>
         <source>Maximum wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda massima</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="370"/>
         <source>Swell</source>
-        <translation type="unfinished"></translation>
+        <translation>Mareggiata</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="371"/>
         <source>Wind wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda di vento</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="372"/>
         <source>Primary wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda primaria</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="373"/>
         <source>Secondary wave</source>
-        <translation type="unfinished"></translation>
+        <translation>Onda secondaria</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="419"/>
         <source>Click to Pan</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic per spostare</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="439"/>
         <source>About Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Informazioni su Qt</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="475"/>
         <source>Toggle click to pan</source>
-        <translation type="unfinished"></translation>
+        <translation>Attiva/disattiva clic per spostare</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="436"/>
         <source>Run XyGrib Maintenance Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Esegui strumento di manutenzione XyGrib</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="437"/>
         <source>To add, update or remove XyGrib components</source>
-        <translation type="unfinished"></translation>
+        <translation>Per aggiungere, aggiornare o rimuovere componenti di XyGrib</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="465"/>
         <source>Show Model Limits</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra limiti modello</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="477"/>
         <source>Toggle click to select</source>
-        <translation type="unfinished"></translation>
+        <translation>Attiva/disattiva clic per selezionare</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="516"/>
         <source>SkewT-LogP diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Diagramma SkewT-LogP</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="400"/>
@@ -3523,7 +3523,7 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="424"/>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Lingua</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="427"/>
@@ -3553,17 +3553,17 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="365"/>
         <source>Whitecap probability</source>
-        <translation type="unfinished"></translation>
+        <translation>Probabilità creste bianche</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="201"/>
         <source>Show Low (L) and Hight (H) pressure points</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra punti di pressione bassa (L) e alta (H)</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="84"/>
         <source>Open a new xyGrib instance</source>
-        <translation type="unfinished"></translation>
+        <translation>Apri una nuova istanza di XyGrib</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="117"/>
@@ -3661,12 +3661,12 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="432"/>
         <source>About XyGrib</source>
-        <translation type="unfinished"></translation>
+        <translation>Informazioni su XyGrib</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="433"/>
         <source>Check for updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Controlla aggiornamenti</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="514"/>
@@ -3767,7 +3767,7 @@
     <message>
         <location filename="../../src/MenuBar.cpp" line="204"/>
         <source>Isotherms 0°C</source>
-        <translation type="unfinished">Isoterma 0°C</translation>
+        <translation>Isoterme 0°C</translation>
     </message>
     <message>
         <location filename="../../src/MenuBar.cpp" line="209"/>
@@ -3954,52 +3954,52 @@ Punto al di fuori dell&apos;area del file GRIB.</translation>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="171"/>
         <source>Options</source>
-        <translation type="unfinished">Opzioni</translation>
+        <translation>Opzioni</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="172"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="240"/>
         <source>Save SYLK file</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva file SYLK</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="253"/>
         <source>Can&apos;t write file.</source>
-        <translation type="unfinished">Impossibile scrivere il file.</translation>
+        <translation>Impossibile scrivere il file.</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="425"/>
         <location filename="../../src/MeteoTable.cpp" line="430"/>
         <source>Wind</source>
-        <translation type="unfinished">Vento</translation>
+        <translation>Vento</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="425"/>
         <location filename="../../src/MeteoTable.cpp" line="458"/>
         <source>speed</source>
-        <translation type="unfinished"></translation>
+        <translation>velocità</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="430"/>
         <location filename="../../src/MeteoTable.cpp" line="463"/>
         <source>direction</source>
-        <translation type="unfinished"></translation>
+        <translation>direzione</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="432"/>
         <location filename="../../src/MeteoTable.cpp" line="465"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="458"/>
         <location filename="../../src/MeteoTable.cpp" line="463"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTable.cpp" line="151"/>
@@ -4036,12 +4036,12 @@ Punto al di fuori dell&apos;area del file GRIB.</translation>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="776"/>
         <source>CIN (surface)</source>
-        <translation type="unfinished"></translation>
+        <translation>CIN (superficie)</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="799"/>
         <source>Reflectivity (entire atmos)</source>
-        <translation type="unfinished"></translation>
+        <translation>Riflettività (intera atmosfera)</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="822"/>
@@ -4061,7 +4061,7 @@ Punto al di fuori dell&apos;area del file GRIB.</translation>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="929"/>
         <source>SkewT-LogP</source>
-        <translation type="unfinished"></translation>
+        <translation>SkewT-LogP</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="539"/>
@@ -4097,17 +4097,17 @@ Punto al di fuori dell&apos;area del file GRIB.</translation>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="160"/>
         <source>Sun</source>
-        <translation type="unfinished"></translation>
+        <translation>Sole</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="160"/>
         <source>Moon</source>
-        <translation type="unfinished"></translation>
+        <translation>Luna</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="340"/>
         <source>Whitecap (prob)</source>
-        <translation type="unfinished"></translation>
+        <translation>Creste (prob)</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="494"/>
@@ -4117,12 +4117,12 @@ Punto al di fuori dell&apos;area del file GRIB.</translation>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="573"/>
         <source>Current</source>
-        <translation type="unfinished"></translation>
+        <translation>Corrente</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="602"/>
         <source>Wind gust</source>
-        <translation type="unfinished"></translation>
+        <translation>Raffica di vento</translation>
     </message>
     <message>
         <location filename="../../src/MeteoTableWidget.cpp" line="660"/>
@@ -4170,12 +4170,12 @@ Punto al di fuori dell&apos;area del file GRIB.</translation>
     <message>
         <location filename="../../src/GUI/MeteotableOptionsDialog.ui" line="132"/>
         <source>Sun and Moon almanac:</source>
-        <translation type="unfinished"></translation>
+        <translation>Almanacco Sole e Luna:</translation>
     </message>
     <message>
         <location filename="../../src/GUI/MeteotableOptionsDialog.ui" line="216"/>
         <source>Available data</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati disponibili</translation>
     </message>
     <message>
         <location filename="../../src/GUI/MeteotableOptionsDialog.ui" line="241"/>
@@ -4285,7 +4285,7 @@ Procedere ?</translation>
     <message>
         <location filename="../../src/GUI/FindCityDialog.ui" line="91"/>
         <source>Result</source>
-        <translation type="unfinished"></translation>
+        <translation>Risultato</translation>
     </message>
     <message>
         <location filename="../../src/GUI/PoiEditorDialog.ui" line="90"/>
@@ -4411,27 +4411,27 @@ Procedere ?</translation>
         <location filename="../../src/LongTaskProgress.cpp" line="31"/>
         <location filename="../../src/LongTaskProgress.cpp" line="90"/>
         <source>Loading file...</source>
-        <translation type="unfinished"></translation>
+        <translation>Caricamento file...</translation>
     </message>
     <message>
         <location filename="../../src/LongTaskProgress.cpp" line="32"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annulla</translation>
+        <translation>Annulla</translation>
     </message>
     <message>
         <location filename="../../src/LongTaskProgress.cpp" line="94"/>
         <source>Analyse data...</source>
-        <translation type="unfinished"></translation>
+        <translation>Analisi dati...</translation>
     </message>
     <message>
         <location filename="../../src/LongTaskProgress.cpp" line="97"/>
         <source>Prepare maps...</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparazione mappe...</translation>
     </message>
     <message>
         <location filename="../../src/LongTaskProgress.cpp" line="101"/>
         <source>Uncompress file...</source>
-        <translation type="unfinished"></translation>
+        <translation>Decompressione file...</translation>
     </message>
 </context>
 <context>
@@ -4439,32 +4439,32 @@ Procedere ?</translation>
     <message>
         <location filename="../../src/SkewT.cpp" line="928"/>
         <source>Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>Modello:</translation>
     </message>
     <message>
         <location filename="../../src/SkewT.cpp" line="940"/>
         <source>Approx levels:</source>
-        <translation type="unfinished"></translation>
+        <translation>Livelli appross.:</translation>
     </message>
     <message>
         <location filename="../../src/SkewT.cpp" line="944"/>
         <source>Approx.indices:</source>
-        <translation type="unfinished"></translation>
+        <translation>Indici appross.:</translation>
     </message>
     <message>
         <location filename="../../src/SkewT.cpp" line="954"/>
         <source>Location: </source>
-        <translation type="unfinished">Posizione: </translation>
+        <translation>Posizione: </translation>
     </message>
     <message>
         <location filename="../../src/SkewT.cpp" line="957"/>
         <source>Reference: </source>
-        <translation type="unfinished"></translation>
+        <translation>Riferimento: </translation>
     </message>
     <message>
         <location filename="../../src/SkewT.cpp" line="960"/>
         <source>Date: </source>
-        <translation type="unfinished"></translation>
+        <translation>Data: </translation>
     </message>
 </context>
 <context>
@@ -4472,97 +4472,97 @@ Procedere ?</translation>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="53"/>
         <source>skewt</source>
-        <translation type="unfinished"></translation>
+        <translation>skewt</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="58"/>
         <source>Close the window</source>
-        <translation type="unfinished">Chiudi la finestra</translation>
+        <translation>Chiudi la finestra</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="64"/>
         <source>Print the diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Stampa il diagramma</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="70"/>
         <source>Save current image</source>
-        <translation type="unfinished">Save current image</translation>
+        <translation>Salva immagine corrente</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="76"/>
         <source>Export data (spreadsheet file)</source>
-        <translation type="unfinished"></translation>
+        <translation>Esporta dati (file foglio elettronico)</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="83"/>
         <source>T max: </source>
-        <translation type="unfinished"></translation>
+        <translation>T max: </translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="93"/>
         <source>P min: </source>
-        <translation type="unfinished"></translation>
+        <translation>P min: </translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="103"/>
         <source>Size: </source>
-        <translation type="unfinished"></translation>
+        <translation>Dimensione: </translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="122"/>
         <source>Base: </source>
-        <translation type="unfinished"></translation>
+        <translation>Base: </translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="206"/>
         <source>Print Document</source>
-        <translation type="unfinished"></translation>
+        <translation>Stampa documento</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="227"/>
         <source>Save JPEG image</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva immagine JPEG</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="229"/>
         <source>Images (*.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Immagini (*.jpg *.jpeg)</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="251"/>
         <source>Save SYLK file</source>
-        <translation type="unfinished"></translation>
+        <translation>Salva file SYLK</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="264"/>
         <source>Error</source>
-        <translation type="unfinished">Errore</translation>
+        <translation>Errore</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="264"/>
         <source>Can&apos;t write file.</source>
-        <translation type="unfinished">Impossibile scrivere il file.</translation>
+        <translation>Impossibile scrivere il file.</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="347"/>
         <source>Temperature</source>
-        <translation type="unfinished">Temperatura</translation>
+        <translation>Temperatura</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="348"/>
         <source>Dew point</source>
-        <translation type="unfinished">Punto di rugiada</translation>
+        <translation>Punto di rugiada</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="349"/>
         <source>Wind speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocità vento</translation>
     </message>
     <message>
         <location filename="../../src/SkewTWindow.cpp" line="350"/>
         <source>Wind direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione vento</translation>
     </message>
 </context>
 <context>
@@ -4571,7 +4571,7 @@ Procedere ?</translation>
         <location filename="../../src/Terrain.cpp" line="689"/>
         <location filename="../../src/Terrain.cpp" line="706"/>
         <source>Open file</source>
-        <translation type="unfinished"></translation>
+        <translation>Apri file</translation>
     </message>
     <message>
         <location filename="../../src/Terrain.cpp" line="1181"/>
@@ -4594,17 +4594,17 @@ Procedere ?</translation>
     <message>
         <location filename="../../src/GUI/TextStyleEditorWidget.ui" line="235"/>
         <source>Text color</source>
-        <translation type="unfinished">Colore del testo</translation>
+        <translation>Colore del testo</translation>
     </message>
     <message>
         <location filename="../../src/GUI/TextStyleEditorWidget.ui" line="351"/>
         <source>Background color</source>
-        <translation type="unfinished">Colore dello sfondo</translation>
+        <translation>Colore dello sfondo</translation>
     </message>
     <message>
         <location filename="../../src/GUI/TextStyleEditorWidget.ui" line="373"/>
         <source>Default values</source>
-        <translation type="unfinished">Valori di default</translation>
+        <translation>Valori predefiniti</translation>
     </message>
     <message>
         <location filename="../../src/GUI/TextStyleEditorWidget.ui" line="376"/>
@@ -4618,7 +4618,7 @@ Procedere ?</translation>
         <location filename="../../src/util/Util.cpp" line="260"/>
         <location filename="../../src/util/Util.cpp" line="401"/>
         <source>°</source>
-        <translation type="unfinished">°</translation>
+        <translation>°</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="184"/>
@@ -4628,46 +4628,46 @@ Procedere ?</translation>
         <location filename="../../src/util/Util.cpp" line="222"/>
         <location filename="../../src/util/Util.cpp" line="359"/>
         <source>°C</source>
-        <translation type="unfinished">°C</translation>
+        <translation>°C</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="185"/>
         <location filename="../../src/util/Util.cpp" line="198"/>
         <location filename="../../src/util/Util.cpp" line="215"/>
         <source>°K</source>
-        <translation type="unfinished">°K</translation>
+        <translation>°K</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="188"/>
         <location filename="../../src/util/Util.cpp" line="201"/>
         <location filename="../../src/util/Util.cpp" line="218"/>
         <source>°F</source>
-        <translation type="unfinished">°F</translation>
+        <translation>°F</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="237"/>
         <location filename="../../src/util/Util.cpp" line="248"/>
         <location filename="../../src/util/Util.cpp" line="366"/>
         <source>km/h</source>
-        <translation type="unfinished">km/h</translation>
+        <translation>km/h</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="233"/>
         <source>m/s</source>
-        <translation type="unfinished">m/s</translation>
+        <translation>m/s</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="241"/>
         <location filename="../../src/util/Util.cpp" line="254"/>
         <location filename="../../src/util/Util.cpp" line="371"/>
         <source>kts</source>
-        <translation type="unfinished">kts</translation>
+        <translation>kts</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="268"/>
         <location filename="../../src/util/Util.cpp" line="271"/>
         <source>km</source>
-        <translation type="unfinished">km</translation>
+        <translation>km</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="338"/>
@@ -4694,49 +4694,49 @@ Procedere ?</translation>
     <message>
         <location filename="../../src/util/Util.cpp" line="374"/>
         <source>J/kg</source>
-        <translation type="unfinished">J/kg</translation>
+        <translation>J/kg</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="377"/>
         <source>dBZ</source>
-        <translation type="unfinished"></translation>
+        <translation>dBZ</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="381"/>
         <source>cm</source>
-        <translation type="unfinished"></translation>
+        <translation>cm</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="385"/>
         <source>mm/h</source>
-        <translation type="unfinished">mm/h</translation>
+        <translation>mm/h</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="387"/>
         <source>hPa</source>
-        <translation type="unfinished">hPa</translation>
+        <translation>hPa</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="408"/>
         <location filename="../../src/util/Util.cpp" line="521"/>
         <source>s</source>
-        <translation type="unfinished"></translation>
+        <translation>s</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="410"/>
         <source>%</source>
-        <translation type="unfinished"></translation>
+        <translation>%</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="562"/>
         <location filename="../../src/util/Util.cpp" line="575"/>
         <source>dd°mm&apos;ss&quot;</source>
-        <translation type="unfinished">dd°mm&apos;ss&quot;</translation>
+        <translation>dd°mm&apos;ss&quot;</translation>
     </message>
     <message>
         <location filename="../../src/util/Util.cpp" line="565"/>
         <source>dd°mm,mm&apos;</source>
-        <translation type="unfinished">dd°mm,mm&apos;</translation>
+        <translation>dd°mm,mm&apos;</translation>
     </message>
 </context>
 </TS>
