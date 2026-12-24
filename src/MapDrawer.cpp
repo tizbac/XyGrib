@@ -130,29 +130,32 @@ void MapDrawer::initGraphicsParameters()
 void MapDrawer::updateGraphicsParameters()
 {
     backgroundColor  = Util::getSetting("backgroundColor", QColor(0,0,45)).value<QColor>();
-    seaColor  = Util::getSetting("seaColor", QColor(67,193,183)).value<QColor>();
-    landColor = Util::getSetting("landColor", QColor(200,200,120)).value<QColor>();
+    // Muted base-map colours: the old saturated teal/yellow drowned the
+    // colour maps and made the coastlines hard to read. Users keep their
+    // own saved values; only fresh installs get the calmer defaults.
+    seaColor  = Util::getSetting("seaColor", QColor(158,191,203)).value<QColor>();
+    landColor = Util::getSetting("landColor", QColor(214,210,186)).value<QColor>();
 
     seaBordersPen.setColor(Util::getSetting("seaBordersLineColor", QColor(40,45,30)).value<QColor>());
-    seaBordersPen.setWidthF(Util::getSetting("seaBordersLineWidth", 1.8).toDouble());
+    seaBordersPen.setWidthF(Util::getSetting("seaBordersLineWidth", 1.0).toDouble());
 
     boundariesPen.setColor(Util::getSetting("boundariesLineColor", QColor(40,40,40)).value<QColor>());
-    boundariesPen.setWidthF(Util::getSetting("boundariesLineWidth", 1.4).toDouble());
+    boundariesPen.setWidthF(Util::getSetting("boundariesLineWidth", 0.8).toDouble());
 
     riversPen.setColor(Util::getSetting("riversLineColor", QColor(50,50,150)).value<QColor>());
-    riversPen.setWidthF(Util::getSetting("riversLineWidth", 1.0).toDouble());
+    riversPen.setWidthF(Util::getSetting("riversLineWidth", 0.7).toDouble());
 
     isobarsPen.setColor(Util::getSetting("isobarsLineColor", QColor(80,80,80)).value<QColor>());
-    isobarsPen.setWidthF(Util::getSetting("isobarsLineWidth", 2.0).toDouble());
+    isobarsPen.setWidthF(Util::getSetting("isobarsLineWidth", 1.0).toDouble());
 
     isotherms0Pen.setColor(Util::getSetting("isotherms0LineColor", QColor(200,120,100)).value<QColor>());
-    isotherms0Pen.setWidthF(Util::getSetting("isotherms0LineWidth", 1.6).toDouble());
+    isotherms0Pen.setWidthF(Util::getSetting("isotherms0LineWidth", 1.0).toDouble());
 
     isotherms_Pen.setColor(Util::getSetting("isotherms_LineColor", QColor(40,40,150)).value<QColor>());
-    isotherms_Pen.setWidthF(Util::getSetting("isotherms_LineWidth", 1.6).toDouble());
+    isotherms_Pen.setWidthF(Util::getSetting("isotherms_LineWidth", 1.0).toDouble());
 
     linesThetaE_Pen.setColor(Util::getSetting("linesThetaE_LineColor", QColor(40,140,40)).value<QColor>());
-    linesThetaE_Pen.setWidthF(Util::getSetting("linesThetaE_LineWidth", 1.6).toDouble());
+    linesThetaE_Pen.setWidthF(Util::getSetting("linesThetaE_LineWidth", 1.0).toDouble());
 
     geopotentialsPen.setColor(Util::getSetting("geopotentials_LineColor", QColor(0, 140, 0)).value<QColor>());
     geopotentialsPen.setWidthF(Util::getSetting("geopotentials_LineWidth", 0.3).toDouble());
@@ -207,11 +210,20 @@ void MapDrawer::setGeopotentialData (const DataCode &dtc)
 }
 
 //---------------------------------------------------------------------
-void MapDrawer::draw_Map_Background(bool isEarthMapValid, Projection *proj)
+void MapDrawer::draw_Map_Background(bool isEarthMapValid, Projection *proj, double dpr)
 {
+    if (!(dpr > 0.0))
+        dpr = 1.0;
+    // Render the raster layers at the widget's device pixel ratio and tag the
+    // pixmaps with it: QPainter then works in the same logical coordinates as
+    // the projection, but every stroke/text/colour cell lands on physical
+    // pixels (no 2x upscaling blur on HiDPI screens).
+    const int pw = qMax (1, int (qRound (proj->getW() * dpr)));
+    const int ph = qMax (1, int (qRound (proj->getH() * dpr)));
 
     delete imgAll;
-    imgAll = new QPixmap(proj->getW(), proj->getH());
+    imgAll = new QPixmap(pw, ph);
+    imgAll->setDevicePixelRatio(dpr);
     assert(imgAll);
 
     QPainter pnt(imgAll);
@@ -221,7 +233,8 @@ void MapDrawer::draw_Map_Background(bool isEarthMapValid, Projection *proj)
     {
 
         delete imgEarth;
-        imgEarth = new QPixmap(proj->getW(), proj->getH());
+        imgEarth = new QPixmap(pw, ph);
+        imgEarth->setDevicePixelRatio(dpr);
         assert(imgEarth);
 
         if (gshhsReader.get() != nullptr)
@@ -306,12 +319,17 @@ void MapDrawer::draw_GSHHS (
             Projection *proj
     )
 {
+    const double dpr = pntGlobal.device () != nullptr
+            ? pntGlobal.device ()->devicePixelRatioF () : 1.0;
+    if (imgAll == nullptr || !qFuzzyCompare (imgAll->devicePixelRatio (),
+                                              qMax (1.0, dpr)))
+        mustRedraw = true;
     if (mustRedraw  ||  !isEarthMapValid)
     {
         //===================================================
         // Dessin du fond de carte
         //===================================================
-        draw_Map_Background (isEarthMapValid, proj);
+        draw_Map_Background (isEarthMapValid, proj, dpr);
         //===================================================
         // Dessin des bordures et frontières
         //===================================================
@@ -334,12 +352,17 @@ void MapDrawer::draw_GSHHS_and_GriddedData (
             bool drawCartouche
     )
 {
+    const double dpr = pntGlobal.device () != nullptr
+            ? pntGlobal.device ()->devicePixelRatioF () : 1.0;
+    if (imgAll == nullptr || !qFuzzyCompare (imgAll->devicePixelRatio (),
+                                              qMax (1.0, dpr)))
+        mustRedraw = true;
     if (mustRedraw  ||  !isEarthMapValid)
     {
         //===================================================
         // Dessin du fond de carte
         //===================================================
-        draw_Map_Background (isEarthMapValid, proj);
+        draw_Map_Background (isEarthMapValid, proj, dpr);
         //===================================================
         // Dessin des données Meteo
         //===================================================
@@ -561,8 +584,19 @@ void MapDrawer::draw_MeteoData_Gridded
         pnt.setPen (isobarsPen);
         DataCode dtc (GRB_PRESSURE_MSL,LV_MSL,0);
         addUsedDataCenterModel (dtc, plotter);
+        // A fixed 2 hPa step puts an unreadable mesh of contours over a
+        // whole-world view. Widen the interval when zoomed out (the user's
+        // chosen step is a minimum; zoomed-in views keep it unchanged).
+        double isoStep = isobarsStep;
+        if (proj != nullptr) {
+            const double coef = proj->getCoefremp ();
+            if (coef > 200.0)
+                isoStep = qMax (isoStep, 8.0);
+            else if (coef > 50.0)
+                isoStep = qMax (isoStep, 4.0);
+        }
         plotter->complete_listIsolines (&listIsobars, dtc,
-                           84000, 112000, isobarsStep*100, proj);
+                           84000, 112000, isoStep*100, proj);
         tagStyle (listIsobars, isobarsPen);
         if (skipIsolines && isolinesOut)
         {

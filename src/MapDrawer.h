@@ -197,7 +197,7 @@ friend class Terrain;	// TODO (or not) getters setters
         // draw_Map_Foreground's name pass).
         void    collectMapLabels (Projection *proj, std::vector<MapLabel>& out);
 
-        void	draw_Map_Background  (bool isEarthMapValid, Projection *proj);
+        void	draw_Map_Background  (bool isEarthMapValid, Projection *proj, double dpr = 1.0);
         void    draw_Map_Foreground (QPainter &pnt, Projection *proj,
                              bool skipLines = false,
                              bool skipGrid = false);
