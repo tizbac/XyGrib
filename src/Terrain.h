@@ -229,6 +229,7 @@ private:
         bool     borders = false, rivers = false;
         QColor   sea, land, coast;
         QColor   bordersCol, riversCol;
+        float    coastW = 2.0f, bordersW = 2.0f, riversW = 2.0f;
         // Longitude wrap of the projection space: u(lon+360)-u(lon), 0 when
         // the projection does not wrap (each polygon then exists once).
         double   period = 0.0;

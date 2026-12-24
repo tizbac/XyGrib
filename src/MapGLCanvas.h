@@ -242,6 +242,13 @@ class MapGLCanvas : public QOpenGLWidget, protected QOpenGLExtraFunctions
         bool         m_hasBase = false;  // false: clear to the sea colour
         bool         m_hasMeteo = false; // false: no meteo raster texture
         bool         m_hasFore = false;  // false: no place-name raster
+        // Whether the matching layer texture actually has storage. A scene
+        // without a meteo layer still updates m_layerW/H, so the next scene
+        // of the same size used to take the glTexSubImage2D path on a
+        // never-allocated texture (the black temperature map).
+        int          m_texBaseW = 0, m_texBaseH = 0;
+        int          m_texMeteoW = 0, m_texMeteoH = 0;
+        int          m_texForeW = 0, m_texForeH = 0;
         QColor       m_sea = Qt::darkCyan;
         // View transform of the geometry (Projection::projUnits).
         double       m_sx = 1.0, m_sy = 1.0;

@@ -83,10 +83,41 @@ bool pointInTriangle (const std::vector<double>& r, int v,
 } // namespace
 
 //-------------------------------------------------------------------------------
-std::vector<uint32_t> clip (const std::vector<double>& ring)
+std::vector<uint32_t> clip (const std::vector<double>& input)
 {
     std::vector<uint32_t> tris;
-    const int n = static_cast<int> (ring.size () / 2);
+    const int inputN = static_cast<int> (input.size () / 2);
+    if (inputN < 3)
+        return tris;
+
+    // Drop consecutive duplicate points (and a repeated closing point) before
+    // triangulating. Some GSHHS rings end with the same coordinate two or
+    // three times (Antarctica does); a zero-length edge makes every adjacent
+    // ear degenerate, and the duplicate vertex sits inside the ear triangles
+    // so pointInTriangle() rejects them all, leaving the ring incompletely
+    // filled. Triangles are mapped back to indices in the caller's ring.
+    std::vector<double> ring;
+    std::vector<uint32_t> srcIdx;
+    ring.reserve (input.size ());
+    srcIdx.reserve (static_cast<size_t> (inputN));
+    for (int i = 0; i < inputN; i++) {
+        const double x = input[2 * static_cast<size_t> (i)];
+        const double y = input[2 * static_cast<size_t> (i) + 1];
+        if (!ring.empty () && ring[ring.size () - 2] == x
+            && ring[ring.size () - 1] == y)
+            continue;
+        ring.push_back (x);
+        ring.push_back (y);
+        srcIdx.push_back (static_cast<uint32_t> (i));
+    }
+    if (ring.size () >= 8
+        && ring[0] == ring[ring.size () - 2]
+        && ring[1] == ring[ring.size () - 1]) {
+        ring.pop_back ();
+        ring.pop_back ();
+        srcIdx.pop_back ();
+    }
+    const int n = static_cast<int> (srcIdx.size ());
     if (n < 3)
         return tris;
 
@@ -149,9 +180,9 @@ std::vector<uint32_t> clip (const std::vector<double>& ring)
     int fails = 0;
     while (remaining > 3) {
         if (isEar (cur)) {
-            tris.push_back (static_cast<uint32_t> (prevI[size_t (cur)]));
-            tris.push_back (static_cast<uint32_t> (cur));
-            tris.push_back (static_cast<uint32_t> (nextI[size_t (cur)]));
+            tris.push_back (srcIdx[size_t (prevI[size_t (cur)])]);
+            tris.push_back (srcIdx[size_t (cur)]);
+            tris.push_back (srcIdx[size_t (nextI[size_t (cur)])]);
             const int p = prevI[size_t (cur)];
             const int q = nextI[size_t (cur)];
             nextI[size_t (p)] = q;
@@ -177,9 +208,9 @@ std::vector<uint32_t> clip (const std::vector<double>& ring)
             b = nextI[size_t (a)];
             c = nextI[size_t (b)];
             if (! removed[size_t (b)] && ! removed[size_t (c)]) {
-                tris.push_back (static_cast<uint32_t> (a));
-                tris.push_back (static_cast<uint32_t> (b));
-                tris.push_back (static_cast<uint32_t> (c));
+                tris.push_back (srcIdx[size_t (a)]);
+                tris.push_back (srcIdx[size_t (b)]);
+                tris.push_back (srcIdx[size_t (c)]);
             }
         }
     }

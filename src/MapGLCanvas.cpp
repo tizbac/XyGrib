@@ -278,6 +278,9 @@ void MapGLCanvas::initializeGL ()
     // texture: force a full reallocation on the next upload.
     m_layerW = m_layerH = 0;
     m_mapTexW = m_mapTexH = 0;
+    m_texBaseW = m_texBaseH = 0;
+    m_texMeteoW = m_texMeteoH = 0;
+    m_texForeW = m_texForeH = 0;
 
     // A core profile context refuses vertex attribute state with no VAO
     // bound (GL_INVALID_OPERATION, and nothing draws). One VAO for the
@@ -465,6 +468,7 @@ void MapGLCanvas::uploadLayer (unsigned int& tex, const QImage& img, bool reallo
     // Premultiplied on input (the renderers allocate it that way); the
     // conversion is a no-op returning the same image if it already is.
     const QImage prem = img.convertToFormat (QImage::Format_ARGB32_Premultiplied);
+    glActiveTexture (GL_TEXTURE0);
     glBindTexture (GL_TEXTURE_2D, tex);
     glPixelStorei (GL_UNPACK_ALIGNMENT, 4);
     if (realloc) {
@@ -501,12 +505,30 @@ void MapGLCanvas::setScene (const Scene& scene)
     m_hasMeteo = !scene.meteo.isNull ();
     m_hasFore = !scene.fore.isNull ();
     makeCurrent ();
-    if (m_hasBase)
-        uploadLayer (m_texBase, scene.base, realloc);
-    if (scene.uploadMeteo)
-        uploadLayer (m_texMeteo, scene.meteo, realloc);
-    if (scene.uploadFore)
-        uploadLayer (m_texFore, scene.fore, realloc);
+    if (m_hasBase && scene.uploadBase) {
+        const bool needAlloc = realloc
+                || m_texBaseW != scene.base.width ()
+                || m_texBaseH != scene.base.height ();
+        uploadLayer (m_texBase, scene.base, needAlloc);
+        m_texBaseW = scene.base.width ();
+        m_texBaseH = scene.base.height ();
+    }
+    if (m_hasMeteo && scene.uploadMeteo) {
+        const bool needAlloc = realloc
+                || m_texMeteoW != scene.meteo.width ()
+                || m_texMeteoH != scene.meteo.height ();
+        uploadLayer (m_texMeteo, scene.meteo, needAlloc);
+        m_texMeteoW = scene.meteo.width ();
+        m_texMeteoH = scene.meteo.height ();
+    }
+    if (m_hasFore && scene.uploadFore) {
+        const bool needAlloc = realloc
+                || m_texForeW != scene.fore.width ()
+                || m_texForeH != scene.fore.height ();
+        uploadLayer (m_texFore, scene.fore, needAlloc);
+        m_texForeW = scene.fore.width ();
+        m_texForeH = scene.fore.height ();
+    }
     m_layerW = lw;
     m_layerH = lh;
     m_margin = scene.margin;
@@ -638,6 +660,7 @@ void MapGLCanvas::setLabelAtlas (const QImage& atlas)
         return;
     const QImage prem = atlas.convertToFormat (QImage::Format_ARGB32_Premultiplied);
     makeCurrent ();
+    glActiveTexture (GL_TEXTURE0);
     glBindTexture (GL_TEXTURE_2D, m_texAtlas);
     glPixelStorei (GL_UNPACK_ALIGNMENT, 4);
     if (m_atlasSize == prem.size ()) {
@@ -656,12 +679,16 @@ void MapGLCanvas::setLabelAtlas (const QImage& atlas)
 //-------------------------------------------------------------------------------
 void MapGLCanvas::setField (const FieldLayer& field)
 {
+    if (m_glBroken || m_fieldProg == nullptr) {
+        m_hasField = false;
+        m_fieldSeparable = false;
+        return;
+    }
     m_hasField = !field.empty ();
     m_fieldSeparable = m_hasField && field.separable;
-    if (m_glBroken || m_fieldProg == nullptr)
-        return;
     makeCurrent ();
     if (m_hasField) {
+        glActiveTexture (GL_TEXTURE0);
         glBindTexture (GL_TEXTURE_2D, m_texGrid);
         glTexImage2D (GL_TEXTURE_2D, 0, GL_R32F, field.ni, field.nj, 0,
                       GL_RED, GL_FLOAT, field.values.data ());

@@ -539,6 +539,13 @@ void MapDrawer::draw_MeteoData_Gridded
     std::vector <IsoLine *> listIsotherms;
     std::vector <IsoLine *> listLinesThetaE;
 
+    // Carry the configured line style into the IsoLine objects so the GL
+    // geometry path (which does not read QPainter's pen) matches the painter.
+    auto tagStyle = [&] (std::vector<IsoLine *>& v, const QPen& pen) {
+        for (IsoLine* iso : v)
+            iso->setIsoStyle (pen.color (), pen.widthF ());
+    };
+
     if (! plotter->hasData (GRB_PRESSURE_MSL,LV_MSL,0))
         showIsobars = false;
     if (! plotter->hasData (GRB_GEOPOT_HGT,LV_ISOTHERM0,0))
@@ -556,6 +563,7 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listIsobars, dtc,
                            84000, 112000, isobarsStep*100, proj);
+        tagStyle (listIsobars, isobarsPen);
         if (skipIsolines && isolinesOut)
         {
             // GL mode: hand the marching-squares segments over
@@ -574,6 +582,7 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listIsotherms0, dtc,
                            0, 15000, isotherms0Step, proj);
+        tagStyle (listIsotherms0, isotherms0Pen);
         if (skipIsolines && isolinesOut)
         {
             // GL mode: hand the marching-squares segments over
@@ -592,6 +601,7 @@ void MapDrawer::draw_MeteoData_Gridded
         plotter->complete_listIsolines (&listGeopotential,
                            geopotentialData,
                            geopotentialMin, geopotentialMax, geopotentialStep, proj);
+        tagStyle (listGeopotential, geopotentialsPen);
         if (skipIsolines && isolinesOut)
         {
             // GL mode: hand the marching-squares segments over
@@ -610,6 +620,7 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listIsotherms, dtc,
                            -140+273.15, 80+273.15, isotherms_Step, proj);
+        tagStyle (listIsotherms, isotherms_Pen);
         if (skipIsolines && isolinesOut)
         {
             // GL mode: hand the marching-squares segments over
@@ -628,6 +639,7 @@ void MapDrawer::draw_MeteoData_Gridded
         addUsedDataCenterModel (dtc, plotter);
         plotter->complete_listIsolines (&listLinesThetaE, dtc,
                            -80+273.15, 140+273.15, linesThetaE_Step, proj);
+        tagStyle (listLinesThetaE, linesThetaE_Pen);
         if (skipIsolines && isolinesOut)
         {
             // GL mode: hand the marching-squares segments over

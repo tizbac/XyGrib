@@ -1431,7 +1431,10 @@ bool Terrain::glGeomKeyMatches () const
         && c.land == drawer->getLandColor ()
         && c.coast == drawer->getSeaBordersPen ().color ()
         && c.bordersCol == drawer->getBoundariesPen ().color ()
-        && c.riversCol == drawer->getRiversPen ().color ();
+        && c.riversCol == drawer->getRiversPen ().color ()
+        && qFuzzyCompare (c.coastW, float (qMax (0.5, drawer->getSeaBordersPen ().widthF ())))
+        && qFuzzyCompare (c.bordersW, float (qMax (0.5, drawer->getBoundariesPen ().widthF ())))
+        && qFuzzyCompare (c.riversW, float (qMax (0.5, drawer->getRiversPen ().widthF ())));
 }
 
 //-------------------------------------------------------------------------------
@@ -1550,6 +1553,9 @@ void Terrain::buildGLGeometry ()
     glGeom.coast = drawer->getSeaBordersPen ().color ();
     glGeom.bordersCol = drawer->getBoundariesPen ().color ();
     glGeom.riversCol = drawer->getRiversPen ().color ();
+    glGeom.coastW = float (qMax (0.5, drawer->getSeaBordersPen ().widthF ()));
+    glGeom.bordersW = float (qMax (0.5, drawer->getBoundariesPen ().widthF ()));
+    glGeom.riversW = float (qMax (0.5, drawer->getRiversPen ().widthF ()));
     if (proj->isCylindrical ()) {
         // Longitude wrap of the projection space. Cylindrical projections move
         // by a constant amount per 360 degrees, so the same ring drawn at
@@ -1569,28 +1575,29 @@ void Terrain::buildGLGeometry ()
             if (pol == nullptr || !pol->isOk ())
                 continue;
             bool nullPoint = false;
-            for (int i = 0; i < pol->n; i++) {
-                if (pol->lsPoints[size_t (i)] == nullptr) {
+            // lsPoints holds the polar "rectangle through the pole" synthetic
+            // points as well; n is only the original file point count.
+            const size_t ptCount = pol->lsPoints.size ();
+            for (size_t i = 0; i < ptCount; i++) {
+                if (pol->lsPoints[i] == nullptr) {
                     nullPoint = true;
                     break;
                 }
             }
-            // Polar rings are completed with null points by the reader (the
-            // "rectangle through the pole" hack): nothing to tessellate here.
-            if (nullPoint)
+            if (nullPoint || ptCount < 3)
                 continue;
             GLGeomPoly gp;
             gp.src = pol;
             gp.fillCol = fillCol;
-            gp.ring.resize (2 * size_t (pol->n));
+            gp.ring.resize (2 * ptCount);
             gp.umin = 1e30; gp.vmin = 1e30;
             gp.umax = -1e30; gp.vmax = -1e30;
-            for (int i = 0; i < pol->n; i++) {
+            for (size_t i = 0; i < ptCount; i++) {
                 double u = 0, v = 0;
-                proj->projUnits (pol->lsPoints[size_t (i)]->lon,
-                                 pol->lsPoints[size_t (i)]->lat, &u, &v);
-                gp.ring[2 * size_t (i) + 0] = float (u);
-                gp.ring[2 * size_t (i) + 1] = float (v);
+                proj->projUnits (pol->lsPoints[i]->lon,
+                                 pol->lsPoints[i]->lat, &u, &v);
+                gp.ring[2 * i + 0] = float (u);
+                gp.ring[2 * i + 1] = float (v);
                 gp.umin = qMin (gp.umin, u);
                 gp.umax = qMax (gp.umax, u);
                 gp.vmin = qMin (gp.vmin, v);
@@ -1707,7 +1714,8 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
     // GSHHS stores the coast rings closed but the borders and rivers as open
     // polylines (often just two points per river); closing those drew every
     // river segment twice, once in each direction.
-    auto ensureStroke = [&] (GLGeomPoly& gp, const QColor& col, bool closed) {
+    auto ensureStroke = [&] (GLGeomPoly& gp, const QColor& col, float width,
+                             bool closed) {
         if (gp.strokeDone)
             return;
         gp.strokeDone = true;
@@ -1715,9 +1723,19 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
         if (n < 2)
             return;
         gp.stroke.reserve (n);
+        const bool ant = gp.src != nullptr && gp.src->isAntarctic ();
         const size_t last = closed ? n : n - 1;
-        for (size_t i = 0; i < last; i++) {
+        // The reader completes the Antarctic ring with synthetic edges along
+        // the 0 and 360 meridians and the pole. GsshDrawLines skips those
+        // (it strokes points 1..n-2 as an open polyline); stroke the same
+        // span here instead of drawing two straight lines through Antarctica.
+        const size_t first = ant ? 1 : 0;
+        const size_t stop = ant ? (n > 2 ? n - 2 : 0) : last;
+        for (size_t i = first; i < stop; i++) {
             const size_t j = (i + 1) % n;
+            if (gp.ring[2 * i + 0] == gp.ring[2 * j + 0]
+                && gp.ring[2 * i + 1] == gp.ring[2 * j + 1])
+                continue;
             gp.stroke.push_back (LineInstance { gp.ring[2 * i + 0],
                                                 gp.ring[2 * i + 1],
                                                 gp.ring[2 * j + 0],
@@ -1726,12 +1744,12 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
                                                 uint8_t (col.green ()),
                                                 uint8_t (col.blue ()),
                                                 uint8_t (col.alpha ()),
-                                                2.0f });
+                                                width });
         }
     };
 
     auto append = [&] (std::vector<GLGeomPoly>& polys, const QColor& strokeCol,
-                       bool withFill, bool closed, bool cull) {
+                       float strokeWidth, bool withFill, bool closed, bool cull) {
         for (GLGeomPoly& gp : polys) {
             if (!gp.built)
                 continue;
@@ -1752,7 +1770,7 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
                         fill.push_back (gp.fill[i + 5]);
                     }
                 }
-                ensureStroke (gp, strokeCol, closed);
+                ensureStroke (gp, strokeCol, strokeWidth, closed);
                 for (const LineInstance& s : gp.stroke) {
                     // Line segments (borders/rivers) off the padded view are
                     // dropped: unlike the fills, that test is exact and can
@@ -1773,9 +1791,12 @@ void Terrain::uploadGLGeometry (Projection *view, bool full)
 
     // Land: no culling at all (whole rings, GPU clips). Borders/rivers: a
     // per-segment cull, which is exact.
-    append (glGeom.landPoly,   glGeom.coast,      true,  true,  false);
-    append (glGeom.borderPoly, glGeom.bordersCol, false, false, true);
-    append (glGeom.riverPoly,  glGeom.riversCol,  false, false, true);
+    append (glGeom.landPoly,   glGeom.coast,      glGeom.coastW,
+            true,  true,  false);
+    append (glGeom.borderPoly, glGeom.bordersCol, glGeom.bordersW,
+            false, false, true);
+    append (glGeom.riverPoly,  glGeom.riversCol,  glGeom.riversW,
+            false, false, true);
 
     glCanvas->setCoastFill (fill);
     glCanvas->setStrokes (strokes);
@@ -1967,7 +1988,7 @@ void Terrain::renderLayersGL ()
             // below); the painter only keeps the colormap fills and labels,
             // and reports whether it drew anything (meteoRaster).
             drawer->draw_MeteoData_Gridded (po, p, griddedPlot, &isolines,
-                                            true, !useFieldShader, false,
+                                            true, useFieldShader, false,
                                             false, true, &meteoRaster);
         }
         lap ("meteo layer (painter)");
@@ -1998,7 +2019,8 @@ void Terrain::renderLayersGL ()
             proj->projUnits (s->px2, s->py2, &u1, &v1);
             isolSegs.push_back (LineInstance { float (u0), float (v0),
                                                float (u1), float (v1),
-                                               cr, cg, cb, ca });
+                                               cr, cg, cb, ca,
+                                               float (qMax (0.5, iso->isoWidth ())) });
         }
     }
     qDeleteAll (isolines);

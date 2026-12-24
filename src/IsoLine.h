@@ -88,6 +88,9 @@ class IsoLine
         // as geometry instead of painter strokes.
         const std::vector <Segment *> &segments () const {return trace;}
         QColor isoColor () const {return isoLineColor;}
+        double isoWidth () const {return isoLineWidth;}
+        void setIsoStyle (const QColor& c, double w)
+            { isoLineColor = c; isoLineWidth = w; }
 
     private:
         double value;
@@ -95,6 +98,7 @@ class IsoLine
         const  GriddedRecord *rec;
 
         QColor isoLineColor;
+        double isoLineWidth = 1.0;
         std::vector <Segment *> trace;
 
         void intersectionAreteGrille (
