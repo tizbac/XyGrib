@@ -39,12 +39,22 @@ class BoardPanelCell : public QFrame
 {
     public:
         BoardPanelCell (QWidget *parent, QLayout *lay);
-        
-        void setVisible (bool b) {visible=b; QFrame::setVisible(b);}
-        bool isVisible ()        {return visible;}
-        
+
+        // User preference from the context menu: whether the row is enabled
+        // at all. isVisible() keeps reporting that preference so the update
+        // code still fills a row when the user enables it again.
+        void setVisible (bool b) {enabled=b; updateVisibility ();}
+        bool isVisible ()        {return enabled;}
+
+        // Whether the current point/file actually has data for this row.
+        // An enabled row with no data collapses instead of leaving an empty
+        // box in the left panel; it reappears as soon as data is available.
+        void setContentVisible (bool b) {hasContent=b; updateVisibility ();}
+
     private:
-        bool visible;
+        void updateVisibility () { QFrame::setVisible (enabled && hasContent); }
+        bool enabled = true;
+        bool hasContent = true;
 };
 
 //----------------------------------------------------------

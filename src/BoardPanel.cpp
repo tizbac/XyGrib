@@ -58,7 +58,8 @@ void BoardPanel::showDataPointInfo (
         lbWindSpeed.setText("");
         lbWindBf.setText("");
         float v, dir;
-        if (pf.getWindValues (windAlt, &v, &dir)) {
+        bool hasWind = pf.getWindValues (windAlt, &v, &dir);
+        if (hasWind) {
             lbWindDir.setText (QString::asprintf("%.0f ", dir)+tr("°"));
             lbWindBf.setText  (QString::asprintf("%2d ", Util::msToBeaufort(v))+tr("Bf"));
             lbWindSpeed.setText (Util::formatSpeed_Wind(v) );
@@ -68,11 +69,13 @@ void BoardPanel::showDataPointInfo (
             lbWindBf.setText  ("");
             lbWindSpeed.setText ("");
         }
+        cellWind->setContentVisible (hasWind);
     }
     //------------------------------------------------------------
     if (cellCurrent->isVisible()) {
         float v, dir;
-        if (pf.getCurrentValues (&v, &dir)) {
+        bool hasCurrent = pf.getCurrentValues (&v, &dir);
+        if (hasCurrent) {
             lbCurrentDir.setText (QString::asprintf("%.0f ", dir)+tr("°"));
             lbCurrentSpeed.setText (Util::formatSpeed_Current(v) );
         }
@@ -80,6 +83,7 @@ void BoardPanel::showDataPointInfo (
             lbCurrentDir.setText ("");
             lbCurrentSpeed.setText ("");
         }
+        cellCurrent->setContentVisible (hasCurrent);
     }
     //------------------------------------------------------------
     if (cellPressure->isVisible()) {
@@ -87,18 +91,21 @@ void BoardPanel::showDataPointInfo (
             lbPres.setText (Util::formatPressure (pf.pressureMSL));
         else
             lbPres.setText("");
+        cellPressure->setContentVisible (pf.hasPressureMSL());
     }
     if (cellGust->isVisible()) {
         if (pf.hasGUSTsfc())
             lbGUSTsfc.setText (Util::formatSpeed_Wind (pf.GUSTsfc));
         else
             lbGUSTsfc.setText("");
+        cellGust->setContentVisible (pf.hasGUSTsfc());
     }
     if (cellRain->isVisible()) {
         if (pf.hasRain())
             lbRain.setText (Util::formatRain (pf.rain));
         else
             lbRain.setText("");
+        cellRain->setContentVisible (pf.hasRain());
     }
     if (cellTemp->isVisible()) {
         if (pf.tempAltitude.levelType != LV_TYPE_NOT_DEFINED) {
@@ -115,6 +122,7 @@ void BoardPanel::showDataPointInfo (
             lbTemp.setText (Util::formatTemperature(pf.temp));
         else
             lbTemp.setText("");
+        cellTemp->setContentVisible (pf.hasTemp());
     }
     if (cellTempMinMax->isVisible()) {
         if (pf.hasTempMin())
@@ -125,42 +133,49 @@ void BoardPanel::showDataPointInfo (
             lbTempMax.setText(Util::formatTemperature(pf.tempMax));
         else
             lbTempMax.setText("");
+        cellTempMinMax->setContentVisible (pf.hasTempMin() || pf.hasTempMax());
     }
     if (cellClouds->isVisible()) {
         if (pf.hasCloudTotal())
             lbCloud.setText(Util::formatPercentValue(pf.cloudTotal));
         else
             lbCloud.setText("");
+        cellClouds->setContentVisible (pf.hasCloudTotal());
     }
     if (cellHumidRel->isVisible()) {
         if (pf.hasHumidRel())
             lbHumid.setText(Util::formatPercentValue(pf.humidRel));
         else
             lbHumid.setText("");
+        cellHumidRel->setContentVisible (pf.hasHumidRel());
     }
     if (cellDewPoint->isVisible()) {
         if (pf.hasDewPoint())
             lbDewPoint.setText(Util::formatTemperature(pf.dewPoint));
         else
             lbDewPoint.setText("");
+        cellDewPoint->setContentVisible (pf.hasDewPoint());
     }
     if (cellWaterTemp->isVisible()) {
         if (pf.hasWaterTemp())
             lbWaterTemp.setText(Util::formatTemperature(pf.waterTemp));
         else
             lbWaterTemp.setText("");
+        cellWaterTemp->setContentVisible (pf.hasWaterTemp());
     }
     if (cellIsotherm0->isVisible()) {
         if (pf.hasIsotherm0HGT())
             lbIsotherm0HGT.setText(Util::formatIsotherm0HGT(pf.isotherm0HGT));
         else
             lbIsotherm0HGT.setText("");
+        cellIsotherm0->setContentVisible (pf.hasIsotherm0HGT());
     }
     if (cellSnowDepth->isVisible()) {
         if (pf.hasSnowDepth())
             lbSnowDepth.setText(Util::formatSnowDepth(pf.snowDepth));
         else
             lbSnowDepth.setText("");
+        cellSnowDepth->setContentVisible (pf.hasSnowDepth());
     }
     if (cellCAPECIN->isVisible()) {
         if (pf.hasCAPEsfc())
@@ -171,6 +186,7 @@ void BoardPanel::showDataPointInfo (
             lbCINsfc.setText (Util::formatCAPEsfc (pf.CINsfc, false));
         else
             lbCINsfc.setText("");
+        cellCAPECIN->setContentVisible (pf.hasCAPEsfc() || pf.hasCINsfc());
     }
     // added by david
     if (cellReflect->isVisible()) {
@@ -178,6 +194,7 @@ void BoardPanel::showDataPointInfo (
             lbReflect.setText(Util::formatReflect(pf.compReflect));
         else
             lbReflect.setText("");
+        cellReflect->setContentVisible (pf.hasCompReflect());
     }
 
     //------------------------------------------------
@@ -237,6 +254,22 @@ void BoardPanel::showDataPointInfo (
             lb400.setText (sv[5]);
             lb300.setText (sv[6]);
             lb200.setText (sv[7]);
+            // Pressure levels with no data at all collapse instead of showing
+            // an empty line in the panel.
+            QLabel *altLabels[GEOPOTsize] = {
+                &lb925, &lb850, &lb700, &lb600,
+                &lb500, &lb400, &lb300, &lb200
+            };
+            bool anyAlt = false;
+            for (int i = 0; i < GEOPOTsize; i++) {
+                const bool has = GribDataIsDef (pf.hGeopot[i])
+                        || GribDataIsDef (pf.hTemp[i])
+                        || GribDataIsDef (pf.hHumidRel[i])
+                        || GribDataIsDef (pf.hThetae[i]);
+                altLabels[i]->setVisible (has);
+                anyAlt = anyAlt || has;
+            }
+            cellAltitude->setContentVisible (anyAlt);
         }
         else {
             lbAltTitle.setText("");
@@ -248,6 +281,7 @@ void BoardPanel::showDataPointInfo (
             lb400.setText("");
             lb300.setText("");
             lb200.setText("");
+            cellAltitude->setContentVisible (false);
         }
     }
     //------------------------------------------------
@@ -269,6 +303,29 @@ void BoardPanel::showDataPointInfo (
         else
             s = tr("whitecap (prob)","Tr: SHORT TAG")+": ";
         lbWaves_wcap.setText (s);
+
+        const bool hSig = GribDataIsDef (pf.wave_sig_ht)
+                || GribDataIsDef (pf.wave_dir) || GribDataIsDef (pf.wave_per);
+        const bool hMax = GribDataIsDef (pf.wave_max_ht)
+                || GribDataIsDef (pf.wave_max_dir) || GribDataIsDef (pf.wave_max_per);
+        const bool hSwl = GribDataIsDef (pf.wave_swl_ht)
+                || GribDataIsDef (pf.wave_swl_dir) || GribDataIsDef (pf.wave_swl_per);
+        const bool hWnd = GribDataIsDef (pf.wave_wnd_ht)
+                || GribDataIsDef (pf.wave_wnd_dir) || GribDataIsDef (pf.wave_wnd_per);
+        const bool hPri = GribDataIsDef (pf.wave_pr_dir)
+                || GribDataIsDef (pf.wave_pr_per);
+        const bool hScdy = GribDataIsDef (pf.wave_scdy_dir)
+                || GribDataIsDef (pf.wave_scdy_per);
+        const bool hWcap = GribDataIsDef (pf.wave_wcap_prbl);
+        lbWaves_sig.setVisible (hSig);
+        lbWaves_max.setVisible (hMax);
+        lbWaves_swl.setVisible (hSwl);
+        lbWaves_wnd.setVisible (hWnd);
+        lbWaves_pri.setVisible (hPri);
+        lbWaves_sec.setVisible (hScdy);
+        lbWaves_wcap.setVisible (hWcap);
+        cellWaves->setContentVisible (hSig || hMax || hSwl || hWnd
+                                      || hPri || hScdy || hWcap);
     }
 
 }
@@ -376,7 +433,27 @@ BoardPanel::BoardPanel (QWidget *parent)
         lb400.setText("");
         lb300.setText("");
         lb200.setText("");
-    
+
+    // No data point has been read yet: collapse every data row so the panel
+    // does not start out as a stack of empty boxes. showDataPointInfo() and
+    // showPosition() reveal the rows that actually have values.
+    cellWind->setContentVisible (false);
+    cellCurrent->setContentVisible (false);
+    cellGust->setContentVisible (false);
+    cellPressure->setContentVisible (false);
+    cellTemp->setContentVisible (false);
+    cellDewPoint->setContentVisible (false);
+    cellWaterTemp->setContentVisible (false);
+    cellTempMinMax->setContentVisible (false);
+    cellRain->setContentVisible (false);
+    cellClouds->setContentVisible (false);
+    cellHumidRel->setContentVisible (false);
+    cellIsotherm0->setContentVisible (false);
+    cellSnowDepth->setContentVisible (false);
+    cellReflect->setContentVisible (false);
+    cellCAPECIN->setContentVisible (false);
+    cellAltitude->setContentVisible (false);
+    cellWaves->setContentVisible (false);
 }
 //---------------------------------------------------------------
 void BoardPanel::updateLabelsSizes()
