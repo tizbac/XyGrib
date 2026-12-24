@@ -267,9 +267,12 @@ int main (int argc, char *argv[])
     // Install the canvas format as the application default so every context
     // belongs to the same API, but only when the driver can actually provide
     // it: otherwise Qt's defaults are left alone and the map falls back to
-    // the raster renderer.
+    // the raster renderer. This must not depend on the persisted renderer
+    // choice: OpenGL is off by default (beta), and switching it on at
+    // runtime from the Options menu would otherwise create a 3.3 core canvas
+    // in a window whose compositing context still has Qt's default format,
+    // leaving the map completely black instead of compositing the widget.
     if (! qEnvironmentVariableIsSet ("QT_XYGRIB_NO_GL")
-        && Util::getSetting ("mapUseOpenGL", false).toBool ()
         && mapGLContextAvailable ()) {
         QSurfaceFormat::setDefaultFormat (mapGLCanvasFormat ());
     }
