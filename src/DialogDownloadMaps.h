@@ -63,6 +63,7 @@ class DialogDownloadMaps : public QDialog
     private:
         void issueRequest ();
         void retryCurrentFile ();
+        void failCurrentFile (const QString& reason);
 
     private:
         QNetworkAccessManager *nam;
