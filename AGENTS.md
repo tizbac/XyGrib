@@ -25,13 +25,13 @@ XyGrib 1.2.7). This fork (`tizbac/XyGrib`) has two defining changes versus upstr
 Dependencies (Debian/Ubuntu):
 
 ```
-sudo apt-get install -y cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
+sudo apt-get install -y cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-svg-dev \
     libproj-dev libnova-dev libopenjp2-7-dev libbz2-dev libaec-dev zlib1g-dev libpng-dev
 ```
 
-Arch: `base-devel cmake qt6-base qt6-tools libaec proj libnova openjpeg2 bzip2 zlib libpng`.
+Arch: `base-devel cmake qt6-base qt6-tools qt6-svg libaec proj libnova openjpeg2 bzip2 zlib libpng`.
 
-Windows (MSYS2, UCRT64 flavor): `mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,winpthreads,qt6-base,qt6-tools,libnova,proj,openjpeg2,libpng,zlib,bzip2,libaec}`,
+Windows (MSYS2, UCRT64 flavor): `mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,winpthreads,qt6-base,qt6-tools,qt6-svg,libnova,proj,openjpeg2,libpng,zlib,bzip2,libaec}`,
 then `cmake -G Ninja -DCMAKE_PREFIX_PATH="$MSYSTEM_PREFIX"` from an MSYS2 shell.
 
 Configure and build:

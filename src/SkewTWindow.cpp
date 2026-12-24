@@ -1,6 +1,7 @@
 
 #include <algorithm>
 #include "SkewT.h"
+#include "VectorIcon.h"
 
 //---------------------------------------------------------------	
 SkewTWindow::SkewTWindow (SkewT *skewt)
@@ -57,25 +58,25 @@ void SkewTWindow::createToolBar ()
     //------------------------------------
     acExit = new QAction (this);
     acExit->setToolTip (tr("Close the window"));
-    acExit->setIcon(QIcon(Util::pathImg("exit.png")));
+    acExit->setIcon(vectorIcon(Util::pathImg("exit.svg")));
     connect(acExit, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
     toolBar->addAction (acExit);
     
     acPrint = new QAction (this);
     acPrint->setToolTip (tr("Print the diagram"));
-    acPrint->setIcon(QIcon(Util::pathImg("printer.png")));
+    acPrint->setIcon(vectorIcon(Util::pathImg("printer.svg")));
     connect(acPrint, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
     toolBar->addAction (acPrint);
     
     acSaveImage = new QAction (this);
     acSaveImage->setToolTip (tr("Save current image"));
-    acSaveImage->setIcon(QIcon(Util::pathImg("media-floppy.png")));
+    acSaveImage->setIcon(vectorIcon(Util::pathImg("media-floppy.svg")));
     connect(acSaveImage, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
     toolBar->addAction (acSaveImage);
     
     acExportData = new QAction (this);
     acExportData->setToolTip (tr("Export data (spreadsheet file)"));
-    acExportData->setIcon(QIcon(Util::pathImg("spreadsheet.png")));
+    acExportData->setIcon(vectorIcon(Util::pathImg("spreadsheet.svg")));
     connect(acExportData, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
     toolBar->addAction (acExportData);
     

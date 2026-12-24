@@ -26,6 +26,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include "DialogGraphicsParams.h"
 #include "Util.h"
+#include "VectorIcon.h"
 
 //===========================================================================
 // DialogGraphicsParams
@@ -40,20 +41,20 @@ DialogChooseLang::DialogChooseLang (QWidget *parent, const QString& defaultlang)
     btGroup = new QButtonGroup (this);
     assert (btGroup);
     // A. Degwerth [Cassidian]: added Arabic language selection
-    bt_ar = addLanguage ("العربية",   Util::pathImg("drapeau_ar.png"));
-    bt_cz = addLanguage ("Čeština",   Util::pathImg("drapeau_cz.png"));
-    bt_cn = addLanguage ("简体中文",   Util::pathImg("drapeau_cn.png"));
-    bt_de = addLanguage ("Deutsch",   Util::pathImg("drapeau_de.png"));
-    bt_en = addLanguage ("English",   Util::pathImg("drapeau_en.png"));
-    bt_es = addLanguage ("Español",   Util::pathImg("drapeau_es.png"));
-    bt_fi = addLanguage ("Finnish",   Util::pathImg("drapeau_fi.png"));
-    bt_fr = addLanguage ("Français",  Util::pathImg("drapeau_fr.png"));
-    bt_he = addLanguage ("עברית",  Util::pathImg("drapeau_he.png"));
-    bt_it = addLanguage ("Italiano",  Util::pathImg("drapeau_it.png"));
-    bt_nl = addLanguage ("Dutch",     Util::pathImg("drapeau_nl.png"));
-    bt_pt = addLanguage ("Português (Brasil)", Util::pathImg("drapeau_pt.png"));
-    bt_ru = addLanguage ("Русский",    Util::pathImg("drapeau_ru.png"));
-    bt_gr = addLanguage ("Ελληνικά",  Util::pathImg("drapeau_gr.png"));
+    bt_ar = addLanguage ("العربية",   Util::pathImg("drapeau_ar.svg"));
+    bt_cz = addLanguage ("Čeština",   Util::pathImg("drapeau_cz.svg"));
+    bt_cn = addLanguage ("简体中文",   Util::pathImg("drapeau_cn.svg"));
+    bt_de = addLanguage ("Deutsch",   Util::pathImg("drapeau_de.svg"));
+    bt_en = addLanguage ("English",   Util::pathImg("drapeau_en.svg"));
+    bt_es = addLanguage ("Español",   Util::pathImg("drapeau_es.svg"));
+    bt_fi = addLanguage ("Finnish",   Util::pathImg("drapeau_fi.svg"));
+    bt_fr = addLanguage ("Français",  Util::pathImg("drapeau_fr.svg"));
+    bt_he = addLanguage ("עברית",  Util::pathImg("drapeau_he.svg"));
+    bt_it = addLanguage ("Italiano",  Util::pathImg("drapeau_it.svg"));
+    bt_nl = addLanguage ("Dutch",     Util::pathImg("drapeau_nl.svg"));
+    bt_pt = addLanguage ("Português (Brasil)", Util::pathImg("drapeau_pt.svg"));
+    bt_ru = addLanguage ("Русский",    Util::pathImg("drapeau_ru.svg"));
+    bt_gr = addLanguage ("Ελληνικά",  Util::pathImg("drapeau_gr.svg"));
     
     if (defaultlang == "de")
         bt_de->setChecked (true);
@@ -127,7 +128,7 @@ QRadioButton * DialogChooseLang::addLanguage (const QString& name, const QString
 {
     QRadioButton *bt = new QRadioButton (name, this);
     assert (bt);
-    bt->setIcon (QIcon(iconfile));
+    bt->setIcon (vectorIcon (iconfile));
     
     btGroup->addButton (bt);
     addLabeledWidget (0, "", bt);

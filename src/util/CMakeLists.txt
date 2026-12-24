@@ -4,6 +4,7 @@ Orthodromie.h
 Settings.h
 SylkFile.h
 Util.h
+VectorIcon.h
 zuFile.h
 )
 
@@ -12,12 +13,15 @@ Font.cpp
 Orthodromie.cpp
 Settings.cpp
 Util.cpp
+VectorIcon.cpp
 zuFile.cpp
 )
 
 qt_wrap_cpp(util_mocs ${UTIL_HDRS})
 
 add_library(util STATIC ${UTIL_SRCS} ${util_mocs})
+
+target_link_libraries(util PUBLIC Qt6::Svg)
 
 target_include_directories (util PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

@@ -28,6 +28,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "ImageWriter.h"
 #include "Font.h"
 #include "Util.h"
+#include "VectorIcon.h"
 
 
 //=========================================================================================
@@ -49,13 +50,13 @@ AnimCommand::AnimCommand(int nbImages, int speed, bool autoLoop, QWidget *parent
     
     acExit = new QAction(this);
     acExit->setToolTip (tr("Close the window"));
-    acExit->setIcon(QIcon(Util::pathImg("exit.png")));
+    acExit->setIcon(vectorIcon(Util::pathImg("exit.svg")));
     this->addAction(acExit);
     connect(acExit, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
     
     acSaveFile = new QAction(this);
     acSaveFile->setToolTip (tr("Save all images"));
-    acSaveFile->setIcon(QIcon(Util::pathImg("media-floppy.png")));
+    acSaveFile->setIcon(vectorIcon(Util::pathImg("media-floppy.svg")));
     this->addAction(acSaveFile);
     connect(acSaveFile, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
     
@@ -63,19 +64,19 @@ AnimCommand::AnimCommand(int nbImages, int speed, bool autoLoop, QWidget *parent
 
     acRewind = new QAction(this);
     acRewind->setToolTip (tr("Restart animation"));
-    acRewind->setIcon(QIcon(Util::pathImg("player_start.png")));
+    acRewind->setIcon(vectorIcon(Util::pathImg("player_start.svg")));
     this->addAction(acRewind);
     connect(acRewind, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 
     acStart = new QAction(this);
     acStart->setToolTip (tr("Start animation"));
-    acStart->setIcon(QIcon(Util::pathImg("player_play.png")));
+    acStart->setIcon(vectorIcon(Util::pathImg("player_play.svg")));
     this->addAction(acStart);
     connect(acStart, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 
     acPause = new QAction(this);
     acPause->setToolTip (tr("Stop animation"));
-    acPause->setIcon(QIcon(Util::pathImg("player_pause.png")));
+    acPause->setIcon(vectorIcon(Util::pathImg("player_pause.svg")));
     this->addAction(acPause);
     connect(acPause, SIGNAL(triggered()), this, SLOT(actionsCommonSlot()));
 
@@ -83,7 +84,7 @@ AnimCommand::AnimCommand(int nbImages, int speed, bool autoLoop, QWidget *parent
     
     acAutoLoop = new QAction(this);
     acAutoLoop->setToolTip (tr("Play in loop"));
-    acAutoLoop->setIcon(QIcon(Util::pathImg("reload.png")));
+    acAutoLoop->setIcon(vectorIcon(Util::pathImg("reload.svg")));
     acAutoLoop->setCheckable ( true );
     acAutoLoop->setChecked(autoLoop);
     this->addAction(acAutoLoop);

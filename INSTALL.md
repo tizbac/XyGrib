@@ -18,12 +18,12 @@ https://github.com/tizbac/XyGrib/releases
 XyGrib requires Qt 6.2 or newer (Qt 6.5+ recommended) and a C++17 compiler.
 
 - Install the required libraries
-  - Arch Linux / Manjaro: `sudo pacman -S --needed base-devel git cmake qt6-base qt6-tools libpng openjpeg2 libnova proj zlib bzip2 libaec`
-  - Ubuntu (recent editions): `sudo apt-get install build-essential git cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libpng-dev libopenjp2-7-dev libnova-dev libproj-dev zlib1g-dev libbz2-dev libaec-dev`
+  - Arch Linux / Manjaro: `sudo pacman -S --needed base-devel git cmake qt6-base qt6-tools qt6-svg libpng openjpeg2 libnova proj zlib bzip2 libaec`
+  - Ubuntu (recent editions): `sudo apt-get install build-essential git cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-svg-dev libpng-dev libopenjp2-7-dev libnova-dev libproj-dev zlib1g-dev libbz2-dev libaec-dev`
   - Fedora:
      - Build: `sudo dnf install gcc-c++ cmake make qt6-qtbase-devel qt6-qttools-devel libpng-devel openjpeg2-devel libnova-devel proj-devel zlib-devel bzip2-devel libaec-devel`
     - Run: `libnova openjpeg2 qt6-qtbase proj libaec`
-  - openSUSE Tumbleweed: `sudo zypper install gcc-c++ git cmake qt6-base-devel qt6-tools-devel libpng-devel openjpeg2-devel libnova-devel libproj-devel zlib-devel libbz2-devel libaec-devel`
+  - openSUSE Tumbleweed: `sudo zypper install gcc-c++ git cmake qt6-base-devel qt6-tools-devel qt6-svg-devel libpng-devel openjpeg2-devel libnova-devel libproj-devel zlib-devel libbz2-devel libaec-devel`
   - NIXOS: [`nixpkgs` contains a package for XyGrib](https://github.com/NixOS/nixpkgs/tree/master/pkgs/applications/misc/xygrib)
     - To get a a build environment containing all prerequisities run `nix-shell -p xygrib`
     - If you simply want to install it, use `nix-env -i xygrib`

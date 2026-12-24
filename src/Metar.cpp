@@ -16,7 +16,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ***********************************************************************/
 
-#include "Metar.h" 
+#include "Metar.h"
+#include "VectorIcon.h" 
 
 //==============================================================
 bool Airport::operator < (const Airport &o) const
@@ -41,7 +42,7 @@ MetarWidget::MetarWidget (const Airport &airport, Projection *proj, QWidget *par
     this->proj = proj;
     this->airport = airport;
     
-    QPixmap pixmap (Util::pathImg("airport.png"));
+    const QPixmap pixmap = vectorPixmap (Util::pathImg("airport.svg"), QSize (16, 16));
     setPixmap (pixmap);
     resize (pixmap.width(), pixmap.height());
     
